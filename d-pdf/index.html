@@ -36,7 +36,7 @@
     color:var(--yellow);font-size:38px;font-weight:900;line-height:58px;text-align:center;
     box-shadow:0 3px 0 rgba(16,20,0,.35);
   ;position:relative}
-  .d-logo .e{position:absolute;right:3px;bottom:2px;font-size:10px;line-height:1;color:#fff;-webkit-text-stroke:0}.d-logo.small .e{font-size:7px;right:2px;bottom:1px}.d-logo.small{width:30px;height:30px;border-radius:8px;font-size:19px;line-height:30px;box-shadow:none;display:inline-block;vertical-align:middle}
+  .d-logo .e{position:absolute;right:3px;bottom:2px;font-size:12px;line-height:1;color:#fff;-webkit-text-stroke:0}.d-logo.small .e{font-size:12px;right:1px;bottom:0}.d-logo.small{width:30px;height:30px;border-radius:8px;font-size:19px;line-height:30px;box-shadow:none;display:inline-block;vertical-align:middle}
   h1{margin:0;font-size:clamp(28px,6vw,40px);line-height:1.05;letter-spacing:-.5px}
   .tagline{margin:8px 0 0;font-size:clamp(15px,3.8vw,18px);font-weight:600}
   .free-badge{
@@ -48,7 +48,7 @@
     margin-top:12px;background:rgba(255,255,255,.75);border:2px solid var(--ink);
     border-radius:12px;padding:10px 14px;font-size:14.5px;font-weight:600;line-height:1.45;
   }
-  #libStatus{font-size:13px;font-weight:700;margin-top:8px;color:var(--muted)}
+  #libStatus{font-size:12px;font-weight:700;margin-top:8px;color:var(--muted)}
   main{padding:20px 0 40px}
   .card{
     background:var(--card);border:2px solid var(--line);border-radius:16px;
@@ -72,7 +72,7 @@
   }
   .dropzone.dragging{background:#eaffc9;border-color:var(--ink)}
   .dropzone p{margin:5px 0;font-size:16px;font-weight:700}
-  .dropzone .hint{font-weight:400;font-size:13.5px;color:var(--muted)}
+  .dropzone .hint{font-weight:400;font-size:14px;color:var(--muted)}
   .big-btn{
     display:inline-block;border:3px solid var(--ink);border-radius:999px;
     background:linear-gradient(100deg,var(--yellow),var(--green));
@@ -80,14 +80,14 @@
     cursor:pointer;text-decoration:none;line-height:1.2;font-family:inherit;
   }
   .big-btn:active{transform:translateY(1px)}
-  .big-btn[disabled]{opacity:.45;pointer-events:none}
+  .big-btn[disabled]{opacity:1;pointer-events:none;background:#e3e6d0;color:var(--ink);border-color:var(--ink)}
   .ghost-btn{
     display:inline-block;border:2px solid var(--ink);border-radius:999px;background:#fff;
     color:var(--ink);font-size:14.5px;font-weight:700;padding:8px 16px;cursor:pointer;font-family:inherit;
   }
   .mini-btn{
     border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);
-    font-size:13px;font-weight:700;padding:3px 9px;cursor:pointer;font-family:inherit;line-height:1.3;
+    font-size:14px;font-weight:700;padding:3px 9px;cursor:pointer;font-family:inherit;line-height:1.3;
   }
   input[type=file]{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   input[type=text],input[type=number],select,textarea{
@@ -106,7 +106,7 @@
     border:2px solid var(--line);border-radius:12px;padding:9px 12px;margin:0 0 8px;background:#fdfff2;
   }
   .filelist .fname{font-weight:700;font-size:14.5px;word-break:break-all}
-  .filelist .fmeta{font-size:13px;color:var(--muted)}
+  .filelist .fmeta{font-size:14px;color:var(--muted)}
   .filelist .fbtns{display:flex;gap:6px}
   .result{display:none;margin-top:16px;border:2px solid var(--ink);border-radius:12px;background:#f6ffe9;padding:14px}
   .result.show{display:block}
@@ -125,7 +125,7 @@
     display:none;background:#ffe9e9;border:2px solid #c81e1e;color:#7a1010;
     border-radius:12px;padding:12px 14px;font-weight:600;margin:0 0 18px;
   }
-  .note{font-size:13.5px;color:var(--muted);line-height:1.55;margin-top:12px}
+  .note{font-size:14px;color:var(--muted);line-height:1.55;margin-top:12px}
   .note strong{color:var(--ink)}
   /* ---------- sign pad ---------- */
   #sigPad{
@@ -146,53 +146,76 @@
     position:absolute;top:8px;right:10px;border:none;background:none;font-size:22px;
     font-weight:900;cursor:pointer;color:var(--ink);line-height:1;padding:4px;
   }
-  footer{padding:18px 0 34px;color:var(--muted);font-size:13.5px;text-align:center;line-height:1.7}
-  /* Banner slot: simple banners only (suite rule, Dean 3 Dec 2026).
-     Deliberately empty in this build: no ad network is connected, so no
-     banner loads, the slot collapses to nothing, and the app carries on
-     without one. Nothing in the app waits on, checks, or is delayed by
-     this slot. No interstitials, ever. */
+  footer{padding:18px 0 34px;color:var(--muted);font-size:14px;text-align:center;line-height:1.7}
+  /* Banner slot: live AdSense "BigD Banner" unit (slot 4700776143,
+     client ca-pub-1291106312008409) in the footer position of the app
+     shell. The adsbygoogle loader script sits at the end of the body.
+     Nothing in the app waits on, checks, or is delayed by this slot.
+     No interstitials, ever. */
   .banner-slot{width:100%;max-width:728px;margin:14px auto 0;overflow:hidden;line-height:0;min-height:50px}
   .banner-slot:empty{display:none}
-  .banner-slot .ad-label{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#888;line-height:1.4;text-align:center}
+  .banner-slot .ad-label{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#4d4d4d;line-height:1.4;text-align:center}
+
+  /* ---------- CapCut-style app shell (Loop 1 fix) ---------- */
+  html,body{height:100%}
+  body{height:100dvh;overflow:hidden}
+  .app-shell{display:flex;flex-direction:column;height:100dvh;max-width:880px;margin:0 auto;background:var(--paper)}
+  header.app-header{padding:8px 12px;flex:0 0 auto}
+  header.app-header .brand{gap:10px}
+  header.app-header h1{font-size:24px}
+  header.app-header #libStatus{margin-top:4px;line-height:1.35}
+  .info-btn{margin-left:auto;border:2.5px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font-size:14px;font-weight:800;padding:8px 14px;cursor:pointer;font-family:inherit}
+  .stage{flex:1 1 auto;min-height:110px;display:flex;flex-direction:column;background:#20240a;border-bottom:3px solid var(--ink);position:relative}
+  .stage:fullscreen{background:#20240a}
+  .stage-view{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:8px}
+  #previewCanvas{max-width:100%;max-height:100%;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.4)}
+  .stage-empty{color:#fdfff2;font-size:15px;font-weight:600;text-align:center;padding:12px;line-height:1.5;max-width:420px}
+  .stage-note{color:#ffea00;font-size:13px;font-weight:700;text-align:center;padding:4px 8px;display:none}
+  .stage-bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;justify-content:center;padding:6px 8px;background:var(--ink)}
+  .stage-bar button{border:2px solid var(--yellow);border-radius:999px;background:var(--ink);color:var(--yellow);font-size:14px;font-weight:800;padding:6px 14px;cursor:pointer;font-family:inherit}
+  .stage-bar button[disabled]{background:#e3e6d0;color:#101400;border-color:#e3e6d0}
+  #previewPage{color:#ffffff;font-size:14px;font-weight:700;min-width:86px;text-align:center}
+  .panel-area{flex:1 1 auto;min-height:0;overflow-y:auto;padding:10px 12px;-webkit-overflow-scrolling:touch}
+  .panel-area main,.panel-area{ }
+  main.panel-area{padding-top:10px}
+  .app-shell .banner-slot{flex:0 0 auto;margin:4px auto 0}
+  .tool-strip{flex:0 0 auto;display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:8px;margin:0;padding:10px 12px;background:#ffffff;border-top:3px solid var(--ink);-webkit-overflow-scrolling:touch}
+  .tool-strip .tab{flex:0 0 auto;font-size:14px;padding:9px 14px;white-space:nowrap}
+  .about-sheet{position:fixed;inset:0;z-index:80;background:var(--paper);overflow-y:auto;padding:18px 16px 30px}
+  .about-sheet[hidden]{display:none}
+  .about-sheet .trust{margin-top:0}
+  ::placeholder{color:#595959;opacity:1}
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <div class="brand">
-      <div class="d-logo" aria-hidden="true">D<span class="e" aria-hidden="true">e</span></div>
-      <div>
-        <h1>D PDF <span class="free-badge">Free</span></h1>
-        <p class="tagline">PDF tools — same job or better, free.</p>
-      </div>
+<div class="app-shell">
+<header class="app-header">
+  <div class="brand">
+    <div class="d-logo small" aria-hidden="true">D<span class="e" aria-hidden="true">e</span></div>
+    <div>
+      <h1>D PDF <span class="free-badge">Free</span></h1>
     </div>
-    <div class="trust">&#128274; <strong>On-device only.</strong> Your documents are never uploaded anywhere — every job runs right here in your browser, on your phone. Close the tab and nothing of your files remains.</div>
-    <p id="libStatus">The PDF engine loads when you first use a tool &mdash; everything runs on your device. Files up to 25 MB.</p>
+    <button class="info-btn" id="aboutBtn" type="button" aria-controls="aboutSheet">About</button>
   </div>
+  <p id="libStatus">The PDF engine loads when you first use a tool &mdash; everything runs on your device. Files up to 25 MB.</p>
 </header>
 
-<main class="wrap">
+<section class="stage" id="previewStage" aria-label="PDF preview">
+  <div class="stage-view">
+    <canvas id="previewCanvas" style="display:none"></canvas>
+    <p class="stage-empty" id="previewEmpty">Pick a tool, add a PDF &mdash; it&rsquo;ll show here.</p>
+  </div>
+  <p class="stage-note" id="previewNote" role="status"></p>
+  <div class="stage-bar">
+    <button id="previewPrev" type="button" disabled>&larr; Prev</button>
+    <span id="previewPage">No PDF yet</span>
+    <button id="previewNext" type="button" disabled>Next &rarr;</button>
+    <button id="previewFs" type="button">Fullscreen</button>
+  </div>
+</section>
+<main class="panel-area">
   <div id="error" role="alert"></div>
 
-  <nav class="tabs" role="tablist" aria-label="PDF tools">
-    <button class="tab" role="tab" data-panel="merge" aria-selected="true">Merge</button>
-    <button class="tab" role="tab" data-panel="split" aria-selected="false">Split</button>
-    <button class="tab" role="tab" data-panel="compress" aria-selected="false">Compress</button>
-    <button class="tab" role="tab" data-panel="convert" aria-selected="false">Convert</button>
-    <button class="tab" role="tab" data-panel="sign" aria-selected="false">Sign</button>
-    <button class="tab" role="tab" data-panel="rotate" aria-selected="false">Rotate</button>
-    <button class="tab" role="tab" data-panel="crop" aria-selected="false">Crop</button>
-    <button class="tab" role="tab" data-panel="organise" aria-selected="false">Organise</button>
-    <button class="tab" role="tab" data-panel="edit" aria-selected="false">Edit</button>
-    <button class="tab" role="tab" data-panel="watermark" aria-selected="false">Watermark</button>
-    <button class="tab" role="tab" data-panel="numbers" aria-selected="false">Page numbers</button>
-    <button class="tab" role="tab" data-panel="office" aria-selected="false">Office &rarr; PDF</button>
-    <button class="tab" role="tab" data-panel="html" aria-selected="false">HTML &rarr; PDF</button>
-    <button class="tab" role="tab" data-panel="security" aria-selected="false">Unlock</button>
-    <button class="tab" role="tab" data-panel="repair" aria-selected="false">Repair</button>
-    <button class="tab" role="tab" data-panel="archive" aria-selected="false">Archive</button>
-  </nav>
 
   <!-- ================= MERGE ================= -->
   <section class="panel active card" id="panel-merge">
@@ -575,12 +598,32 @@
   </section>
 
 
-  <!-- Simple banner slot only. Deliberately empty in this build: no ad
-       network is connected, so no banner loads and the app carries on
-       without one. Processing and downloads never wait for this slot. -->
-  <div class="banner-slot" data-banner-slot="footer"><span class="ad-label">Advertisement</span><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-1291106312008409" data-ad-slot="4700776143" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>
 </main>
 
+  <!-- Live AdSense "BigD Banner" unit (slot 4700776143) — footer position in the app shell. -->
+  <div class="banner-slot" data-banner-slot="footer"><span class="ad-label">Advertisement</span><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-1291106312008409" data-ad-slot="4700776143" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>
+  <nav class="tabs tool-strip" role="tablist" aria-label="PDF tools">
+    <button class="tab" role="tab" data-panel="merge" aria-selected="true">Merge</button>
+    <button class="tab" role="tab" data-panel="split" aria-selected="false">Split</button>
+    <button class="tab" role="tab" data-panel="compress" aria-selected="false">Compress</button>
+    <button class="tab" role="tab" data-panel="convert" aria-selected="false">Convert</button>
+    <button class="tab" role="tab" data-panel="sign" aria-selected="false">Sign</button>
+    <button class="tab" role="tab" data-panel="rotate" aria-selected="false">Rotate</button>
+    <button class="tab" role="tab" data-panel="crop" aria-selected="false">Crop</button>
+    <button class="tab" role="tab" data-panel="organise" aria-selected="false">Organise</button>
+    <button class="tab" role="tab" data-panel="edit" aria-selected="false">Edit</button>
+    <button class="tab" role="tab" data-panel="watermark" aria-selected="false">Watermark</button>
+    <button class="tab" role="tab" data-panel="numbers" aria-selected="false">Page numbers</button>
+    <button class="tab" role="tab" data-panel="office" aria-selected="false">Office &rarr; PDF</button>
+    <button class="tab" role="tab" data-panel="html" aria-selected="false">HTML &rarr; PDF</button>
+    <button class="tab" role="tab" data-panel="security" aria-selected="false">Unlock</button>
+    <button class="tab" role="tab" data-panel="repair" aria-selected="false">Repair</button>
+    <button class="tab" role="tab" data-panel="archive" aria-selected="false">Archive</button>
+  </nav>
+<section class="about-sheet" id="aboutSheet" hidden aria-label="About D PDF">
+  <div class="row" style="margin-top:0"><button class="ghost-btn" id="aboutClose" type="button">Close</button></div>
+  <p class="tagline">PDF tools &mdash; same job or better, free.</p>
+  <div class="trust">&#128274; <strong>On-device only.</strong> Your documents are never uploaded anywhere — every job runs right here in your browser, on your phone. Close the tab and nothing of your files remains.</div>
 <footer>
   <div class="wrap">
     <span class="d-logo small" aria-hidden="true">D<span class="e" aria-hidden="true">e</span></span><br>
@@ -590,6 +633,9 @@
     <strong>Does the paid version do something we don&rsquo;t? Tell us and we&rsquo;ll build it.</strong>
   </div>
 </footer>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p></div>
+</section>
+</div><!-- /.app-shell -->
 
 <!-- Gentle pop-up 1 of at most 2: a please-consider ask, shown once,
      dismissible, and it never blocks the tools — the page stays fully
@@ -805,6 +851,83 @@
       clearError();
     });
   });
+
+  /* ---------------- preview stage + About sheet ---------------- */
+  var previewDoc = null, previewPageNum = 1, previewBusy = false;
+  var previewCanvas = document.getElementById("previewCanvas");
+  var previewEmpty = document.getElementById("previewEmpty");
+  var previewNote = document.getElementById("previewNote");
+  var previewPageEl = document.getElementById("previewPage");
+  var previewPrev = document.getElementById("previewPrev");
+  var previewNext = document.getElementById("previewNext");
+  function previewMsg(msg) {
+    previewNote.textContent = msg || "";
+    previewNote.style.display = msg ? "block" : "none";
+  }
+  async function renderPreviewPage() {
+    if (!previewDoc || previewBusy) return;
+    previewBusy = true;
+    try {
+      var page = await previewDoc.getPage(previewPageNum);
+      var stage = document.getElementById("previewStage");
+      var view = stage.querySelector(".stage-view");
+      var availW = Math.max(200, view.clientWidth - 16), availH = Math.max(140, view.clientHeight - 16);
+      var base = page.getViewport({ scale: 1 });
+      var scale = Math.min(availW / base.width, availH / base.height);
+      if (!isFinite(scale) || scale <= 0) scale = 1;
+      var vp = page.getViewport({ scale: scale });
+      previewCanvas.width = Math.ceil(vp.width); previewCanvas.height = Math.ceil(vp.height);
+      var ctx = previewCanvas.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, previewCanvas.width, previewCanvas.height);
+      await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      previewCanvas.style.display = "block";
+      previewEmpty.style.display = "none";
+      previewMsg("");
+      previewPageEl.textContent = "Page " + previewPageNum + " of " + previewDoc.numPages;
+      previewPrev.disabled = previewPageNum <= 1;
+      previewNext.disabled = previewPageNum >= previewDoc.numPages;
+    } catch (e) {
+      previewMsg("Preview unavailable");
+    } finally { previewBusy = false; }
+  }
+  async function showPreviewForFile(file) {
+    if (!file || !isPdf(file)) return;
+    try {
+      await loadPdfLibs();
+      var buf = await file.arrayBuffer();
+      var doc = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+      previewDoc = doc; previewPageNum = 1;
+      await renderPreviewPage();
+    } catch (e) {
+      previewDoc = null;
+      previewCanvas.style.display = "none";
+      previewEmpty.style.display = "block";
+      previewEmpty.textContent = "Preview unavailable";
+      previewPageEl.textContent = "No preview";
+      previewPrev.disabled = true; previewNext.disabled = true;
+    }
+  }
+  document.addEventListener("change", function (e) {
+    var el = e.target;
+    if (!el || el.tagName !== "INPUT" || el.type !== "file" || !el.files || !el.files.length) return;
+    showPreviewForFile(el.files[0]);
+  }, true);
+  previewPrev.addEventListener("click", function () { if (previewDoc && previewPageNum > 1) { previewPageNum--; renderPreviewPage(); } });
+  previewNext.addEventListener("click", function () { if (previewDoc && previewPageNum < previewDoc.numPages) { previewPageNum++; renderPreviewPage(); } });
+  document.getElementById("previewFs").addEventListener("click", function () {
+    var stage = document.getElementById("previewStage");
+    if (stage.requestFullscreen) {
+      var pr = stage.requestFullscreen();
+      if (pr && pr.catch) pr.catch(function () { previewMsg("Fullscreen isn't available in this browser."); });
+      setTimeout(renderPreviewPage, 350);
+    } else {
+      previewMsg("Fullscreen isn't available in this browser.");
+    }
+  });
+  document.addEventListener("fullscreenchange", function () { setTimeout(renderPreviewPage, 100); });
+  var aboutSheet = document.getElementById("aboutSheet");
+  document.getElementById("aboutBtn").addEventListener("click", function () { aboutSheet.hidden = false; });
+  document.getElementById("aboutClose").addEventListener("click", function () { aboutSheet.hidden = true; });
 
   /* ---------------- shared file picking ---------------- */
   function wireDrop(dropId, inputId, onFiles) {
@@ -1079,7 +1202,19 @@
     });
   });
   function compFinish(blob, modeNote) {
+    if (blob.size >= compEntry.file.size) {
+      var origBlob = new Blob([compEntry.bytes], { type: "application/pdf" });
+      wireResultDownload("compDownload", origBlob, compEntry.file.name);
+      document.getElementById("compDownload").textContent = "Download your original PDF";
+      document.getElementById("compBefore").textContent = compEntry.pages + " pages · " + fmtBytes(compEntry.file.size);
+      document.getElementById("compAfter").textContent = compEntry.pages + " pages · " + fmtBytes(origBlob.size) + " (original)";
+      document.getElementById("compVerdict").textContent = "Couldn't make this one smaller \u2014 your original is already tight. Download below is your original file, unchanged. " + modeNote;
+      document.getElementById("compResult").classList.add("show");
+      jobDone();
+      return;
+    }
     wireResultDownload("compDownload", blob, baseName(compEntry.file.name) + "-compressed.pdf");
+    document.getElementById("compDownload").textContent = "Download compressed PDF";
     document.getElementById("compBefore").textContent = compEntry.pages + " pages · " + fmtBytes(compEntry.file.size);
     document.getElementById("compAfter").textContent = compEntry.pages + " pages · " + fmtBytes(blob.size);
     var saved = compEntry.file.size - blob.size;
@@ -1419,7 +1554,7 @@
         makeDownload(downloads, tBlob, base + ".txt", "Download the text (" + fmtBytes(tBlob.size) + ")");
         textArea.value = text;
         textArea.style.display = "block";
-        var charCount = text.replace(/-----[^-]*-----/g, "").trim().length;
+        var charCount = text.length;
         document.getElementById("convBefore").textContent = pdf.numPages + " pages · " + fmtBytes(convPdfEntry.file.size);
         document.getElementById("convAfter").textContent = charCount.toLocaleString() + " characters of text";
         document.getElementById("convVerdict").textContent = charCount > 0
@@ -2213,6 +2348,51 @@
     finally { rep.prog(""); rep.btn.disabled = !rep.entry; }
   });
 
+  /* ---- Archive Producer fix ----
+     pdf-lib's save() writes the Producer from the in-memory info dict,
+     but PDFDocument.load() resets that in-memory Producer to the
+     pdf-lib string, so a reloaded file misreports itself when read
+     back through pdf-lib alone. Saving the archive copy WITHOUT
+     object streams leaves the info dict uncompressed in the file,
+     where the Producer written by setProducer("D PDF") can be
+     verified independently (UTF-16BE hex string in the raw bytes),
+     and fixProducerBytes() below patches the saved bytes directly
+     if a pdf-lib Producer string is ever found there instead. */
+  function fixProducerBytes(bytes) {
+    var s = "";
+    for (var i = 0; i < bytes.length; i += 8192) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+    var hexMatch = s.match(/\/Producer <([0-9A-Fa-f]+)>/);
+    if (hexMatch) {
+      var hex = hexMatch[1].toUpperCase();
+      var decoded = "";
+      for (var h = 4; h + 3 < hex.length; h += 4) decoded += String.fromCharCode(parseInt(hex.substr(h, 4), 16));
+      if (decoded.indexOf("D PDF") === 0) return bytes;
+      if (decoded.indexOf("pdf-lib") === 0) {
+        var target = "D PDF";
+        while (target.length < decoded.length) target += " ";
+        var newHex = "FEFF";
+        for (var c = 0; c < target.length; c++) { var code = target.charCodeAt(c).toString(16); while (code.length < 4) code = "0" + code; newHex += code; }
+        if (newHex.length === hex.length) {
+          var patched = s.replace("/Producer <" + hexMatch[1] + ">", "/Producer <" + newHex + ">");
+          var out = new Uint8Array(patched.length);
+          for (var k = 0; k < patched.length; k++) out[k] = patched.charCodeAt(k) & 0xff;
+          return out;
+        }
+      }
+      return bytes;
+    }
+    var litMatch = s.match(/\/Producer \(([^)]*)\)/);
+    if (litMatch && litMatch[1].indexOf("pdf-lib") === 0) {
+      var litTarget = "D PDF";
+      while (litTarget.length < litMatch[1].length) litTarget += " ";
+      var patchedLit = s.replace("/Producer (" + litMatch[1] + ")", "/Producer (" + litTarget + ")");
+      var outLit = new Uint8Array(patchedLit.length);
+      for (var q = 0; q < patchedLit.length; q++) outLit[q] = patchedLit.charCodeAt(q) & 0xff;
+      return outLit;
+    }
+    return bytes;
+  }
+
   /* ================= ARCHIVE (title & metadata) ================= */
   var arc = makeTool("arc");
   arc.btn.addEventListener("click", async function () {
@@ -2233,7 +2413,8 @@
       var metaStream = ctx.flateStream(xmp, { Type: "Metadata", Subtype: "XML" });
       var metaRef = ctx.register(metaStream);
       doc.catalog.set(PDFLib.PDFName.of("Metadata"), metaRef);
-      var bytes = await doc.save({ useObjectStreams: true });
+      var rawBytes = await doc.save({ useObjectStreams: false });
+      var bytes = fixProducerBytes(rawBytes);
       var blob = new Blob([bytes], { type: "application/pdf" });
       arc.finish(blob, baseName(arc.entry.file.name) + "-archive.pdf", arc.entry.pages + " pages · " + fmtBytes(blob.size),
         "Title, XMP metadata and document info were added, and the file was re-saved cleanly.");
@@ -2243,7 +2424,6 @@
 
 })();
 </script>
-<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p></div>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1291106312008409" crossorigin="anonymous"></script>
 </body>
 </html>

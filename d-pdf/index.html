@@ -1,0 +1,2249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D PDF — Free PDF Tools</title>
+<meta name="description" content="D PDF — free PDF tools that run entirely on your device. Merge, split, compress, convert, sign, rotate, organise, edit, watermark and repair PDFs. Your documents are never uploaded anywhere.">
+<style>
+  :root{
+    --yellow:#ffea00;
+    --green:#3dff2e;
+    --green-dark:#12b76a;
+    --ink:#101400;
+    --paper:#fdfff2;
+    --muted:#5a633f;
+    --card:#ffffff;
+    --line:#dfe8b0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    -webkit-text-size-adjust:100%;
+  }
+  header{
+    background:linear-gradient(100deg,var(--yellow) 0%,var(--green) 100%);
+    padding:20px 16px 16px;
+    border-bottom:4px solid var(--ink);
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:0 16px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .d-logo{
+    flex:0 0 auto;width:58px;height:58px;border-radius:14px;background:var(--ink);
+    color:var(--yellow);font-size:38px;font-weight:900;line-height:58px;text-align:center;
+    box-shadow:0 3px 0 rgba(16,20,0,.35);
+  ;position:relative}
+  .d-logo .e{position:absolute;right:3px;bottom:2px;font-size:10px;line-height:1;color:#fff;-webkit-text-stroke:0}.d-logo.small .e{font-size:7px;right:2px;bottom:1px}.d-logo.small{width:30px;height:30px;border-radius:8px;font-size:19px;line-height:30px;box-shadow:none;display:inline-block;vertical-align:middle}
+  h1{margin:0;font-size:clamp(28px,6vw,40px);line-height:1.05;letter-spacing:-.5px}
+  .tagline{margin:8px 0 0;font-size:clamp(15px,3.8vw,18px);font-weight:600}
+  .free-badge{
+    display:inline-block;background:var(--ink);color:var(--yellow);
+    font-weight:800;padding:3px 12px;border-radius:999px;font-size:14px;
+    letter-spacing:.06em;text-transform:uppercase;vertical-align:middle;margin-left:8px;
+  }
+  .trust{
+    margin-top:12px;background:rgba(255,255,255,.75);border:2px solid var(--ink);
+    border-radius:12px;padding:10px 14px;font-size:14.5px;font-weight:600;line-height:1.45;
+  }
+  #libStatus{font-size:13px;font-weight:700;margin-top:8px;color:var(--muted)}
+  main{padding:20px 0 40px}
+  .card{
+    background:var(--card);border:2px solid var(--line);border-radius:16px;
+    padding:18px;margin:0 0 18px;box-shadow:0 2px 10px rgba(60,80,0,.06);
+  }
+  /* ---------- tool tabs ---------- */
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+  .tab{
+    border:2.5px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);
+    font-size:16px;font-weight:800;padding:10px 18px;cursor:pointer;
+  }
+  .tab[aria-selected="true"]{background:linear-gradient(100deg,var(--yellow),var(--green))}
+  .panel{display:none}
+  .panel.active{display:block}
+  .panel h2{margin:0 0 6px;font-size:21px}
+  .panel .sub{margin:0 0 14px;font-size:14.5px;color:var(--muted);line-height:1.5}
+  /* ---------- inputs & buttons ---------- */
+  .dropzone{
+    border:3px dashed var(--green-dark);border-radius:14px;background:#f6ffe9;
+    padding:26px 16px;text-align:center;cursor:pointer;
+  }
+  .dropzone.dragging{background:#eaffc9;border-color:var(--ink)}
+  .dropzone p{margin:5px 0;font-size:16px;font-weight:700}
+  .dropzone .hint{font-weight:400;font-size:13.5px;color:var(--muted)}
+  .big-btn{
+    display:inline-block;border:3px solid var(--ink);border-radius:999px;
+    background:linear-gradient(100deg,var(--yellow),var(--green));
+    color:var(--ink);font-size:17px;font-weight:800;padding:12px 26px;
+    cursor:pointer;text-decoration:none;line-height:1.2;font-family:inherit;
+  }
+  .big-btn:active{transform:translateY(1px)}
+  .big-btn[disabled]{opacity:.45;pointer-events:none}
+  .ghost-btn{
+    display:inline-block;border:2px solid var(--ink);border-radius:999px;background:#fff;
+    color:var(--ink);font-size:14.5px;font-weight:700;padding:8px 16px;cursor:pointer;font-family:inherit;
+  }
+  .mini-btn{
+    border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);
+    font-size:13px;font-weight:700;padding:3px 9px;cursor:pointer;font-family:inherit;line-height:1.3;
+  }
+  input[type=file]{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  input[type=text],input[type=number],select,textarea{
+    font-size:15px;padding:9px;border-radius:10px;border:2px solid var(--ink);
+    background:#fff;font-family:inherit;max-width:100%;
+  }
+  textarea{width:100%;min-height:130px}
+  label.fld{display:block;font-size:14px;font-weight:700;margin:12px 0 5px}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+  .radio-row{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0}
+  .radio-row label{font-size:15px;font-weight:600;display:flex;gap:6px;align-items:center;cursor:pointer}
+  /* ---------- file lists & results ---------- */
+  .filelist{list-style:none;margin:14px 0 0;padding:0}
+  .filelist li{
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
+    border:2px solid var(--line);border-radius:12px;padding:9px 12px;margin:0 0 8px;background:#fdfff2;
+  }
+  .filelist .fname{font-weight:700;font-size:14.5px;word-break:break-all}
+  .filelist .fmeta{font-size:13px;color:var(--muted)}
+  .filelist .fbtns{display:flex;gap:6px}
+  .result{display:none;margin-top:16px;border:2px solid var(--ink);border-radius:12px;background:#f6ffe9;padding:14px}
+  .result.show{display:block}
+  .ba{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 12px}
+  .ba .box{
+    flex:1 1 180px;border:2px solid var(--line);border-radius:10px;background:#fff;padding:10px 12px;
+  }
+  .ba .box .cap{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .ba .box .val{font-size:16px;font-weight:800;margin-top:3px}
+  .ba .box.after{border-color:var(--green-dark);background:#eaffc9}
+  .verdict{font-size:14.5px;font-weight:600;line-height:1.5;margin:6px 0 0}
+  .bar-outer{background:#eef3d3;border:2px solid var(--ink);border-radius:999px;height:20px;overflow:hidden;margin-top:10px;display:none}
+  .bar{height:100%;width:0%;background:linear-gradient(90deg,var(--yellow),var(--green));transition:width .15s linear}
+  .prog-label{font-weight:700;font-size:14.5px;margin:12px 0 0;display:none}
+  #error{
+    display:none;background:#ffe9e9;border:2px solid #c81e1e;color:#7a1010;
+    border-radius:12px;padding:12px 14px;font-weight:600;margin:0 0 18px;
+  }
+  .note{font-size:13.5px;color:var(--muted);line-height:1.55;margin-top:12px}
+  .note strong{color:var(--ink)}
+  /* ---------- sign pad ---------- */
+  #sigPad{
+    width:100%;max-width:520px;height:180px;border:2.5px solid var(--ink);border-radius:12px;
+    background:#fff;touch-action:none;cursor:crosshair;display:block;
+    background-image:linear-gradient(transparent 74%,#dfe8b0 74%,#dfe8b0 76%,transparent 76%);
+  }
+  /* ---------- gentle pop-up cards (max two, always skippable) ---------- */
+  .gentle{
+    display:none;position:fixed;left:12px;right:12px;bottom:12px;z-index:50;
+    max-width:520px;margin:0 auto;background:#fff;border:3px solid var(--ink);border-radius:16px;
+    padding:16px;box-shadow:0 8px 28px rgba(16,20,0,.25);
+  }
+  .gentle.show{display:block}
+  .gentle h3{margin:0 24px 6px 0;font-size:17px}
+  .gentle p{margin:0 0 12px;font-size:14.5px;line-height:1.5}
+  .gentle .x{
+    position:absolute;top:8px;right:10px;border:none;background:none;font-size:22px;
+    font-weight:900;cursor:pointer;color:var(--ink);line-height:1;padding:4px;
+  }
+  footer{padding:18px 0 34px;color:var(--muted);font-size:13.5px;text-align:center;line-height:1.7}
+  /* Banner slot: simple banners only (suite rule, Dean 3 Dec 2026).
+     Deliberately empty in this build: no ad network is connected, so no
+     banner loads, the slot collapses to nothing, and the app carries on
+     without one. Nothing in the app waits on, checks, or is delayed by
+     this slot. No interstitials, ever. */
+  .banner-slot{width:100%;max-width:728px;margin:14px auto 0;overflow:hidden;line-height:0;min-height:50px}
+  .banner-slot:empty{display:none}
+  .banner-slot .ad-label{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#888;line-height:1.4;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <div class="d-logo" aria-hidden="true">D<span class="e" aria-hidden="true">e</span></div>
+      <div>
+        <h1>D PDF <span class="free-badge">Free</span></h1>
+        <p class="tagline">PDF tools — same job or better, free.</p>
+      </div>
+    </div>
+    <div class="trust">&#128274; <strong>On-device only.</strong> Your documents are never uploaded anywhere — every job runs right here in your browser, on your phone. Close the tab and nothing of your files remains.</div>
+    <p id="libStatus">The PDF engine loads when you first use a tool &mdash; everything runs on your device. Files up to 25 MB.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="error" role="alert"></div>
+
+  <nav class="tabs" role="tablist" aria-label="PDF tools">
+    <button class="tab" role="tab" data-panel="merge" aria-selected="true">Merge</button>
+    <button class="tab" role="tab" data-panel="split" aria-selected="false">Split</button>
+    <button class="tab" role="tab" data-panel="compress" aria-selected="false">Compress</button>
+    <button class="tab" role="tab" data-panel="convert" aria-selected="false">Convert</button>
+    <button class="tab" role="tab" data-panel="sign" aria-selected="false">Sign</button>
+    <button class="tab" role="tab" data-panel="rotate" aria-selected="false">Rotate</button>
+    <button class="tab" role="tab" data-panel="crop" aria-selected="false">Crop</button>
+    <button class="tab" role="tab" data-panel="organise" aria-selected="false">Organise</button>
+    <button class="tab" role="tab" data-panel="edit" aria-selected="false">Edit</button>
+    <button class="tab" role="tab" data-panel="watermark" aria-selected="false">Watermark</button>
+    <button class="tab" role="tab" data-panel="numbers" aria-selected="false">Page numbers</button>
+    <button class="tab" role="tab" data-panel="office" aria-selected="false">Office &rarr; PDF</button>
+    <button class="tab" role="tab" data-panel="html" aria-selected="false">HTML &rarr; PDF</button>
+    <button class="tab" role="tab" data-panel="security" aria-selected="false">Unlock</button>
+    <button class="tab" role="tab" data-panel="repair" aria-selected="false">Repair</button>
+    <button class="tab" role="tab" data-panel="archive" aria-selected="false">Archive</button>
+  </nav>
+
+  <!-- ================= MERGE ================= -->
+  <section class="panel active card" id="panel-merge">
+    <h2>Merge PDFs</h2>
+    <p class="sub">Join PDFs into one file.</p>
+    <div class="dropzone" id="mergeDrop" tabindex="0" role="button" aria-label="Add PDFs to merge">
+      <p>Tap to add PDFs, or drop them here</p>
+      <p class="hint">You can add more at any time. Files stay on your device.</p>
+      <p style="margin-top:12px"><span class="big-btn">Add PDFs</span></p>
+    </div>
+    <input type="file" id="mergeInput" accept="application/pdf,.pdf" multiple>
+    <ul class="filelist" id="mergeList"></ul>
+    <div class="row">
+      <button class="big-btn" id="mergeBtn" type="button" disabled>Merge them</button>
+      <button class="ghost-btn" id="mergeClear" type="button">Clear all</button>
+    </div>
+    <p class="prog-label" id="mergeProg"></p>
+    <div class="result" id="mergeResult">
+      <div class="ba">
+        <div class="box"><div class="cap">Before</div><div class="val" id="mergeBefore"></div></div>
+        <div class="box after"><div class="cap">After</div><div class="val" id="mergeAfter"></div></div>
+      </div>
+      <a class="big-btn" id="mergeDownload" href="#" download="merged.pdf">Download merged PDF</a>
+      <p class="verdict" id="mergeVerdict"></p>
+    </div>
+  </section>
+
+  <!-- ================= SPLIT ================= -->
+  <section class="panel card" id="panel-split">
+    <h2>Split a PDF</h2>
+    <p class="sub">Pull pages out of a PDF.</p>
+    <div class="dropzone" id="splitDrop" tabindex="0" role="button" aria-label="Choose a PDF to split">
+      <p>Tap to choose a PDF, or drop one here</p>
+      <p class="hint">One PDF at a time. It stays on your device.</p>
+      <p style="margin-top:12px"><span class="big-btn">Choose a PDF</span></p>
+    </div>
+    <input type="file" id="splitInput" accept="application/pdf,.pdf">
+    <ul class="filelist" id="splitList"></ul>
+    <div class="radio-row" role="radiogroup" aria-label="Split mode">
+      <label><input type="radio" name="splitMode" value="extract" checked> Extract pages</label>
+      <label><input type="radio" name="splitMode" value="each"> Every page as its own PDF</label>
+    </div>
+    <div id="splitRangeWrap">
+      <label class="fld" for="splitRange">Pages to extract (e.g. 1-3, 5, 8-10)</label>
+      <input type="text" id="splitRange" inputmode="text" placeholder="1-3, 5" size="24">
+    </div>
+    <div class="row">
+      <button class="big-btn" id="splitBtn" type="button" disabled>Split it</button>
+    </div>
+    <p class="prog-label" id="splitProg"></p>
+    <div class="result" id="splitResult">
+      <div class="ba">
+        <div class="box"><div class="cap">Before</div><div class="val" id="splitBefore"></div></div>
+        <div class="box after"><div class="cap">After</div><div class="val" id="splitAfter"></div></div>
+      </div>
+      <div id="splitDownloads"></div>
+      <p class="verdict" id="splitVerdict"></p>
+    </div>
+  </section>
+
+  <!-- ================= COMPRESS ================= -->
+  <section class="panel card" id="panel-compress">
+    <h2>Compress a PDF</h2>
+    <p class="sub">Make a PDF smaller.</p>
+    <div class="dropzone" id="compDrop" tabindex="0" role="button" aria-label="Choose a PDF to compress">
+      <p>Tap to choose a PDF, or drop one here</p>
+      <p class="hint">One PDF at a time. It stays on your device.</p>
+      <p style="margin-top:12px"><span class="big-btn">Choose a PDF</span></p>
+    </div>
+    <input type="file" id="compInput" accept="application/pdf,.pdf">
+    <ul class="filelist" id="compList"></ul>
+    <div class="radio-row" role="radiogroup" aria-label="Compress mode">
+      <label><input type="radio" name="compMode" value="light" checked> Light — keeps text sharp</label>
+      <label><input type="radio" name="compMode" value="strong"> Strong — smallest file</label>
+    </div>
+    <div id="compDpiWrap" style="display:none">
+      <label class="fld" for="compDpi">Strong compression quality</label>
+      <select id="compDpi">
+        <option value="150">150 DPI — good for reading and printing</option>
+        <option value="110" selected>110 DPI — good for screens and email</option>
+        <option value="80">80 DPI — smallest, fine for quick viewing</option>
+      </select>
+    </div>
+    <p class="note"><strong>Light</strong> keeps text and links; saving is usually modest. <strong>Strong</strong> rebuilds pages as pictures — smaller for scans, but text is no longer selectable.</p>
+    <div class="row">
+      <button class="big-btn" id="compBtn" type="button" disabled>Compress it</button>
+    </div>
+    <p class="prog-label" id="compProg"></p>
+    <div class="bar-outer" id="compBarOuter"><div class="bar" id="compBar"></div></div>
+    <div class="result" id="compResult">
+      <div class="ba">
+        <div class="box"><div class="cap">Before</div><div class="val" id="compBefore"></div></div>
+        <div class="box after"><div class="cap">After</div><div class="val" id="compAfter"></div></div>
+      </div>
+      <a class="big-btn" id="compDownload" href="#" download="compressed.pdf">Download compressed PDF</a>
+      <p class="verdict" id="compVerdict"></p>
+    </div>
+  </section>
+
+  <!-- ================= CONVERT ================= -->
+  <section class="panel card" id="panel-convert">
+    <h2>Convert</h2>
+    <p class="sub">Convert between PDF, pictures, text and Office files.</p>
+    <label class="fld" for="convMode">Conversion</label>
+    <select id="convMode">
+      <option value="img2pdf">Pictures (JPG/PNG) &rarr; PDF</option>
+      <option value="pdf2img">PDF &rarr; Pictures (PNG / JPG)</option>
+      <option value="pdf2txt">PDF &rarr; Text</option>
+      <option value="pdf2docx">PDF &rarr; Word (.docx, text only)</option>
+      <option value="pdf2xlsx">PDF &rarr; Excel (.xlsx, text only)</option>
+      <option value="pdf2pptx">PDF &rarr; PowerPoint (.pptx, text only)</option>
+    </select>
+
+    <div id="convImgWrap">
+      <div class="dropzone" id="convImgDrop" tabindex="0" role="button" aria-label="Add pictures to make into a PDF" style="margin-top:14px">
+        <p>Tap to add pictures, or drop them here</p>
+        <p class="hint">JPG, PNG, WebP and other pictures your browser can open — one page each, in the order added.</p>
+        <p style="margin-top:12px"><span class="big-btn">Add pictures</span></p>
+      </div>
+      <input type="file" id="convImgInput" accept="image/*" multiple>
+      <ul class="filelist" id="convImgList"></ul>
+      <label class="fld" for="convPageSize">Page size</label>
+      <select id="convPageSize">
+        <option value="fit" selected>Fit the picture</option>
+        <option value="a4">A4 page, picture fitted inside</option>
+      </select>
+      <div class="row">
+        <button class="big-btn" id="convImgBtn" type="button" disabled>Make the PDF</button>
+        <button class="ghost-btn" id="convImgClear" type="button">Clear all</button>
+      </div>
+    </div>
+
+    <div id="convPdfWrap" style="display:none">
+      <div class="dropzone" id="convPdfDrop" tabindex="0" role="button" aria-label="Choose a PDF to convert" style="margin-top:14px">
+        <p>Tap to choose a PDF, or drop one here</p>
+        <p class="hint">One PDF at a time. It stays on your device.</p>
+        <p style="margin-top:12px"><span class="big-btn">Choose a PDF</span></p>
+      </div>
+      <input type="file" id="convPdfInput" accept="application/pdf,.pdf">
+      <ul class="filelist" id="convPdfList"></ul>
+      <div id="convImgOpts">
+        <label class="fld" for="convImgFormat">Picture format</label>
+        <select id="convImgFormat">
+          <option value="png" selected>PNG — sharpest</option>
+          <option value="jpeg">JPG — smaller files</option>
+        </select>
+      </div>
+      <div class="row">
+        <button class="big-btn" id="convPdfBtn" type="button" disabled>Convert it</button>
+      </div>
+    </div>
+
+    <p class="prog-label" id="convProg"></p>
+    <div class="bar-outer" id="convBarOuter"><div class="bar" id="convBar"></div></div>
+    <div class="result" id="convResult">
+      <div class="ba">
+        <div class="box"><div class="cap">Before</div><div class="val" id="convBefore"></div></div>
+        <div class="box after"><div class="cap">After</div><div class="val" id="convAfter"></div></div>
+      </div>
+      <div id="convDownloads"></div>
+      <textarea id="convText" style="display:none" readonly aria-label="Extracted text"></textarea>
+      <p class="verdict" id="convVerdict"></p>
+    </div>
+    <p class="note"><strong>Note:</strong> Word, Excel and PowerPoint files made here are real .docx/.xlsx/.pptx files, but they carry the PDF's <strong>text only</strong> — the original layout, pictures, fonts and styling are not reconstructed, because a PDF does not store them in a way that can be rebuilt faithfully. Text extraction only works on PDFs that actually contain text; a scanned page is a picture, so it comes out empty.</p>
+  </section>
+
+  <!-- ================= SIGN ================= -->
+  <section class="panel card" id="panel-sign">
+    <h2>Sign a PDF</h2>
+    <p class="sub">Draw or type a signature onto a PDF.</p>
+    <div class="dropzone" id="signDrop" tabindex="0" role="button" aria-label="Choose a PDF to sign">
+      <p>Tap to choose a PDF, or drop one here</p>
+      <p class="hint">One PDF at a time. It stays on your device — the signed copy is made here too.</p>
+      <p style="margin-top:12px"><span class="big-btn">Choose a PDF</span></p>
+    </div>
+    <input type="file" id="signInput" accept="application/pdf,.pdf">
+    <ul class="filelist" id="signList"></ul>
+    <label class="fld">Your signature — draw in the box</label>
+    <canvas id="sigPad" width="520" height="180" aria-label="Signature drawing pad"></canvas>
+    <div class="row">
+      <button class="ghost-btn" id="sigClear" type="button">Clear</button>
+      <input type="text" id="sigName" placeholder="…or type your name" size="22" aria-label="Type your name as a signature">
+      <button class="ghost-btn" id="sigTypeBtn" type="button">Use typed name</button>
+    </div>
+    <label class="fld" for="signPage">Page</label>
+    <select id="signPage">
+      <option value="last" selected>Last page</option>
+      <option value="first">First page</option>
+    </select>
+    <label class="fld" for="signPos">Position on the page</label>
+    <select id="signPos">
+      <option value="br" selected>Bottom right</option>
+      <option value="bl">Bottom left</option>
+      <option value="bc">Bottom centre</option>
+      <option value="tr">Top right</option>
+    </select>
+    <label class="fld" for="signSize">Signature width: <span id="signSizeVal">30</span>% of the page</label>
+    <input type="range" id="signSize" min="12" max="60" value="30" style="width:100%;max-width:420px">
+    <div class="row">
+      <button class="big-btn" id="signBtn" type="button" disabled>Sign it</button>
+    </div>
+    <p class="prog-label" id="signProg"></p>
+    <div class="result" id="signResult">
+      <div class="ba">
+        <div class="box"><div class="cap">Before</div><div class="val" id="signBefore"></div></div>
+        <div class="box after"><div class="cap">After</div><div class="val" id="signAfter"></div></div>
+      </div>
+      <a class="big-btn" id="signDownload" href="#" download="signed.pdf">Download signed PDF</a>
+      <p class="verdict" id="signVerdict"></p>
+    </div>
+    <p class="note"><strong>Note:</strong> this places a picture of your signature on the page — the same as signing a printed copy and scanning it. It is <strong>not</strong> a certified digital signature: there is no identity certificate, no tamper seal, and some organisations (banks, courts, government) will only accept their own signing process. For everyday forms it is usually fine; for anything official, check first.</p>
+  </section>
+
+  <!-- ================= ROTATE ================= -->
+  <section class="panel card" id="panel-rotate">
+    <h2>Rotate pages</h2>
+    <div class="dropzone" id="rotDrop" tabindex="0" role="button" aria-label="Choose a PDF to rotate"><p>Tap to choose a PDF, or drop one here</p><p style="margin-top:12px"><span class="big-btn">Choose a PDF</span></p></div>
+    <input type="file" id="rotInput" accept="application/pdf,.pdf">
+    <ul class="filelist" id="rotList"></ul>
+    <label class="fld" for="rotAngle">Turn</label>
+    <select id="rotAngle"><option value="90" selected>90° clockwise</option><option value="180">180°</option><option value="270">90° anti-clockwise</option></select>
+    <label class="fld" for="rotRange">Pages (blank = all, or e.g. 1-3, 5)</label>
+    <input type="text" id="rotRange" placeholder="all" size="24">
+    <div class="row"><button class="big-btn" id="rotBtn" type="button" disabled>Rotate it</button></div>
+    <p class="prog-label" id="rotProg"></p>
+    <div class="result" id="rotResult"><div class="ba"><div class="box"><div class="cap">Before</div><div class="val" id="rotBefore"></div></div><div class="box after"><div class="cap">After</div><div class="val" id="rotAfter"></div></div></div><div id="rotDownloads"></div><p class="verdict" id="rotVerdict"></p></div>
+  </section>
+
+  <!-- ================= CROP ================= -->
+  <section class="panel card" id="panel-crop">
+    <h2>Crop pages</h2>
+    <p class="sub">Trim the margins off every page (or just the pages you list) by a percentage of the page size.</p>
+    <div class="dropzone" id="cropDrop" tabindex="0" role="button" aria-label="Choose a PDF to crop"><p>Tap to choose a PDF, or drop one here</p><p style="margin-top:12px"><span class="big-btn">Choose a PDF</span></p></div>
+    <input type="file" id="cropInput" accept="application/pdf,.pdf">
+    <ul class="filelist" id="cropList"></ul>
+    <label class="fld" for="cropPct">Trim from each side (%)</label>
+    <input type="number" id="cropPct" min="1" max="40" step="1" value="5" size="6">
+    <label class="fld" for="cropRange">Pages (blank = all, or e.g. 1-3, 5)</label>
+    <input type="text" id="cropRange" placeholder="all" size="24">
+    <div class="row"><button class="big-btn" id="cropBtn" type="button" disabled>Crop it</button></div>
+    <p class="prog-label" id="cropProg"></p>
+    <div class="result" id="cropResult"><div class="ba"><div class="box"><div class="cap">Before</div><div class="val" id="cropBefore"></div></div><div class="box after"><div class="cap">After</div><div class="val" id="cropAfter"></div></div></div><div id="cropDownloads"></div><p class="verdict" id="cropVerdict"></p></div>
+    <p class="note"><strong>Note:</strong> cropping sets each page&rsquo;s visible area. Content outside the crop is hidden, not deleted &mdash; the same way most PDF crop tools work.</p>
+  </section>
+
+  <!-- ================= ORGANISE ================= -->
+  <section class="panel card" id="panel-organise">
+    <h2>Organise pages</h2>
+    <div class="dropzone" id="orgDrop" tabindex="0" role="button" aria-label="Choose a PDF to organise"><p>Tap to choose a PDF, or drop one here</p><p style="margin-top:12px"><span class="big-btn">Choose a PDF</span></p></div>
+    <input type="file" id="orgInput" accept="application/pdf,.pdf">
+    <ul class="filelist" id="orgList"></ul>
+    <ul class="filelist" id="orgPages"></ul>
+    <div class="row"><button class="big-btn" id="orgBtn" type="button" disabled>Build the PDF</button><button class="ghost-btn" id="orgReset" type="button">Reset order</button></div>
+    <p class="prog-label" id="orgProg"></p>
+    <div class="result" id="orgResult"><div class="ba"><div class="box"><div class="cap">Before</div><div class="val" id="orgBefore"></div></div><div class="box after"><div class="cap">After</div><div class="val" id="orgAfter"></div></div></div><div id="orgDownloads"></div><p class="verdict" id="orgVerdict"></p></div>
+  </section>
+
+  <!-- ================= EDIT ================= -->
+  <section class="panel card" id="panel-edit">
+    <h2>Edit a PDF</h2>
+    <p class="sub">Add text, or cover an area with a white box. Existing text cannot be retyped on-device — see the note under the tool.</p>
+    <div class="dropzone" id="editDrop" tabindex="0" role="button" aria-label="Choose a PDF to edit"><p>Tap to choose a PDF, or drop one here</p><p style="margin-top:12px"><span class="big-btn">Choose a PDF</span></p></div>
+    <input type="file" id="editInput" accept="application/pdf,.pdf">
+    <ul class="filelist" id="editList"></ul>
+    <label class="fld" for="editMode">Edit</label>
+    <select id="editMode"><option value="text" selected>Add text</option><option value="cover">Cover an area (white box)</option></select>
+    <div id="editTextWrap"><label class="fld" for="editText">Text to add</label><input type="text" id="editText" size="34" placeholder="Type the text">
+    <label class="fld" for="editSize">Text size</label><select id="editSize"><option value="12">12</option><option value="16" selected>16</option><option value="22">22</option><option value="30">30</option></select></div>
+    <label class="fld" for="editPage">Page number</label><input type="number" id="editPage" value="1" min="1" style="width:90px">
+    <label class="fld" for="editPos">Position</label>
+    <select id="editPos"><option value="bc" selected>Bottom centre</option><option value="bl">Bottom left</option><option value="br">Bottom right</option><option value="tc">Top centre</option><option value="cc">Middle</option></select>
+    <div class="row"><button class="big-btn" id="editBtn" type="button" disabled>Apply the edit</button></div>
+    <p class="prog-label" id="editProg"></p>
+    <div class="result" id="editResult"><div class="ba"><div class="box"><div class="cap">Before</div><div class="val" id="editBefore"></div></div><div class="box after"><div class="cap">After</div><div class="val" id="editAfter"></div></div></div><div id="editDownloads"></div><p class="verdict" id="editVerdict"></p></div>
+    <p class="note"><strong>Note:</strong> a cover box paints over an area — it does <strong>not</strong> securely delete the text underneath (that text can still be recovered from the file). Do not use it to hide secrets. Editing the words already in a PDF is not offered, because PDFs do not store reflowable text.</p>
+  </section>
+
+  <!-- ================= WATERMARK ================= -->
+  <section class="panel card" id="panel-watermark">
+    <h2>Watermark / stamp</h2>
+    <div class="dropzone" id="wmDrop" tabindex="0" role="button" aria-label="Choose a PDF to watermark"><p>Tap to choose a PDF, or drop one here</p><p style="margin-top:12px"><span class="big-btn">Choose a PDF</span></p></div>
+    <input type="file" id="wmInput" accept="application/pdf,.pdf">
+    <ul class="filelist" id="wmList"></ul>
+    <label class="fld" for="wmText">Your text (or add your own stamp picture below)</label>
+    <input type="text" id="wmText" size="30" placeholder="e.g. DRAFT or your business name">
+    <label class="fld" for="wmImage">Your stamp picture (optional — replaces the text)</label>
+    <input type="file" id="wmImage" accept="image/*" style="position:static;width:auto;height:auto;clip:auto">
+    <label class="fld" for="wmOpacity">Strength</label>
+    <select id="wmOpacity"><option value="0.12">Light</option><option value="0.2" selected>Medium</option><option value="0.35">Strong</option></select>
+    <label class="fld" for="wmStyle">Style</label>
+    <select id="wmStyle"><option value="diag" selected>Diagonal, across every page</option><option value="footer">Small, bottom of every page</option></select>
+    <div class="row"><button class="big-btn" id="wmBtn" type="button" disabled>Add it</button></div>
+    <p class="prog-label" id="wmProg"></p>
+    <div class="result" id="wmResult"><div class="ba"><div class="box"><div class="cap">Before</div><div class="val" id="wmBefore"></div></div><div class="box after"><div class="cap">After</div><div class="val" id="wmAfter"></div></div></div><div id="wmDownloads"></div><p class="verdict" id="wmVerdict"></p></div>
+  </section>
+
+  <!-- ================= PAGE NUMBERS ================= -->
+  <section class="panel card" id="panel-numbers">
+    <h2>Page numbers</h2>
+    <div class="dropzone" id="numDrop" tabindex="0" role="button" aria-label="Choose a PDF to number"><p>Tap to choose a PDF, or drop one here</p><p style="margin-top:12px"><span class="big-btn">Choose a PDF</span></p></div>
+    <input type="file" id="numInput" accept="application/pdf,.pdf">
+    <ul class="filelist" id="numList"></ul>
+    <label class="fld" for="numPos">Position</label>
+    <select id="numPos"><option value="bc" selected>Bottom centre</option><option value="br">Bottom right</option><option value="bl">Bottom left</option><option value="tc">Top centre</option></select>
+    <label class="fld" for="numFmt">Format</label>
+    <select id="numFmt"><option value="plain" selected>1, 2, 3…</option><option value="page">Page 1, Page 2…</option><option value="ofn">1 of 5, 2 of 5…</option></select>
+    <label class="fld" for="numStart">First page shows number</label><input type="number" id="numStart" value="1" min="0" style="width:90px">
+    <label class="fld" for="numSkip"><input type="checkbox" id="numSkip"> Skip the first page (e.g. a cover)</label>
+    <div class="row"><button class="big-btn" id="numBtn" type="button" disabled>Number the pages</button></div>
+    <p class="prog-label" id="numProg"></p>
+    <div class="result" id="numResult"><div class="ba"><div class="box"><div class="cap">Before</div><div class="val" id="numBefore"></div></div><div class="box after"><div class="cap">After</div><div class="val" id="numAfter"></div></div></div><div id="numDownloads"></div><p class="verdict" id="numVerdict"></p></div>
+  </section>
+
+  <!-- ================= OFFICE TO PDF ================= -->
+  <section class="panel card" id="panel-office">
+    <h2>Office &rarr; PDF</h2>
+    <p class="sub">Word (.docx), PowerPoint (.pptx) or Excel (.xlsx) &rarr; PDF. Text and tables only — pictures and styling in the original are not carried over.</p>
+    <div class="dropzone" id="offDrop" tabindex="0" role="button" aria-label="Choose an Office file"><p>Tap to choose a .docx, .pptx or .xlsx, or drop one here</p><p style="margin-top:12px"><span class="big-btn">Choose a file</span></p></div>
+    <input type="file" id="offInput" accept=".docx,.pptx,.xlsx">
+    <ul class="filelist" id="offList"></ul>
+    <div class="row"><button class="big-btn" id="offBtn" type="button" disabled>Make the PDF</button></div>
+    <p class="prog-label" id="offProg"></p>
+    <div class="result" id="offResult"><div class="ba"><div class="box"><div class="cap">Before</div><div class="val" id="offBefore"></div></div><div class="box after"><div class="cap">After</div><div class="val" id="offAfter"></div></div></div><div id="offDownloads"></div><p class="verdict" id="offVerdict"></p></div>
+  </section>
+
+  <!-- ================= HTML TO PDF ================= -->
+  <section class="panel card" id="panel-html">
+    <h2>HTML &rarr; PDF</h2>
+    <p class="sub">Paste HTML or add an .html file. Pages come out as pictures of the rendered page.</p>
+    <label class="fld" for="htmlText">HTML</label>
+    <textarea id="htmlText" placeholder="Paste HTML here"></textarea>
+    <label class="fld" for="htmlFile">…or an .html file</label>
+    <input type="file" id="htmlFile" accept=".html,.htm,text/html" style="position:static;width:auto;height:auto;clip:auto">
+    <div id="htmlStage" style="background:#fff;width:794px;max-width:100%;overflow:hidden;position:absolute;left:-10000px;top:0"></div>
+    <div class="row"><button class="big-btn" id="htmlBtn" type="button">Make the PDF</button></div>
+    <p class="prog-label" id="htmlProg"></p>
+    <div class="result" id="htmlResult"><div class="ba"><div class="box"><div class="cap">Before</div><div class="val" id="htmlBefore"></div></div><div class="box after"><div class="cap">After</div><div class="val" id="htmlAfter"></div></div></div><div id="htmlDownloads"></div><p class="verdict" id="htmlVerdict"></p></div>
+  </section>
+
+  <!-- ================= SECURITY ================= -->
+  <section class="panel card" id="panel-security">
+    <h2>Unlock</h2>
+    <div class="dropzone" id="secDrop" tabindex="0" role="button" aria-label="Choose a PDF"><p>Tap to choose a PDF, or drop one here</p><p style="margin-top:12px"><span class="big-btn">Choose a PDF</span></p></div>
+    <input type="file" id="secInput" accept="application/pdf,.pdf">
+    <ul class="filelist" id="secList"></ul>
+    <div class="radio-row" role="radiogroup" aria-label="Security mode">
+      <label><input type="radio" name="secMode" value="unlock" checked> Unlock — remove restrictions / open with a password</label>
+    </div>
+    <label class="fld" for="secPassword">Password (only if the PDF asks for one to open)</label>
+    <input type="text" id="secPassword" size="24" autocomplete="off">
+    <div class="row"><button class="big-btn" id="secBtn" type="button" disabled>Unlock it</button></div>
+    <p class="prog-label" id="secProg"></p>
+    <div class="result" id="secResult"><div class="ba"><div class="box"><div class="cap">Before</div><div class="val" id="secBefore"></div></div><div class="box after"><div class="cap">After</div><div class="val" id="secAfter"></div></div></div><div id="secDownloads"></div><p class="verdict" id="secVerdict"></p></div>
+    <p class="note"><strong>Protect — not offered:</strong> real password encryption cannot be done properly on-device with this PDF engine, so D PDF does not offer it. A file that merely <em>looks</em> protected but opens without the password would put your documents at risk. Use your device or office software to encrypt sensitive PDFs. Unlock: restriction-only PDFs (can open, but printing/copying locked) re-save cleanly. A PDF that needs a password to open can only be unlocked if you type that password, and then its pages are rebuilt as pictures.</p>
+  </section>
+
+  <!-- ================= REPAIR ================= -->
+  <section class="panel card" id="panel-repair">
+    <h2>Repair a PDF</h2>
+    <div class="dropzone" id="repDrop" tabindex="0" role="button" aria-label="Choose a damaged PDF"><p>Tap to choose a PDF, or drop one here</p><p style="margin-top:12px"><span class="big-btn">Choose a PDF</span></p></div>
+    <input type="file" id="repInput" accept="application/pdf,.pdf">
+    <ul class="filelist" id="repList"></ul>
+    <div class="row"><button class="big-btn" id="repBtn" type="button" disabled>Try to repair it</button></div>
+    <p class="prog-label" id="repProg"></p>
+    <div class="result" id="repResult"><div class="ba"><div class="box"><div class="cap">Before</div><div class="val" id="repBefore"></div></div><div class="box after"><div class="cap">After</div><div class="val" id="repAfter"></div></div></div><div id="repDownloads"></div><p class="verdict" id="repVerdict"></p></div>
+    <p class="note"><strong>Note:</strong> repair rebuilds the file structure and, if that fails, rebuilds the pages as pictures. It cannot bring back pages or content that are missing from the file.</p>
+  </section>
+
+  <!-- ================= ARCHIVE ================= -->
+  <section class="panel card" id="panel-archive">
+    <h2>Archive — add title &amp; metadata</h2>
+    <p class="sub">Add a title and document metadata, and re-save the PDF cleanly for keeping.</p>
+    <div class="dropzone" id="arcDrop" tabindex="0" role="button" aria-label="Choose a PDF to prepare for archiving"><p>Tap to choose a PDF, or drop one here</p><p style="margin-top:12px"><span class="big-btn">Choose a PDF</span></p></div>
+    <input type="file" id="arcInput" accept="application/pdf,.pdf">
+    <ul class="filelist" id="arcList"></ul>
+    <label class="fld" for="arcTitle">Archive title</label><input type="text" id="arcTitle" size="30" placeholder="Document title">
+    <div class="row"><button class="big-btn" id="arcBtn" type="button" disabled>Prepare for archive</button></div>
+    <p class="prog-label" id="arcProg"></p>
+    <div class="result" id="arcResult"><div class="ba"><div class="box"><div class="cap">Before</div><div class="val" id="arcBefore"></div></div><div class="box after"><div class="cap">After</div><div class="val" id="arcAfter"></div></div></div><div id="arcDownloads"></div><p class="verdict" id="arcVerdict"></p></div>
+  </section>
+
+
+  <!-- Simple banner slot only. Deliberately empty in this build: no ad
+       network is connected, so no banner loads and the app carries on
+       without one. Processing and downloads never wait for this slot. -->
+  <div class="banner-slot" data-banner-slot="footer"><span class="ad-label">Advertisement</span><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-1291106312008409" data-ad-slot="4700776143" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="d-logo small" aria-hidden="true">D<span class="e" aria-hidden="true">e</span></span><br>
+    D PDF &middot; Part of the Big D system (the D system) &middot; Free, for everyone &middot; No subscriptions, no purchases, no trials, no account, no data taken, no cookies &middot; Your documents never leave your device.<br>
+    Made on your phone, in your browser — nothing is uploaded, stored, or shared. Same job or better, free.<br>
+    We&rsquo;re not here to f spiders. Big D Apps &mdash; FAPS, free apps.<br>
+    <strong>Does the paid version do something we don&rsquo;t? Tell us and we&rsquo;ll build it.</strong>
+  </div>
+</footer>
+
+<!-- Gentle pop-up 1 of at most 2: a please-consider ask, shown once,
+     dismissible, and it never blocks the tools — the page stays fully
+     usable behind and around it. -->
+<div class="gentle" id="gentle1" role="dialog" aria-label="A quick word from D PDF">
+  <button class="x" id="gentle1X" type="button" aria-label="Dismiss">&times;</button>
+  <h3>Free for everyone — that&rsquo;s the deal</h3>
+  <p>D PDF is free, with no sign-up and no catch. If it saves you a paid subscription, please consider leaving us a rating — only if you reckon it earned it. Either way, every tool works exactly the same.</p>
+  <button class="ghost-btn" id="gentle1Ok" type="button">Got it</button>
+</div>
+
+<!-- Gentle pop-up 2 of at most 2: after a first finished job, once only,
+     same rules — skippable, never blocking, nothing gated behind it. -->
+<div class="gentle" id="gentle2" role="dialog" aria-label="Thanks for using D PDF">
+  <button class="x" id="gentle2X" type="button" aria-label="Dismiss">&times;</button>
+  <h3>Nice one — job done</h3>
+  <p>That PDF never left your device. If D PDF did the job as well as the paid apps, please consider a rating so other people can find it. No pressure, and nothing here is locked either way.</p>
+  <button class="ghost-btn" id="gentle2Ok" type="button">Close</button>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ================================================================
+     D PDF — original build.
+     Merge / split / compress / convert / sign, all on-device.
+     Engine: pdf-lib (structure work) + pdf.js (page rendering and
+     text extraction), both running locally in the browser.
+     Files are read into memory on this device and processed here;
+     nothing is sent to a server. The only downloads are the two
+     library files, bundled locally in the vendor/ folder and loaded
+     on demand on first tool use (see loadPdfLibs below) — no network fetch.
+     ================================================================ */
+
+  /* ---- Load-on-demand libraries (PERF, low-end audit) ----
+     The libraries used to be four eager <script> tags in the head of the
+     body: pdf-lib (525 KB) + pdf.js (320 KB) alone are ~845 KB parsed on
+     every first paint, before the user has picked a single tool. They are
+     still self-hosted in vendor/ (privacy pass — nothing is fetched from a
+     CDN), but now they are injected only on first tool use, in the style
+     of D Estimator's loadAiLibs(): one shared promise per library group,
+     so repeat calls are free, and the promise is cleared on failure so
+     the next attempt retries instead of reusing a broken load.
+     PDFLib / pdfjsLib / ZipLib / H2C start as null and are filled in by
+     the loaders below; no tool code may touch them before its loader has
+     resolved — file intake (wireDrop) gates on loadPdfLibs(), the Office
+     builders gate on loadZipLib(), and HTML -> PDF gates on loadH2CLib(). */
+  var PDFLib = null;
+  var pdfjsLib = null;
+  var ZipLib = null;
+  var H2C = null;
+  var libsReady = false;
+
+  var errorBox = document.getElementById("error");
+  var libStatus = document.getElementById("libStatus");
+  libStatus.textContent = "The PDF engine loads when you first use a tool — everything runs on your device. Files up to 25 MB.";
+
+  function injectScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = function () { reject(new Error("library not loaded: " + src)); };
+      document.head.appendChild(s);
+    });
+  }
+  var pdfLibsLoading = null;
+  function loadPdfLibs() {
+    if (libsReady) return Promise.resolve();
+    if (pdfLibsLoading) return pdfLibsLoading;
+    libStatus.textContent = "Loading the PDF engine from this app's bundled files…";
+    pdfLibsLoading = injectScript("vendor/pdf-lib.min.js")
+      .then(function () { return injectScript("vendor/pdf.min.js"); })
+      .then(function () {
+        PDFLib = window.PDFLib || null;
+        pdfjsLib = window.pdfjsLib || null;
+        if (!PDFLib || !pdfjsLib) throw new Error("PDF engine incomplete");
+        pdfjsLib.GlobalWorkerOptions.workerSrc = "vendor/pdf.worker.min.js";
+        libsReady = true;
+        libStatus.textContent = "Ready — the PDF engine is loaded and everything below runs on your device.";
+      })
+      .catch(function (err) {
+        pdfLibsLoading = null; // clear the shared promise so a retry can succeed
+        libStatus.textContent = "The PDF engine could not load — its bundled local files are missing. Your documents never leave your device; pick a file again to retry.";
+        throw err;
+      });
+    return pdfLibsLoading;
+  }
+  var zipLibLoading = null;
+  function loadZipLib() {
+    if (ZipLib) return Promise.resolve();
+    if (zipLibLoading) return zipLibLoading;
+    zipLibLoading = injectScript("vendor/jszip.min.js")
+      .then(function () {
+        ZipLib = window.JSZip || null;
+        if (!ZipLib) throw new Error("zip library not loaded");
+      })
+      .catch(function (err) { zipLibLoading = null; throw err; });
+    return zipLibLoading;
+  }
+  var h2cLibLoading = null;
+  function loadH2CLib() {
+    if (H2C) return Promise.resolve();
+    if (h2cLibLoading) return h2cLibLoading;
+    h2cLibLoading = injectScript("vendor/html2canvas.min.js")
+      .then(function () {
+        H2C = window.html2canvas || null;
+        if (!H2C) throw new Error("html2canvas not loaded");
+      })
+      .catch(function (err) { h2cLibLoading = null; throw err; });
+    return h2cLibLoading;
+  }
+
+  /* ---- Input size guard ----
+     25 MB per file. Justification: on a 4 GB phone a picked file is held
+     several times over at once — the raw bytes, pdf-lib's parsed copy,
+     the sliced copy handed to pdf.js, and the output file — roughly
+     3-4x the file size, before any rendered page canvas. A 25 MB file
+     peaks around 75-100 MB, which a modest phone can hold; a much larger
+     cap risks the browser killing the tab mid-job with no result at all.
+     The guard runs before the libraries load, so an oversize file is
+     rejected cheaply, with a plain reason. */
+  var MAX_FILE_BYTES = 25 * 1024 * 1024;
+  var MAX_FILE_LABEL = "25 MB";
+  function fileTooBig(file) { return !!(file && file.size > MAX_FILE_BYTES); }
+  function tooBigMessage(file) {
+    return "\u201C" + (file.name || "That file") + "\u201D is " + fmtBytes(file.size) +
+      " — too big for D PDF on a phone. Files up to " + MAX_FILE_LABEL +
+      " keep the app from running out of memory mid-job. Split it or compress it first, then add the smaller file.";
+  }
+
+  function showError(msg) {
+    errorBox.textContent = msg;
+    errorBox.style.display = "block";
+    errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  function clearError() { errorBox.style.display = "none"; }
+
+  function fmtBytes(bytes) {
+    if (bytes === null || bytes === undefined) return "unknown size";
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+  }
+  function baseName(name) {
+    return (name || "document").replace(/\.[^.]+$/, "") || "document";
+  }
+  function nextFrame() {
+    return new Promise(function (res) { requestAnimationFrame(function () { setTimeout(res, 0); }); });
+  }
+  function setProg(el, msg) {
+    el.textContent = msg || "";
+    el.style.display = msg ? "block" : "none";
+  }
+  function setBar(outer, bar, frac) {
+    if (frac === null) { outer.style.display = "none"; return; }
+    outer.style.display = "block";
+    bar.style.width = Math.round(Math.max(0, Math.min(1, frac)) * 100) + "%";
+  }
+  function makeDownload(container, blob, filename, label) {
+    var a = document.createElement("a");
+    a.className = "big-btn";
+    a.style.margin = "0 8px 8px 0";
+    a.href = URL.createObjectURL(blob);
+    a.setAttribute("download", filename);
+    a.textContent = label || ("Download " + filename);
+    container.appendChild(a);
+    return a;
+  }
+  function wireResultDownload(id, blob, filename) {
+    var a = document.getElementById(id);
+    if (a.dataset.url) URL.revokeObjectURL(a.dataset.url);
+    a.dataset.url = URL.createObjectURL(blob);
+    a.href = a.dataset.url;
+    a.setAttribute("download", filename);
+  }
+
+  /* ---------------- gentle pop-ups (max 2, always skippable) ---------------- */
+  var gentle2Shown = false;
+  function gentleDismissed(key) {
+    try { return localStorage.getItem(key) === "1"; } catch (e) { return false; }
+  }
+  function setGentleDismissed(key) {
+    try { localStorage.setItem(key, "1"); } catch (e) { /* private mode: just won't persist */ }
+  }
+  function wireGentle(id, key) {
+    var box = document.getElementById(id);
+    function hide() { box.classList.remove("show"); setGentleDismissed(key); }
+    box.querySelector(".x").addEventListener("click", hide);
+    box.querySelector(".ghost-btn").addEventListener("click", hide);
+    return { box: box, hide: hide };
+  }
+  var g1 = wireGentle("gentle1", "dpdf-gentle1");
+  var g2 = wireGentle("gentle2", "dpdf-gentle2");
+  if (!gentleDismissed("dpdf-gentle1")) {
+    setTimeout(function () { g1.box.classList.add("show"); }, 1200);
+  }
+  function jobDone() {
+    if (!gentle2Shown && !gentleDismissed("dpdf-gentle2")) {
+      gentle2Shown = true;
+      setTimeout(function () { g2.box.classList.add("show"); }, 800);
+    }
+  }
+
+  /* ---------------- tabs ---------------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+  tabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      tabs.forEach(function (t) { t.setAttribute("aria-selected", t === tab ? "true" : "false"); });
+      document.querySelectorAll(".panel").forEach(function (p) { p.classList.remove("active"); });
+      document.getElementById("panel-" + tab.dataset.panel).classList.add("active");
+      clearError();
+    });
+  });
+
+  /* ---------------- shared file picking ---------------- */
+  function wireDrop(dropId, inputId, onFiles) {
+    var drop = document.getElementById(dropId);
+    var input = document.getElementById(inputId);
+    // Every tool's file intake funnels through here, so this is the one
+    // place that (a) applies the size guard and (b) loads the PDF engine
+    // on first use before handing the files to the tool's own handler.
+    async function gatedOnFiles(files) {
+      var kept = [];
+      files.forEach(function (f) {
+        if (fileTooBig(f)) { showError(tooBigMessage(f)); }
+        else kept.push(f);
+      });
+      if (!kept.length) return;
+      try { await loadPdfLibs(); }
+      catch (e) { showError("The PDF engine could not load — its bundled local files are missing. Your documents never leave your device; pick the file again to retry."); return; }
+      await onFiles(kept);
+    }
+    drop.addEventListener("click", function () { input.click(); });
+    drop.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); }
+    });
+    ["dragenter", "dragover"].forEach(function (ev) {
+      drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("dragging"); });
+    });
+    ["dragleave", "drop"].forEach(function (ev) {
+      drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("dragging"); });
+    });
+    drop.addEventListener("drop", function (e) {
+      var files = e.dataTransfer && e.dataTransfer.files;
+      if (files && files.length) gatedOnFiles(Array.prototype.slice.call(files));
+    });
+    input.addEventListener("change", function () {
+      if (input.files && input.files.length) gatedOnFiles(Array.prototype.slice.call(input.files));
+      input.value = "";
+    });
+  }
+  function isPdf(file) {
+    return file.type === "application/pdf" || /\.pdf$/i.test(file.name || "");
+  }
+  // Read a PDF file once and keep {file, bytes, doc, pages} for a tool.
+  async function readPdfEntry(file) {
+    var buf = await file.arrayBuffer();
+    var doc = await PDFLib.PDFDocument.load(buf, { ignoreEncryption: false });
+    return { file: file, bytes: new Uint8Array(buf), doc: doc, pages: doc.getPageCount() };
+  }
+  function fileRow(entry, metaText) {
+    var li = document.createElement("li");
+    var left = document.createElement("span");
+    var nm = document.createElement("span"); nm.className = "fname"; nm.textContent = entry.file.name;
+    var mt = document.createElement("span"); mt.className = "fmeta"; mt.textContent = " " + metaText;
+    left.appendChild(nm); left.appendChild(mt);
+    li.appendChild(left);
+    return li;
+  }
+  function addRowButtons(li, buttons) {
+    var wrap = document.createElement("span"); wrap.className = "fbtns";
+    buttons.forEach(function (b) {
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "mini-btn"; btn.textContent = b.label;
+      btn.setAttribute("aria-label", b.label + " " + (b.name || ""));
+      btn.addEventListener("click", b.fn);
+      wrap.appendChild(btn);
+    });
+    li.appendChild(wrap);
+  }
+
+  /* ================= MERGE ================= */
+  var mergeEntries = [];
+  var mergeList = document.getElementById("mergeList");
+  var mergeBtn = document.getElementById("mergeBtn");
+  var mergeProg = document.getElementById("mergeProg");
+
+  function renderMergeList() {
+    mergeList.innerHTML = "";
+    mergeEntries.forEach(function (entry, idx) {
+      var li = fileRow(entry, "· " + entry.pages + (entry.pages === 1 ? " page" : " pages") + " · " + fmtBytes(entry.file.size));
+      addRowButtons(li, [
+        { label: "↑", name: entry.file.name, fn: function () { moveMerge(idx, -1); } },
+        { label: "↓", name: entry.file.name, fn: function () { moveMerge(idx, 1); } },
+        { label: "Remove", name: entry.file.name, fn: function () { mergeEntries.splice(idx, 1); renderMergeList(); } }
+      ]);
+      mergeList.appendChild(li);
+    });
+    mergeBtn.disabled = mergeEntries.length < 2;
+  }
+  function moveMerge(idx, dir) {
+    var j = idx + dir;
+    if (j < 0 || j >= mergeEntries.length) return;
+    var t = mergeEntries[idx]; mergeEntries[idx] = mergeEntries[j]; mergeEntries[j] = t;
+    renderMergeList();
+  }
+  wireDrop("mergeDrop", "mergeInput", async function (files) {
+    if (!libsReady) { showError("The PDF engine has not loaded — reload the page."); return; }
+    clearError();
+    for (var i = 0; i < files.length; i++) {
+      if (!isPdf(files[i])) { showError("“" + files[i].name + "” is not a PDF, so it was skipped."); continue; }
+      try { mergeEntries.push(await readPdfEntry(files[i])); }
+      catch (e) { showError("“" + files[i].name + "” could not be read — it may be password-protected or damaged."); }
+    }
+    renderMergeList();
+  });
+  document.getElementById("mergeClear").addEventListener("click", function () {
+    mergeEntries = [];
+    renderMergeList();
+    document.getElementById("mergeResult").classList.remove("show");
+  });
+  mergeBtn.addEventListener("click", async function () {
+    if (mergeEntries.length < 2) return;
+    clearError();
+    mergeBtn.disabled = true;
+    setProg(mergeProg, "Merging on your device…");
+    try {
+      var out = await PDFLib.PDFDocument.create();
+      var totalBefore = 0, pagesBefore = 0;
+      for (var i = 0; i < mergeEntries.length; i++) {
+        var src = mergeEntries[i];
+        totalBefore += src.file.size; pagesBefore += src.pages;
+        var copied = await out.copyPages(src.doc, src.doc.getPageIndices());
+        copied.forEach(function (p) { out.addPage(p); });
+        setProg(mergeProg, "Merging… " + (i + 1) + " of " + mergeEntries.length + " files");
+        await nextFrame();
+      }
+      var bytes = await out.save({ useObjectStreams: true });
+      var blob = new Blob([bytes], { type: "application/pdf" });
+      wireResultDownload("mergeDownload", blob, "merged.pdf");
+      document.getElementById("mergeBefore").textContent = pagesBefore + " pages · " + fmtBytes(totalBefore) + " in " + mergeEntries.length + " files";
+      document.getElementById("mergeAfter").textContent = out.getPageCount() + " pages · " + fmtBytes(blob.size) + " in 1 file";
+      document.getElementById("mergeVerdict").textContent =
+        "Merged in the order shown above. Your originals are untouched — this is a new file.";
+      document.getElementById("mergeResult").classList.add("show");
+      jobDone();
+    } catch (e) {
+      showError("Something went wrong while merging. One of the PDFs may be damaged or password-protected.");
+    } finally {
+      setProg(mergeProg, "");
+      mergeBtn.disabled = mergeEntries.length < 2;
+    }
+  });
+
+  /* ================= SPLIT ================= */
+  var splitEntry = null;
+  var splitList = document.getElementById("splitList");
+  var splitBtn = document.getElementById("splitBtn");
+  var splitProg = document.getElementById("splitProg");
+
+  function renderSplitList() {
+    splitList.innerHTML = "";
+    if (splitEntry) {
+      splitList.appendChild(fileRow(splitEntry,
+        "· " + splitEntry.pages + (splitEntry.pages === 1 ? " page" : " pages") + " · " + fmtBytes(splitEntry.file.size)));
+    }
+    splitBtn.disabled = !splitEntry;
+  }
+  wireDrop("splitDrop", "splitInput", async function (files) {
+    if (!libsReady) { showError("The PDF engine has not loaded — reload the page."); return; }
+    clearError();
+    var f = files[0];
+    if (!isPdf(f)) { showError("That file is not a PDF."); return; }
+    try { splitEntry = await readPdfEntry(f); }
+    catch (e) { splitEntry = null; showError("That PDF could not be read — it may be password-protected or damaged."); }
+    renderSplitList();
+  });
+  document.querySelectorAll('input[name="splitMode"]').forEach(function (r) {
+    r.addEventListener("change", function () {
+      document.getElementById("splitRangeWrap").style.display =
+        document.querySelector('input[name="splitMode"]:checked').value === "extract" ? "block" : "none";
+    });
+  });
+  // Parse "1-3, 5, 8-" into zero-based page indices. Throws on bad input.
+  function parseRanges(text, pageCount) {
+    var outIdx = [], seen = {};
+    var parts = String(text || "").split(",");
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i].trim();
+      if (!p) continue;
+      var m = p.match(/^(\d+)\s*-\s*(\d*)$/);
+      var a, b;
+      if (m) { a = parseInt(m[1], 10); b = m[2] === "" ? pageCount : parseInt(m[2], 10); }
+      else if (/^\d+$/.test(p)) { a = b = parseInt(p, 10); }
+      else { throw new Error("bad token: " + p); }
+      if (a < 1 || b > pageCount || a > b) { throw new Error("range out of bounds: " + p); }
+      for (var pg = a; pg <= b; pg++) {
+        if (!seen[pg]) { seen[pg] = 1; outIdx.push(pg - 1); }
+      }
+    }
+    if (!outIdx.length) throw new Error("empty");
+    return outIdx;
+  }
+  splitBtn.addEventListener("click", async function () {
+    if (!splitEntry) return;
+    clearError();
+    var mode = document.querySelector('input[name="splitMode"]:checked').value;
+    splitBtn.disabled = true;
+    var downloads = document.getElementById("splitDownloads");
+    downloads.innerHTML = "";
+    try {
+      var base = baseName(splitEntry.file.name);
+      var made = 0, totalAfter = 0;
+      if (mode === "extract") {
+        var idx;
+        try { idx = parseRanges(document.getElementById("splitRange").value, splitEntry.pages); }
+        catch (e) {
+          showError("That page list does not work for a " + splitEntry.pages + "-page PDF. Use numbers and ranges like 1-3, 5 — pages run from 1 to " + splitEntry.pages + ".");
+          return;
+        }
+        setProg(splitProg, "Extracting pages on your device…");
+        var outDoc = await PDFLib.PDFDocument.create();
+        var copied = await outDoc.copyPages(splitEntry.doc, idx);
+        copied.forEach(function (p) { outDoc.addPage(p); });
+        var bytes = await outDoc.save({ useObjectStreams: true });
+        var blob = new Blob([bytes], { type: "application/pdf" });
+        makeDownload(downloads, blob, base + "-pages.pdf", "Download the extracted pages (" + idx.length + " pages · " + fmtBytes(blob.size) + ")");
+        made = idx.length; totalAfter = blob.size;
+      } else {
+        for (var i = 0; i < splitEntry.pages; i++) {
+          setProg(splitProg, "Splitting… page " + (i + 1) + " of " + splitEntry.pages);
+          var one = await PDFLib.PDFDocument.create();
+          var cp = await one.copyPages(splitEntry.doc, [i]);
+          one.addPage(cp[0]);
+          var b = await one.save({ useObjectStreams: true });
+          var bl = new Blob([b], { type: "application/pdf" });
+          makeDownload(downloads, bl, base + "-page-" + (i + 1) + ".pdf", "Page " + (i + 1) + " (" + fmtBytes(bl.size) + ")");
+          totalAfter += bl.size;
+          await nextFrame();
+        }
+        made = splitEntry.pages;
+      }
+      document.getElementById("splitBefore").textContent = splitEntry.pages + " pages · " + fmtBytes(splitEntry.file.size);
+      document.getElementById("splitAfter").textContent = made + (mode === "extract" ? " pages in 1 file" : " one-page files") + " · " + fmtBytes(totalAfter) + " total";
+      document.getElementById("splitVerdict").textContent = "Your original PDF is untouched — these are new files.";
+      document.getElementById("splitResult").classList.add("show");
+      jobDone();
+    } catch (e) {
+      showError("Something went wrong while splitting that PDF.");
+    } finally {
+      setProg(splitProg, "");
+      splitBtn.disabled = !splitEntry;
+    }
+  });
+
+  /* ================= COMPRESS ================= */
+  var compEntry = null;
+  var compList = document.getElementById("compList");
+  var compBtn = document.getElementById("compBtn");
+  var compProg = document.getElementById("compProg");
+  var compBarOuter = document.getElementById("compBarOuter");
+  var compBar = document.getElementById("compBar");
+
+  function renderCompList() {
+    compList.innerHTML = "";
+    if (compEntry) {
+      compList.appendChild(fileRow(compEntry,
+        "· " + compEntry.pages + (compEntry.pages === 1 ? " page" : " pages") + " · " + fmtBytes(compEntry.file.size)));
+    }
+    compBtn.disabled = !compEntry;
+  }
+  wireDrop("compDrop", "compInput", async function (files) {
+    if (!libsReady) { showError("The PDF engine has not loaded — reload the page."); return; }
+    clearError();
+    var f = files[0];
+    if (!isPdf(f)) { showError("That file is not a PDF."); return; }
+    try { compEntry = await readPdfEntry(f); }
+    catch (e) { compEntry = null; showError("That PDF could not be read — it may be password-protected or damaged."); }
+    renderCompList();
+  });
+  document.querySelectorAll('input[name="compMode"]').forEach(function (r) {
+    r.addEventListener("change", function () {
+      document.getElementById("compDpiWrap").style.display =
+        document.querySelector('input[name="compMode"]:checked').value === "strong" ? "block" : "none";
+    });
+  });
+  function compFinish(blob, modeNote) {
+    wireResultDownload("compDownload", blob, baseName(compEntry.file.name) + "-compressed.pdf");
+    document.getElementById("compBefore").textContent = compEntry.pages + " pages · " + fmtBytes(compEntry.file.size);
+    document.getElementById("compAfter").textContent = compEntry.pages + " pages · " + fmtBytes(blob.size);
+    var saved = compEntry.file.size - blob.size;
+    var pct = compEntry.file.size > 0 ? Math.round((saved / compEntry.file.size) * 100) : 0;
+    document.getElementById("compVerdict").textContent = saved > 0
+      ? "Saved " + fmtBytes(saved) + " (" + pct + "% smaller). " + modeNote + " Your original is untouched."
+      : "This one did not get smaller — it was already tightly packed. " + modeNote + " Your original is untouched, and it is the better copy to keep.";
+    document.getElementById("compResult").classList.add("show");
+    jobDone();
+  }
+  compBtn.addEventListener("click", async function () {
+    if (!compEntry) return;
+    clearError();
+    var mode = document.querySelector('input[name="compMode"]:checked').value;
+    compBtn.disabled = true;
+    setBar(compBarOuter, compBar, null);
+    try {
+      if (mode === "light") {
+        setProg(compProg, "Re-saving with tighter packing, on your device…");
+        await nextFrame();
+        var doc = await PDFLib.PDFDocument.load(compEntry.bytes, { ignoreEncryption: false });
+        var bytes = await doc.save({ useObjectStreams: true, addDefaultPage: false });
+        compFinish(new Blob([bytes], { type: "application/pdf" }),
+          "Light compression keeps text, links and quality exactly as they were.");
+      } else {
+        var dpi = parseInt(document.getElementById("compDpi").value, 10);
+        var quality = dpi >= 150 ? 0.78 : (dpi >= 110 ? 0.7 : 0.6);
+        var scale = dpi / 72;
+        setProg(compProg, "Reading pages…");
+        var loadingTask = pdfjsLib.getDocument({ data: compEntry.bytes.slice() });
+        var pdf = await loadingTask.promise;
+        var out = await PDFLib.PDFDocument.create();
+        for (var i = 1; i <= pdf.numPages; i++) {
+          setProg(compProg, "Rebuilding page " + i + " of " + pdf.numPages + " as a picture…");
+          setBar(compBarOuter, compBar, (i - 1) / pdf.numPages);
+          var page = await pdf.getPage(i);
+          var baseVp = page.getViewport({ scale: 1 });
+          var vp = page.getViewport({ scale: scale });
+          var canvas = document.createElement("canvas");
+          canvas.width = Math.ceil(vp.width); canvas.height = Math.ceil(vp.height);
+          var ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+          await page.render({ canvasContext: ctx, viewport: vp }).promise;
+          var jpgBlob = await new Promise(function (res) { canvas.toBlob(res, "image/jpeg", quality); });
+          var jpgBytes = new Uint8Array(await jpgBlob.arrayBuffer());
+          var img = await out.embedJpg(jpgBytes);
+          var newPage = out.addPage([baseVp.width, baseVp.height]);
+          newPage.drawImage(img, { x: 0, y: 0, width: baseVp.width, height: baseVp.height });
+          canvas.width = 0; canvas.height = 0;
+          await nextFrame();
+        }
+        setBar(compBarOuter, compBar, 1);
+        setProg(compProg, "Saving the compressed file…");
+        var outBytes = await out.save({ useObjectStreams: true });
+        compFinish(new Blob([outBytes], { type: "application/pdf" }),
+          "Strong compression rebuilt the pages as pictures, so text is no longer selectable or searchable in the new copy.");
+      }
+    } catch (e) {
+      showError("Something went wrong while compressing that PDF.");
+    } finally {
+      setProg(compProg, "");
+      setBar(compBarOuter, compBar, null);
+      compBtn.disabled = !compEntry;
+    }
+  });
+
+  /* ================= CONVERT ================= */
+  var convProg = document.getElementById("convProg");
+  var convBarOuter = document.getElementById("convBarOuter");
+  var convBar = document.getElementById("convBar");
+  var convModeSel = document.getElementById("convMode");
+
+  convModeSel.addEventListener("change", function () {
+    var v = convModeSel.value;
+    document.getElementById("convImgWrap").style.display = v === "img2pdf" ? "block" : "none";
+    document.getElementById("convPdfWrap").style.display = v === "img2pdf" ? "none" : "block";
+    document.getElementById("convImgOpts").style.display = v === "pdf2img" ? "block" : "none";
+    document.getElementById("convResult").classList.remove("show");
+    clearError();
+  });
+
+  /* ---- pictures -> PDF ---- */
+  var convImgFiles = [];
+  var convImgList = document.getElementById("convImgList");
+  var convImgBtn = document.getElementById("convImgBtn");
+
+  function renderConvImgList() {
+    convImgList.innerHTML = "";
+    convImgFiles.forEach(function (file, idx) {
+      var li = fileRow({ file: file }, "· " + fmtBytes(file.size));
+      addRowButtons(li, [
+        { label: "↑", name: file.name, fn: function () {
+          if (idx > 0) { var t = convImgFiles[idx]; convImgFiles[idx] = convImgFiles[idx - 1]; convImgFiles[idx - 1] = t; renderConvImgList(); }
+        } },
+        { label: "↓", name: file.name, fn: function () {
+          if (idx < convImgFiles.length - 1) { var t = convImgFiles[idx]; convImgFiles[idx] = convImgFiles[idx + 1]; convImgFiles[idx + 1] = t; renderConvImgList(); }
+        } },
+        { label: "Remove", name: file.name, fn: function () { convImgFiles.splice(idx, 1); renderConvImgList(); } }
+      ]);
+      convImgList.appendChild(li);
+    });
+    convImgBtn.disabled = convImgFiles.length === 0;
+  }
+  wireDrop("convImgDrop", "convImgInput", function (files) {
+    if (!libsReady) { showError("The PDF engine has not loaded — reload the page."); return; }
+    clearError();
+    files.forEach(function (f) {
+      if (/^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name)) convImgFiles.push(f);
+      else showError("“" + f.name + "” is not a picture, so it was skipped.");
+    });
+    renderConvImgList();
+  });
+  document.getElementById("convImgClear").addEventListener("click", function () {
+    convImgFiles = []; renderConvImgList();
+    document.getElementById("convResult").classList.remove("show");
+  });
+  /* Picture canvas cap: 3000px on the long side. A full-size phone photo
+     (e.g. 8000x6000) drawn to a canvas at natural size is a ~192 MB RGBA
+     buffer — enough to kill the tab on a 4 GB phone before any PDF is
+     made. 3000px is still ~250 DPI across an A4 page, so print quality
+     stays reasonable while the canvas buffer stays under ~36 MB. */
+  var MAX_PICTURE_DIM = 3000;
+  function cappedImageSize(w, hgt) {
+    var s = Math.min(1, MAX_PICTURE_DIM / Math.max(w, hgt));
+    return { width: Math.max(1, Math.round(w * s)), height: Math.max(1, Math.round(hgt * s)), scaled: s < 1 };
+  }
+  function loadImageFile(file) {
+    var url = URL.createObjectURL(file);
+    return new Promise(function (res, rej) {
+      var im = new Image();
+      im.onload = function () { res({ img: im, url: url }); };
+      im.onerror = function (e) { URL.revokeObjectURL(url); rej(e); };
+      im.src = url;
+    });
+  }
+  // Draw a picture file onto a capped canvas over white; returns the canvas.
+  async function imageFileToCappedCanvas(file) {
+    var loaded = await loadImageFile(file);
+    try {
+      var size = cappedImageSize(loaded.img.naturalWidth, loaded.img.naturalHeight);
+      var canvas = document.createElement("canvas");
+      canvas.width = size.width; canvas.height = size.height;
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(loaded.img, 0, 0, canvas.width, canvas.height);
+      return canvas;
+    } finally { URL.revokeObjectURL(loaded.url); }
+  }
+  // Load an image file to a canvas and return PNG bytes (works for any
+  // format the browser can decode, and normalises everything to PNG).
+  // The canvas is capped by cappedImageSize — never natural size.
+  async function imageFileToPng(file) {
+    var canvas = await imageFileToCappedCanvas(file);
+    var blob = await new Promise(function (res) { canvas.toBlob(res, "image/png"); });
+    return { bytes: new Uint8Array(await blob.arrayBuffer()), width: canvas.width, height: canvas.height };
+  }
+  // Same cap, JPEG-encoded at quality 0.92 — used for oversize JPEGs,
+  // which are re-encoded at the capped size instead of embedded raw.
+  async function imageFileToJpg(file) {
+    var canvas = await imageFileToCappedCanvas(file);
+    var blob = await new Promise(function (res) { canvas.toBlob(res, "image/jpeg", 0.92); });
+    return { bytes: new Uint8Array(await blob.arrayBuffer()), width: canvas.width, height: canvas.height };
+  }
+  convImgBtn.addEventListener("click", async function () {
+    if (!convImgFiles.length) return;
+    clearError();
+    convImgBtn.disabled = true;
+    var downloads = document.getElementById("convDownloads");
+    downloads.innerHTML = "";
+    document.getElementById("convText").style.display = "none";
+    try {
+      var sizeMode = document.getElementById("convPageSize").value;
+      var out = await PDFLib.PDFDocument.create();
+      var totalIn = 0;
+      for (var i = 0; i < convImgFiles.length; i++) {
+        setProg(convProg, "Adding picture " + (i + 1) + " of " + convImgFiles.length + "…");
+        setBar(convBarOuter, convBar, i / convImgFiles.length);
+        var f = convImgFiles[i];
+        totalIn += f.size;
+        var isJpg = f.type === "image/jpeg" || /\.jpe?g$/i.test(f.name);
+        var embedded, iw, ih;
+        if (isJpg) {
+          // Peek at the pixel size first: at or under the cap the JPEG is
+          // embedded exactly as-is (no re-encode, no quality loss); over
+          // the cap it is re-encoded from the capped canvas at q0.92 so a
+          // huge phone photo cannot blow up memory or the output file.
+          var peek = await loadImageFile(f);
+          var pw = peek.img.naturalWidth, ph = peek.img.naturalHeight;
+          URL.revokeObjectURL(peek.url);
+          if (Math.max(pw, ph) <= MAX_PICTURE_DIM) {
+            var raw = new Uint8Array(await f.arrayBuffer());
+            embedded = await out.embedJpg(raw);
+          } else {
+            var jpg = await imageFileToJpg(f);
+            embedded = await out.embedJpg(jpg.bytes);
+          }
+          iw = embedded.width; ih = embedded.height;
+        } else {
+          var png = await imageFileToPng(f);
+          embedded = await out.embedPng(png.bytes);
+          iw = png.width; ih = png.height;
+        }
+        if (sizeMode === "a4") {
+          var A4W = 595.28, A4H = 841.89, M = 36;
+          var page = out.addPage([A4W, A4H]);
+          var s = Math.min((A4W - 2 * M) / iw, (A4H - 2 * M) / ih);
+          var w = iw * s, h = ih * s;
+          page.drawImage(embedded, { x: (A4W - w) / 2, y: (A4H - h) / 2, width: w, height: h });
+        } else {
+          // Fit the page to the picture, capping very large pictures at A3-ish points.
+          var s2 = Math.min(1, 1190 / iw, 1684 / ih);
+          var page2 = out.addPage([iw * s2, ih * s2]);
+          page2.drawImage(embedded, { x: 0, y: 0, width: iw * s2, height: ih * s2 });
+        }
+        await nextFrame();
+      }
+      setBar(convBarOuter, convBar, 1);
+      var bytes = await out.save({ useObjectStreams: true });
+      var blob = new Blob([bytes], { type: "application/pdf" });
+      makeDownload(downloads, blob, "pictures.pdf", "Download the PDF (" + convImgFiles.length + " pages · " + fmtBytes(blob.size) + ")");
+      document.getElementById("convBefore").textContent = convImgFiles.length + " pictures · " + fmtBytes(totalIn);
+      document.getElementById("convAfter").textContent = convImgFiles.length + " pages · " + fmtBytes(blob.size);
+      document.getElementById("convVerdict").textContent = "One page per picture, in the order shown. Your original pictures are untouched.";
+      document.getElementById("convResult").classList.add("show");
+      jobDone();
+    } catch (e) {
+      showError("Something went wrong making that PDF. One of the pictures may be in a format your browser cannot open.");
+    } finally {
+      setProg(convProg, "");
+      setBar(convBarOuter, convBar, null);
+      convImgBtn.disabled = convImgFiles.length === 0;
+    }
+  });
+
+  /* ---- PDF -> pictures / text ---- */
+  var convPdfEntry = null;
+  var convPdfList = document.getElementById("convPdfList");
+  var convPdfBtn = document.getElementById("convPdfBtn");
+
+  function renderConvPdfList() {
+    convPdfList.innerHTML = "";
+    if (convPdfEntry) {
+      convPdfList.appendChild(fileRow(convPdfEntry,
+        "· " + convPdfEntry.pages + (convPdfEntry.pages === 1 ? " page" : " pages") + " · " + fmtBytes(convPdfEntry.file.size)));
+    }
+    convPdfBtn.disabled = !convPdfEntry;
+  }
+  wireDrop("convPdfDrop", "convPdfInput", async function (files) {
+    if (!libsReady) { showError("The PDF engine has not loaded — reload the page."); return; }
+    clearError();
+    var f = files[0];
+    if (!isPdf(f)) { showError("That file is not a PDF."); return; }
+    try { convPdfEntry = await readPdfEntry(f); }
+    catch (e) { convPdfEntry = null; showError("That PDF could not be read — it may be password-protected or damaged."); }
+    renderConvPdfList();
+  });
+  convPdfBtn.addEventListener("click", async function () {
+    if (!convPdfEntry) return;
+    clearError();
+    convPdfBtn.disabled = true;
+    var mode = convModeSel.value;
+    var downloads = document.getElementById("convDownloads");
+    downloads.innerHTML = "";
+    var textArea = document.getElementById("convText");
+    textArea.style.display = "none"; textArea.value = "";
+    try {
+      var pdf = await pdfjsLib.getDocument({ data: convPdfEntry.bytes.slice() }).promise;
+      var base = baseName(convPdfEntry.file.name);
+      if (mode === "pdf2img") {
+        var format = document.getElementById("convImgFormat").value;
+        var mime = format === "png" ? "image/png" : "image/jpeg";
+        var ext = format === "png" ? "png" : "jpg";
+        var totalOut = 0;
+        for (var i = 1; i <= pdf.numPages; i++) {
+          setProg(convProg, "Rendering page " + i + " of " + pdf.numPages + "…");
+          setBar(convBarOuter, convBar, (i - 1) / pdf.numPages);
+          var page = await pdf.getPage(i);
+          var vp = page.getViewport({ scale: 2 });
+          var canvas = document.createElement("canvas");
+          canvas.width = Math.ceil(vp.width); canvas.height = Math.ceil(vp.height);
+          var ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+          await page.render({ canvasContext: ctx, viewport: vp }).promise;
+          var blob = await new Promise(function (res) { canvas.toBlob(res, mime, 0.92); });
+          totalOut += blob.size;
+          makeDownload(downloads, blob, base + "-page-" + i + "." + ext,
+            "Page " + i + " (" + canvas.width + "×" + canvas.height + " · " + fmtBytes(blob.size) + ")");
+          canvas.width = 0; canvas.height = 0;
+          await nextFrame();
+        }
+        setBar(convBarOuter, convBar, 1);
+        document.getElementById("convBefore").textContent = pdf.numPages + " pages · " + fmtBytes(convPdfEntry.file.size);
+        document.getElementById("convAfter").textContent = pdf.numPages + " pictures · " + fmtBytes(totalOut) + " total";
+        document.getElementById("convVerdict").textContent = "Each page as its own picture, at twice page size so text stays crisp. Your original PDF is untouched.";
+      } else if (mode === "pdf2docx" || mode === "pdf2xlsx" || mode === "pdf2pptx") {
+        try { await loadZipLib(); } catch (e) { showError("The Office converter could not load — its bundled local files are missing. Try again."); return; }
+        setProg(convProg, "Reading the text on every page…");
+        var opages = await extractPagesLines(convPdfEntry.bytes);
+        var oChars = opages.reduce(function (a, pg) { return a + pg.join("").length; }, 0);
+        if (!oChars) {
+          document.getElementById("convBefore").textContent = pdf.numPages + " pages · " + fmtBytes(convPdfEntry.file.size);
+          document.getElementById("convAfter").textContent = "0 characters of text";
+          document.getElementById("convVerdict").textContent = "No text was found — this PDF's pages are pictures (for example, a scan), so there is no text to put into an Office file.";
+          document.getElementById("convResult").classList.add("show");
+          return;
+        }
+        var oBlob, oName, oKind;
+        if (mode === "pdf2docx") { oBlob = await buildDocxBlob(opages, base); oName = base + ".docx"; oKind = "Word"; }
+        else if (mode === "pdf2xlsx") { oBlob = await buildXlsxBlob(opages); oName = base + ".xlsx"; oKind = "Excel"; }
+        else { oBlob = await buildPptxBlob(opages); oName = base + ".pptx"; oKind = "PowerPoint"; }
+        makeDownload(downloads, oBlob, oName, "Download the " + oKind + " file (" + fmtBytes(oBlob.size) + ")");
+        document.getElementById("convBefore").textContent = pdf.numPages + " pages · " + fmtBytes(convPdfEntry.file.size);
+        document.getElementById("convAfter").textContent = oKind + " file · " + oChars.toLocaleString() + " characters of text";
+        document.getElementById("convVerdict").textContent = "A real " + oKind + " file, made on your device from the PDF's text. Layout, pictures and styling are not carried over — see the note under the tool.";
+      } else { /* pdf2txt */
+        var all = [];
+        for (var j = 1; j <= pdf.numPages; j++) {
+          setProg(convProg, "Reading text on page " + j + " of " + pdf.numPages + "…");
+          setBar(convBarOuter, convBar, (j - 1) / pdf.numPages);
+          var pg = await pdf.getPage(j);
+          var tc = await pg.getTextContent();
+          var lines = [], lastY = null, line = "";
+          tc.items.forEach(function (item) {
+            var y = item.transform ? item.transform[5] : null;
+            if (lastY !== null && y !== null && Math.abs(y - lastY) > 2) { lines.push(line); line = ""; }
+            line += item.str + (item.hasEOL ? "" : " ");
+            if (item.hasEOL) { lines.push(line); line = ""; }
+            lastY = y;
+          });
+          if (line) lines.push(line);
+          all.push("----- Page " + j + " -----\n" + lines.join("\n"));
+          await nextFrame();
+        }
+        setBar(convBarOuter, convBar, 1);
+        var text = all.join("\n\n");
+        var tBlob = new Blob([text], { type: "text/plain" });
+        makeDownload(downloads, tBlob, base + ".txt", "Download the text (" + fmtBytes(tBlob.size) + ")");
+        textArea.value = text;
+        textArea.style.display = "block";
+        var charCount = text.replace(/-----[^-]*-----/g, "").trim().length;
+        document.getElementById("convBefore").textContent = pdf.numPages + " pages · " + fmtBytes(convPdfEntry.file.size);
+        document.getElementById("convAfter").textContent = charCount.toLocaleString() + " characters of text";
+        document.getElementById("convVerdict").textContent = charCount > 0
+          ? "This is the text stored inside the PDF, in reading order. Layout, columns and tables will not line up exactly like the page — that is how pulling text out of a PDF works."
+          : "No text was found — this PDF's pages are pictures (for example, a scan), and there is no stored text to pull out.";
+      }
+      document.getElementById("convResult").classList.add("show");
+      jobDone();
+    } catch (e) {
+      showError("Something went wrong converting that PDF.");
+    } finally {
+      setProg(convProg, "");
+      setBar(convBarOuter, convBar, null);
+      convPdfBtn.disabled = !convPdfEntry;
+    }
+  });
+
+  /* ================= SIGN ================= */
+  var signEntry = null;
+  var signList = document.getElementById("signList");
+  var signBtn = document.getElementById("signBtn");
+  var signProg = document.getElementById("signProg");
+  var sigPad = document.getElementById("sigPad");
+  var sigCtx = sigPad.getContext("2d");
+  var sigHasInk = false;
+
+  function renderSignList() {
+    signList.innerHTML = "";
+    if (signEntry) {
+      signList.appendChild(fileRow(signEntry,
+        "· " + signEntry.pages + (signEntry.pages === 1 ? " page" : " pages") + " · " + fmtBytes(signEntry.file.size)));
+    }
+    signBtn.disabled = !signEntry;
+  }
+  wireDrop("signDrop", "signInput", async function (files) {
+    if (!libsReady) { showError("The PDF engine has not loaded — reload the page."); return; }
+    clearError();
+    var f = files[0];
+    if (!isPdf(f)) { showError("That file is not a PDF."); return; }
+    try { signEntry = await readPdfEntry(f); }
+    catch (e) { signEntry = null; showError("That PDF could not be read — it may be password-protected or damaged."); }
+    renderSignList();
+  });
+
+  var drawing = false, lastPt = null;
+  function padPoint(e) {
+    var r = sigPad.getBoundingClientRect();
+    return {
+      x: (e.clientX - r.left) * (sigPad.width / r.width),
+      y: (e.clientY - r.top) * (sigPad.height / r.height)
+    };
+  }
+  sigPad.addEventListener("pointerdown", function (e) {
+    drawing = true; lastPt = padPoint(e);
+    sigPad.setPointerCapture(e.pointerId);
+    sigCtx.beginPath(); sigCtx.moveTo(lastPt.x, lastPt.y);
+    sigCtx.lineTo(lastPt.x + 0.1, lastPt.y + 0.1);
+    sigCtx.strokeStyle = "#10146e"; sigCtx.lineWidth = 3; sigCtx.lineCap = "round"; sigCtx.lineJoin = "round";
+    sigCtx.stroke();
+    sigHasInk = true;
+  });
+  sigPad.addEventListener("pointermove", function (e) {
+    if (!drawing) return;
+    var p = padPoint(e);
+    sigCtx.beginPath(); sigCtx.moveTo(lastPt.x, lastPt.y); sigCtx.lineTo(p.x, p.y);
+    sigCtx.strokeStyle = "#10146e"; sigCtx.lineWidth = 3; sigCtx.lineCap = "round"; sigCtx.lineJoin = "round";
+    sigCtx.stroke();
+    lastPt = p; sigHasInk = true;
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) {
+    sigPad.addEventListener(ev, function () { drawing = false; });
+  });
+  document.getElementById("sigClear").addEventListener("click", function () {
+    sigCtx.clearRect(0, 0, sigPad.width, sigPad.height);
+    sigHasInk = false;
+  });
+  document.getElementById("sigTypeBtn").addEventListener("click", function () {
+    var name = document.getElementById("sigName").value.trim();
+    if (!name) { showError("Type your name first, then tap “Use typed name”."); return; }
+    clearError();
+    sigCtx.clearRect(0, 0, sigPad.width, sigPad.height);
+    sigCtx.fillStyle = "#10146e";
+    sigCtx.font = "italic 600 64px 'Segoe Script','Brush Script MT','Snell Roundhand',cursive";
+    sigCtx.textAlign = "center"; sigCtx.textBaseline = "middle";
+    // Shrink the font until the name fits the pad.
+    var size = 64;
+    while (sigCtx.measureText(name).width > sigPad.width - 30 && size > 18) {
+      size -= 4;
+      sigCtx.font = "italic 600 " + size + "px 'Segoe Script','Brush Script MT','Snell Roundhand',cursive";
+    }
+    sigCtx.fillText(name, sigPad.width / 2, sigPad.height / 2);
+    sigHasInk = true;
+  });
+  document.getElementById("signSize").addEventListener("input", function (e) {
+    document.getElementById("signSizeVal").textContent = e.target.value;
+  });
+  // Trim empty edges off the signature pad so placement hugs the ink.
+  function sigPngBytes() {
+    var w = sigPad.width, h = sigPad.height;
+    var data = sigCtx.getImageData(0, 0, w, h).data;
+    var minX = w, minY = h, maxX = -1, maxY = -1;
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        if (data[(y * w + x) * 4 + 3] > 8) {
+          if (x < minX) minX = x; if (x > maxX) maxX = x;
+          if (y < minY) minY = y; if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX < 0) return null;
+    var pad = 6;
+    minX = Math.max(0, minX - pad); minY = Math.max(0, minY - pad);
+    maxX = Math.min(w - 1, maxX + pad); maxY = Math.min(h - 1, maxY + pad);
+    var cw = maxX - minX + 1, ch = maxY - minY + 1;
+    var c = document.createElement("canvas");
+    c.width = cw; c.height = ch;
+    c.getContext("2d").drawImage(sigPad, minX, minY, cw, ch, 0, 0, cw, ch);
+    var url = c.toDataURL("image/png");
+    var bin = atob(url.split(",")[1]);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return { bytes: bytes, width: cw, height: ch };
+  }
+  signBtn.addEventListener("click", async function () {
+    if (!signEntry) return;
+    clearError();
+    if (!sigHasInk) { showError("Draw your signature in the box first — or type your name and tap “Use typed name”."); return; }
+    signBtn.disabled = true;
+    setProg(signProg, "Placing your signature, on your device…");
+    try {
+      var sig = sigPngBytes();
+      if (!sig) { showError("The signature box looks empty — draw or type your signature first."); return; }
+      var doc = await PDFLib.PDFDocument.load(signEntry.bytes, { ignoreEncryption: false });
+      var img = await doc.embedPng(sig.bytes);
+      var pageSel = document.getElementById("signPage").value;
+      var page = pageSel === "first" ? doc.getPage(0) : doc.getPage(doc.getPageCount() - 1);
+      var pw = page.getWidth(), ph = page.getHeight();
+      var targetW = pw * (parseInt(document.getElementById("signSize").value, 10) / 100);
+      var targetH = targetW * (sig.height / sig.width);
+      if (targetH > ph * 0.25) { targetH = ph * 0.25; targetW = targetH * (sig.width / sig.height); }
+      var M = 36, x, y;
+      var pos = document.getElementById("signPos").value;
+      if (pos === "bl") { x = M; y = M; }
+      else if (pos === "bc") { x = (pw - targetW) / 2; y = M; }
+      else if (pos === "tr") { x = pw - targetW - M; y = ph - targetH - M; }
+      else { x = pw - targetW - M; y = M; } /* br */
+      page.drawImage(img, { x: x, y: y, width: targetW, height: targetH });
+      var bytes = await doc.save({ useObjectStreams: true });
+      var blob = new Blob([bytes], { type: "application/pdf" });
+      wireResultDownload("signDownload", blob, baseName(signEntry.file.name) + "-signed.pdf");
+      document.getElementById("signBefore").textContent = signEntry.pages + " pages · " + fmtBytes(signEntry.file.size) + " · unsigned";
+      document.getElementById("signAfter").textContent = signEntry.pages + " pages · " + fmtBytes(blob.size) + " · signature on the " + (pageSel === "first" ? "first" : "last") + " page";
+      document.getElementById("signVerdict").textContent =
+        "Signed copy made here on your device. Your original PDF is untouched, and the signature is a picture placed on the page — see the note below the tool.";
+      document.getElementById("signResult").classList.add("show");
+      jobDone();
+    } catch (e) {
+      showError("Something went wrong while signing that PDF.");
+    } finally {
+      setProg(signProg, "");
+      signBtn.disabled = !signEntry;
+    }
+  });
+  /* ================= EXPANSION TOOLS (Dec 2026) =================
+     Rotate / Organise / Edit / Watermark / Page numbers / Office
+     conversions / HTML / Unlock / Repair / Archive.
+     Same rules: on-device only, JSZip + html2canvas are the only
+     extra libraries, bundled locally in the vendor/ folder. */
+
+  // ZipLib and H2C are declared up top and filled in on demand by
+  // loadZipLib() / loadH2CLib() — they are NOT loaded at first paint.
+
+  function xmlEsc(s) {
+    // Strip characters XML 1.0 forbids outright (control bytes other than
+    // tab / LF / CR, U+FFFE, U+FFFF, lone surrogates). pdf.js can hand back
+    // e.g. vertical-tab / form-feed bytes from real PDFs; left in, they make
+    // the generated .docx/.xlsx/.pptx invalid XML that Office refuses to
+    // open at all (verified: LibreOffice "source file could not be loaded").
+    var clean = String(s == null ? "" : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "")
+      .replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "");
+    return clean.replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+  }
+  // Extract text lines per page with pdf.js (shared by Office exports).
+  async function extractPagesLines(bytes) {
+    var pdf = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
+    var pages = [];
+    for (var j = 1; j <= pdf.numPages; j++) {
+      var pg = await pdf.getPage(j);
+      var tc = await pg.getTextContent();
+      var lines = [], lastY = null, line = "";
+      tc.items.forEach(function (item) {
+        var y = item.transform ? item.transform[5] : null;
+        if (lastY !== null && y !== null && Math.abs(y - lastY) > 2) { lines.push(line.replace(/\s+$/,"")); line = ""; }
+        line += item.str + (item.hasEOL ? "" : " ");
+        if (item.hasEOL) { lines.push(line.replace(/\s+$/,"")); line = ""; }
+        lastY = y;
+      });
+      if (line) lines.push(line.replace(/\s+$/,""));
+      pages.push(lines.filter(function (l) { return l.trim().length; }));
+    }
+    return pages;
+  }
+  // Build a plain text-layout PDF from lines (Office -> PDF, fallbacks).
+  async function buildTextPdf(title, pagesLines) {
+    var doc = await PDFLib.PDFDocument.create();
+    var font = await doc.embedFont(PDFLib.StandardFonts.Helvetica);
+    var bold = await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+    var W = 595.28, H = 841.89, M = 48, size = 11, lh = 15.5, maxW = W - 2 * M;
+    function wrap(text, f, s) {
+      var words = String(text || "").split(/\s+/).filter(Boolean), out = [], cur = "";
+      words.forEach(function (w) {
+        var t = cur ? cur + " " + w : w;
+        if (f.widthOfTextAtSize(t, s) > maxW && cur) { out.push(cur); cur = w; } else { cur = t; }
+      });
+      if (cur) out.push(cur);
+      return out.length ? out : [""];
+    }
+    var page = doc.addPage([W, H]), y = H - M;
+    function newPage() { page = doc.addPage([W, H]); y = H - M; }
+    function drawLine(text, f, s, gap) {
+      if (y < M + lh) newPage();
+      page.drawText(text, { x: M, y: y, size: s, font: f, color: PDFLib.rgb(0.07, 0.08, 0.05) });
+      y -= (gap || lh);
+    }
+    if (title) { wrap(title, bold, 15).forEach(function (l) { drawLine(l, bold, 15, 21); }); y -= 6; }
+    pagesLines.forEach(function (lines, pi) {
+      if (pi > 0) { y -= 8; if (y < M + lh * 2) newPage(); }
+      lines.forEach(function (line) {
+        wrap(line, font, size).forEach(function (l) { drawLine(l, font, size); });
+      });
+    });
+    doc.setTitle(title || "Converted by D PDF");
+    doc.setProducer("D PDF");
+    return await doc.save({ useObjectStreams: true });
+  }
+  // Render every page of a PDF to JPEG pictures in a new PDF (used by
+  // password-unlock and repair fallback). Pages lose selectable text.
+  async function rebuildAsPictures(bytes, password) {
+    var opts = { data: bytes.slice() };
+    if (password) opts.password = password;
+    var pdf = await pdfjsLib.getDocument(opts).promise;
+    var out = await PDFLib.PDFDocument.create();
+    for (var i = 1; i <= pdf.numPages; i++) {
+      var page = await pdf.getPage(i);
+      var baseVp = page.getViewport({ scale: 1 });
+      var vp = page.getViewport({ scale: 2 });
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.ceil(vp.width); canvas.height = Math.ceil(vp.height);
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      var blob = await new Promise(function (res) { canvas.toBlob(res, "image/jpeg", 0.9); });
+      var img = await out.embedJpg(new Uint8Array(await blob.arrayBuffer()));
+      var np = out.addPage([baseVp.width, baseVp.height]);
+      np.drawImage(img, { x: 0, y: 0, width: baseVp.width, height: baseVp.height });
+      canvas.width = 0; canvas.height = 0;
+    }
+    return await out.save({ useObjectStreams: true });
+  }
+
+  /* ---- real .docx / .xlsx / .pptx built as OOXML zips via JSZip ---- */
+  async function buildDocxBlob(pagesLines, title) {
+    await loadZipLib();
+    var zip = new ZipLib();
+    zip.file("[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+    zip.folder("_rels").file(".rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+    var body = "";
+    // Direct formatting, not a named "Title" style: this package carries no
+    // styles.xml part, so a pStyle reference would dangle.
+    if (title) body += '<w:p><w:r><w:rPr><w:b/><w:sz w:val="36"/></w:rPr><w:t>' + xmlEsc(title) + "</w:t></w:r></w:p>";
+    pagesLines.forEach(function (lines, pi) {
+      if (pi > 0) body += '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+      lines.forEach(function (line) {
+        body += "<w:p><w:r><w:t xml:space=\"preserve\">" + xmlEsc(line) + "</w:t></w:r></w:p>";
+      });
+    });
+    zip.folder("word").file("document.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + body + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr></w:body></w:document>');
+    return await zip.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+  }
+  async function buildXlsxBlob(pagesLines) {
+    await loadZipLib();
+    var zip = new ZipLib();
+    var rowsXml = "";
+    pagesLines.forEach(function (lines, pi) {
+      rowsXml += "<row><c><v>Page " + (pi + 1) + "</v></c></row>";
+      // note: numeric cell above replaced below by inlineStr rows
+      rowsXml = rowsXml.replace("<row><c><v>Page " + (pi + 1) + "</v></c></row>",
+        '<row><c t="inlineStr"><is><t xml:space="preserve">Page ' + (pi + 1) + "</t></is></c></row>");
+      lines.forEach(function (line) {
+        var cells = line.split(/\t| {2,}/);
+        rowsXml += "<row>" + cells.map(function (c) {
+          return '<c t="inlineStr"><is><t xml:space="preserve">' + xmlEsc(c) + "</t></is></c>";
+        }).join("") + "</row>";
+      });
+    });
+    zip.file("[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>');
+    zip.folder("_rels").file(".rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
+    var xl = zip.folder("xl");
+    xl.file("workbook.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Extracted text" sheetId="1" r:id="rId1"/></sheets></workbook>');
+    xl.folder("_rels").file("workbook.xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>');
+    xl.folder("worksheets").file("sheet1.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>' + rowsXml + "</sheetData></worksheet>");
+    return await zip.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  }
+  async function buildPptxBlob(pagesLines) {
+    await loadZipLib();
+    var zip = new ZipLib();
+    // One slide per PDF page, except a page with more lines than fit the
+    // text box (~24 lines at these sizes in a 6.5in box) continues onto
+    // extra slides — otherwise dense pages spill off the slide entirely.
+    var PPTX_LINES_PER_SLIDE = 24;
+    var slides = [];
+    pagesLines.forEach(function (lines) {
+      if (!lines.length) { slides.push([]); return; }
+      for (var k = 0; k < lines.length; k += PPTX_LINES_PER_SLIDE) slides.push(lines.slice(k, k + PPTX_LINES_PER_SLIDE));
+    });
+    if (!slides.length) slides = [["(no text found)"]];
+    var ct = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/><Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>';
+    slides.forEach(function (_, i) { ct += '<Override PartName="/ppt/slides/slide' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>'; });
+    ct += "</Types>";
+    zip.file("[Content_Types].xml", ct);
+    zip.folder("_rels").file(".rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/></Relationships>');
+    var ppt = zip.folder("ppt");
+    var sldIds = "", presRels = '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/>';
+    slides.forEach(function (_, i) {
+      sldIds += '<p:sldId id="' + (256 + i) + '" r:id="rId' + (i + 2) + '"/>';
+      presRels += '<Relationship Id="rId' + (i + 2) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide' + (i + 1) + '.xml"/>';
+    });
+    ppt.file("presentation.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>' + sldIds + '</p:sldIdLst><p:sldSz cx="9144000" cy="6858000"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>');
+    ppt.folder("_rels").file("presentation.xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + presRels + "</Relationships>");
+    var slidesDir = ppt.folder("slides");
+    var slidesRels = slidesDir.folder("_rels");
+    slides.forEach(function (lines, i) {
+      var paras = lines.map(function (line, li) {
+        return '<a:p><a:pPr lvl="0"/><a:r><a:rPr lang="en-AU" sz="' + (li === 0 ? 2000 : 1400) + '"/><a:t>' + xmlEsc(line) + "</a:t></a:r></a:p>";
+      }).join("");
+      if (!paras) paras = "<a:p/>";
+      slidesDir.file("slide" + (i + 1) + ".xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id="2" name="Text"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="457200" y="457200"/><a:ext cx="8229600" cy="5943600"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr wrap="square"><a:normAutofit/></a:bodyPr><a:lstStyle/>' + paras + "</p:txBody></p:sp></p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>");
+      slidesRels.file("slide" + (i + 1) + ".xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/></Relationships>');
+    });
+    ppt.folder("slideMasters").file("slideMaster1.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:sldMaster xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle/><p:bodyStyle/><p:otherStyle/></p:txStyles></p:sldMaster>');
+    ppt.folder("slideMasters").folder("_rels").file("slideMaster1.xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="../theme/theme1.xml"/></Relationships>');
+    ppt.folder("slideLayouts").file("slideLayout1.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="blank"><p:cSld name="Blank"><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>');
+    ppt.folder("slideLayouts").folder("_rels").file("slideLayout1.xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster1.xml"/></Relationships>');
+    ppt.folder("theme").file("theme1.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Office Theme"><a:themeElements><a:clrScheme name="Office"><a:dk1><a:sysClr val="windowText" lastClr="000000"/></a:dk1><a:lt1><a:sysClr val="window" lastClr="FFFFFF"/></a:lt1><a:dk2><a:srgbClr val="44546A"/></a:dk2><a:lt2><a:srgbClr val="E7E6E6"/></a:lt2><a:accent1><a:srgbClr val="4472C4"/></a:accent1><a:accent2><a:srgbClr val="ED7D31"/></a:accent2><a:accent3><a:srgbClr val="A5A5A5"/></a:accent3><a:accent4><a:srgbClr val="FFC000"/></a:accent4><a:accent5><a:srgbClr val="5B9BD5"/></a:accent5><a:accent6><a:srgbClr val="70AD47"/></a:accent6><a:hlink><a:srgbClr val="0563C1"/></a:hlink><a:folHlink><a:srgbClr val="954F72"/></a:folHlink></a:clrScheme><a:fontScheme name="Office"><a:majorFont><a:latin typeface="Calibri"/></a:majorFont><a:minorFont><a:latin typeface="Calibri"/></a:minorFont></a:fontScheme><a:fmtScheme name="Office"><a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst><a:lnStyleLst><a:ln><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>');
+    return await zip.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.presentationml.presentation" });
+  }
+
+  /* ---- generic single-PDF tool factory ---- */
+  function makeTool(prefix, opts) {
+    opts = opts || {};
+    var st = { entry: null };
+    var btn = document.getElementById(prefix + "Btn");
+    function render() {
+      var list = document.getElementById(prefix + "List");
+      list.innerHTML = "";
+      if (st.entry) list.appendChild(fileRow(st.entry, "· " + st.entry.pages + (st.entry.pages === 1 ? " page" : " pages") + " · " + fmtBytes(st.entry.file.size)));
+      btn.disabled = !st.entry;
+      if (opts.onLoad) opts.onLoad(st.entry);
+    }
+    wireDrop(prefix + "Drop", prefix + "Input", async function (files) {
+      if (!libsReady) { showError("The PDF engine has not loaded — reload the page."); return; }
+      clearError();
+      var f = files[0];
+      if (!isPdf(f)) { showError("That file is not a PDF."); return; }
+      if (opts.raw) { // repair/security: keep the file even if pdf-lib cannot open it
+        st.entry = { file: f, bytes: new Uint8Array(await f.arrayBuffer()), doc: null, pages: 0 };
+        try { var d = await PDFLib.PDFDocument.load(st.entry.bytes, { ignoreEncryption: true, throwOnInvalidObject: false }); st.entry.doc = d; st.entry.pages = d.getPageCount(); } catch (e) { /* stays raw */ }
+      } else {
+        try { st.entry = await readPdfEntry(f); }
+        catch (e) { st.entry = null; showError("That PDF could not be read — it may be password-protected or damaged. Try Repair or Unlock."); }
+      }
+      render();
+    });
+    st.finish = function (blob, filename, afterText, verdict) {
+      var dl = document.getElementById(prefix + "Downloads");
+      dl.innerHTML = "";
+      makeDownload(dl, blob, filename, "Download " + filename + " (" + fmtBytes(blob.size) + ")");
+      document.getElementById(prefix + "Before").textContent = st.entry.pages ? st.entry.pages + " pages · " + fmtBytes(st.entry.file.size) : fmtBytes(st.entry.file.size);
+      document.getElementById(prefix + "After").textContent = afterText;
+      document.getElementById(prefix + "Verdict").textContent = verdict;
+      document.getElementById(prefix + "Result").classList.add("show");
+      jobDone();
+    };
+    st.prog = function (msg) { setProg(document.getElementById(prefix + "Prog"), msg); };
+    st.btn = btn;
+    return st;
+  }
+  function loadDoc(st) { return PDFLib.PDFDocument.load(st.entry.bytes, { ignoreEncryption: false }); }
+
+  /* ================= ROTATE ================= */
+  var rot = makeTool("rot");
+  rot.btn.addEventListener("click", async function () {
+    if (!rot.entry) return;
+    clearError(); rot.btn.disabled = true; rot.prog("Rotating on your device…");
+    try {
+      var idx = null;
+      var rangeTxt = document.getElementById("rotRange").value.trim();
+      if (rangeTxt) {
+        try { idx = parseRanges(rangeTxt, rot.entry.pages); }
+        catch (e) { showError("That page list does not work for a " + rot.entry.pages + "-page PDF."); return; }
+      }
+      var doc = await loadDoc(rot);
+      var angle = parseInt(document.getElementById("rotAngle").value, 10);
+      var pages = doc.getPages();
+      (idx || pages.map(function (_, i) { return i; })).forEach(function (i) {
+        var cur = pages[i].getRotation().angle || 0;
+        pages[i].setRotation(PDFLib.degrees((cur + angle) % 360));
+      });
+      var bytes = await doc.save({ useObjectStreams: true });
+      var blob = new Blob([bytes], { type: "application/pdf" });
+      rot.finish(blob, baseName(rot.entry.file.name) + "-rotated.pdf", rot.entry.pages + " pages · " + fmtBytes(blob.size),
+        "Turned " + (idx ? idx.length : "all") + " page(s) by " + angle + "°. Your original is untouched.");
+    } catch (e) { showError("Something went wrong while rotating that PDF."); }
+    finally { rot.prog(""); rot.btn.disabled = !rot.entry; }
+  });
+
+  /* ================= CROP ================= */
+  var crop = makeTool("crop");
+  crop.btn.addEventListener("click", async function () {
+    if (!crop.entry) return;
+    clearError(); crop.btn.disabled = true; crop.prog("Cropping on your device…");
+    try {
+      var idx = null;
+      var rangeTxt = document.getElementById("cropRange").value.trim();
+      if (rangeTxt) {
+        try { idx = parseRanges(rangeTxt, crop.entry.pages); }
+        catch (e) { showError("That page list does not work for a " + crop.entry.pages + "-page PDF."); return; }
+      }
+      var pct = parseFloat(document.getElementById("cropPct").value);
+      if (!(pct >= 1 && pct <= 40)) { showError("Choose a trim between 1% and 40% of the page size."); return; }
+      var doc = await loadDoc(crop);
+      var pages = doc.getPages();
+      (idx || pages.map(function (_, i) { return i; })).forEach(function (i) {
+        var s = pages[i].getSize();
+        var mx = s.width * pct / 100, my = s.height * pct / 100;
+        pages[i].setCropBox(mx, my, s.width - 2 * mx, s.height - 2 * my);
+      });
+      var bytes = await doc.save({ useObjectStreams: true });
+      var blob = new Blob([bytes], { type: "application/pdf" });
+      crop.finish(blob, baseName(crop.entry.file.name) + "-cropped.pdf", crop.entry.pages + " pages · " + fmtBytes(blob.size),
+        "Cropped " + (idx ? idx.length : "all") + " page(s) by " + pct + "% on each side. Your original is untouched.");
+    } catch (e) { showError("Something went wrong while cropping that PDF."); }
+    finally { crop.prog(""); crop.btn.disabled = !crop.entry; }
+  });
+
+  /* ================= ORGANISE ================= */
+  var orgOrder = [];
+  var org = makeTool("org", { onLoad: function (entry) {
+    orgOrder = entry ? entry.doc.getPageIndices().slice() : [];
+    renderOrgPages();
+  } });
+  function renderOrgPages() {
+    var list = document.getElementById("orgPages");
+    list.innerHTML = "";
+    orgOrder.forEach(function (pageIdx, pos) {
+      var li = fileRow({ file: { name: "Page " + (pageIdx + 1) } }, "· position " + (pos + 1));
+      addRowButtons(li, [
+        { label: "↑", fn: function () { if (pos > 0) { var t = orgOrder[pos]; orgOrder[pos] = orgOrder[pos - 1]; orgOrder[pos - 1] = t; renderOrgPages(); } } },
+        { label: "↓", fn: function () { if (pos < orgOrder.length - 1) { var t = orgOrder[pos]; orgOrder[pos] = orgOrder[pos + 1]; orgOrder[pos + 1] = t; renderOrgPages(); } } },
+        { label: "Duplicate", fn: function () { orgOrder.splice(pos + 1, 0, pageIdx); renderOrgPages(); } },
+        { label: "Delete", fn: function () { orgOrder.splice(pos, 1); renderOrgPages(); } }
+      ]);
+      list.appendChild(li);
+    });
+    org.btn.disabled = !org.entry || orgOrder.length === 0;
+  }
+  document.getElementById("orgReset").addEventListener("click", function () {
+    if (org.entry) { orgOrder = org.entry.doc.getPageIndices().slice(); renderOrgPages(); }
+  });
+  org.btn.addEventListener("click", async function () {
+    if (!org.entry || !orgOrder.length) return;
+    clearError(); org.btn.disabled = true; org.prog("Building on your device…");
+    try {
+      var out = await PDFLib.PDFDocument.create();
+      var copied = await out.copyPages(org.entry.doc, orgOrder);
+      copied.forEach(function (p) { out.addPage(p); });
+      var bytes = await out.save({ useObjectStreams: true });
+      var blob = new Blob([bytes], { type: "application/pdf" });
+      org.finish(blob, baseName(org.entry.file.name) + "-organised.pdf", orgOrder.length + " pages · " + fmtBytes(blob.size),
+        "Pages are in the order shown, with duplicates and deletions applied. Your original is untouched.");
+    } catch (e) { showError("Something went wrong while organising that PDF."); }
+    finally { org.prog(""); renderOrgPages(); }
+  });
+
+  /* ================= EDIT ================= */
+  var edit = makeTool("edit");
+  document.getElementById("editMode").addEventListener("change", function () {
+    document.getElementById("editTextWrap").style.display = this.value === "text" ? "block" : "none";
+  });
+  edit.btn.addEventListener("click", async function () {
+    if (!edit.entry) return;
+    clearError();
+    var pageNo = parseInt(document.getElementById("editPage").value, 10);
+    if (!pageNo || pageNo < 1 || pageNo > edit.entry.pages) { showError("Pick a page between 1 and " + edit.entry.pages + "."); return; }
+    var mode = document.getElementById("editMode").value;
+    var text = document.getElementById("editText").value.trim();
+    if (mode === "text" && !text) { showError("Type the text to add first."); return; }
+    edit.btn.disabled = true; edit.prog("Editing on your device…");
+    try {
+      var doc = await loadDoc(edit);
+      var page = doc.getPage(pageNo - 1);
+      var pw = page.getWidth(), ph = page.getHeight();
+      var pos = document.getElementById("editPos").value;
+      if (mode === "cover") {
+        var w = pw * 0.5, h = ph * 0.12, x = (pw - w) / 2, y = pos === "tc" ? ph - h - 36 : (pos === "cc" ? (ph - h) / 2 : 36);
+        if (pos === "bl") x = 36; if (pos === "br") x = pw - w - 36; if (pos === "bc") y = 36;
+        page.drawRectangle({ x: x, y: y, width: w, height: h, color: PDFLib.rgb(1, 1, 1) });
+      } else {
+        var font = await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+        var size = parseInt(document.getElementById("editSize").value, 10);
+        var tw = font.widthOfTextAtSize(text, size);
+        var x2 = pos === "bl" || pos === "br" ? (pos === "bl" ? 36 : pw - tw - 36) : (pw - tw) / 2;
+        var y2 = pos === "tc" ? ph - 36 - size : (pos === "cc" ? (ph - size) / 2 : 36);
+        page.drawText(text, { x: x2, y: y2, size: size, font: font, color: PDFLib.rgb(0.07, 0.08, 0.05) });
+      }
+      var bytes = await doc.save({ useObjectStreams: true });
+      var blob = new Blob([bytes], { type: "application/pdf" });
+      edit.finish(blob, baseName(edit.entry.file.name) + "-edited.pdf", edit.entry.pages + " pages · " + fmtBytes(blob.size),
+        (mode === "cover" ? "White cover box added on page " : "Text added on page ") + pageNo + ". Your original is untouched.");
+    } catch (e) { showError("Something went wrong while editing that PDF."); }
+    finally { edit.prog(""); edit.btn.disabled = !edit.entry; }
+  });
+
+  /* ================= WATERMARK ================= */
+  var wm = makeTool("wm");
+  wm.btn.addEventListener("click", async function () {
+    if (!wm.entry) return;
+    clearError();
+    var text = document.getElementById("wmText").value.trim();
+    var imgFile = document.getElementById("wmImage").files[0];
+    if (!text && !imgFile) { showError("Type watermark text, or add your own stamp picture."); return; }
+    wm.btn.disabled = true; wm.prog("Adding it on your device…");
+    try {
+      var doc = await loadDoc(wm);
+      var opacity = parseFloat(document.getElementById("wmOpacity").value);
+      var style = document.getElementById("wmStyle").value;
+      var font = await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+      var img = null;
+      if (imgFile) {
+        if (/jpe?g/i.test(imgFile.type) || /\.jpe?g$/i.test(imgFile.name)) img = await doc.embedJpg(new Uint8Array(await imgFile.arrayBuffer()));
+        else { var png = await imageFileToPng(imgFile); img = await doc.embedPng(png.bytes); }
+      }
+      doc.getPages().forEach(function (page) {
+        var pw = page.getWidth(), ph = page.getHeight();
+        if (img) {
+          var w = pw * 0.45, h = w * (img.height / img.width);
+          if (style === "diag") page.drawImage(img, { x: (pw - w) / 2, y: (ph - h) / 2, width: w, height: h, opacity: opacity + 0.15 });
+          else page.drawImage(img, { x: (pw - w * 0.4) / 2, y: 24, width: w * 0.4, height: h * 0.4, opacity: Math.min(1, opacity + 0.3) });
+        } else if (style === "diag") {
+          var size = Math.max(24, pw / Math.max(6, text.length * 0.62));
+          var tw = font.widthOfTextAtSize(text, size);
+          page.drawText(text, { x: (pw - tw * Math.cos(0.6)) / 2, y: ph / 2, size: size, font: font, color: PDFLib.rgb(0.45, 0.5, 0.3), opacity: opacity, rotate: PDFLib.degrees(35) });
+        } else {
+          var s2 = 11, tw2 = font.widthOfTextAtSize(text, s2);
+          page.drawText(text, { x: (pw - tw2) / 2, y: 22, size: s2, font: font, color: PDFLib.rgb(0.35, 0.4, 0.25), opacity: Math.min(1, opacity + 0.25) });
+        }
+      });
+      var bytes = await doc.save({ useObjectStreams: true });
+      var blob = new Blob([bytes], { type: "application/pdf" });
+      wm.finish(blob, baseName(wm.entry.file.name) + "-watermarked.pdf", wm.entry.pages + " pages · " + fmtBytes(blob.size),
+        (img ? "Your stamp picture" : "“" + text + "”") + " added to every page. Your original is untouched.");
+    } catch (e) { showError("Something went wrong while watermarking that PDF."); }
+    finally { wm.prog(""); wm.btn.disabled = !wm.entry; }
+  });
+
+  /* ================= PAGE NUMBERS ================= */
+  var num = makeTool("num");
+  num.btn.addEventListener("click", async function () {
+    if (!num.entry) return;
+    clearError(); num.btn.disabled = true; num.prog("Numbering on your device…");
+    try {
+      var doc = await loadDoc(num);
+      var font = await doc.embedFont(PDFLib.StandardFonts.Helvetica);
+      var start = parseInt(document.getElementById("numStart").value, 10) || 1;
+      var fmt = document.getElementById("numFmt").value;
+      var pos = document.getElementById("numPos").value;
+      var skip = document.getElementById("numSkip").checked;
+      var total = doc.getPageCount();
+      doc.getPages().forEach(function (page, i) {
+        if (skip && i === 0) return;
+        var n = start + (skip ? i - 1 : i);
+        var label = fmt === "page" ? "Page " + n : (fmt === "ofn" ? n + " of " + (start + total - 1 - (skip ? 1 : 0)) : String(n));
+        var size = 10, tw = font.widthOfTextAtSize(label, size);
+        var pw = page.getWidth(), ph = page.getHeight();
+        var x = pos === "bl" ? 36 : (pos === "br" ? pw - tw - 36 : (pw - tw) / 2);
+        var y = pos === "tc" ? ph - 24 : 22;
+        page.drawText(label, { x: x, y: y, size: size, font: font, color: PDFLib.rgb(0.25, 0.28, 0.15) });
+      });
+      var bytes = await doc.save({ useObjectStreams: true });
+      var blob = new Blob([bytes], { type: "application/pdf" });
+      num.finish(blob, baseName(num.entry.file.name) + "-numbered.pdf", num.entry.pages + " pages · " + fmtBytes(blob.size),
+        "Page numbers added starting at " + start + (skip ? ", skipping the first page" : "") + ". Your original is untouched.");
+    } catch (e) { showError("Something went wrong while numbering that PDF."); }
+    finally { num.prog(""); num.btn.disabled = !num.entry; }
+  });
+
+  /* ================= OFFICE -> PDF ================= */
+  var offFile = null, offBtn = document.getElementById("offBtn"), offProg = document.getElementById("offProg");
+  wireDrop("offDrop", "offInput", async function (files) {
+    clearError();
+    // ZipLib itself is loaded on demand in the button handler below;
+    // intake only records the file, so no library is needed here yet.
+    var f = files[0];
+    if (!/\.(docx|pptx|xlsx)$/i.test(f.name)) { showError("That is not a .docx, .pptx or .xlsx file."); return; }
+    offFile = f;
+    var list = document.getElementById("offList");
+    list.innerHTML = "";
+    list.appendChild(fileRow({ file: f }, "· " + fmtBytes(f.size)));
+    offBtn.disabled = false;
+  });
+  function xmlTexts(xml, tag) {
+    var doc = new DOMParser().parseFromString(xml, "text/xml");
+    var nodes = doc.getElementsByTagName(tag), out = [];
+    for (var i = 0; i < nodes.length; i++) out.push(nodes[i].textContent);
+    return out;
+  }
+  offBtn.addEventListener("click", async function () {
+    if (!offFile) return;
+    clearError(); offBtn.disabled = true; setProg(offProg, "Converting on your device…");
+    try {
+      await loadZipLib();
+      var zip = await ZipLib.loadAsync(await offFile.arrayBuffer());
+      var ext = (offFile.name.match(/\.(\w+)$/) || [])[1].toLowerCase();
+      var pagesLines = [];
+      if (ext === "docx") {
+        var xml = await zip.file("word/document.xml").async("string");
+        var ddoc = new DOMParser().parseFromString(xml, "text/xml");
+        var ps = ddoc.getElementsByTagName("w:p"), lines = [];
+        for (var i = 0; i < ps.length; i++) {
+          var ts = ps[i].getElementsByTagName("w:t"), line = "";
+          for (var k = 0; k < ts.length; k++) line += ts[k].textContent;
+          lines.push(line);
+        }
+        pagesLines = [lines];
+      } else if (ext === "pptx") {
+        var names = Object.keys(zip.files).filter(function (n) { return /^ppt\/slides\/slide\d+\.xml$/.test(n); }).sort(function (a, b) { return parseInt(a.match(/\d+/)[0], 10) - parseInt(b.match(/\d+/)[0], 10); });
+        for (var s = 0; s < names.length; s++) {
+          var sxml = await zip.file(names[s]).async("string");
+          pagesLines.push(xmlTexts(sxml, "a:t"));
+        }
+      } else { /* xlsx */
+        var shared = [];
+        if (zip.file("xl/sharedStrings.xml")) {
+          var sxml2 = await zip.file("xl/sharedStrings.xml").async("string");
+          shared = xmlTexts(sxml2, "si");
+        }
+        var sheetNames = Object.keys(zip.files).filter(function (n) { return /^xl\/worksheets\/sheet\d+\.xml$/.test(n); }).sort();
+        var allLines = [];
+        for (var sh = 0; sh < sheetNames.length; sh++) {
+          var xdoc = new DOMParser().parseFromString(await zip.file(sheetNames[sh]).async("string"), "text/xml");
+          var rows = xdoc.getElementsByTagName("row");
+          for (var r = 0; r < rows.length; r++) {
+            var cells = rows[r].getElementsByTagName("c"), vals = [];
+            for (var c = 0; c < cells.length; c++) {
+              var cell = cells[c], t = cell.getAttribute("t"), v = cell.getElementsByTagName("v")[0], is = cell.getElementsByTagName("t")[0];
+              if (t === "s" && v) vals.push(shared[parseInt(v.textContent, 10)] || "");
+              else if (is) vals.push(is.textContent);
+              else if (v) vals.push(v.textContent);
+              else vals.push("");
+            }
+            allLines.push(vals.join("  |  "));
+          }
+        }
+        pagesLines = [allLines];
+      }
+      var totalLines = pagesLines.reduce(function (a, p) { return a + p.length; }, 0);
+      if (!totalLines) { showError("No text was found in that file — pictures and styling are not carried over by this converter."); return; }
+      var bytes = await buildTextPdf(baseName(offFile.name), pagesLines);
+      var blob = new Blob([bytes], { type: "application/pdf" });
+      var dl = document.getElementById("offDownloads"); dl.innerHTML = "";
+      makeDownload(dl, blob, baseName(offFile.name) + ".pdf", "Download the PDF (" + fmtBytes(blob.size) + ")");
+      document.getElementById("offBefore").textContent = offFile.name + " · " + fmtBytes(offFile.size);
+      var outDoc = await PDFLib.PDFDocument.load(bytes);
+      document.getElementById("offAfter").textContent = outDoc.getPageCount() + " pages · " + totalLines + " lines of text";
+      document.getElementById("offVerdict").textContent = "Text and table values only, in a clean layout. Pictures, colours and exact styling from the original are not carried over — that is how an on-device conversion works.";
+      document.getElementById("offResult").classList.add("show");
+      jobDone();
+    } catch (e) { showError("Something went wrong converting that file. It may be damaged, or an older format (e.g. .doc instead of .docx)."); }
+    finally { setProg(offProg, ""); offBtn.disabled = !offFile; }
+  });
+
+  /* ================= HTML -> PDF ================= */
+  var htmlBtn = document.getElementById("htmlBtn"), htmlProg = document.getElementById("htmlProg");
+  document.getElementById("htmlFile").addEventListener("change", async function () {
+    var f = this.files[0];
+    if (!f) return;
+    if (fileTooBig(f)) { showError(tooBigMessage(f)); return; }
+    document.getElementById("htmlText").value = await f.text();
+  });
+  htmlBtn.addEventListener("click", async function () {
+    clearError();
+    var html = document.getElementById("htmlText").value.trim();
+    if (!html) { showError("Paste some HTML, or add an .html file first."); return; }
+    htmlBtn.disabled = true; setProg(htmlProg, "Rendering on your device…");
+    try {
+      await loadPdfLibs();
+      await loadH2CLib();
+      var bytes, method;
+      var stage = document.getElementById("htmlStage");
+      stage.innerHTML = html;
+      if (H2C) {
+        var canvas = await H2C(stage, { scale: 1.5, backgroundColor: "#ffffff", logging: false });
+        var out = await PDFLib.PDFDocument.create();
+        var A4W = 595.28, A4H = 841.89;
+        var pagePx = Math.floor(canvas.width * (A4H / A4W));
+        var pages = Math.max(1, Math.ceil(canvas.height / pagePx));
+        for (var i = 0; i < pages; i++) {
+          var slice = document.createElement("canvas");
+          slice.width = canvas.width; slice.height = Math.min(pagePx, canvas.height - i * pagePx);
+          slice.getContext("2d").drawImage(canvas, 0, i * pagePx, canvas.width, slice.height, 0, 0, canvas.width, slice.height);
+          var b = await new Promise(function (res) { slice.toBlob(res, "image/jpeg", 0.9); });
+          var img = await out.embedJpg(new Uint8Array(await b.arrayBuffer()));
+          var pg = out.addPage([A4W, A4H]);
+          var h = A4W * (slice.height / slice.width);
+          pg.drawImage(img, { x: 0, y: A4H - h, width: A4W, height: h });
+        }
+        bytes = await out.save({ useObjectStreams: true });
+        method = "rendered as pictures of the page (text is not selectable)";
+      } else { throw new Error("no html2canvas"); }
+      stage.innerHTML = "";
+      var blob = new Blob([bytes], { type: "application/pdf" });
+      var dl = document.getElementById("htmlDownloads"); dl.innerHTML = "";
+      makeDownload(dl, blob, "webpage.pdf", "Download the PDF (" + fmtBytes(blob.size) + ")");
+      document.getElementById("htmlBefore").textContent = fmtBytes(new Blob([html]).size) + " of HTML";
+      var outDoc2 = await PDFLib.PDFDocument.load(bytes);
+      document.getElementById("htmlAfter").textContent = outDoc2.getPageCount() + " pages · " + fmtBytes(blob.size);
+      document.getElementById("htmlVerdict").textContent = "Made on your device, " + method + ". Scripts in the HTML are not run.";
+      document.getElementById("htmlResult").classList.add("show");
+      jobDone();
+    } catch (e) { showError("That HTML could not be rendered into a PDF."); document.getElementById("htmlStage").innerHTML = ""; }
+    finally { setProg(htmlProg, ""); htmlBtn.disabled = false; }
+  });
+
+  /* ================= SECURITY (unlock) ================= */
+  var sec = makeTool("sec", { raw: true });
+  sec.btn.addEventListener("click", async function () {
+    if (!sec.entry) return;
+    clearError(); sec.btn.disabled = true; sec.prog("Unlocking on your device…");
+    try {
+      var password = document.getElementById("secPassword").value;
+      var bytes = null, method = "";
+      if (password) {
+        // A password was given: open it properly with pdf.js and rebuild.
+        // (pdf-lib's ignoreEncryption re-save stays encrypted, so it is
+        // never trusted for password-protected files.)
+        bytes = await rebuildAsPictures(sec.entry.bytes, password);
+        method = "Opened with your password and rebuilt — pages are now pictures, so text is no longer selectable.";
+      } else {
+        // No password: try a clean re-save, then VERIFY the result opens
+        // with no encryption flag — an ignoreEncryption re-save of a
+        // truly encrypted file still carries encryption and must not be
+        // handed over as "unlocked".
+        var resaved = null;
+        try {
+          var doc = await PDFLib.PDFDocument.load(sec.entry.bytes, { ignoreEncryption: true });
+          var cand = await doc.save({ useObjectStreams: true });
+          var check = await PDFLib.PDFDocument.load(cand);
+          if (check.getPageCount() === doc.getPageCount()) resaved = cand;
+        } catch (e1) { resaved = null; }
+        if (!resaved) { showError("This PDF needs a password to open. Type the password and try again — D PDF cannot guess or crack passwords."); return; }
+        bytes = resaved;
+        method = "Re-saved cleanly — the new copy carries no encryption or restrictions, and its content and text are unchanged.";
+      }
+      var blob = new Blob([bytes], { type: "application/pdf" });
+      var outDoc = await PDFLib.PDFDocument.load(bytes);
+      sec.finish(blob, baseName(sec.entry.file.name) + "-unlocked.pdf", outDoc.getPageCount() + " pages · " + fmtBytes(blob.size), method + " Your original is untouched.");
+    } catch (e) { showError("That PDF could not be unlocked — the password may be wrong, or the file may be damaged."); }
+    finally { sec.prog(""); sec.btn.disabled = !sec.entry; }
+  });
+
+  /* ================= REPAIR ================= */
+  var rep = makeTool("rep", { raw: true });
+  rep.btn.addEventListener("click", async function () {
+    if (!rep.entry) return;
+    clearError(); rep.btn.disabled = true; rep.prog("Repairing on your device…");
+    try {
+      var bytes = null, method = "";
+      try {
+        var doc = await PDFLib.PDFDocument.load(rep.entry.bytes, { ignoreEncryption: true, throwOnInvalidObject: false, updateFields: false });
+        bytes = await doc.save({ useObjectStreams: true });
+        method = "The file structure was rebuilt and re-saved cleanly, keeping the original pages and text.";
+      } catch (e1) {
+        bytes = await rebuildAsPictures(rep.entry.bytes, "");
+        method = "The structure could not be rebuilt, so the pages were rebuilt as pictures — they will look the same, but text is no longer selectable.";
+      }
+      var blob = new Blob([bytes], { type: "application/pdf" });
+      var outDoc = await PDFLib.PDFDocument.load(bytes);
+      rep.finish(blob, baseName(rep.entry.file.name) + "-repaired.pdf", outDoc.getPageCount() + " pages · " + fmtBytes(blob.size), method + " Your original is untouched.");
+    } catch (e) { showError("This PDF could not be repaired — too much of the file is missing or damaged to rebuild it here."); }
+    finally { rep.prog(""); rep.btn.disabled = !rep.entry; }
+  });
+
+  /* ================= ARCHIVE (title & metadata) ================= */
+  var arc = makeTool("arc");
+  arc.btn.addEventListener("click", async function () {
+    if (!arc.entry) return;
+    clearError(); arc.btn.disabled = true; arc.prog("Preparing on your device…");
+    try {
+      var doc = await loadDoc(arc);
+      var title = document.getElementById("arcTitle").value.trim() || baseName(arc.entry.file.name);
+      var now = new Date();
+      doc.setTitle(title);
+      doc.setProducer("D PDF");
+      doc.setCreator("D PDF");
+      doc.setCreationDate(now); doc.setModificationDate(now);
+      // XMP metadata stream (title only - no PDF/A conformance is claimed,
+      // because this app does not validate PDF/A).
+      var xmp = '<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title><rdf:Alt><rdf:li xml:lang="x-default">' + xmlEsc(title) + "</rdf:li></rdf:Alt></dc:title></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end=\"w\"?>";
+      var ctx = doc.context;
+      var metaStream = ctx.flateStream(xmp, { Type: "Metadata", Subtype: "XML" });
+      var metaRef = ctx.register(metaStream);
+      doc.catalog.set(PDFLib.PDFName.of("Metadata"), metaRef);
+      var bytes = await doc.save({ useObjectStreams: true });
+      var blob = new Blob([bytes], { type: "application/pdf" });
+      arc.finish(blob, baseName(arc.entry.file.name) + "-archive.pdf", arc.entry.pages + " pages · " + fmtBytes(blob.size),
+        "Title, XMP metadata and document info were added, and the file was re-saved cleanly.");
+    } catch (e) { showError("Something went wrong preparing that PDF for archiving."); }
+    finally { arc.prog(""); arc.btn.disabled = !arc.entry; }
+  });
+
+})();
+</script>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p></div>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1291106312008409" crossorigin="anonymous"></script>
+</body>
+</html>

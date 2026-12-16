@@ -172,7 +172,7 @@
   .stage-empty{color:#fdfff2;font-size:15px;font-weight:600;text-align:center;padding:12px;line-height:1.5;max-width:420px}
   .stage-note{color:#ffea00;font-size:13px;font-weight:700;text-align:center;padding:4px 8px;display:none}
   .stage-bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;justify-content:center;padding:6px 8px;background:var(--ink)}
-  .stage-bar button{border:2px solid var(--yellow);border-radius:999px;background:var(--ink);color:var(--yellow);font-size:14px;font-weight:800;padding:6px 14px;cursor:pointer;font-family:inherit}
+  .stage-bar button{border:2px solid var(--yellow);border-radius:999px;background:var(--ink);color:var(--yellow);font-size:14px;font-weight:800;padding:6px 14px;cursor:pointer;font-family:inherit;white-space:nowrap}
   .stage-bar button[disabled]{background:#e3e6d0;color:#101400;border-color:#e3e6d0}
   #previewPage{color:#ffffff;font-size:14px;font-weight:700;min-width:86px;text-align:center}
   .panel-area{flex:1 1 auto;min-height:0;overflow-y:auto;padding:10px 12px;-webkit-overflow-scrolling:touch}
@@ -1208,7 +1208,7 @@
       document.getElementById("compDownload").textContent = "Download your original PDF";
       document.getElementById("compBefore").textContent = compEntry.pages + " pages · " + fmtBytes(compEntry.file.size);
       document.getElementById("compAfter").textContent = compEntry.pages + " pages · " + fmtBytes(origBlob.size) + " (original)";
-      document.getElementById("compVerdict").textContent = "Couldn't make this one smaller \u2014 your original is already tight. Download below is your original file, unchanged. " + modeNote;
+      document.getElementById("compVerdict").textContent = "Couldn't make this one smaller \u2014 your original is already tight. Download below is your original file, unchanged." + (modeNote.indexOf("rebuilt the pages as pictures") !== -1 ? "" : " " + modeNote);
       document.getElementById("compResult").classList.add("show");
       jobDone();
       return;

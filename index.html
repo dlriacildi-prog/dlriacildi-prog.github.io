@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="description" content="The D Store — free apps for life. Pro from day one. Every app free, no subscriptions, no purchases, no account needed. Home of 153 free apps, including FitGif and De Video Cut." />
+<meta name="description" content="The D Store — 153 free apps for life. No subscriptions, no purchases, no account, no data taken. 152 apps launched in a single upload on 19 Dec 2026 by one Australian business." />
 <title>D Store — Free Apps for Life | Big D Apps</title>
 <style>
   :root{
     --yellow:#ffea00; --ink:#11130a; --bg:#0b0c07; --panel:#15170e; --panel2:#1b1e12;
-    --text:#f4f4e9; --muted:#b9bda6; --line:#2c2f1e;
+    --text:#f4f4e9; --muted:#b9bda6; --line:#2c2f1e; --green:#1d9e57;
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
@@ -20,25 +20,40 @@
   h1 .store{color:var(--yellow)}
   .tagline{font-size:20px;color:var(--text);margin:0 0 8px;font-weight:600}
   .sub{color:var(--muted);max-width:640px;margin:0 auto;font-size:16px}
+  .cta{display:inline-block;margin-top:22px;background:var(--yellow);color:var(--ink);font-weight:800;font-size:18px;padding:14px 28px;border-radius:999px;text-decoration:none;box-shadow:0 8px 30px rgba(255,234,0,.25)}
+  .cta:hover{text-decoration:underline}
   section{padding:26px 0}
   h2{font-size:26px;margin:0 0 6px}
   h2 .y{color:var(--yellow)}
   .lede{color:var(--muted);margin:0 0 18px;max-width:720px}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
-  .card h3{margin:0 0 6px;font-size:18px}
-  .card h3 .d{color:var(--yellow);font-weight:900}
+  .card h3{margin:0 0 6px;font-size:18px;display:flex;align-items:center;gap:10px}
+  .appicon{width:44px;height:44px;border-radius:11px;flex:none}
   .card p{margin:0;color:var(--muted);font-size:14.5px}
   .card .status{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:3px 9px;border-radius:999px}
   .live{background:var(--yellow);color:var(--ink)}
-  .soon{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
   .card a.open{display:inline-block;margin-top:10px;margin-left:8px;font-weight:700;text-decoration:none}
   .card a.open:hover{text-decoration:underline}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px 28px}
+  .panel p{color:var(--muted);font-size:16px}
+  .panel p strong{color:var(--text)}
+  .bignum{font-size:34px;font-weight:900;color:var(--yellow);margin:4px 0}
   .guarantee{background:var(--panel);border:2px solid var(--yellow);border-radius:16px;padding:26px 28px}
   .guarantee h2{margin-top:0}
   .guarantee p{margin:8px 0;font-size:16.5px}
   .guarantee .big{font-size:19px;font-weight:700}
   .guarantee .ask{font-size:19px;font-weight:800;color:var(--yellow)}
+  .cats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+  .cats li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 16px;font-size:16px}
+  .cats a{font-weight:700;text-decoration:none}
+  .cats a:hover{text-decoration:underline}
+  .cats .n{color:var(--muted);font-size:14px;margin-left:6px}
+  .story p{color:var(--muted);max-width:760px;font-size:16px}
+  .story p strong{color:var(--text)}
+  .faq details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:0 0 10px}
+  .faq summary{font-weight:700;font-size:16.5px;cursor:pointer}
+  .faq details p{color:var(--muted);margin:10px 0 4px}
   .about p{color:var(--muted);max-width:760px}
   footer{border-top:1px solid var(--line);margin-top:20px;padding:26px 0 40px;color:var(--muted);font-size:14px;text-align:center}
   footer .short{color:var(--text);font-weight:600}
@@ -49,790 +64,14 @@
 
   <header>
     <div class="dlogo" aria-hidden="true">D</div>
-    <h1>The <span class="store">D Store</span></h1>
-    <p class="tagline">Free apps for life. Pro from day one.</p>
-    <p class="sub">Big D Apps takes the apps people pay subscriptions for and rebuilds them free — as good as or better than the paid original, with every Pro feature unlocked from the start. No subscriptions. No purchases. No account. Ever.</p>
+    <h1><span class="store">153 free apps.</span> One drop.</h1>
+    <p class="tagline">Free for life. No subscriptions, no purchases, no account, no data taken.</p>
+    <p class="sub">Big D Apps takes the apps people pay subscriptions for and rebuilds them free — as good as or better than the paid original, with every Pro feature unlocked from the start. Every app runs in your browser, on your device.</p>
+    <a class="cta" href="/apps/">Browse all the apps →</a>
   </header>
 
-    <section>
-    <h2>All <span class="y">153 apps</span> — live now</h2>
-    <p class="lede">Every app in the Big D catalogue, live and free right here on thebigdapps.com.au. They run in your browser, on your device — nothing to install, nothing to sign up for, no data taken.</p>
-    <div class="grid">
-<div class="card">
-        <h3><span class="d">FitGif</span></h3>
-        <p>Turn any video into a GIF without ever trimming its length. Pick a target file size — 5, 10, 15 or 20 MB — and FitGif optimises and compresses the whole video to the best quality that size allows, in a simple three-step flow: upload, pick a size, save or share.</p>
-        <span class="status live">Live now</span><a class="open" href="/fitgif/">Open FitGif →</a>
-      </div>
-<div class="card">
-        <h3><span class="d">D</span> PDF</h3>
-        <p>PDF tools that run entirely on your device — merge, split, compress, convert and sign documents. No watermark, no uploads to a stranger's server, no account.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-pdf/">Open D PDF →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Photo Editor — free</h3>
-        <p>The free Lightroom alternative: a full photo editor on your device — exposure, contrast, highlights, shadows, whites, blacks, temperature, tint, saturation and vibrance sliders, one-tap auto enhance, 9 presets, before/after compare and full-resolution export. No subscription, no uploads, no account.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-photo-editor/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Activity</h3>
-        <p>Free GPS activity logger for walks, runs and rides — distance, pace, splits and GPX export.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-activity/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Alarm — free</h3>
-        <p>Alarm clock with timer, stopwatch, gentle wake, snooze limits and a maths mission to stop ringing.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-alarm/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Anime — free</h3>
-        <p>Anime tracker and watchlist — track shows, episodes watched, ratings and what to watch next.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-anime/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Aquarium — free</h3>
-        <p>Aquarium log for tanks, water tests, livestock, maintenance schedules and feeding records.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-aquarium/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Baby — free</h3>
-        <p>Baby tracker for feeds, sleeps, nappies and milestones, for multiple children, kept on-device.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-baby/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Barcode</h3>
-        <p>QR and barcode scanner with stock mode for small shops, QR code maker and history.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-barcode/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Barcode Generator — free</h3>
-        <p>Generate barcodes and QR codes in many formats for labels, stock and events.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-barcode-generator/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Beat — free</h3>
-        <p>16-step drum sequencer with four full bars, synthesised kits and WAV export.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-beat/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Bird — free</h3>
-        <p>Identify common Australian birds by description, with field guide, dawn-chorus checklist and sighting log.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-bird/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Birthdays — free</h3>
-        <p>Birthday and anniversary reminder with gift ideas, notes and calendar reminders exported as .ics.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-birthdays/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> BMI — free</h3>
-        <p>BMI calculator — enter height and weight for your BMI, category, ideal weight and body-fat estimates.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-bmi/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Books — free</h3>
-        <p>Reading log and library tracker with session timer, pace stats, yearly goals and quotes.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-books/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Bowling — free</h3>
-        <p>Ten-pin bowling scorer — score pin by pin, with stats, series and league log.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-bowling/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> BPLog — free</h3>
-        <p>Blood-pressure log to record readings, averages and trends, with a printable sheet for doctor appointments.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-bplog/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Brain — free</h3>
-        <p>Short brain-training games for memory, maths speed, word play and focus, with progress charts.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-brain/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Brew — free</h3>
-        <p>Coffee brewing guides, ratio calculator, brew timer, brew log and espresso dial-in diary.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-brew/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Budget Tracker — free</h3>
-        <p>Budget tracker with category limits, recurring bills, savings goals and six-month history.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-budget-tracker/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Calculator — free</h3>
-        <p>Scientific calculator with history, percentage tools, unit converter, date calculator, programmer mode and graph plotting.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-calculator-pro/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Calories — free</h3>
-        <p>Calorie and food counter — log meals, macros, exercise and water against your daily goal.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-calories/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Car — free</h3>
-        <p>Track fuel, services, rego, insurance and licence renewals with full car cost reports.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-car/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Chess — free</h3>
-        <p>Full chess against a built-in engine, with three levels and mate puzzles.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-chess/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Chess Tactics — free</h3>
-        <p>Chess tactics puzzles by theme with ratings, streaks, missed-puzzle review and a practice board opponent.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-chess-tactics/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Clean Rota — free</h3>
-        <p>Cleaning rota — schedule rooms and tasks by how often, track what's due and print a weekly rota.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-clean-rota/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Climb Log — free</h3>
-        <p>Climbing logbook to record climbs, grades and sessions, with built-in grade converter and projects.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-climb-log/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Coins — free</h3>
-        <p>AU-first coin catalogue to identify coins and grade condition — reference only, not valuations.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-coins/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Colour Picker — free</h3>
-        <p>Colour picker pulling HEX, RGB and HSL values from photos, with palettes, gradients and saved swatches.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-colour-picker/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Compass — free</h3>
-        <p>Browser compass with heading in degrees or mils, GPS coordinates, sun position and waypoint bearing guide.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-compass/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Convert — free</h3>
-        <p>Unit converter for length, weight, temperature and hundreds more, with calculator and favourites.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-convert/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Countdown</h3>
-        <p>D Countdown — free countdowns, live ticking, share cards and milestone alerts. Free for life, no account.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-countdown/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Counter — free</h3>
-        <p>Tally counter to count anything tap by tap, with multiple counters, templates and CSV history.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-counter/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Crossword — free</h3>
-        <p>Crossword maker and player — build grids with automatic symmetry, add words and clues, then play and print.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-crossword/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> CV — free</h3>
-        <p>Build a CV, write a cover letter and track job applications in one toolkit.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-cv/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Cycle — free</h3>
-        <p>Private period and cycle tracker with calendar, daily logging, statistics and history on-device.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-cycle/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Darts — free</h3>
-        <p>Offline darts scorer for 501, 301, Cricket and Around the Clock, with checkout chart and stats.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-darts/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> DayPlan — free</h3>
-        <p>Visual day planner — your whole day as one proportional timeline, with tasks and routine templates.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-dayplan/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Design Maker</h3>
-        <p>Poster, card and social-post designer — the free Canva alternative, with templates sized for feeds and print.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-design-maker/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Detector</h3>
-        <p>Metal, stud and live-wiring detector using your phone's magnetic sensor.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-detector/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Dictionary — free</h3>
-        <p>Dictionary with meanings, synonyms, search by meaning, word finder for games, quizzes and Word of the Day.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-dictionary/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Dreams — Dream Journal</h3>
-        <p>Dream journal — log dreams, tag symbols and emotions, track recurring symbols and do reality checks.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-dreams/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Duplicates — free</h3>
-        <p>Find duplicate and near-duplicate photos, choose keepers and build a delete plan.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-duplicates/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Expiry — free</h3>
-        <p>Expiry tracker for passports, licences, rego, insurance, cards, memberships and warranties, with reminders.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-expiry/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Fast — free</h3>
-        <p>Fasting timer and log with schedules, eating-window planner, streaks, weekly trends and weight log.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-fasting/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Fish — free</h3>
-        <p>Fishing logbook — log catches, trips and personal bests, with solunar best bite times and species guide.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-fish/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Flashcards — free</h3>
-        <p>Flashcards with spaced repetition, self-quizzes, type-the-answer practice and a match game.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-flashcards/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Focus — free</h3>
-        <p>Focus timer that grows a tree while you stay on task, building your forest.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-focus/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Garden — free</h3>
-        <p>Garden planner and log for Australian zones, with planting calendar, bed planner and harvest log.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-garden/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Gifts — free</h3>
-        <p>Gift planner — track ideas, budgets and who's getting what, plus a Secret Santa draw.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-gifts/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> GlucoseLog — free</h3>
-        <p>Manual glucose log to record readings, see averages, trends and prepare appointment packs.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-glucoselog/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Golf — free</h3>
-        <p>Golf scorecard and round log with Stableford, stats, handicap estimate and club-distance chart.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-golf/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Guitar — free</h3>
-        <p>Guitar lessons as written cards with chord library, chord trainer, strumming coach and beginner path.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-guitar/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Habit Tracker — free</h3>
-        <p>Habit tracker — build daily habits, track quit-habits and streaks, with gentle reminders.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-habit-tracker/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Home Inventory — free</h3>
-        <p>Photograph and catalogue everything you own by room, with replacement values and insurance proof pack.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-home-inventory/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Hours — free</h3>
-        <p>Work-hours tracker — log time by project, each with its own hourly rate and reports.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-hours/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Estimator</h3>
-        <p>Photo estimator to count items by tapping a photo, measure with a reference object, estimate value.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-identify/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Intervals</h3>
-        <p>Interval and HIIT timer for workouts, with rounds, sets, presets, sound, vibration and voice cues.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-intervals/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Invoice Maker — free</h3>
-        <p>Make clean invoices, estimates and receipts in minutes, track expenses and chase payments.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-invoice-maker/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Jigsaw — free</h3>
-        <p>Jigsaw puzzles from your own photos, plus built-in artworks, in several piece counts.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-jigsaw/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Journal — free</h3>
-        <p>Private journal with dated entries, mood and tags, photos, calendar browsing, search and export.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-journal/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Languages — free</h3>
-        <p>Language drills for Spanish, French and German — flashcards, quizzes, matching pairs and streaks, everything unlocked.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-languages/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Landlord — free</h3>
-        <p>Landlord log for properties, rent, arrears, inspections, maintenance, expenses and year-end summaries.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-landlord/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Level — free</h3>
-        <p>Spirit level for your phone, with compass, ruler, calibration and level beep.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-level/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Loan Calculator — free</h3>
-        <p>Loan and repayment calculator showing total interest, extra-repayment savings, payoff date and full repayment schedule.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-loan-calculator/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Logo — free</h3>
-        <p>Logo maker — pick a mark, add your words, choose colours and layout, export high-res PNG.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-logo/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Magnifier — free</h3>
-        <p>Magnifier with big buttons, zoom, brightness and contrast controls, freeze, light and snapshot saving.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-magnifier/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Match — free</h3>
-        <p>Original match-3 puzzle game — swap gems, chain cascades and beat target scores.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-match/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Maths — free</h3>
-        <p>Maths practice and solver with full worked steps for expressions, fractions, percentages and equations.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-maths/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Meditate — free</h3>
-        <p>Meditation timer with soundscapes, breathing pacer, guided sessions and a sleep wind-down.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-meditate/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Meds — free</h3>
-        <p>Medication reminder and log with medication list, dose tracking, adherence and refill records.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-meds/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Meme Maker — free</h3>
-        <p>Meme maker with caption tools, multiple layouts, text styling and photo grids.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-meme-maker/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Metronome</h3>
-        <p>Metronome with tap tempo, time signatures, subdivisions, click sounds, presets and practice tempo ramp planner.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-metronome/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Mileage — free</h3>
-        <p>Australian mileage log — log trips and let it do ATO cents-per-kilometre and 12-week logbook maths.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-mileage/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Mirror — free</h3>
-        <p>Mirror using your front camera for face, hair and makeup checks, with zoom and light.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-mirror/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Mood — free</h3>
-        <p>Personal mood journal with daily check-ins, calendar, trends and what lifts you.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-mood/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Morse Code — free</h3>
-        <p>Morse code translator and trainer with text conversion, SOS signalling, drills, listening practice and sound decoder.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-morse-code/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Moving — free</h3>
-        <p>Moving-house planner — numbered boxes, room checklists and printable labels so you can find everything.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-moving/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Notebook — free</h3>
-        <p>Notebook for drawing, handwriting, typing and sketching, with multiple notebooks and PDF export.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-notebook/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Notes — free</h3>
-        <p>Personal notes app on your device, with tags, checklists, reminders and backup.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-notes/">Open →</a>
-      </div>
-      <div class="card">
-        <h3>PARKE D</h3>
-        <p>Save your car's parking spot, find it again, set a meter reminder and estimate parking costs.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-parked/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Password Generator — free</h3>
-        <p>Strong password generator — passwords, passphrases and PINs made on your device with secure randomness.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-password-generator/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Paycheck — free</h3>
-        <p>Aussie paycheck calculator using 2026-27 resident tax tables, with a what-if simulator.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-paycheck/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Pet Log — free</h3>
-        <p>Pet care log for feeding, vet visits, medications, vaccines, weight and more.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-pet-log/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Photo Collage — free</h3>
-        <p>Photo collage maker with grid and mosaic layouts, backgrounds, effects, stickers, captions and high-resolution export.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-photo-collage/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Photo Enhancer — free</h3>
-        <p>Free photo enhancer. Upload a photo and it is automatically enhanced on your device — noise reduced, edges sharpened, lighting and colour lifted. Drag to compare before and after,</p>
-        <span class="status live">Live now</span><a class="open" href="/d-photo-enhancer/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Photo Stamp — free</h3>
-        <p>Stamps date, time and optional location onto a copy of your photo, in batches.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-photo-stamp/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Piano — free</h3>
-        <p>Piano lessons with playable keyboard, chords, scales and mic practice — free alternative to Simply Piano.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-piano/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Plant — free</h3>
-        <p>Identifies common houseplants by guided questions about leaves and growth, with species guide and care reminders.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-plant/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Plot — free</h3>
-        <p>Story plotter for writers — structure templates, characters, timeline board and plot-hole checks for novels and scripts.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-plot/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Pray — free</h3>
-        <p>Daily prayer companion with verse of the day, reflection, prayer list and gratitude journal.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-pray/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Pregnant — free</h3>
-        <p>Pregnancy tracker week by week, with due-date calculator, kick counter and contraction timer.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-pregnant/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Prompter — free</h3>
-        <p>Scrolling teleprompter for speeches and videos, the free PromptSmart Pro alternative, with camera recording and remote control.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-prompter/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> QR Generator — free</h3>
-        <p>QR code generator — make codes for links, Wi-Fi, contacts, messages and more, download as PNG or SVG.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-qr-generator/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Random Picker — free</h3>
-        <p>Random picker for names, raffle draws, teams, spinning wheel, numbers and quick decisions.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-random-picker/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Read — free</h3>
-        <p>Read-aloud tool — paste text or load a file and listen, with highlighting and speed controls.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-read/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Receipts — free</h3>
-        <p>Receipt keeper to snap, store and log receipts, with totals and end-of-year work-expense summaries for tax time.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-receipts/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Recipes — free</h3>
-        <p>Recipe keeper — save unlimited recipes, plan weekly meals, build shopping lists and use up pantry ingredients.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-recipe/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Recorder</h3>
-        <p>Voice recorder with transcription and no time limit, saved on your device.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-recorder/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Remote — free</h3>
-        <p>TV remote for Roku, Samsung and LG TVs over Wi-Fi.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-remote/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Reptile — free</h3>
-        <p>Reptile care log for feeds, sheds, weights, enclosure temperatures and vet notes, the free husbandry.pro alternative.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-reptile/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Rhyme — free</h3>
-        <p>Rhyming dictionary for poets, rappers and songwriters, with syllable counter and songwriter's notepad.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-rhyme/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Rocks — free</h3>
-        <p>Identify rocks, minerals and gemstones by hardness, streak and other property tests, with fossicking mode.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-rocks/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Roster — free</h3>
-        <p>Work roster that repeats your rotating shift pattern forward, with pay-period hour tallies.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-roster/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Row Counter — free</h3>
-        <p>Row and stitch counter for knitting and crochet projects, tracking pattern repeats — the free KnitCompanion alternative.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-row-counter/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Ruler — free</h3>
-        <p>On-screen ruler sized to your screen, with calibration, digital caliper mode and angle readout.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-ruler/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> RunPlan — free</h3>
-        <p>Running plan builder creating structured weeks toward your 5K, 10K or half marathon goal.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-runplan/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Scan Codes — free</h3>
-        <p>QR code and barcode scanner on your device, plus QR and barcode maker.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-scan-codes/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Scanner</h3>
-        <p>Document scanner to scan, straighten and save pages as PDFs, with OCR text reading and signing.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-scanner/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Score Keeper — free</h3>
-        <p>Score keeper for board games and card games — track scores round by round for 2–8 players.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-score-keeper/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Screen Recorder — free</h3>
-        <p>Screen recorder with no watermark and no time limit, with microphone and tab audio options.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-screen-recorder/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Security Camera</h3>
-        <p>Turns a spare phone into a security camera with motion detection and recorded clips.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-security-camera/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Shifts — free</h3>
-        <p>Tracks your shifts and estimates pay from your hourly rate and multipliers, with a payslip checker.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-shifts/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Shrink Photo</h3>
-        <p>Shrink photos on your device — set a target file size or max dimensions, originals untouched.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-shrink-photo/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Sign — free</h3>
-        <p>Auslan-first sign language basics: fingerspelling alphabet, numbers, everyday signs, lessons and quizzes.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-sign/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Sing — free</h3>
-        <p>Singing practice with warm-ups, exercises, breathing trainer, vocal range finder and pitch matching.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-sing/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Sleep Sounds</h3>
-        <p>Sleep-sounds mixer layering wind, rain and night sounds, with saved mixes, sleep timer and breathing pacer.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-sleep-sounds/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> SleepLog — free</h3>
-        <p>Sleep diary — log bed and wake times, rate quality, see averages and trends, with gentle wake alarm.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-sleeplog/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Sound Meter — free</h3>
-        <p>Sound level meter using your phone microphone, with min, average, max and session logs.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-sound-meter/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Speed Read — free</h3>
-        <p>Speed-reading practice tool flashing text in chunks, with comprehension checks and adjustable pace.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-speed-read/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Speedo — free</h3>
-        <p>GPS speedometer showing trip distance, max and average speed, altitude, heading and a 0–100 timer.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-speedo/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Split — free</h3>
-        <p>Bill splitter — groups, expenses, every split type, balances and settle-up with the fewest payments.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-split/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Stars — free</h3>
-        <p>Daily horoscopes with sign profiles, compatibility, moon phase and a simplified birth chart.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-stars/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Star Planner — free</h3>
-        <p>Astronomy and stargazing planner — what to look at, when, plus meteor showers and observation log.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-star-planner/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Steps</h3>
-        <p>Step counter tracking steps, distance and calories against a daily goal, with seven-day history.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-steps/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Stopwatch</h3>
-        <p>Stopwatch with laps and a countdown timer — copy, export laps as CSV, clear and restart.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-stopwatch/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Storage Saver</h3>
-        <p>Shrinks photos and videos locally, finds duplicates and checks available browser storage.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-storage-saver/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Strength — free</h3>
-        <p>Strength-training companion with programs, exercise library and workout player — the free alternative to LADDER.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-strength/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Subs — free</h3>
-        <p>Subscription tracker keeping every recurring cost in one place, with renewal reminders and renewal-cost forecasts.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-subs/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Sudoku — free</h3>
-        <p>Sudoku game with unlimited puzzles, four difficulties, pencil notes, unlimited hints, timer and daily puzzle.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-sudoku/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Surf Log — free</h3>
-        <p>Surf session logbook to record spots, boards, conditions, wave height, ratings and waves caught.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-surf-log/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Swim Log — free</h3>
-        <p>Swim log that works out pace per 100m, laps and SWOLF from your entries.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-swim-log/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Tennis Score — free</h3>
-        <p>Tennis score keeper, point by point, with games, sets, tiebreaks, serve tracker, stats and match history.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-tennis-score/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Text Tools — free</h3>
-        <p>Text toolbox — count, convert case, clean up, find and replace, check keyword density and platform limits.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-text-tools/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Timer — free</h3>
-        <p>Countdown timer, stopwatch and focus timer — run up to six timers at once.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-timer/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Times Tables — free</h3>
-        <p>Times-tables trainer for 1 to 12 tables and division, with drills, timed challenge and mastery map.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-times-tables/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Tip Calculator — free</h3>
-        <p>Tip calculator that splits the bill fairly, including tax, rounding and splitting by what each person had.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-tip-calculator/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Torch — free</h3>
-        <p>Torch — turn on your phone's light in one tap, with SOS, strobe, screen light and Morse code.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-torch/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Trip Plan — Trip Itinerary Planner</h3>
-        <p>Trip itinerary planner: plan days, flights, stays and costs, with packing and documents checklist.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-trip-plan/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Tuner</h3>
-        <p>Instrument tuner for guitar, bass, ukulele, violin and more — 9 instruments, 41 strings.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-tuner/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> TV Remote — free</h3>
-        <p>Universal TV remote working over home Wi-Fi for Roku, Samsung and LG TVs.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-tv-remote/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Typing — free</h3>
-        <p>Typing lessons from home row to full keyboard, speed tests and drills from your worst keys.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-typing/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Vault — free</h3>
-        <p>Private vault for entries and passwords, encrypted and locked on your device only.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-vault/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Village — free</h3>
-        <p>Village-building casual game — spin reels, stack coins, build and raid.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-village/">Open →</a>
-      </div>
-      <div class="card">
-        <h3>De Video Cut</h3>
-        <p>Video editor to trim, add captions and resize clips for TikTok, Reels and Shorts.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-vid-tools/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Water — free</h3>
-        <p>Water reminder and drink log — track daily intake against your goal and see your next planned drink.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-water/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Weather — free</h3>
-        <p>Live weather and forecasts for saved places, with a personal weather plan by day.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-weather/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Wedding — free</h3>
-        <p>Wedding planner with budget, guests, vendors, checklist and countdown to the big day.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-wedding/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> White Noise — free</h3>
-        <p>White-noise generator for sleep, babies and focus, with noise colours, mixing, tone generator and sleep timer.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-white-noise/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Wine — free</h3>
-        <p>Wine log — rate and remember every bottle, track your cellar, drink-by alerts and drink-next queue.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-wine/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Word Search — free</h3>
-        <p>Word-search puzzle maker and player — build your own puzzles to play or print.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-word-search/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> World Clock — free</h3>
-        <p>World clock showing every timezone at a glance, with meeting planner and date calculator.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-world-clock/">Open →</a>
-      </div>
-      <div class="card">
-        <h3><span class="d">D</span> Yoga — free</h3>
-        <p>Yoga practice companion for home sessions, with pose library, ready-made routines, sequence builder and guided player.</p>
-        <span class="status live">Live now</span><a class="open" href="/d-yoga/">Open →</a>
-      </div>
-      <div class="card">
-        <h3>Find D</h3>
-        <p>Finder for lost phones and Bluetooth gear like earbuds — track the signal live and make them ring.</p>
-        <span class="status live">Live now</span><a class="open" href="/find-d/">Open →</a>
-      </div>
-    </div>
-  </section>
-
   <section>
-    <div class="guarantee">
+<div class="guarantee">
       <h2>The Big D <span class="y">Guarantee</span></h2>
       <p class="big">Every app here is free. For life.</p>
       <p>Pro from day one — as good as or better than the original paid app.</p>
@@ -847,6 +86,124 @@
     </div>
   </section>
 
+  <section>
+    <h2>What the paid apps <span class="y">would cost you</span></h2>
+    <div class="panel">
+      <p class="bignum">Up to A$7,725.75 a year</p>
+      <p>Add up the subscription prices of the paid apps this fleet replaces and that's the total — <strong>up to A$7,725.75 a year, about A$643.81 a month</strong> — counted across 52 of the 153 apps. Another 14 paid rivals charge US$145.37 in one-off prices on top of that.</p>
+      <p>That count only includes apps where a real rival price was researched and put on file. Every other app is counted as $0 — so the true figure is higher, not lower.</p>
+      <p>And that's <strong>before in-app purchases</strong>. The paid apps' stores are full of coin packs, boosters and unlocks — one rival game alone sells a US$249 pack. <strong>Big D apps have zero in-app purchases. Ever.</strong></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>152 apps. <span class="y">One upload. One day.</span></h2>
+    <div class="panel">
+      <p>On the morning of <strong>Saturday 19 December 2026</strong>, 152 of these apps went live in a single upload — one commit, one release, nothing drip-fed. Together with D PDF, which was already live, that makes <strong>153 apps</strong> in the catalogue (154 listed on the apps page, including FitGif).</p>
+      <p>Every one of them is owned and operated by <strong>one business: Dice Gambling Technologies</strong>, an Australian sole-trader business based in River Heads, Queensland.</p>
+      <p>We checked before claiming it: the biggest single-day app launch we could find anywhere else was 7 apps. If you've seen bigger, tell us — the receipts for this one (the commit, the timestamps, every URL) are public on GitHub for anyone to verify.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Start with <span class="y">the heroes</span></h2>
+    <p class="lede">Eight of the most-used tools in the fleet. The full catalogue — all 154 — is on the <a href="/apps/">apps page</a>.</p>
+    <div class="grid">
+      <div class="card feat">
+        <h3><img class="appicon" src="/d-photo-editor/icon-192.png" alt="" width="44" height="44" loading="lazy" />D Photo Editor — free</h3>
+        <p>The free Lightroom alternative: a full photo editor on your device — exposure, contrast, highlights, shadows, whites, blacks, temperature, tint, saturation and vibrance sliders, one-tap auto enhance, 9 presets, before/after compare and full-resolution export. No subscription, no uploads, no account. The paid rival, Adobe Lightroom, charges A$18.99 a month for the same job.</p>
+        <span class="status live">Live now</span><a class="open" href="/d-photo-editor/">Open →</a>
+      </div>
+      <div class="card feat">
+        <h3><img class="appicon" src="/d-vid-tools/icon-192.png" alt="" width="44" height="44" loading="lazy" />De Video Cut</h3>
+        <p>Video editor to trim, add captions and resize clips for TikTok, Reels and Shorts. CapCut Pro charges US$7.99 a month for the same job.</p>
+        <span class="status live">Live now</span><a class="open" href="/d-vid-tools/">Open →</a>
+      </div>
+      <div class="card feat">
+        <h3><img class="appicon" src="/d-pdf/icon-192.png" alt="" width="44" height="44" loading="lazy" />D PDF</h3>
+        <p>PDF tools that run entirely on your device — merge, split, compress, convert and sign documents. No watermark, no uploads to a stranger's server, no account.</p>
+        <span class="status live">Live now</span><a class="open" href="/d-pdf/">Open →</a>
+      </div>
+      <div class="card feat">
+        <h3><img class="appicon" src="/fitgif/icon.svg" alt="" width="44" height="44" loading="lazy" />FitGif</h3>
+        <p>Turn any video into a GIF without ever trimming its length. Pick a target file size — 5, 10, 15 or 20 MB — and FitGif optimises and compresses the whole video to the best quality that size allows, in a simple three-step flow: upload, pick a size, save or share.</p>
+        <span class="status live">Live now</span><a class="open" href="/fitgif/">Open →</a>
+      </div>
+      <div class="card feat">
+        <h3><img class="appicon" src="/d-tuner/icon-192.png" alt="" width="44" height="44" loading="lazy" />D Tuner</h3>
+        <p>Instrument tuner for guitar, bass, ukulele, violin and more — 9 instruments, 41 strings.</p>
+        <span class="status live">Live now</span><a class="open" href="/d-tuner/">Open →</a>
+      </div>
+      <div class="card feat">
+        <h3><img class="appicon" src="/d-budget-tracker/icon-192.png" alt="" width="44" height="44" loading="lazy" />D Budget Tracker — free</h3>
+        <p>Budget tracker with category limits, recurring bills, savings goals and six-month history.</p>
+        <span class="status live">Live now</span><a class="open" href="/d-budget-tracker/">Open →</a>
+      </div>
+      <div class="card feat">
+        <h3><img class="appicon" src="/d-scanner/icon-192.png" alt="" width="44" height="44" loading="lazy" />D Scanner</h3>
+        <p>Document scanner to scan, straighten and save pages as PDFs, with OCR text reading and signing. CamScanner Premium charges $49.99 a year for the same job.</p>
+        <span class="status live">Live now</span><a class="open" href="/d-scanner/">Open →</a>
+      </div>
+      <div class="card feat">
+        <h3><img class="appicon" src="/d-sleep-sounds/icon-192.png" alt="" width="44" height="44" loading="lazy" />D Sleep Sounds</h3>
+        <p>Sleep-sounds mixer layering wind, rain and night sounds, with saved mixes, sleep timer and breathing pacer. BetterSleep charges US$59.99 a year for the same job.</p>
+        <span class="status live">Live now</span><a class="open" href="/d-sleep-sounds/">Open →</a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Every category, <span class="y">covered</span></h2>
+    <p class="lede">The full catalogue in 11 categories — 153 Big D apps plus FitGif. Pick a category to jump straight to it on the apps page.</p>
+    <ul class="cats">
+      <li><a href="/apps/#photo-video">Photo & Video</a> <span class="n">15 apps</span></li>
+      <li><a href="/apps/#money">Money</a> <span class="n">11 apps</span></li>
+      <li><a href="/apps/#health-fitness-sleep">Health, Fitness & Sleep</a> <span class="n">24 apps</span></li>
+      <li><a href="/apps/#music-sound">Music & Sound</a> <span class="n">7 apps</span></li>
+      <li><a href="/apps/#games-puzzles">Games & Puzzles</a> <span class="n">9 apps</span></li>
+      <li><a href="/apps/#home-family-food">Home, Family & Food</a> <span class="n">16 apps</span></li>
+      <li><a href="/apps/#pets-outdoors">Pets & Outdoors</a> <span class="n">10 apps</span></li>
+      <li><a href="/apps/#study-words">Study & Words</a> <span class="n">16 apps</span></li>
+      <li><a href="/apps/#work-office">Work & Office</a> <span class="n">19 apps</span></li>
+      <li><a href="/apps/#sport-scores">Sport & Scores</a> <span class="n">9 apps</span></li>
+      <li><a href="/apps/#tools-utilities">Tools & Utilities</a> <span class="n">18 apps</span></li>
+    </ul>
+  </section>
+
+  <section class="story">
+    <h2>Why these exist — <span class="y">from Dean</span></h2>
+    <p>Full disclosure: this is my project — I built these. I'm Dean, a solo operator from Queensland, Australia (company: Dice Gambling Technologies), working with an AI crew I direct for building and testing.</p>
+    <p>A PDF tool wanted $15 a month. A scanner app wanted a subscription. A budget tracker — an app whose entire job is helping you <em>save</em> money — wanted me on a trial that quietly converted to paid. Basic tools that used to be a one-off purchase, or just free, now all want rent. Forever. So I built free versions. Not one app. All of them.</p>
+    <p><strong>Free. No data taken. No account. No sign-up.</strong> The promise: free for life · no data collection · no in-app purchases ever · no subscriptions · no trials · no account or sign-up · no forced video ads, no watch-to-unlock tricks.</p>
+    <p>PDF, office, money, health, photo, study, music, home and privacy tools — all browser-based, nothing to install. We're not here to f spiders. FAPS — free apps.</p>
+    <p>I want brutal feedback more than compliments. <strong>Does the paid version do something we don't? Tell us and we'll build it.</strong></p>
+    <p><strong>What app do you want free next?</strong></p>
+  </section>
+
+  <section class="faq">
+    <h2>Fair <span class="y">questions</span></h2>
+    <details>
+      <summary>Is it really free?</summary>
+      <p>Yes. Every app is free for life, with every feature unlocked from day one. No subscriptions, no purchases, no free trials that quietly convert to paid, and no "watch a video to unlock this" tricks. That's the Big D Guarantee above — it's the whole point of the place.</p>
+    </details>
+    <details>
+      <summary>How do you make money, then?</summary>
+      <p>Honestly? A few small banner ads on the pages — that's what keeps the lights on, and it's the entire business model. We don't sell data (we don't collect any), we don't charge for features, and there are no in-app purchases in anything we make.</p>
+    </details>
+    <details>
+      <summary>Why no account?</summary>
+      <p>Because the apps don't need one. Everything runs on your device, in your browser, and your work stays on your device. No account means no password to leak, no data to sell and nothing to track. Sign-up forms are for the app company's benefit, not yours.</p>
+    </details>
+    <details>
+      <summary>Do the apps work on my phone?</summary>
+      <p>Yes — every app runs in the browser on phones, tablets and computers, with nothing to install from an app store. Want one on your home screen like a regular app? Open it and tap the yellow <strong>Download app</strong> button: it adds the app to your home screen with its own icon, and it opens full-screen from there.</p>
+    </details>
+    <details>
+      <summary>What app do you want free next?</summary>
+      <p>That's a real question, not a slogan — the roadmap is built from requests. If a paid app is charging you rent for something basic, tell us and we'll build the free version. Email <a href="mailto:dicegamblingtechnologies@gmail.com">dicegamblingtechnologies@gmail.com</a>.</p>
+    </details>
+  </section>
+
   <section class="about">
     <h2>About <span class="y">Big D Apps</span></h2>
     <p>Big D Apps is built by Dice Gambling Technologies, an Australian sole-trader business based in Queensland. The idea is simple: the tools on your phone shouldn't rent themselves back to you month after month. So we rebuild the paid apps people rely on — video editors, PDF tools, scanners, tuners, timers and more — and give them away under one rule: free for life, Pro from day one.</p>
@@ -856,6 +213,7 @@
   <footer>
     <p class="short">Free for life. Same job or better. No subscriptions, no purchases, no data taken. What app do you want free next?</p>
     <p>Big D Apps · Dice Gambling Technologies · thebigdapps.com.au<br />We're not here to f spiders.</p>
+    <p>© 2026 Dice Gambling Technologies. All rights reserved.</p>
   </footer>
 
 </div>

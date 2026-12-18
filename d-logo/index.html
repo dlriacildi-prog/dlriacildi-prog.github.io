@@ -364,7 +364,10 @@ function buildUI() {
     b.addEventListener('click', function () { state.schemeId = s.id; state.useCustom = false; render(); });
     row.appendChild(b);
   });
-  $('enterBtn').addEventListener('click', function () { document.body.classList.remove('app-hidden'); render(); });
+  function enterApp() { document.body.classList.remove('app-hidden'); $('landing').style.display = 'none'; window.scrollTo(0, 0); render(); }
+  $('enterBtn').addEventListener('click', enterApp);
+  $('landing').addEventListener('click', enterApp);
+  $('landing').style.cursor = 'pointer';
   $('nameInput').addEventListener('input', function (e) { state.name = e.target.value; render(); });
   $('taglineInput').addEventListener('input', function (e) { state.tagline = e.target.value; render(); });
   fs.addEventListener('change', function (e) { state.fontId = e.target.value; render(); });

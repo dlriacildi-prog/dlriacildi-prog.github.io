@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>PARKE D</title>
+<style>
+  :root{
+    color-scheme: light dark;
+    --yellow:#ffea00;
+    --yellow-deep:#f5c400;
+    --green:#3ddc1e;
+    --green-deep:#22b80d;
+    --ink:#141414;
+    --bg:#f2f2ef;
+    --card:#ffffff;
+    --card2:#ececea;
+    --line:#d8d8d2;
+    --muted:#5c5c55;
+    --danger:#d92d20;
+    --danger-bg:#fef3f2;
+    --ok-bg:#ecfdf3;
+    --shadow:0 10px 28px rgba(20,20,20,.10);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101010;
+      --card:#1b1b1a;
+      --card2:#242423;
+      --line:#333331;
+      --ink:#f5f5f0;
+      --muted:#a3a39b;
+      --danger-bg:#2b1412;
+      --ok-bg:#12240f;
+      --shadow:0 10px 28px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  button,input,select,textarea{font:inherit}
+  button,[role="button"],input,select,textarea,label.file-btn{min-height:44px}
+  .wrap{max-width:580px;margin:0 auto;padding:14px 14px 28px}
+
+  /* Header */
+  .topbar{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
+  .logo{
+    width:64px;height:64px;flex:0 0 64px;border-radius:10px;
+    background:#141414;
+    border:2px solid #141414;
+    box-shadow:3px 3px 0 #141414;
+    position:relative;display:grid;place-items:center;
+  }
+  @media (prefers-color-scheme: dark){ .logo{box-shadow:3px 3px 0 #000} }
+  .logo .d{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;font-weight:700;font-size:48px;line-height:1;color:var(--yellow);transform:translateY(-1px)}
+  .topbar h1{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;font-size:34px;letter-spacing:2px;margin:0;line-height:1;text-transform:uppercase;font-weight:700;white-space:nowrap}
+  .status-pill{margin-left:auto;font-weight:800;font-size:13px;letter-spacing:.6px;text-transform:uppercase;
+    padding:9px 12px;border-radius:999px;border:2px solid var(--line);background:var(--card);white-space:nowrap}
+  .status-pill.on{background:var(--green);border-color:#141414;color:#0d2606}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+  .card h2{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;font-size:22px;letter-spacing:.5px;text-transform:uppercase;margin:0 0 12px;line-height:1}
+
+  /* Save button */
+  .save-btn{
+    width:100%;border:3px solid #141414;border-radius:20px;cursor:pointer;
+    background:var(--yellow);color:#141414;
+    padding:20px 16px 18px;box-shadow:0 6px 0 #141414;
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+    transition:transform .06s ease, box-shadow .06s ease;
+  }
+  .save-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #141414}
+  .save-btn:disabled{opacity:.65;cursor:wait}
+  .save-btn .big{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;font-weight:700;font-size:40px;letter-spacing:.6px;line-height:1;text-transform:uppercase;display:flex;align-items:center;gap:12px}
+  .save-btn .sub{font-weight:700;font-size:14px;opacity:.75}
+  .pin-ico{width:34px;height:34px;flex:0 0 34px}
+
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .field label{display:block;font-size:12px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+  .field input,.field textarea{
+    width:100%;border:2px solid var(--line);border-radius:12px;background:var(--card);
+    color:var(--ink);padding:11px 12px;font-weight:600;outline:none;
+  }
+  .field input:focus,.field textarea:focus{border-color:var(--yellow-deep)}
+  .field{margin-bottom:10px}
+  .field:last-child{margin-bottom:0}
+
+  .photo-row{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+  .file-btn{
+    display:inline-flex;align-items:center;gap:8px;cursor:pointer;
+    border:2px solid var(--ink);border-radius:12px;padding:10px 14px;font-weight:800;background:var(--card);color:var(--ink);
+  }
+  .file-btn input{display:none}
+  .ghost-btn{
+    border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;
+    padding:10px 14px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center;
+  }
+  .ghost-btn:active{transform:scale(.98)}
+  .photo-preview{display:none;width:100%;border-radius:14px;border:1px solid var(--line);overflow:hidden;margin-top:10px;background:#000}
+  .photo-preview img{width:100%;max-height:300px;object-fit:cover;display:block}
+
+  .msg{display:none;border-radius:12px;padding:12px 14px;font-weight:600;line-height:1.45;margin-top:12px;font-size:15px}
+  .msg.show{display:block}
+  .msg.err{background:var(--danger-bg);border:1.5px solid var(--danger);color:var(--ink)}
+  .msg.ok{background:var(--ok-bg);border:1.5px solid var(--green-deep)}
+  .msg button{margin-top:8px}
+
+  .link-btn{background:none;border:none;color:var(--ink);font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:10px 4px;min-height:44px}
+  .manual{display:none;margin-top:6px}
+  .manual.show{display:block}
+
+  /* Find view */
+  .find-head{display:flex;gap:16px;align-items:center}
+  .compass{
+    width:148px;height:148px;flex:0 0 148px;border-radius:50%;
+    border:3px solid var(--ink);background:var(--card2);position:relative;margin:0 auto;
+  }
+  .compass .n{position:absolute;top:6px;left:50%;transform:translateX(-50%);font-weight:800;font-size:13px;color:var(--danger)}
+  .compass .tick{position:absolute;left:50%;top:50%;width:2px;height:10px;background:var(--muted);transform-origin:50% 0}
+  .arrow-wrap{position:absolute;inset:0;display:grid;place-items:center;will-change:transform}
+  .arrow{width:56px;height:84px}
+  .compass .dot{position:absolute;left:50%;top:50%;width:12px;height:12px;border-radius:50%;background:var(--ink);transform:translate(-50%,-50%);border:2px solid var(--card)}
+  .dist-block{flex:1;min-width:150px;text-align:left}
+  .dist-num{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;font-weight:700;font-size:58px;line-height:.95;letter-spacing:.3px}
+  .dist-unit{font-size:20px;font-weight:700;color:var(--muted)}
+  .dist-dir{font-weight:800;font-size:17px;margin-top:4px}
+  .dist-sub{color:var(--muted);font-weight:600;font-size:14px;margin-top:2px;line-height:1.4}
+  @media (max-width:420px){
+    .find-head{flex-direction:column;text-align:center}
+    .dist-block{text-align:center}
+  }
+
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .stat{background:var(--card2);border-radius:14px;padding:12px 14px}
+  .stat .k{font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--muted)}
+  .stat .v{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;font-size:28px;font-weight:700;line-height:1.1;margin-top:2px;font-variant-numeric:tabular-nums}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .chip{background:var(--yellow);color:#141414;border:1.5px solid #141414;border-radius:999px;padding:7px 12px;font-weight:800;font-size:14px}
+  .chip.plain{background:var(--card2);color:var(--ink);border-color:var(--line)}
+  .saved-photo{width:100%;border-radius:14px;max-height:280px;object-fit:cover;display:block;margin-top:12px;border:1px solid var(--line)}
+
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .actions .full{grid-column:1/-1}
+  .maps-btn{
+    background:var(--green);color:#0d2606;border:3px solid #141414;border-radius:16px;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;font-weight:700;font-size:24px;letter-spacing:.5px;text-transform:uppercase;
+    padding:14px;cursor:pointer;box-shadow:0 4px 0 #141414;display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;min-height:58px;text-align:center;
+  }
+  .maps-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #141414}
+  .danger-btn{
+    background:var(--card);color:var(--danger);border:2px solid var(--danger);border-radius:14px;
+    font-weight:800;padding:12px;cursor:pointer;min-height:52px;
+  }
+  .danger-btn.solid{background:var(--danger);color:#fff}
+  .util-btn{
+    background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;
+    font-weight:800;padding:12px;cursor:pointer;min-height:52px;
+  }
+
+  /* Timer */
+  .timer-presets{display:flex;flex-wrap:wrap;gap:8px}
+  .preset{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer;min-height:44px}
+  .preset.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .timer-row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .timer-row .field{flex:1;min-width:130px;margin:0}
+  .primary-btn{background:var(--ink);color:var(--bg);border:2px solid var(--ink);border-radius:12px;padding:11px 18px;font-weight:800;cursor:pointer;min-height:48px}
+  .timer-live{display:none;margin-top:14px}
+  .timer-live.show{display:block}
+  .timer-count{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;font-size:44px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+  .bar{height:12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);overflow:hidden;margin-top:8px}
+  .bar > div{height:100%;background:var(--green);width:100%;transition:width 1s linear}
+  .bar > div.low{background:var(--danger)}
+  .expired-banner{display:none;background:var(--danger);color:#fff;border-radius:12px;padding:14px;font-weight:800;font-size:17px;margin-top:12px;text-align:center}
+  .expired-banner.show{display:block;animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.72}}
+  @media (prefers-reduced-motion: reduce){ .expired-banner.show{animation:none} *{transition:none!important} }
+
+  /* Banner slot (footer): standard .banner-slot */
+  .banner-slot{width:100%;max-width:728px;margin:14px auto 0;overflow:hidden;line-height:0;min-height:50px}.banner-slot:empty{display:none}.banner-slot .ad-label{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#888;line-height:1.4;text-align:center}
+
+  .feedback{
+    text-align:center;font-weight:600;color:var(--muted);font-size:15px;line-height:1.5;
+    padding:14px 10px 4px;margin:0;
+  }
+  .feedback a{color:var(--ink);font-weight:800}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <h1 aria-label="Parked">P A R K E</h1>
+    <div class="logo" aria-hidden="true"><span class="d">D</span></div>
+    <div class="status-pill" id="statusPill">Not parked</div>
+  </header>
+
+  <!-- SAVE -->
+  <section class="card" id="saveCard">
+    <button class="save-btn" id="saveBtn" type="button">
+      <span class="big">
+        <svg class="pin-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11Z" fill="#141414"/><circle cx="12" cy="10" r="2.8" fill="#ffea00"/></svg>
+        Save My Car
+      </span>
+      <span class="sub" id="saveBtnSub">Tap to pin this spot</span>
+    </button>
+
+    <div class="msg err" id="locMsg" role="alert"></div>
+    <div class="msg ok" id="okMsg" role="status"></div>
+
+    <div style="height:14px"></div>
+    <div class="grid3">
+      <div class="field"><label for="fLevel">Level</label><input id="fLevel" type="text" inputmode="text" autocomplete="off" placeholder="B2"></div>
+      <div class="field"><label for="fRow">Row</label><input id="fRow" type="text" autocomplete="off" placeholder="14"></div>
+      <div class="field"><label for="fSection">Section</label><input id="fSection" type="text" autocomplete="off" placeholder="Blue"></div>
+    </div>
+    <div class="field"><label for="fNote">Note</label><input id="fNote" type="text" autocomplete="off" placeholder="Near the lifts, by the trolley bay…"></div>
+
+    <div class="photo-row">
+      <label class="file-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4V8Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" stroke="currentColor" stroke-width="2"/></svg>
+        Photo of the spot
+        <input id="photoInput" type="file" accept="image/*" capture="environment">
+      </label>
+      <button class="ghost-btn hidden" id="removePhotoBtn" type="button">Remove photo</button>
+    </div>
+    <div class="photo-preview" id="photoPreviewWrap"><img id="photoPreview" alt="Photo of your parking spot"></div>
+
+    <div>
+      <button class="link-btn" id="manualToggle" type="button">Enter the pin manually instead</button>
+    </div>
+
+    <div class="manual" id="manualBox">
+      <div class="field"><label for="mCoords">Coordinates (latitude, longitude)</label><input id="mCoords" type="text" inputmode="decimal" autocomplete="off" placeholder="-27.4698, 153.0251"></div>
+      <div class="field"><label for="mAddress">Or an address / place name</label><input id="mAddress" type="text" autocomplete="off" placeholder="Queen Street Mall car park, Brisbane"></div>
+      <button class="primary-btn" id="manualSaveBtn" type="button" style="width:100%">Save this pin</button>
+      <div class="msg err" id="manualMsg" role="alert"></div>
+    </div>
+  </section>
+
+  <!-- FIND -->
+  <section class="card hidden" id="findCard">
+    <h2>Find your car</h2>
+    <div class="find-head">
+      <div class="compass" aria-hidden="true">
+        <span class="n">N</span>
+        <div class="arrow-wrap" id="arrowWrap">
+          <svg class="arrow" viewBox="0 0 56 84" fill="none"><path d="M28 2 L50 74 L28 60 L6 74 Z" fill="#ffea00" stroke="#141414" stroke-width="3" stroke-linejoin="round"/></svg>
+        </div>
+        <span class="dot"></span>
+      </div>
+      <div class="dist-block">
+        <div><span class="dist-num" id="distNum">—</span> <span class="dist-unit" id="distUnit"></span></div>
+        <div class="dist-dir" id="distDir">Waiting for your location…</div>
+        <div class="dist-sub" id="distSub">Distance updates live as you walk.</div>
+        <button class="link-btn" id="unitToggle" type="button">Use feet / miles</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="k">Time parked</div><div class="v" id="elapsedVal">0:00</div></div>
+      <div class="stat"><div class="k">Saved at</div><div class="v" id="savedAtVal">—</div></div>
+    </div>
+
+    <div class="chips" id="detailChips"></div>
+    <img class="saved-photo hidden" id="savedPhoto" alt="Photo of your parking spot">
+    <p class="dist-sub" id="coordLine" style="margin-top:10px"></p>
+
+    <div class="actions">
+      <a class="maps-btn full" id="mapsBtn" href="#" target="_blank" rel="noopener">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11Z" fill="#0d2606"/><circle cx="12" cy="10" r="2.8" fill="#3ddc1e"/></svg>
+        Open in Maps
+      </a>
+      <button class="util-btn full" id="shareBtn" type="button">Share my pin</button>
+      <button class="util-btn" id="compassBtn" type="button">Enable compass</button>
+      <button class="util-btn" id="updateBtn" type="button">Re-save my spot</button>
+      <button class="danger-btn full" id="clearBtn" type="button">Clear — I've got my car</button>
+      <button class="danger-btn solid full hidden" id="clearConfirmBtn" type="button">Tap again to clear this pin for good</button>
+    </div>
+    <div class="msg ok" id="shareMsg" role="status" style="white-space:pre-line"></div>
+    <div class="msg err" id="findMsg" role="alert"></div>
+  </section>
+
+  <!-- TIMER -->
+  <section class="card hidden" id="timerCard">
+    <h2>Meter reminder</h2>
+    <div class="timer-presets" id="presetRow">
+      <button class="preset" type="button" data-min="30">30 min</button>
+      <button class="preset" type="button" data-min="60">1 hour</button>
+      <button class="preset" type="button" data-min="120">2 hours</button>
+      <button class="preset" type="button" data-min="180">3 hours</button>
+      <button class="preset" type="button" data-min="240">4 hours</button>
+    </div>
+    <div class="timer-row">
+      <div class="field"><label for="customMin">Or set minutes</label><input id="customMin" type="number" min="1" max="10080" inputmode="numeric" placeholder="45"></div>
+      <div style="align-self:end"><button class="primary-btn" id="setTimerBtn" type="button">Start timer</button></div>
+    </div>
+    <div class="msg err" id="timerMsg" role="alert"></div>
+    <div class="timer-live" id="timerLive">
+      <div class="k" style="font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--muted)">Time left on the meter</div>
+      <div class="timer-count" id="timerCount">0:00</div>
+      <div class="bar"><div id="timerBar"></div></div>
+      <div style="margin-top:10px"><button class="ghost-btn" id="cancelTimerBtn" type="button">Cancel timer</button></div>
+    </div>
+    <div class="expired-banner" id="warnBanner" style="background:#f08c00;color:#141414">10 minutes left on the meter — start heading back.</div>
+    <div class="expired-banner" id="expiredBanner">Meter time's up — head back to your car.</div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="card hidden" id="historyCard">
+    <h2>Parking history</h2>
+    <ul id="historyList" style="margin:0 0 12px;padding-left:20px;line-height:1.55;font-weight:600"></ul>
+    <button class="ghost-btn" id="historyClearBtn" type="button">Clear history</button>
+  </section>
+
+  <p class="feedback"><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p class="feedback">Does the paid version do something we don't? <a href="mailto:dicegamblingtechnologies@gmail.com?subject=D%20Parked%20feedback">Tell us and we'll build it.</a></p>
+  <p class="feedback">What app do you want free next?</p>
+  <p class="feedback">We're not here to f spiders.</p>
+
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var SPOT_KEY = "dparked.spot.v1";
+  var TIMER_KEY = "dparked.timer.v1";
+  var HISTORY_KEY = "dparked.history.v1";
+
+  var $ = function(id){ return document.getElementById(id); };
+  var saveBtn=$("saveBtn"), saveBtnSub=$("saveBtnSub"), locMsg=$("locMsg"), okMsg=$("okMsg");
+  var findCard=$("findCard"), timerCard=$("timerCard"), statusPill=$("statusPill");
+  var distNum=$("distNum"), distUnit=$("distUnit"), distDir=$("distDir"), distSub=$("distSub");
+  var arrowWrap=$("arrowWrap"), elapsedVal=$("elapsedVal"), savedAtVal=$("savedAtVal");
+  var detailChips=$("detailChips"), savedPhoto=$("savedPhoto"), coordLine=$("coordLine");
+  var mapsBtn=$("mapsBtn"), findMsg=$("findMsg");
+  var photoInput=$("photoInput"), photoPreview=$("photoPreview"), photoPreviewWrap=$("photoPreviewWrap"), removePhotoBtn=$("removePhotoBtn");
+
+  var spot = null;            // {lat,lon,accuracy,savedAt,level,row,section,note,photo,address,manual}
+  var photoData = null;       // pending / current photo data URL
+  var myPos = null;           // {lat,lon,accuracy}
+  var heading = null;         // degrees, 0 = north
+  var watchId = null;
+  var useImperial = false;
+  var selectedPreset = null;
+  var timer = null;           // {endsAt, totalMs}
+  var expiryAlerted = false;  // true once the one-shot expiry vibration has fired
+  var warnAlerted = false;    // true once the one-shot 10-minutes-left warning has fired
+  var historyLog = [];        // past parks, on this device only: {savedAt, clearedAt, level, row, section, note, address}
+  var clearArmed = false, clearArmTimeout = null;
+
+  /* ---------- helpers ---------- */
+  function showMsg(el, text){ el.textContent = text; el.classList.add("show"); }
+  function hideMsg(el){ el.textContent=""; el.classList.remove("show"); }
+  function toRad(d){ return d*Math.PI/180; }
+  function toDeg(r){ return r*180/Math.PI; }
+  function haversine(a,b,c,d){
+    var R=6371000, dLat=toRad(c-a), dLon=toRad(d-b);
+    var x=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(toRad(a))*Math.cos(toRad(c))*Math.sin(dLon/2)*Math.sin(dLon/2);
+    return 2*R*Math.asin(Math.sqrt(x));
+  }
+  function bearing(a,b,c,d){
+    var y=Math.sin(toRad(d-b))*Math.cos(toRad(c));
+    var x=Math.cos(toRad(a))*Math.sin(toRad(c))-Math.sin(toRad(a))*Math.cos(toRad(c))*Math.cos(toRad(d-b));
+    return (toDeg(Math.atan2(y,x))+360)%360;
+  }
+  var DIRS=["North","North-east","East","South-east","South","South-west","West","North-west"];
+  function dirName(deg){ return DIRS[Math.round(deg/45)%8]; }
+  function fmtElapsed(ms){
+    var s=Math.max(0,Math.floor(ms/1000));
+    var d=Math.floor(s/86400); s%=86400;
+    var h=Math.floor(s/3600), m=Math.floor((s%3600)/60), sec=s%60;
+    function p(n){ return (n<10?"0":"")+n; }
+    if(d>0) return d+"d "+h+"h "+p(m)+"m";
+    if(h>0) return h+"h "+p(m)+"m "+p(sec)+"s";
+    return m+":"+p(sec);
+  }
+  function fmtClock(ts){
+    var dt=new Date(ts);
+    return dt.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}) + " · " + dt.toLocaleDateString([], {day:"numeric",month:"short"});
+  }
+
+  /* ---------- persistence (on this device only) ---------- */
+  function persist(){
+    try{
+      if(spot){ localStorage.setItem(SPOT_KEY, JSON.stringify(spot)); }
+      else{ localStorage.removeItem(SPOT_KEY); }
+    }catch(e){ /* storage full (photo) — keep it in memory for this session */ }
+  }
+  function persistTimer(){
+    try{
+      if(timer){ localStorage.setItem(TIMER_KEY, JSON.stringify(timer)); }
+      else{ localStorage.removeItem(TIMER_KEY); }
+    }catch(e){}
+  }
+  function load(){
+    try{
+      var s=localStorage.getItem(SPOT_KEY); if(s) spot=JSON.parse(s);
+      var t=localStorage.getItem(TIMER_KEY); if(t) timer=JSON.parse(t);
+      var h=localStorage.getItem(HISTORY_KEY); if(h) historyLog=JSON.parse(h)||[];
+    }catch(e){}
+  }
+  function persistHistory(){
+    try{ localStorage.setItem(HISTORY_KEY, JSON.stringify(historyLog)); }catch(e){}
+  }
+  function renderHistory(){
+    var card=$("historyCard"), list=$("historyList");
+    if(!historyLog.length){ card.classList.add("hidden"); list.innerHTML=""; return; }
+    card.classList.remove("hidden");
+    list.innerHTML="";
+    historyLog.forEach(function(en){
+      var li=document.createElement("li");
+      var det=[]; if(en.level)det.push("Level "+en.level); if(en.row)det.push("Row "+en.row); if(en.section)det.push("Section "+en.section); if(en.note)det.push(en.note); if(en.address)det.push(en.address);
+      li.textContent = fmtClock(en.savedAt)+" — parked for "+fmtElapsed(en.clearedAt-en.savedAt)+(det.length ? " · "+det.join(" · ") : "");
+      list.appendChild(li);
+    });
+  }
+  $("historyClearBtn").addEventListener("click", function(){
+    historyLog=[]; persistHistory(); renderHistory();
+  });
+
+  /* ---------- photo ---------- */
+  photoInput.addEventListener("change", function(){
+    var file = photoInput.files && photoInput.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var max=1200, w=img.width, h=img.height;
+        if(w>max || h>max){ var r=max/Math.max(w,h); w=Math.round(w*r); h=Math.round(h*r); }
+        var cv=document.createElement("canvas"); cv.width=w; cv.height=h;
+        cv.getContext("2d").drawImage(img,0,0,w,h);
+        photoData = cv.toDataURL("image/jpeg", 0.72);
+        showPhotoPreview();
+        if(spot){ spot.photo = photoData; persist(); renderFind(); }
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+  function showPhotoPreview(){
+    if(photoData){
+      photoPreview.src = photoData;
+      photoPreviewWrap.style.display="block";
+      removePhotoBtn.classList.remove("hidden");
+    }else{
+      photoPreviewWrap.style.display="none";
+      removePhotoBtn.classList.add("hidden");
+    }
+  }
+  removePhotoBtn.addEventListener("click", function(){
+    photoData=null; photoInput.value="";
+    showPhotoPreview();
+    if(spot){ spot.photo=null; persist(); renderFind(); }
+  });
+
+  /* ---------- saving ---------- */
+  function collectNotes(){
+    return {
+      level: $("fLevel").value.trim(),
+      row: $("fRow").value.trim(),
+      section: $("fSection").value.trim(),
+      note: $("fNote").value.trim()
+    };
+  }
+  function fillNotes(s){
+    $("fLevel").value = s.level||""; $("fRow").value = s.row||"";
+    $("fSection").value = s.section||""; $("fNote").value = s.note||"";
+  }
+  ["fLevel","fRow","fSection","fNote"].forEach(function(id){
+    $(id).addEventListener("change", function(){
+      if(!spot) return;
+      var n=collectNotes();
+      spot.level=n.level; spot.row=n.row; spot.section=n.section; spot.note=n.note;
+      persist(); renderChips();
+    });
+  });
+
+  function saveSpot(lat, lon, accuracy, address, manual){
+    var n = collectNotes();
+    spot = {
+      lat: (typeof lat==="number") ? lat : null,
+      lon: (typeof lon==="number") ? lon : null,
+      accuracy: accuracy || null,
+      savedAt: Date.now(),
+      level:n.level, row:n.row, section:n.section, note:n.note,
+      photo: photoData, address: address||"", manual: !!manual
+    };
+    persist();
+    hideMsg(locMsg);
+    showMsg(okMsg, manual ? "Pin saved. Head to Find your car below when you're ready to go back." : "Saved. Your car's pin is on this phone only — nothing was sent anywhere.");
+    renderFind();
+    startWatch();
+    findCard.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+
+  function requestSave(){
+    hideMsg(locMsg); hideMsg(okMsg);
+    if(!("geolocation" in navigator)){
+      showMsg(locMsg, "This device or browser can't share a GPS location. Use “Enter the pin manually instead” below and type the coordinates or an address.");
+      $("manualBox").classList.add("show");
+      return;
+    }
+    saveBtn.disabled = true;
+    saveBtnSub.textContent = "Getting your location…";
+    navigator.geolocation.getCurrentPosition(function(pos){
+      saveBtn.disabled = false;
+      saveBtnSub.textContent = "Tap to pin this spot";
+      saveSpot(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy, "", false);
+    }, function(err){
+      saveBtn.disabled = false;
+      saveBtnSub.textContent = "Tap to pin this spot";
+      var text;
+      if(err.code === 1){
+        text = "Location permission is off for this page, so we can't pin your car automatically. Turn location on for your browser and try again — or use “Enter the pin manually instead” below and type the coordinates or an address.";
+      } else if(err.code === 3){
+        text = "Getting your location timed out. Step outside or away from cover and try again — or enter the pin manually below.";
+      } else {
+        text = "Your location isn't available right now. Try again in the open — or enter the pin manually below.";
+      }
+      showMsg(locMsg, text);
+      $("manualBox").classList.add("show");
+    }, {enableHighAccuracy:true, timeout:15000, maximumAge:0});
+  }
+  saveBtn.addEventListener("click", requestSave);
+  $("updateBtn").addEventListener("click", function(){
+    window.scrollTo({top:0, behavior:"smooth"});
+    requestSave();
+  });
+
+  /* ---------- manual entry ---------- */
+  $("manualToggle").addEventListener("click", function(){
+    $("manualBox").classList.toggle("show");
+  });
+  $("manualSaveBtn").addEventListener("click", function(){
+    var msg=$("manualMsg"); hideMsg(msg);
+    var raw=$("mCoords").value.trim();
+    var addr=$("mAddress").value.trim();
+    if(raw){
+      var parts=raw.split(",").map(function(x){ return parseFloat(x.trim()); });
+      if(parts.length===2 && isFinite(parts[0]) && isFinite(parts[1]) && Math.abs(parts[0])<=90 && Math.abs(parts[1])<=180){
+        saveSpot(parts[0], parts[1], null, addr, true);
+        return;
+      }
+      showMsg(msg, "Those coordinates don't look right. Use the format: latitude, longitude — for example -27.4698, 153.0251.");
+      return;
+    }
+    if(addr){
+      saveSpot(null, null, null, addr, true);
+      return;
+    }
+    showMsg(msg, "Type the coordinates, or at least an address or place name, then save the pin.");
+  });
+
+  /* ---------- find view ---------- */
+  function renderChips(){
+    if(!spot){ detailChips.innerHTML=""; return; }
+    var chips=[];
+    if(spot.level) chips.push("Level "+spot.level);
+    if(spot.row) chips.push("Row "+spot.row);
+    if(spot.section) chips.push("Section "+spot.section);
+    if(spot.note) chips.push(spot.note);
+    if(spot.manual) chips.push("Manual pin");
+    detailChips.innerHTML = chips.map(function(c,i){
+      return '<span class="chip'+(i===chips.length-1 && spot.manual && chips.length>1 ? " plain":"")+'"></span>';
+    }).join("");
+    var nodes = detailChips.children;
+    for(var i=0;i<nodes.length;i++){ nodes[i].textContent = chips[i]; }
+  }
+  function renderFind(){
+    if(!spot){
+      findCard.classList.add("hidden");
+      timerCard.classList.add("hidden");
+      statusPill.textContent="Not parked";
+      statusPill.classList.remove("on");
+      return;
+    }
+    findCard.classList.remove("hidden");
+    timerCard.classList.remove("hidden");
+    statusPill.textContent="Parked";
+    statusPill.classList.add("on");
+    savedAtVal.textContent = fmtClock(spot.savedAt);
+    renderChips();
+    if(spot.photo){ savedPhoto.src=spot.photo; savedPhoto.classList.remove("hidden"); }
+    else{ savedPhoto.classList.add("hidden"); savedPhoto.removeAttribute("src"); }
+    if(spot.lat!==null && spot.lon!==null){
+      coordLine.textContent = spot.lat.toFixed(6)+", "+spot.lon.toFixed(6) + (spot.accuracy ? "  ·  GPS ±"+Math.round(spot.accuracy)+" m" : "");
+      mapsBtn.href = "https://www.google.com/maps/dir/?api=1&destination="+spot.lat+","+spot.lon;
+    } else {
+      coordLine.textContent = spot.address || "";
+      distNum.textContent="—"; distUnit.textContent="";
+      distDir.textContent="Address pin — no coordinates";
+      distSub.textContent="Open in Maps will search for this place.";
+      mapsBtn.href = "https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(spot.address||"");
+    }
+    updateElapsed();
+    updateDistance();
+  }
+
+  function updateElapsed(){
+    if(!spot) return;
+    elapsedVal.textContent = fmtElapsed(Date.now()-spot.savedAt);
+  }
+  setInterval(updateElapsed, 1000);
+
+  function updateDistance(){
+    if(!spot || spot.lat===null || !myPos) { updateArrow(null); return; }
+    var d = haversine(myPos.lat, myPos.lon, spot.lat, spot.lon);
+    var b = bearing(myPos.lat, myPos.lon, spot.lat, spot.lon);
+    if(useImperial){
+      if(d < 160.9){ distNum.textContent = Math.round(d*3.28084); distUnit.textContent="ft away"; }
+      else{ distNum.textContent = (d/1609.34).toFixed(d<16093?2:1); distUnit.textContent="mi away"; }
+    }else{
+      if(d < 1000){ distNum.textContent = Math.round(d); distUnit.textContent="m away"; }
+      else{ distNum.textContent = (d/1000).toFixed(d<10000?2:1); distUnit.textContent="km away"; }
+    }
+    distDir.textContent = (d < 15) ? "You're close — look around from here." : "Head "+dirName(b).toLowerCase()+" — "+Math.round(b)+"°";
+    distSub.textContent = "Your GPS is ±"+Math.round(myPos.accuracy||0)+" m here. Keep walking and watch it drop.";
+    updateArrow(b);
+  }
+  function updateArrow(b){
+    if(b===null || b===undefined){ return; }
+    var rot = (heading===null) ? b : (b - heading);
+    arrowWrap.style.transform = "rotate("+rot+"deg)";
+  }
+  /* ---------- share my pin ---------- */
+  $("shareBtn").addEventListener("click", function(){
+    if(!spot) return;
+    var link = (spot.lat!==null && spot.lon!==null)
+      ? "https://www.google.com/maps/dir/?api=1&destination="+spot.lat+","+spot.lon
+      : "https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(spot.address||"");
+    var det=[]; if(spot.level)det.push("Level "+spot.level); if(spot.row)det.push("Row "+spot.row); if(spot.section)det.push("Section "+spot.section); if(spot.note)det.push(spot.note);
+    var text = "My car is parked here:\n"+link+(det.length ? "\n"+det.join(" · ") : "");
+    var msg=$("shareMsg"); hideMsg(msg);
+    if(navigator.share){
+      navigator.share({title:"My parked car", text:text, url:link}).catch(function(){});
+    } else if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        showMsg(msg, "Pin copied — paste it into any message app to share it.");
+      }, function(){ showMsg(msg, text); });
+    } else {
+      showMsg(msg, text);
+    }
+  });
+
+  $("unitToggle").addEventListener("click", function(){
+    useImperial = !useImperial;
+    this.textContent = useImperial ? "Use metres / km" : "Use feet / miles";
+    updateDistance();
+  });
+
+  function startWatch(){
+    if(watchId!==null || !("geolocation" in navigator)) return;
+    watchId = navigator.geolocation.watchPosition(function(pos){
+      myPos = {lat:pos.coords.latitude, lon:pos.coords.longitude, accuracy:pos.coords.accuracy};
+      hideMsg(findMsg);
+      updateDistance();
+    }, function(err){
+      if(err.code===1){
+        showMsg(findMsg, "Location permission is off, so live distance can't update. Your saved pin is still here — Open in Maps will still take you to it.");
+      }
+    }, {enableHighAccuracy:true, maximumAge:3000, timeout:20000});
+  }
+
+  /* ---------- compass ---------- */
+  function onOrient(e){
+    var h = null;
+    if(typeof e.webkitCompassHeading === "number"){ h = e.webkitCompassHeading; }
+    else if(e.absolute && typeof e.alpha === "number"){ h = 360 - e.alpha; }
+    else if(typeof e.alpha === "number"){ h = 360 - e.alpha; }
+    if(h!==null && isFinite(h)){ heading = h; updateDistance(); }
+  }
+  var compassOn=false;
+  $("compassBtn").addEventListener("click", function(){
+    var btn=this;
+    function start(){
+      window.addEventListener("deviceorientationabsolute", onOrient, true);
+      window.addEventListener("deviceorientation", onOrient, true);
+      compassOn=true; btn.textContent="Compass on ✓";
+    }
+    if(compassOn){ return; }
+    if(typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"){
+      DeviceOrientationEvent.requestPermission().then(function(res){
+        if(res==="granted"){ start(); }
+        else{ btn.textContent="Compass not allowed — arrow points north-up"; }
+      }).catch(function(){ btn.textContent="Compass unavailable — arrow points north-up"; });
+    } else if(typeof DeviceOrientationEvent !== "undefined"){
+      start();
+    } else {
+      btn.textContent="No compass on this device — arrow points north-up";
+    }
+  });
+
+  /* ---------- clear ---------- */
+  $("clearBtn").addEventListener("click", function(){
+    if(clearArmed) return;
+    clearArmed = true;
+    $("clearConfirmBtn").classList.remove("hidden");
+    this.classList.add("hidden");
+    clearArmTimeout = setTimeout(function(){
+      clearArmed=false;
+      $("clearConfirmBtn").classList.add("hidden");
+      $("clearBtn").classList.remove("hidden");
+    }, 5000);
+  });
+  $("clearConfirmBtn").addEventListener("click", function(){
+    clearTimeout(clearArmTimeout);
+    clearArmed=false;
+    if(spot){
+      historyLog.unshift({savedAt:spot.savedAt, clearedAt:Date.now(), level:spot.level||"", row:spot.row||"", section:spot.section||"", note:spot.note||"", address:spot.address||""});
+      if(historyLog.length>20) historyLog.length=20;
+      persistHistory();
+    }
+    spot=null; photoData=null; photoInput.value="";
+    showPhotoPreview(); fillNotes({level:"",row:"",section:"",note:""});
+    $("mCoords").value=""; $("mAddress").value="";
+    persist();
+    timer=null; expiryAlerted=false; warnAlerted=false; persistTimer(); renderTimer(); renderHistory();
+    if(watchId!==null){ navigator.geolocation.clearWatch(watchId); watchId=null; }
+    myPos=null; hideMsg(okMsg); hideMsg(findMsg);
+    $("clearConfirmBtn").classList.add("hidden");
+    $("clearBtn").classList.remove("hidden");
+    renderFind();
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+
+  /* ---------- meter timer ---------- */
+  var presetBtns = document.querySelectorAll("#presetRow .preset");
+  presetBtns.forEach(function(b){
+    b.addEventListener("click", function(){
+      presetBtns.forEach(function(x){ x.classList.remove("sel"); });
+      b.classList.add("sel");
+      selectedPreset = parseInt(b.getAttribute("data-min"),10);
+      $("customMin").value="";
+    });
+  });
+  $("customMin").addEventListener("input", function(){
+    if(this.value){ presetBtns.forEach(function(x){ x.classList.remove("sel"); }); selectedPreset=null; }
+  });
+  $("setTimerBtn").addEventListener("click", function(){
+    var mins = selectedPreset;
+    var custom = parseInt($("customMin").value,10);
+    if(isFinite(custom) && custom>0) mins = custom;
+    if(!mins || mins<1){ showMsg($("timerMsg"), "Pick a preset or enter minutes first"); $("customMin").focus(); return; }
+    hideMsg($("timerMsg"));
+        timer = { endsAt: Date.now() + mins*60000, totalMs: mins*60000 };
+    expiryAlerted = false; // a fresh meter gets its own single expiry alert
+    warnAlerted = false;
+    persistTimer();
+    $("expiredBanner").classList.remove("show");
+    $("warnBanner").classList.remove("show");
+    // Optional: ask once so the meter can notify even if this tab is in the background.
+    try{
+      if(typeof Notification!=="undefined" && Notification.permission==="default" && Notification.requestPermission){
+        var np=Notification.requestPermission(); if(np && np.catch) np.catch(function(){});
+      }
+    }catch(e){}
+    renderTimer();
+  });
+  $("cancelTimerBtn").addEventListener("click", function(){
+    timer=null; expiryAlerted=false; warnAlerted=false; persistTimer(); $("expiredBanner").classList.remove("show"); $("warnBanner").classList.remove("show"); renderTimer();
+  });
+  function notifyMeter(title, body){
+    try{
+      if(typeof Notification!=="undefined" && Notification.permission==="granted"){
+        new Notification(title, {body:body});
+      }
+    }catch(e){}
+  }
+  function renderTimer(){
+    var live=$("timerLive");
+    if(!timer){ live.classList.remove("show"); $("warnBanner").classList.remove("show"); return; }
+    var left = timer.endsAt - Date.now();
+    if(left<=0){
+      live.classList.remove("show");
+      $("warnBanner").classList.remove("show");
+      $("expiredBanner").classList.add("show");
+      // Expiry alert: vibrate ONCE with a single bounded pattern, then stop.
+      // renderTimer runs every second, so without this one-shot flag the
+      // phone would buzz on every tick for as long as the page stayed open.
+      if(!expiryAlerted){
+        expiryAlerted = true;
+        if(navigator.vibrate){ try{ navigator.vibrate([200,100,200,100,400]); }catch(e){} }
+        notifyMeter("D Parked — meter time's up", "Head back to your car.");
+      }
+      return;
+    }
+    // Early warning: one heads-up 10 minutes before the meter runs out.
+    if(left <= 10*60000){
+      $("warnBanner").classList.add("show");
+      if(!warnAlerted){
+        warnAlerted = true;
+        if(navigator.vibrate){ try{ navigator.vibrate([120,60,120]); }catch(e){} }
+        notifyMeter("D Parked — 10 minutes left", "Start heading back to your car.");
+      }
+    } else {
+      $("warnBanner").classList.remove("show");
+    }
+    live.classList.add("show");
+    $("expiredBanner").classList.remove("show");
+    var s=Math.ceil(left/1000), h=Math.floor(s/3600), m=Math.floor((s%3600)/60), sec=s%60;
+    function p(n){ return (n<10?"0":"")+n; }
+    $("timerCount").textContent = h>0 ? h+":"+p(m)+":"+p(sec) : m+":"+p(sec);
+    var pct = Math.max(0, Math.min(100, left/timer.totalMs*100));
+    var bar=$("timerBar"); bar.style.width = pct+"%";
+    bar.classList.toggle("low", left < 10*60000);
+  }
+  setInterval(renderTimer, 1000);
+
+  /* ---------- boot ---------- */
+  load();
+  renderHistory();
+  if(spot){
+    fillNotes(spot);
+    photoData = spot.photo || null;
+    showPhotoPreview();
+    renderFind();
+    startWatch();
+  }
+  renderTimer();
+})();
+</script>
+<div class="banner-slot" data-banner-slot="footer"><span class="ad-label">Advertisement</span><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-1291106312008409" data-ad-slot="4700776143" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>
+<section class="card" id="g4-footer" style="max-width:580px;margin:0 auto 14px" aria-label="About this D app"><section class="card" id="g4-extra" aria-label="Parking cost estimator"><h2>Extra in D: parking cost estimator</h2><p>Work out what the meter is likely costing you while you are parked.</p><label>Rate per hour ($) <input id="g4-cost-rate" type="number" min="0" step="0.1" value="2"></label> <label>Free minutes <input id="g4-cost-free" type="number" min="0" step="1" value="0"></label> <label>Minutes parked <input id="g4-cost-min" type="number" min="0" step="1" value="90"></label> <button type="button" id="g4-cost-go">Estimate cost</button><p id="g4-cost-out" aria-live="polite"></p></section><p>D Parked • Part of the D system (Big D system)</p><p>D Parked is free — no subscription, no purchases. Paid rival shown for comparison only: Find My Parked Car Pro — $4.99/week. ⚠️ Currency unverified, likely CAD — flagged, not verified this pass.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p></section><script src="logic.js"></script><script src="extra.js"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1291106312008409" crossorigin="anonymous"></script>
+</body>
+</html>

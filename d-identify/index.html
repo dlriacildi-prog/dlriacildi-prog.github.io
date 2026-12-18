@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Estimator — Free Photo Estimator</title>
+<!-- PERF (low-end audit): TensorFlow.js (~1.5 MB) + MobileNet are NOT loaded
+     here any more. They are only needed when the user taps "Suggest from
+     photo", so loadModel() injects them on first use (see loadAiLibs below).
+     This keeps first paint and ordinary estimating free of a 1.5 MB parse
+     on 4 GB phones. -->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #fffdf0; color: #1a1a00; }
+  header, footer { background:#fffbe6; border-bottom: 4px solid #9ACD32; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+  footer { border-bottom: none; border-top: 4px solid #9ACD32; justify-content: center; font-size: 14px; flex-wrap: wrap; }
+  footer .banner { flex: 1 1 100%; }
+  .dlogo { width: 44px; height: 44px; background: #ffea00; border: 3px solid #2e5b00; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 900; color:#ffea00;-webkit-text-stroke:1.5px #111827;position:relative; flex: none; }.dlogo .e{position:absolute;right:3px;bottom:1px;font-size:10px;line-height:1;color:#111827;-webkit-text-stroke:0;font-weight:900}
+  header h1 { font-size: 22px; }
+  header p, footer p { font-size: 13px; }
+  main { max-width: 760px; margin: 0 auto; padding: 16px; }
+  section { background: #fff; border: 2px solid #e6e0b0; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+  h2 { font-size: 17px; margin-bottom: 8px; }
+  label { display: block; font-size: 14px; margin: 8px 0 4px; }
+  input, select { width: 100%; padding: 9px; border: 1px solid #bbb; border-radius: 8px; font-size: 15px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row > div { flex: 1 1 140px; }
+  button { background: #ffea00; border: 2px solid #2e5b00; color: #1a1a00; font-weight: 700; padding: 10px 14px; border-radius: 10px; cursor: pointer; font-size: 15px; margin: 4px 4px 4px 0; }
+  button.secondary { background: #fff; }
+  button:active { transform: scale(0.98); }
+  #stage { position: relative; width: 100%; background: #222; border-radius: 10px; overflow: hidden; }
+  #photo { display: block; width: 100%; }
+  .marker { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: rgba(255,223,0,0.9); border: 2px solid #2e5b00; color: #2e5b00; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .marker.measure { background: rgba(255,80,80,0.92); border-color: #7a0000; color: #fff; border-radius: 6px; }
+  button.mode-on { background: #2e5b00; color: #ffea00; }
+  .banner { border: 2px dashed #c9c28a; border-radius: 10px; padding: 10px; text-align: center; font-size: 12px; color: #777; margin: 10px 0; min-height: 50px; display: flex; align-items: center; justify-content: center; }
+  .result { font-size: 16px; line-height: 1.5; }
+  .result b { color: #2e5b00; }
+  .note { font-size: 13px; color: #555; margin-top: 6px; }
+  .popup { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; z-index: 50; }
+  .popup.open { display: flex; }
+  .card { background: #fff; border-radius: 14px; padding: 20px; max-width: 340px; width: calc(100% - 40px); text-align: center; border-top: 8px solid #ffea00; }
+  .card h3 { margin-bottom: 8px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <div class="dlogo">D<span class="e" aria-hidden="true">e</span></div>
+  <div>
+    <h1>D Estimator</h1>
+    <p>Free photo estimator — part of the Big D system</p>
+  </div>
+</header>
+
+<main>
+  <section>
+    <h2>1. Take or pick a photo</h2>
+    <p class="note">Your photo stays on this device. Nothing is uploaded.</p>
+    <input type="file" id="fileInput" accept="image/*">
+    <div class="row" style="margin-top:8px;">
+      <div><button id="cameraBtn" type="button">Open camera</button></div>
+      <div><button id="stopCameraBtn" type="button" class="secondary hidden">Close camera</button></div>
+    </div>
+    <video id="video" class="hidden" autoplay playsinline style="width:100%;border-radius:10px;margin-top:8px;"></video>
+    <button id="snapBtn" type="button" class="hidden">Take photo</button>
+  </section>
+
+  <section>
+    <h2>2. What is it?</h2>
+    <label for="category">Item type (you confirm this — the app does the maths)</label>
+    <select id="category">
+      <option value="bricks">Bricks / pavers</option>
+      <option value="timber">Timber / boards</option>
+      <option value="rocks">Rocks / stones / dirt</option>
+      <option value="tiles">Tiles / flooring</option>
+      <option value="milk">Milk / cartons / packaging</option>
+      <option value="general">Something else</option>
+    </select>
+    <p class="note" id="guessText">No identification yet. Pick the type yourself, or tap “Suggest from photo” — an on-device AI model (MobileNet) looks at the photo on this device and suggests a type with a confidence score. You still confirm it below; the estimate only uses the type you confirm.</p>
+    <p class="note"><strong>Honest limit:</strong> the AI suggestion is <strong>a suggestion, not a measurement</strong>. MobileNet is a general photo classifier — it was <strong>not trained on piles of bricks, timber, rocks or other materials</strong>, and it cannot count items or judge size. Treat it as a hint, check it against what you can see, and rely on your own count, the reference-object measure below, a tape and scales for anything that matters.</p>
+    <button id="guessBtn" type="button" class="secondary">Suggest from photo (on-device AI)</button>
+    <p class="note" id="modelStatus">Model: not loaded yet. The model files are bundled with this app and load from this device — no internet needed, identification runs on this device and your photo is never uploaded.</p>
+  </section>
+
+  <section>
+    <h2>3. Count it — tap each item in the photo</h2>
+    <div id="stage"><img id="photo" alt="Your photo will appear here"></div>
+    <p class="note">Tap the photo to drop a numbered marker on each item. Count shown below updates live.</p>
+    <div class="row">
+      <div><button id="undoBtn" type="button" class="secondary">Undo last tap</button></div>
+      <div><button id="clearBtn" type="button" class="secondary">Clear count</button></div>
+    </div>
+    <p class="result">Counted so far: <b id="countOut">0</b></p>
+    <label for="manualCount">Or type the count directly</label>
+    <input type="number" id="manualCount" min="0" step="1" placeholder="e.g. 120">
+  </section>
+
+  <section>
+    <h2>4. Measure with a reference object (optional)</h2>
+    <p class="note">Put something of known length in the photo, in the same plane as the item — a bank card (8.56 cm long), a coin, a tape or a brick you have measured. Switch to Measure mode, then tap in order: <b>both ends of the reference</b>, then <b>both ends of the item</b>. This gives a rough length from the photo — it is an estimate, and it is only as good as the photo: items closer to or further from the camera than the reference will measure wrong.</p>
+    <div class="row">
+      <div><button id="countModeBtn" type="button" class="mode-on">Count mode</button></div>
+      <div><button id="measureModeBtn" type="button" class="secondary">Measure mode</button></div>
+      <div><button id="clearMeasureBtn" type="button" class="secondary">Clear measure taps</button></div>
+    </div>
+    <label for="refLength">Real length of the reference object (cm)</label>
+    <input type="number" id="refLength" min="0" step="0.01" placeholder="e.g. 8.56 for a bank card">
+    <p class="result" id="measureOut">Measure taps: <b>0 of 4</b></p>
+    <button id="useMeasureBtn" type="button" class="secondary" disabled>Use measured length as one item's length</button>
+  </section>
+
+  <section>
+    <h2>5. Size, weight and value — your numbers in</h2>
+    <label for="preset">Quick-fill a standard size (typical sizes — check yours before relying on them)</label>
+    <select id="preset">
+      <option value="">— pick a standard item, or type sizes below —</option>
+      <option value="brick">Standard clay brick — 23 × 11 × 7.6 cm</option>
+      <option value="paver">Concrete paver — 20 × 10 × 5 cm</option>
+      <option value="block">Concrete block — 39 × 19 × 19 cm</option>
+      <option value="tile">Floor tile — 30 × 30 × 0.8 cm</option>
+      <option value="milkcarton">1 L milk carton — 7 × 7 × 19.5 cm, about 1.04 kg</option>
+    </select>
+    <div class="row">
+      <div><label for="unitLength">Length of ONE item (cm)</label><input type="number" id="unitLength" min="0" step="0.1" placeholder="e.g. 23"></div>
+      <div><label for="unitWidth">Width of ONE item (cm)</label><input type="number" id="unitWidth" min="0" step="0.1" placeholder="e.g. 11"></div>
+      <div><label for="unitHeight">Height / thickness (cm)</label><input type="number" id="unitHeight" min="0" step="0.1" placeholder="e.g. 7.6"></div>
+    </div>
+    <div class="row">
+      <div><label for="unitWeight">Weight of ONE item (kg, optional)</label><input type="number" id="unitWeight" min="0" step="0.01" placeholder="leave blank to use material guide"></div>
+      <div><label for="unitPrice">Price of ONE item ($, optional)</label><input type="number" id="unitPrice" min="0" step="0.01" placeholder="e.g. 1.20"></div>
+    </div>
+    <label for="wastePct">Ordering buffer / waste allowance % (optional)</label>
+    <input type="number" id="wastePct" min="0" max="100" step="1" placeholder="e.g. 10">
+    <div class="row"><div><label for="pileShape">Pile shape (for pile volume)</label><select id="pileShape"><option value="">— not a pile —</option><option value="cone">Cone pile</option><option value="box">Rectangular heap / bay</option><option value="cylinder">Round bin / silo (diameter as length)</option></select></div><div><label for="pileLength">Pile length (m)</label><input type="number" id="pileLength" min="0" step="0.1"></div><div><label for="pileWidth">Pile width (m)</label><input type="number" id="pileWidth" min="0" step="0.1"></div><div><label for="pileHeight">Pile height (m)</label><input type="number" id="pileHeight" min="0" step="0.1"></div></div>
+    <div class="row">
+      <div><label for="pilePriceM3">Pile price ($ per m³, optional)</label><input type="number" id="pilePriceM3" min="0" step="0.01" placeholder="e.g. 45"></div>
+      <div><label for="loadCapacity">Truck / trailer capacity (m³ per load, optional)</label><input type="number" id="loadCapacity" min="0" step="0.1" placeholder="e.g. 6"></div>
+    </div>
+    <label for="areaCovered">Area the pile/stack covers (m², optional — for tiles &amp; flooring)</label>
+    <input type="number" id="areaCovered" min="0" step="0.01" placeholder="e.g. 12.5">
+    <button id="calcBtn" type="button">Work out my estimate</button>
+  </section>
+
+  <section>
+    <h2>Your estimate</h2>
+    <div class="result" id="resultOut">Add a photo, count the items, fill in what you know, then tap “Work out my estimate”.</div>
+    <div class="row" style="margin-top:8px;">
+      <div><button id="copyBtn" type="button" class="secondary" disabled>Copy estimate</button></div>
+      <div><button id="saveBtn" type="button" class="secondary" disabled>Save estimate</button></div>
+      <div><button id="photoBtn" type="button" class="secondary">Download photo with markers</button></div>
+    </div>
+    <p class="note">Saved estimates stay on this device only — nothing is uploaded.</p>
+    <div id="savedList"></div>
+    <p class="note"><strong>Estimate only — not an appraisal.</strong> Counts come from your taps, weights use the standard material guide below when you don't weigh an item, and value uses the price you enter. Always check with a tape, scales or a supplier before buying, selling or quoting.</p>
+    <p class="note">Material guide used (kg per m³, typical): bricks 1,900 · timber 550 · rocks/stone 1,600 · tiles/flooring 2,200 · milk/packaging 1,000 · other 1,000.</p>
+  </section>
+
+  
+</main>
+
+<footer>
+  <!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real AdSense banner unit in here on reactivation; no live ad code until then -->
+  <div class="banner" aria-hidden="true">Banner space</div>
+  <div class="dlogo" style="width:32px;height:32px;font-size:21px;">D<span class="e" aria-hidden="true">e</span></div>
+  <p>D Estimator — free. Part of the Big D system. We're not here to f spiders.</p>
+</footer>
+
+<div class="popup" id="popup1" role="dialog" aria-modal="true">
+  <div class="card">
+    <h3>Welcome to D Estimator</h3>
+    <p>It's free, and it stays free. Please consider supporting us so we can keep building tools like this.</p>
+    <button type="button" data-close="popup1">Start estimating</button>
+    <button type="button" class="secondary" data-close="popup1">Skip</button>
+  </div>
+</div>
+
+<div class="popup" id="popup2" role="dialog" aria-modal="true">
+  <div class="card">
+    <h3>Estimate done</h3>
+    <p>Please consider leaving us a rating or telling a mate — only if you want to. The app works either way.</p>
+    <button type="button" data-close="popup2">Keep going</button>
+    <button type="button" class="secondary" data-close="popup2">Skip</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var DENSITY = { bricks: 1900, timber: 550, rocks: 1600, tiles: 2200, milk: 1000, general: 1000 };
+  var NAMES = { bricks: 'bricks/pavers', timber: 'timber/boards', rocks: 'rocks/stones', tiles: 'tiles/flooring', milk: 'milk/cartons/packaging', general: 'items' };
+
+  var fileInput = document.getElementById('fileInput');
+  var photo = document.getElementById('photo');
+  var stage = document.getElementById('stage');
+  var video = document.getElementById('video');
+  var stream = null;
+  var markers = [];
+  var popup2Shown = false;
+
+  function openPopup(id) { document.getElementById(id).classList.add('open'); }
+  function closePopup(id) { document.getElementById(id).classList.remove('open'); }
+  document.querySelectorAll('[data-close]').forEach(function (b) {
+    b.addEventListener('click', function () { closePopup(b.getAttribute('data-close')); });
+  });
+  function seenFlag(k) { try { return !!localStorage.getItem(k); } catch (e) { return false; } }
+  function setFlag(k) { try { localStorage.setItem(k, '1'); } catch (e) {} }
+  // Welcome popup shows once per device, not on every visit.
+  window.addEventListener('load', function () {
+    if (seenFlag('destimator-welcomed')) return;
+    setFlag('destimator-welcomed');
+    setTimeout(function () { openPopup('popup1'); }, 600);
+  });
+
+  // Low-memory photo intake: a full-resolution phone photo can decode to
+  // 50 MB+ and a base64 copy roughly doubles that. Downscale anything big
+  // to a max dimension of 1920px once, up front — plenty for tap-counting
+  // and measuring, and far kinder to a 4 GB phone. The original file on
+  // the device is never touched.
+  var MAX_PHOTO_DIM = 1920;
+  function setPhoto(src) {
+    photo.src = src;
+    clearMarkers();
+    clearMeasure();
+  }
+  function setPhotoFromDrawable(drawable, w, h) {
+    var scale = Math.min(1, MAX_PHOTO_DIM / Math.max(w, h));
+    var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+    var c = document.createElement('canvas');
+    c.width = cw; c.height = ch;
+    c.getContext('2d').drawImage(drawable, 0, 0, cw, ch);
+    setPhoto(c.toDataURL('image/jpeg', 0.9));
+  }
+  fileInput.addEventListener('change', function () {
+    var f = fileInput.files && fileInput.files[0];
+    if (!f) return;
+    var url = URL.createObjectURL(f);
+    var img = new Image();
+    img.onload = function () {
+      URL.revokeObjectURL(url);
+      setPhotoFromDrawable(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      alert('That photo could not be opened — try a JPG or PNG.');
+    };
+    img.src = url;
+  });
+
+  document.getElementById('cameraBtn').addEventListener('click', function () {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      alert('Camera is not available in this browser — use the photo picker instead.');
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (s) {
+      stream = s;
+      video.srcObject = s;
+      video.classList.remove('hidden');
+      document.getElementById('snapBtn').classList.remove('hidden');
+      document.getElementById('stopCameraBtn').classList.remove('hidden');
+    }).catch(function () {
+      alert('Camera permission was not given — use the photo picker instead.');
+    });
+  });
+  function stopCamera() {
+    if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+    video.classList.add('hidden');
+    document.getElementById('snapBtn').classList.add('hidden');
+    document.getElementById('stopCameraBtn').classList.add('hidden');
+  }
+  document.getElementById('stopCameraBtn').addEventListener('click', stopCamera);
+  document.getElementById('snapBtn').addEventListener('click', function () {
+    setPhotoFromDrawable(video, video.videoWidth || 640, video.videoHeight || 480);
+    stopCamera();
+  });
+
+  // Tap-to-count
+  function renderMarkers() {
+    // Only remove COUNT markers — measure markers share the .marker class
+    // and were being wiped from the photo by every count tap (bug fix).
+    stage.querySelectorAll('.marker:not(.measure)').forEach(function (m) { m.remove(); });
+    markers.forEach(function (pt, i) {
+      var m = document.createElement('div');
+      m.className = 'marker';
+      m.style.left = (pt.x * 100) + '%';
+      m.style.top = (pt.y * 100) + '%';
+      m.textContent = String(i + 1);
+      stage.appendChild(m);
+    });
+    document.getElementById('countOut').textContent = String(markers.length);
+    document.getElementById('manualCount').value = markers.length ? String(markers.length) : '';
+  }
+  function clearMarkers() { markers = []; renderMarkers(); }
+  document.getElementById('undoBtn').addEventListener('click', function () { markers.pop(); renderMarkers(); });
+  document.getElementById('clearBtn').addEventListener('click', clearMarkers);
+  // Typing a count updates the live "Counted so far" display straight away.
+  document.getElementById('manualCount').addEventListener('input', function () {
+    var v = this.value.trim();
+    document.getElementById('countOut').textContent = v === '' ? String(markers.length) : v;
+  });
+
+  // ---- Reference-object measurement ----
+  // Pure helpers (unit-tested): pixel distance, and scaling an item's
+  // pixel length by a reference object's pixel length and real length.
+  function pointDist(a, b) {
+    var dx = a.x - b.x, dy = a.y - b.y;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+  function lengthFromReference(refDistPx, refRealCm, itemDistPx) {
+    if (!(refDistPx > 0) || !(refRealCm > 0) || !(itemDistPx >= 0)) return 0;
+    return (itemDistPx / refDistPx) * refRealCm;
+  }
+  var tapMode = 'count';
+  var measurePts = [];
+  var measuredCm = 0;
+  var MEASURE_LABELS = ['R1', 'R2', 'L1', 'L2'];
+  function setTapMode(mode) {
+    tapMode = mode;
+    document.getElementById('countModeBtn').className = mode === 'count' ? 'mode-on' : 'secondary';
+    document.getElementById('measureModeBtn').className = mode === 'measure' ? 'mode-on' : 'secondary';
+  }
+  document.getElementById('countModeBtn').addEventListener('click', function () { setTapMode('count'); });
+  document.getElementById('measureModeBtn').addEventListener('click', function () { setTapMode('measure'); });
+  function renderMeasure() {
+    stage.querySelectorAll('.marker.measure').forEach(function (m) { m.remove(); });
+    measurePts.forEach(function (pt, i) {
+      var m = document.createElement('div');
+      m.className = 'marker measure';
+      m.style.left = (pt.x * 100) + '%';
+      m.style.top = (pt.y * 100) + '%';
+      m.textContent = MEASURE_LABELS[i];
+      stage.appendChild(m);
+    });
+    var out = document.getElementById('measureOut');
+    measuredCm = 0;
+    if (measurePts.length < 4) {
+      out.innerHTML = 'Measure taps: <b>' + measurePts.length + ' of 4</b>' +
+        (measurePts.length < 2 ? ' — tap both ends of the reference object next.' : ' — reference set; tap both ends of the item next.');
+      document.getElementById('useMeasureBtn').disabled = true;
+      return;
+    }
+    var refCm = num('refLength');
+    // Points are stored as fractions of the displayed photo; convert the
+    // reference/item distances to the same pixel space before scaling.
+    var r = photo.getBoundingClientRect();
+    var toPx = function (p) { return { x: p.x * r.width, y: p.y * r.height }; };
+    var refPx = pointDist(toPx(measurePts[0]), toPx(measurePts[1]));
+    var itemPx = pointDist(toPx(measurePts[2]), toPx(measurePts[3]));
+    if (!refCm) {
+      out.innerHTML = 'Measure taps: <b>4 of 4</b> — now type the reference object\'s real length above to get the item length.';
+      document.getElementById('useMeasureBtn').disabled = true;
+      return;
+    }
+    measuredCm = lengthFromReference(refPx, refCm, itemPx);
+    out.innerHTML = 'Item length from photo (estimate): <b>' + measuredCm.toFixed(1) + ' cm</b> — scaled from your reference. Rough only: same plane, straight-on photos measure best.';
+    document.getElementById('useMeasureBtn').disabled = !(measuredCm > 0);
+  }
+  function clearMeasure() { measurePts = []; measuredCm = 0; renderMeasure(); }
+  document.getElementById('clearMeasureBtn').addEventListener('click', clearMeasure);
+  document.getElementById('refLength').addEventListener('input', renderMeasure);
+  document.getElementById('useMeasureBtn').addEventListener('click', function () {
+    if (measuredCm > 0) document.getElementById('unitLength').value = measuredCm.toFixed(1);
+  });
+
+  stage.addEventListener('click', function (e) {
+    if (!photo.src) { alert('Add a photo first.'); return; }
+    var r = photo.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    var pt = {
+      x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)),
+      y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))
+    };
+    if (tapMode === 'measure') {
+      if (measurePts.length >= 4) measurePts = [];
+      measurePts.push(pt);
+      renderMeasure();
+    } else {
+      markers.push(pt);
+      renderMarkers();
+    }
+  });
+
+  // ---- On-device AI identification (MobileNet via TensorFlow.js) ----
+  // The model runs entirely in the browser on this device. The photo is
+  // never uploaded. Model labels are mapped onto D Estimator categories;
+  // the user still confirms the type before any estimate uses it.
+  var LABEL_MAP = [
+    { cat: 'bricks', words: ['brick', 'terracotta', 'clay pot', 'flowerpot', 'paver', 'masonry'] },
+    { cat: 'timber', words: ['lumber', 'timber', 'wood', 'plywood', 'log', 'plank', 'crate', 'barrel', 'tree trunk', 'wooden'] },
+    { cat: 'rocks', words: ['rock', 'stone', 'boulder', 'cliff', 'gravel', 'pebble', 'sand', 'soil', 'dirt', 'valley', 'seashore', 'lakeside'] },
+    { cat: 'tiles', words: ['tile', 'ceramic', 'marble', 'mosaic', 'floor', 'parquet', 'linoleum', 'porcelain', 'enamel'] },
+    { cat: 'milk', words: ['milk', 'carton', 'bottle', 'jug', 'water jug', 'pop bottle', 'wine bottle', 'beer bottle', 'cardboard', 'box', 'packet', 'package', 'container', 'plastic bag', 'canister', 'bucket', 'pail'] },
+    { cat: 'general', words: [] }
+  ];
+  function mapLabel(label) {
+    var l = String(label || '').toLowerCase();
+    for (var i = 0; i < LABEL_MAP.length; i++) {
+      for (var j = 0; j < LABEL_MAP[i].words.length; j++) {
+        if (l.indexOf(LABEL_MAP[i].words[j]) !== -1) return LABEL_MAP[i].cat;
+      }
+    }
+    return null;
+  }
+  var mobileNetModel = null;
+  var modelLoading = null;
+  // PERF (low-end audit): inject the AI libraries on first use only, in
+  // dependency order (tfjs before mobilenet, as the old head tags were).
+  var aiLibsLoading = null;
+  function loadAiLibs() {
+    if (typeof mobilenet !== 'undefined') return Promise.resolve();
+    if (aiLibsLoading) return aiLibsLoading;
+    function inject(src) {
+      return new Promise(function (resolve, reject) {
+        var s = document.createElement('script');
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = function () { reject(new Error('model library not loaded')); };
+        document.head.appendChild(s);
+      });
+    }
+    aiLibsLoading = inject('vendor/tf.min.js')
+      .then(function () { return inject('vendor/mobilenet.min.js'); })
+      .catch(function (err) { aiLibsLoading = null; throw err; });
+    return aiLibsLoading;
+  }
+  function loadModel() {
+    var status = document.getElementById('modelStatus');
+    if (mobileNetModel) return Promise.resolve(mobileNetModel);
+    if (modelLoading) return modelLoading;
+    status.textContent = 'Model: loading on-device AI model from this app’s bundled files…';
+    modelLoading = loadAiLibs().then(function () {
+      if (typeof mobilenet === 'undefined') {
+        throw new Error('model library not loaded');
+      }
+      return mobilenet.load({ version: 2, alpha: 1.0, modelUrl: 'vendor/mobilenet-v2-100/model.json' });
+    }).then(function (m) {
+      // Self-hosted MobileNet v2 alpha 1.0 weights live in
+      // vendor/mobilenet-v2-100/ (privacy audit fix: the library default
+      // downloads weights from tfhub.dev — an external request — so the
+      // model is bundled locally instead; nothing is fetched online).
+      // The AI only ever suggests and the user confirms.
+      mobileNetModel = m;
+      status.textContent = 'Model: MobileNet ready — identification runs on this device, photos are never uploaded.';
+      return m;
+    }).catch(function (err) {
+      modelLoading = null;
+      status.textContent = 'Model: could not load (its bundled local files are missing). You can still pick the type yourself.';
+      throw err;
+    });
+    return modelLoading;
+  }
+
+  document.getElementById('guessBtn').addEventListener('click', function () {
+    var out = document.getElementById('guessText');
+    if (!photo.src || !photo.naturalWidth) { out.textContent = 'Add a photo first, then the on-device AI can look at it.'; return; }
+    out.textContent = 'Identifying on this device…';
+    loadModel().then(function (model) {
+      // Classify a small copy (max 512px), not the full photo element:
+      // MobileNet resizes to 224px internally anyway, and decoding /
+      // copying a full-resolution image just wastes memory on a small phone.
+      var scale = Math.min(1, 512 / Math.max(photo.naturalWidth, photo.naturalHeight));
+      var c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(photo.naturalWidth * scale));
+      c.height = Math.max(1, Math.round(photo.naturalHeight * scale));
+      c.getContext('2d').drawImage(photo, 0, 0, c.width, c.height);
+      return model.classify(c);
+    }).then(function (predictions) {
+      if (!predictions || !predictions.length) {
+        out.textContent = 'The model could not pick anything out of that photo. Pick the type yourself above — the estimate uses the type you confirm.';
+        return;
+      }
+      var lines = [];
+      var bestCat = null, bestPct = 0;
+      predictions.slice(0, 3).forEach(function (p, idx) {
+        var pct = Math.round(p.probability * 100);
+        var mapped = mapLabel(p.className);
+        lines.push((idx + 1) + '. “' + p.className + '” — ' + pct + '%' + (mapped ? ' → looks like ' + NAMES[mapped] : ' → no clear category match'));
+        if (!bestCat && mapped) { bestCat = mapped; bestPct = pct; }
+      });
+      if (bestCat && bestPct < 50) {
+        // Weak hint only: do NOT pre-select a category on a coin-flip
+        // guess — leave the user's own pick untouched and say why.
+        out.textContent = 'On-device AI suggestion (weak — only ' + bestPct + '% confidence, so nothing was pre-selected): it leaned toward ' + NAMES[bestCat] + '. What the model saw: ' + lines.join(' · ') + '. At this confidence the suggestion is unreliable — pick the type yourself above; the estimate only uses the type you confirm. A suggestion is not a measurement.';
+      } else if (bestCat) {
+        document.getElementById('category').value = bestCat;
+        out.textContent = 'On-device AI suggestion: ' + NAMES[bestCat] + ' (matched label confidence ' + bestPct + '%). What the model saw: ' + lines.join(' · ') + '. Check it above and change it if it is wrong — the estimate only uses the type you confirm. A suggestion is not a measurement; estimates only, not an appraisal.';
+      } else {
+        out.textContent = 'On-device AI looked, but nothing it saw maps cleanly to a category. What it saw: ' + lines.join(' · ') + '. Pick the type yourself above — the estimate uses the type you confirm.';
+      }
+    }).catch(function () {
+      runColourFallback(out);
+    });
+  });
+
+  // Fallback if the model cannot load (e.g. first use offline):
+  // rough colour/texture heuristic, clearly labelled as a fallback guess.
+  function runColourFallback(out) {
+    out.textContent = 'The AI model could not load, so here is a rough colour/texture fallback guess only — pick the type yourself to be sure.';
+    if (!photo.src || !photo.naturalWidth) { return; }
+    var c = document.createElement('canvas');
+    var w = 60, h = Math.max(1, Math.round(60 * photo.naturalHeight / photo.naturalWidth));
+    c.width = w; c.height = h;
+    var ctx = c.getContext('2d');
+    ctx.drawImage(photo, 0, 0, w, h);
+    var d;
+    try { d = ctx.getImageData(0, 0, w, h).data; } catch (err) { out.textContent = 'Could not read that photo — pick the type yourself above.'; return; }
+    var rS = 0, gS = 0, bS = 0, n = 0, edges = 0;
+    for (var i = 0; i < d.length; i += 4) {
+      rS += d[i]; gS += d[i + 1]; bS += d[i + 2]; n++;
+      if (i > 4) { edges += Math.abs(d[i] - d[i - 4]); }
+    }
+    var r = rS / n, g = gS / n, b = bS / n, rough = edges / n;
+    var guess = 'general', why = 'the colours are mixed';
+    if (r > 120 && r > g + 25 && g > b + 10) { guess = 'bricks'; why = 'reddish-brown tones look like brick or clay'; }
+    else if (r > 110 && g > 80 && b < 90 && rough < 2600) { guess = 'timber'; why = 'warm brown tones look like timber'; }
+    else if (Math.abs(r - g) < 18 && Math.abs(g - b) < 18 && rough > 3200) { guess = 'rocks'; why = 'grey, rough texture looks like rock or stone'; }
+    else if (Math.abs(r - g) < 15 && Math.abs(g - b) < 15 && rough <= 3200) { guess = 'tiles'; why = 'flat, even grey tones look like tile or concrete'; }
+    else if (r > 200 && g > 200 && b > 190) { guess = 'milk'; why = 'mostly bright white looks like cartons or packaging'; }
+    out.textContent = 'Rough guess only (nothing was pre-selected): ' + NAMES[guess] + ' — ' + why + '. Set the type yourself above if that looks right; the estimate uses the type you confirm.';
+  }
+
+  function num(id) { var v = parseFloat(document.getElementById(id).value); return isFinite(v) && v > 0 ? v : 0; }
+
+  // Standard-size presets: typical published sizes, dims only (plus the
+  // 1 L carton, whose filled weight is standard). User can overwrite any
+  // field after picking — presets are a starting point, not a measurement.
+  var PRESETS = {
+    brick: { L: 23, W: 11, H: 7.6 },
+    paver: { L: 20, W: 10, H: 5 },
+    block: { L: 39, W: 19, H: 19 },
+    tile: { L: 30, W: 30, H: 0.8 },
+    milkcarton: { L: 7, W: 7, H: 19.5, kg: 1.04 }
+  };
+  document.getElementById('preset').addEventListener('change', function () {
+    var p = PRESETS[this.value];
+    if (!p) return;
+    document.getElementById('unitLength').value = p.L;
+    document.getElementById('unitWidth').value = p.W;
+    document.getElementById('unitHeight').value = p.H;
+    if (p.kg) document.getElementById('unitWeight').value = p.kg;
+  });
+
+  // ---- Copy / save / annotated-photo export ----
+  var lastResultHtml = '', lastResultText = '';
+  document.getElementById('copyBtn').addEventListener('click', function () {
+    if (!lastResultText) return;
+    var done = function () { document.getElementById('copyBtn').textContent = 'Copied'; setTimeout(function () { document.getElementById('copyBtn').textContent = 'Copy estimate'; }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(lastResultText).then(done, done); }
+    else {
+      var ta = document.createElement('textarea');
+      ta.value = lastResultText; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      ta.remove(); done();
+    }
+  });
+  function loadSaved() { try { return JSON.parse(localStorage.getItem('destimator-saves') || '[]'); } catch (e) { return []; } }
+  function storeSaved(list) { try { localStorage.setItem('destimator-saves', JSON.stringify(list.slice(0, 20))); } catch (e) {} }
+  function renderSaved() {
+    var list = loadSaved();
+    var box = document.getElementById('savedList');
+    box.innerHTML = '';
+    if (!list.length) return;
+    var h = document.createElement('p');
+    h.className = 'note'; h.innerHTML = '<strong>Saved estimates (on this device):</strong>';
+    box.appendChild(h);
+    list.forEach(function (item, idx) {
+      var div = document.createElement('div');
+      div.style.cssText = 'border:1px solid #e6e0b0;border-radius:8px;padding:8px;margin:6px 0;font-size:14px;';
+      var head = document.createElement('div');
+      head.textContent = item.when;
+      var body = document.createElement('div');
+      body.innerHTML = item.html;
+      var del = document.createElement('button');
+      del.type = 'button'; del.className = 'secondary'; del.textContent = 'Delete';
+      del.addEventListener('click', function () { var l = loadSaved(); l.splice(idx, 1); storeSaved(l); renderSaved(); });
+      div.appendChild(head); div.appendChild(body); div.appendChild(del);
+      box.appendChild(div);
+    });
+  }
+  document.getElementById('saveBtn').addEventListener('click', function () {
+    if (!lastResultHtml) return;
+    var list = loadSaved();
+    list.unshift({ when: new Date().toLocaleString(), html: lastResultHtml });
+    storeSaved(list); renderSaved();
+  });
+  renderSaved();
+  // Download the photo with the count/measure markers drawn on it, so the
+  // count can be checked later or sent to a supplier/mate.
+  document.getElementById('photoBtn').addEventListener('click', function () {
+    if (!photo.src || !photo.naturalWidth) { alert('Add a photo first.'); return; }
+    var c = document.createElement('canvas');
+    c.width = photo.naturalWidth; c.height = photo.naturalHeight;
+    var ctx = c.getContext('2d');
+    ctx.drawImage(photo, 0, 0);
+    function dot(pt, n, fill, stroke) {
+      var x = pt.x * c.width, y = pt.y * c.height, r = Math.max(11, c.width * 0.014);
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = stroke; ctx.stroke();
+      ctx.fillStyle = stroke; ctx.font = 'bold ' + Math.round(r * 1.1) + 'px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(n, x, y);
+    }
+    markers.forEach(function (pt, i) { dot(pt, String(i + 1), 'rgba(255,223,0,0.9)', '#2e5b00'); });
+    measurePts.forEach(function (pt, i) { dot(pt, MEASURE_LABELS[i], 'rgba(255,80,80,0.92)', '#ffffff'); });
+    var a = document.createElement('a');
+    a.href = c.toDataURL('image/jpeg', 0.9);
+    a.download = 'd-estimator-photo.jpg';
+    a.click();
+  });
+
+  document.getElementById('calcBtn').addEventListener('click', function () {
+    var cat = document.getElementById('category').value;
+    // An explicitly typed count wins; an empty field means "use my taps".
+    // (Previously num() conflated a typed 0 / cleared field with the taps.)
+    var manualRaw = document.getElementById('manualCount').value.trim();
+    var manualVal = manualRaw === '' ? NaN : parseFloat(manualRaw);
+    var count = isFinite(manualVal) ? Math.max(0, Math.floor(manualVal)) : markers.length;
+    var L = num('unitLength'), W = num('unitWidth'), H = num('unitHeight');
+    var unitW = num('unitWeight'), price = num('unitPrice'), area = num('areaCovered');
+    var lines = [];
+    lines.push('Item: <b>' + NAMES[cat] + '</b>');
+    lines.push('Count (estimate): <b>' + count + '</b>');
+    if (L && W) {
+      var face = (L / 100) * (W / 100);
+      lines.push('Face size of one item: <b>' + face.toFixed(3) + ' m²</b>');
+      if (area) { lines.push('Items needed to cover ' + area + ' m² at that face size (estimate): <b>' + Math.ceil(area / face) + '</b> (before waste/cuts)'); }
+    }
+    var weight = 0, weightHow = '';
+    if (count) {
+      if (unitW) { weight = count * unitW; weightHow = 'your weighed item × count'; }
+      else if (L && W && H) {
+        var volOne = (L / 100) * (W / 100) * (H / 100);
+        weight = count * volOne * DENSITY[cat];
+        weightHow = 'size × material guide (' + DENSITY[cat] + ' kg/m³)';
+      }
+    }
+    if (weight) { lines.push('Total weight (estimate): <b>' + weight.toFixed(1) + ' kg</b> — from ' + weightHow); }
+    else { lines.push('Total weight: add one item\'s weight, or its length, width and height, to estimate this.'); }
+    if (L && count) { lines.push('Total length if laid end to end (estimate): <b>' + ((count * L) / 100).toFixed(2) + ' m</b>'); }
+    if (price && count) { lines.push('Total value (estimate): <b>$' + (count * price).toFixed(2) + '</b> — your price per item × count'); }
+    else { lines.push('Total value: add a price per item to estimate this.'); }
+    var waste=num('wastePct'); if(waste&&count){ var buffered=Math.ceil(count*(1+waste/100)); lines.push('With '+waste+'% buffer, order/count (estimate): <b>'+buffered+'</b>'); if(price) lines.push('Buffered value (estimate): <b>$'+(buffered*price).toFixed(2)+'</b>'); }
+    var ps=document.getElementById('pileShape').value, pl=num('pileLength'), pw=num('pileWidth'), ph=num('pileHeight');
+    if(ps&&pl&&ph&&(ps==='cylinder'||pw)){ var vol= ps==='cone'? (Math.PI*Math.pow(Math.min(pl,pw)/2,2)*ph)/3 : (ps==='cylinder'? Math.PI*Math.pow(pl/2,2)*ph : pl*pw*ph*0.6); lines.push('Pile volume from YOUR typed dimensions (rough estimate, not a photo measurement): <b>'+vol.toFixed(2)+' m\u00b3</b>'); lines.push('Pile weight from material guide (rough estimate): <b>'+(vol*DENSITY[cat]).toFixed(0)+' kg</b>'); var ppm3=num('pilePriceM3'); if(ppm3) lines.push('Pile value at your $/m\u00b3 (estimate): <b>$'+(vol*ppm3).toFixed(2)+'</b>'); var cap=num('loadCapacity'); if(cap) lines.push('Loads at '+cap+' m\u00b3 per load (estimate): <b>'+Math.ceil(vol/cap)+'</b>'); }
+    lastResultHtml = lines.join('<br>');
+    lastResultText = lines.map(function (s) { return s.replace(/<[^>]+>/g, ''); }).join('\n');
+    document.getElementById('resultOut').innerHTML = lastResultHtml;
+    document.getElementById('copyBtn').disabled = false;
+    document.getElementById('saveBtn').disabled = false;
+    // Rating popup: once per device, ever — then never ask again.
+    if (!popup2Shown && !seenFlag('destimator-asked')) { popup2Shown = true; setFlag('destimator-asked'); setTimeout(function () { openPopup('popup2'); }, 400); }
+  });
+})();
+</script>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p><a href="mailto:dicegamblingtechnologies@gmail.com?subject=What%20app%20do%20you%20want%20free%20next%3F">What app do you want free next?</a></p><p>We're not here to f spiders.</p></div>
+</body>
+</html>

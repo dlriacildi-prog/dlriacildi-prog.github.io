@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Invoice Maker — free</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:10px;padding:14px 16px}
+  .logo{font-size:42px;font-weight:900;color:#ffea00;line-height:1;position:relative}
+  .logo sup{font-size:14px;color:#ffea00;position:absolute;top:2px;right:-12px}
+  h1{font-size:20px;margin:0} .free{color:#ffea00;font-weight:700}
+  main{flex:1;padding:16px;display:flex;flex-direction:column;gap:12px;max-width:640px;margin:0 auto;width:100%}
+  input,select,textarea{font-size:15px;padding:10px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;width:100%}
+  textarea{resize:vertical;min-height:38px}
+  button{font-size:16px;padding:13px;border-radius:12px;border:2px solid #ffea00;background:#ffea00;color:#111;font-weight:800;cursor:pointer;width:100%}
+  button.secondary{background:#222;color:#fff;font-weight:400}
+  button.small{font-size:13px;padding:8px;width:auto}
+  .item{display:flex;gap:8px;align-items:center}.item .desc{flex:3}.item .qty{flex:1}.item .price{flex:1}.item .amt{flex:1;text-align:right;font-weight:700;white-space:nowrap}.item .del{flex:0 0 44px;width:44px;padding:10px}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  td{padding:6px 4px;border-top:1px solid #333} td.r{text-align:right}
+  .grand{font-size:19px;font-weight:800;color:#ffea00}
+  .note{font-size:13px;color:#999}
+  footer{padding:10px;text-align:center}
+  .adslot{border:1px dashed #555;color:#888;font-size:12px;padding:10px;border-radius:8px;max-width:520px;margin:0 auto}
+  #sheet{background:#fff;color:#111;border-radius:10px;padding:18px}
+  #sheet h2{margin:0 0 4px} #sheet table td{border-top:1px solid #ddd}
+  #sheet input,#sheet select,#sheet textarea{border:none;background:transparent;color:#111;padding:4px;font-size:15px}
+  #sheet textarea{border:none}
+  #logoImg{max-width:180px;max-height:80px;display:none;margin-bottom:8px}
+  .librow,.exprow{display:flex;gap:8px;align-items:center;background:#1c1c1c;border:1px solid #333;border-radius:8px;padding:8px}
+  .librow span,.exprow span{flex:1;font-size:14px}
+  .sig{font-family:cursive;font-size:20px}
+  @media print{
+    body{background:#fff} header,footer,.noprint,.adslot,.d-suite-footer{display:none!important}
+    main{max-width:none;padding:0} #sheet{border-radius:0;padding:0}
+    #logoImg[src]{display:block} #logoImg[src=""]{display:none}
+  }
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Invoice Maker</h1><div class="free">free</div></div></header>
+<main>
+  <div id="sheet">
+    <img id="logoImg" alt="Business logo">
+    <div class="noprint" style="margin-bottom:8px">
+      <label>Your logo (optional, stays on this device) <input id="logofile" type="file" accept="image/*"></label>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <h2 id="docTitle" style="flex:1">Invoice</h2>
+      <label class="noprint" style="flex:1">Document type
+        <select id="doctype"><option value="Invoice">Invoice</option><option value="Estimate">Estimate / quote</option><option value="Receipt">Receipt</option></select>
+      </label>
+    </div>
+    <label>From <input id="from" type="text" placeholder="Your name / business"></label>
+    <label>Your details <textarea id="fromDetails" placeholder="Address, email, phone, business / tax number — printed under your name"></textarea></label>
+    <label>Bill to <input id="to" type="text" placeholder="Customer name" list="clientList"></label>
+    <datalist id="clientList"></datalist>
+    <label>Customer details <textarea id="toDetails" placeholder="Customer address or email — printed under their name"></textarea></label>
+    <label>Invoice # <input id="num" type="text" value="001"></label>
+    <label>Date <input id="date" type="date"></label>
+    <label>Due date <input id="due" type="date"></label>
+    <p class="note" id="statusLine" style="color:#b45309;font-weight:700"></p>
+    <div id="items" style="margin-top:10px"></div>
+    <datalist id="itemList"></datalist>
+    <button id="add" class="secondary noprint" type="button">+ Add item</button>
+    <div class="noprint" style="display:flex;gap:8px;margin-top:10px">
+      <label style="flex:1">Discount <input id="disc" type="number" min="0" step="any" value="0"></label>
+      <label style="flex:0 0 92px">Type
+        <select id="discType"><option value="pct">%</option><option value="flat">flat $</option></select>
+      </label>
+      <label style="flex:1">Tax % <input id="tax" type="number" min="0" value="10"></label>
+      <label style="flex:1">Tax name <input id="taxlabel" type="text" value="Tax" placeholder="Tax, GST, VAT…"></label>
+    </div>
+    <div class="noprint" style="display:flex;gap:8px;margin-top:10px">
+      <label style="flex:1">Currency
+        <select id="currency"><option value="AUD">AUD $</option><option value="USD">USD $</option><option value="NZD">NZD $</option><option value="EUR">EUR €</option><option value="GBP">GBP £</option></select>
+      </label>
+      <label style="flex:1">Other charges $ <input id="other" type="number" min="0" step="any" value="0"></label>
+    </div>
+    <div class="noprint" style="display:flex;gap:8px;margin-top:10px">
+      <label style="flex:1">Repeats
+        <select id="repeat"><option value="">Never</option><option value="weekly">Weekly</option><option value="fortnightly">Fortnightly</option><option value="monthly">Monthly</option><option value="quarterly">Quarterly</option><option value="yearly">Yearly</option></select>
+      </label>
+    </div>
+    <p class="note noprint" id="nextLine" style="font-weight:700"></p>
+    <p class="note noprint" id="libraryLine" style="font-weight:700"></p>
+    <table>
+      <tr><td>Subtotal</td><td class="r" id="sub"></td></tr>
+      <tr><td>Discount</td><td class="r" id="discOut"></td></tr>
+      <tr><td id="taxNameOut">Tax</td><td class="r" id="taxOut"></td></tr>
+      <tr id="otherRow"><td>Other charges</td><td class="r" id="otherOut"></td></tr>
+      <tr><td class="grand">Total due</td><td class="r grand" id="grand"></td></tr>
+    </table>
+    <div class="noprint" style="display:flex;gap:8px;margin-top:10px">
+      <label style="flex:1">Amount paid $ <input id="paid" type="number" min="0" step="any" value="0"></label>
+      <label style="flex:1">Late fee % / month <input id="latefee" type="number" min="0" step="any" value="0"></label>
+    </div>
+    <table>
+      <tr><td>Amount paid</td><td class="r" id="paidOut"></td></tr>
+      <tr><td>Late fee</td><td class="r" id="lateOut"></td></tr>
+      <tr><td class="grand">Balance due</td><td class="r grand" id="balOut"></td></tr>
+    </table>
+    <label>Notes <input id="notes" type="text" placeholder="Payment details, thanks, etc."></label>
+    <label>Signed <input id="signame" type="text" placeholder="Your name, printed as a signature"></label>
+    <p class="sig" id="sigOut"></p>
+  </div>
+  <button id="print" class="noprint" type="button">Print / save as PDF</button>
+  <button id="convert" class="secondary noprint" type="button" style="display:none">Convert estimate to invoice</button>
+  <button id="share" class="secondary noprint" type="button">Share invoice summary</button>
+  <button id="email" class="secondary noprint" type="button">Email invoice summary</button>
+  <button id="chase" class="secondary noprint" type="button">Copy a polite payment-chase message</button>
+  <button id="saveInv" class="secondary noprint" type="button">Save invoice on this device</button>
+  <button id="loadInv" class="secondary noprint" type="button">Load last saved invoice</button>
+  <button id="newInv" class="secondary noprint" type="button">Start a new invoice</button>
+  <p class="note noprint" id="chaseOut"></p>
+  <p class="note noprint">Use Print and choose "Save as PDF" to make a PDF. Everything stays on this device — nothing is uploaded.</p>
+
+  <section class="noprint" id="libSection">
+    <h3 style="margin:8px 0 4px">Saved invoices on this device</h3>
+    <div id="libList" style="display:flex;flex-direction:column;gap:8px"></div>
+    <button id="csv" class="secondary" type="button" style="margin-top:8px">Download invoice report (CSV)</button>
+  </section>
+
+  <section class="noprint" id="expSection">
+    <h3 style="margin:8px 0 4px">Expenses on this device</h3>
+    <div style="display:flex;gap:8px">
+      <input id="expDesc" type="text" placeholder="Expense description" style="flex:2">
+      <input id="expAmt" type="number" min="0" step="any" placeholder="Amount $" style="flex:1">
+      <button id="expAdd" class="small" type="button">Add</button>
+    </div>
+    <div id="expList" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
+    <p class="note" id="expTotal"></p>
+  </section>
+</main>
+<footer><!-- PENDING ADSENSE REACTIVATION — single banner ad slot: drop the real AdSense unit into this footer slot on reactivation --><div class="adslot">Ad</div></footer>
+<script src="logic.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const itemsEl=$('items');
+/* Local (not UTC) today, so dates are right in the user's timezone. */
+function todayLocal(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function addRow(desc,qty,price){
+  const row=document.createElement('div'); row.className='item';
+  row.innerHTML='<input class="desc" type="text" placeholder="Description" list="itemList">'
+    +'<input class="qty" type="number" min="0" step="any" placeholder="Qty">'
+    +'<input class="price" type="number" min="0" step="any" placeholder="Price $">'
+    +'<span class="amt"></span>'
+    +'<button class="del secondary noprint" type="button" aria-label="Remove item">×</button>';
+  row.querySelector('.desc').value=desc||'';
+  row.querySelector('.qty').value=qty==null?'1':qty;
+  row.querySelector('.price').value=price==null?'':price;
+  row.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));
+  row.querySelector('.del').addEventListener('click',()=>{ row.remove(); calc(); });
+  itemsEl.appendChild(row);
+}
+function cur(){ return $('currency').value; }
+let lastTotals=null;
+function calc(){
+  /* Sanitise: negative or non-numeric entries count as 0 here, so a stray
+     minus sign can never crash the maths or produce a negative invoice. */
+  const rows=Array.from(itemsEl.querySelectorAll('.item'));
+  const items=rows.map(r=>({
+    desc:r.querySelector('.desc').value,
+    qty:Math.max(0,+r.querySelector('.qty').value||0),
+    price:Math.max(0,+r.querySelector('.price').value||0)
+  }));
+  const flat=$('discType').value==='flat'?DInvoice.toCents(Math.max(0,+$('disc').value||0)):0;
+  const t=DInvoice.totals(items, $('discType').value==='pct'?(+$('disc').value||0):0, +$('tax').value||0,
+    { flatDiscountCents:flat, otherCents:DInvoice.toCents(Math.max(0,+$('other').value||0)) });
+  rows.forEach((r,i)=>{ r.querySelector('.amt').textContent=DInvoice.fmt(t.lines[i].totalCents,cur()); });
+  $('sub').textContent=DInvoice.fmt(t.subtotalCents,cur());
+  $('discOut').textContent=(t.discountCents>0?'-':'')+DInvoice.fmt(t.discountCents,cur());
+  $('taxNameOut').textContent=($('taxlabel').value||'Tax')+(t.taxPct?' ('+t.taxPct+'%)':'');
+  $('taxOut').textContent=DInvoice.fmt(t.taxCents,cur());
+  $('otherRow').style.display=t.otherCents>0?'':'none';
+  $('otherOut').textContent=DInvoice.fmt(t.otherCents,cur());
+  $('grand').textContent=DInvoice.fmt(t.totalCents,cur());
+  lastTotals=t;
+  const paidC=DInvoice.toCents(Math.max(0,+$('paid').value||0));
+  const st=DInvoice.dueStatus($('due').value, todayLocal(), paidC, t.totalCents);
+  const bal=DInvoice.balanceDueCents(t.totalCents, paidC);
+  const fee=DInvoice.lateFeeCents(bal, +$('latefee').value||0, st.daysOverdue);
+  $('paidOut').textContent=DInvoice.fmt(paidC,cur());
+  $('lateOut').textContent=DInvoice.fmt(fee,cur());
+  $('balOut').textContent=DInvoice.fmt(bal+fee,cur());
+  $('statusLine').textContent = $('doctype').value==='Receipt' ? 'RECEIPT — paid in full. Thank you.'
+    : st.status==='paid' ? 'PAID in full — thank you.'
+    : st.status==='overdue' ? 'OVERDUE by '+st.daysOverdue+' day'+(st.daysOverdue===1?'':'s')
+    : ($('due').value ? 'Due in '+st.daysUntilDue+' day'+(st.daysUntilDue===1?'':'s') : '');
+  const rep=$('repeat').value;
+  const nd=rep?DInvoice.nextDate($('date').value, rep):'';
+  $('nextLine').textContent=nd?('Repeats '+rep+' — next invoice date: '+nd+' (saved on this device only)'):'';
+  $('docTitle').textContent=$('doctype').value;
+  $('convert').style.display=$('doctype').value==='Estimate'?'':'none';
+  $('sigOut').textContent=$('signame').value||'';
+}
+$('add').addEventListener('click',()=>{ addRow('',1,''); });
+['disc','discType','tax','taxlabel','paid','latefee','due','currency','repeat','date','other','doctype','signame'].forEach(id=>{ $(id).addEventListener('input',calc); $(id).addEventListener('change',calc); });
+$('print').addEventListener('click',()=>window.print());
+$('convert').addEventListener('click',()=>{ $('doctype').value='Invoice'; $('date').value=todayLocal(); calc(); $('chaseOut').textContent='Estimate converted to an invoice — check the number and due date, then save or print it.'; });
+function summaryText(){
+  if(!lastTotals) calc();
+  const paidC=DInvoice.toCents(Math.max(0,+$('paid').value||0));
+  const bal=DInvoice.balanceDueCents(lastTotals.totalCents, paidC);
+  return $('doctype').value+' '+$('num').value+' from '+($('from').value||'')+' to '+($('to').value||'')
+    +'\nTotal: '+DInvoice.fmt(lastTotals.totalCents,cur())+'\nPaid: '+DInvoice.fmt(paidC,cur())+'\nBalance due: '+DInvoice.fmt(bal,cur())
+    +($('due').value?'\nDue: '+$('due').value:'')+($('notes').value?'\n'+$('notes').value:'');
+}
+$('share').addEventListener('click',()=>{
+  const txt=summaryText();
+  if(navigator.share){ navigator.share({title:$('doctype').value+' '+$('num').value, text:txt}).catch(()=>{}); }
+  else if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(()=>{ $('chaseOut').textContent='Invoice summary copied — paste it anywhere to send it.'; }).catch(()=>{ $('chaseOut').textContent=txt; }); }
+  else $('chaseOut').textContent=txt;
+});
+$('email').addEventListener('click',()=>{
+  const a=document.createElement('a');
+  a.href='mailto:?subject='+encodeURIComponent($('doctype').value+' '+$('num').value+' — '+DInvoice.fmt(lastTotals?lastTotals.totalCents:0,cur()))+'&body='+encodeURIComponent(summaryText()+'\n\n(Attach the PDF from Print / save as PDF.)');
+  a.click();
+});
+function snapshot(){
+  return { from:$('from').value, fromDetails:$('fromDetails').value, to:$('to').value, toDetails:$('toDetails').value,
+    num:$('num').value, date:$('date').value, due:$('due').value, doctype:$('doctype').value,
+    disc:$('disc').value, discType:$('discType').value, tax:$('tax').value, taxlabel:$('taxlabel').value, other:$('other').value,
+    paid:$('paid').value, latefee:$('latefee').value, notes:$('notes').value, signame:$('signame').value,
+    currency:$('currency').value, repeat:$('repeat').value,
+    items:Array.from(itemsEl.querySelectorAll('.item')).map(r=>({desc:r.querySelector('.desc').value, qty:r.querySelector('.qty').value, price:r.querySelector('.price').value})) };
+}
+function applySnapshot(d){
+  ['from','fromDetails','to','toDetails','num','date','due','doctype','disc','discType','tax','taxlabel','other','paid','latefee','notes','signame','currency','repeat'].forEach(id=>{ if(d[id]!=null) $(id).value=d[id]; });
+  itemsEl.innerHTML=''; (d.items&&d.items.length?d.items:[{desc:'',qty:1,price:''}]).forEach(it=>addRow(it.desc, it.qty, it.price)); calc();
+}
+function bumpNum(n){ const m=String(n||'').match(/^(.*?)(\d+)$/); if(!m) return (n||'')+'-1'; return m[1]+String(parseInt(m[2],10)+1).padStart(m[2].length,'0'); }
+function libraryList(){ try{ return JSON.parse(localStorage.getItem('dinvoice.library.v1')||'[]'); }catch(e){ return []; } }
+function saveLibrary(lib){ try{ localStorage.setItem('dinvoice.library.v1', JSON.stringify(lib)); }catch(e){} }
+function refreshDatalists(){
+  const lib=libraryList();
+  $('clientList').innerHTML=Array.from(new Set(lib.map(x=>x.to).filter(Boolean))).map(v=>'<option value="'+v.replace(/"/g,'&quot;')+'">').join('');
+  const descs=[]; lib.forEach(x=>(x.items||[]).forEach(it=>{ if(it.desc&&!descs.includes(it.desc)) descs.push(it.desc); }));
+  $('itemList').innerHTML=descs.map(v=>'<option value="'+v.replace(/"/g,'&quot;')+'">').join('');
+}
+function showLibrary(){
+  const lib=libraryList();
+  const sum=DInvoice.summariseLibrary(lib.map(x=>x.summary||{}));
+  $('libraryLine').textContent=sum.count?('Invoice library on this device: '+sum.count+' saved, '+sum.paidCount+' paid, '+DInvoice.fmt(sum.outstandingCents,cur())+' outstanding — unlimited and free.'):'';
+  $('libList').innerHTML='';
+  lib.slice().reverse().forEach((x)=>{
+    const idx=lib.indexOf(x);
+    const s=x.summary||{}; const bal=DInvoice.balanceDueCents(+s.totalCents||0,+s.paidCents||0);
+    const row=document.createElement('div'); row.className='librow';
+    row.innerHTML='<span>'+(x.doctype||'Invoice')+' '+(x.num||'')+' — '+(x.to||'(no client)')+' — '+DInvoice.fmt(+s.totalCents||0,x.currency||cur())+(bal>0?' ('+DInvoice.fmt(bal,x.currency||cur())+' owing)':' (paid)')+'</span>';
+    const mk=(label,fn)=>{ const b=document.createElement('button'); b.type='button'; b.className='small secondary'; b.textContent=label; b.addEventListener('click',fn); row.appendChild(b); };
+    mk('Load',()=>{ applySnapshot(x); $('chaseOut').textContent='Loaded invoice '+(x.num||'')+' from this device.'; });
+    mk('Duplicate',()=>{ const c=JSON.parse(JSON.stringify(x)); c.num=bumpNum(c.num); c.date=todayLocal(); const d=new Date(Date.now()+14*86400000); c.due=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); c.paid='0'; applySnapshot(c); $('chaseOut').textContent='Duplicated as invoice '+c.num+' — edit, then Save.'; });
+    mk('Delete',()=>{ const l=libraryList(); l.splice(idx,1); saveLibrary(l); showLibrary(); refreshDatalists(); });
+    $('libList').appendChild(row);
+  });
+  refreshDatalists();
+}
+$('saveInv').addEventListener('click',()=>{ try{
+  const snap=snapshot(); localStorage.setItem('dinvoice.v1', JSON.stringify(snap));
+  if(lastTotals){ snap.summary={ totalCents:lastTotals.totalCents, paidCents:DInvoice.toCents(Math.max(0,+$('paid').value||0)) };
+    const lib=libraryList().filter(x=>x.num!==snap.num||x.date!==snap.date); lib.push(snap); saveLibrary(lib); }
+  $('chaseOut').textContent='Saved on this device only — nothing uploaded, no account.'; showLibrary();
+}catch(e){ $('chaseOut').textContent='Could not save — this device storage is full or blocked. Your invoice is still on screen; print it to keep a copy.'; } });
+$('loadInv').addEventListener('click',()=>{
+  let d=null; try{ d=JSON.parse(localStorage.getItem('dinvoice.v1')||'null'); }catch(e){}
+  if(!d){ $('chaseOut').textContent='No saved invoice on this device yet.'; return; }
+  applySnapshot(d);
+});
+$('newInv').addEventListener('click',()=>{
+  const n=bumpNum($('num').value);
+  applySnapshot({ from:$('from').value, fromDetails:$('fromDetails').value, signame:$('signame').value,
+    tax:$('tax').value, taxlabel:$('taxlabel').value, currency:$('currency').value, repeat:$('repeat').value,
+    to:'', toDetails:'', disc:'0', discType:'pct', other:'0', paid:'0', latefee:'0', notes:'',
+    num:n, date:todayLocal(), doctype:'Invoice', items:[{desc:'',qty:1,price:''}] });
+  const d=new Date(Date.now()+14*86400000); $('due').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); calc();
+  $('chaseOut').textContent='New invoice '+n+' started — your business details were kept.';
+});
+$('csv').addEventListener('click',()=>{
+  const blob=new Blob([DInvoice.libraryCsv(libraryList())],{type:'text/csv'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='d-invoice-report.csv'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+});
+$('chase').addEventListener('click',()=>{
+  if(!lastTotals) calc();
+  const paidC=DInvoice.toCents(Math.max(0,+$('paid').value||0));
+  const st=DInvoice.dueStatus($('due').value, todayLocal(), paidC, lastTotals.totalCents);
+  const bal=DInvoice.balanceDueCents(lastTotals.totalCents, paidC);
+  const fee=DInvoice.lateFeeCents(bal, +$('latefee').value||0, st.daysOverdue);
+  const msg=DInvoice.chaseMessage({ to:$('to').value, from:$('from').value,
+    number:$('num').value, dueDate:$('due').value, currency:cur(),
+    balanceCents:bal, daysOverdue:st.daysOverdue, lateFeeCents:fee, paymentDetails:$('notes').value });
+  $('chaseOut').textContent=msg;
+  if(navigator.clipboard) navigator.clipboard.writeText(msg).catch(()=>{});
+});
+/* Logo: stored on-device only, shown on the sheet and in print. */
+try{ const lg=localStorage.getItem('dinvoice.logo'); if(lg){ $('logoImg').src=lg; $('logoImg').style.display='block'; } }catch(e){}
+$('logofile').addEventListener('change',()=>{
+  const f=$('logofile').files&&$('logofile').files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ try{ localStorage.setItem('dinvoice.logo', r.result); }catch(e){} $('logoImg').src=r.result; $('logoImg').style.display='block'; };
+  r.readAsDataURL(f);
+});
+/* Expenses: simple on-device log with a running total. */
+function expenseList(){ try{ return JSON.parse(localStorage.getItem('dinvoice.expenses.v1')||'[]'); }catch(e){ return []; } }
+function showExpenses(){
+  const list=expenseList(); $('expList').innerHTML='';
+  list.forEach((x,i)=>{
+    const row=document.createElement('div'); row.className='exprow';
+    row.innerHTML='<span>'+(x.desc||'(expense)')+' — '+DInvoice.fmt(DInvoice.toCents(x.amount||0),cur())+'</span>';
+    const b=document.createElement('button'); b.type='button'; b.className='small secondary'; b.textContent='Delete';
+    b.addEventListener('click',()=>{ const l=expenseList(); l.splice(i,1); try{ localStorage.setItem('dinvoice.expenses.v1', JSON.stringify(l)); }catch(e){} showExpenses(); });
+    row.appendChild(b); $('expList').appendChild(row);
+  });
+  $('expTotal').textContent=list.length?('Total expenses: '+DInvoice.fmt(DInvoice.sumExpenses(list),cur())+' — stored on this device only.'):'';
+}
+$('expAdd').addEventListener('click',()=>{
+  const amt=+$('expAmt').value; if(!(amt>0)){ $('expTotal').textContent='Enter an expense amount first.'; return; }
+  const l=expenseList(); l.push({desc:$('expDesc').value, amount:amt});
+  try{ localStorage.setItem('dinvoice.expenses.v1', JSON.stringify(l)); }catch(e){}
+  $('expDesc').value=''; $('expAmt').value=''; showExpenses();
+});
+$('date').value=todayLocal();
+{ const d=new Date(Date.now()+14*86400000); $('due').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+addRow('Work',1,'');
+calc();
+showLibrary();
+showExpenses();
+</script>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>D Invoice Maker</strong> &mdash; part of the Big D system.</p><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>We're not here to f spiders.</p></div>
+</body>
+</html>

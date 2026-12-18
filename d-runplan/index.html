@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>D RunPlan — free</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px}.logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}.logo sup{font-size:13px;position:absolute;top:3px;right:5px}
+h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+.card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}input,select{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+.row{display:flex;gap:8px}.row>*{flex:1}button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}button.primary{background:#ffea00;color:#111;font-weight:800;width:100%}button.small{font-size:13px;padding:8px}.err{color:#ff9d7a;font-size:14px;min-height:18px}
+.tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}.big{font-size:26px;font-weight:900;color:#ffea00}ul{margin:6px 0;padding-left:20px;font-size:14px;color:#d7dee5;line-height:1.5}
+footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}.d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}a{color:#ffd94d}
+.session{border-left:5px solid #ffea00;padding:8px 0 8px 10px;margin:8px 0}.done{opacity:.75}
+</style></head>
+<body><header><div class="logo">D<sup>e</sup></div><div><h1>D RunPlan</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+<div class="card"><h2>Build your plan — all goals free</h2><p>All goals and levels are free, and plans regenerate instantly when you change days per week mid-plan. Runna locks its plans behind $19.99/mo / $119.99/yr — here nothing is locked.</p><label for="goalSel">Goal</label><select id="goalSel"><option>5K</option><option>10K</option><option>Half Marathon</option></select><label for="levelSel">Current level</label><select id="levelSel"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option></select><label for="daysSel">Days per week</label><select id="daysSel"><option>3</option><option>4</option><option>5</option></select><label for="unitSel">Distance unit</label><select id="unitSel"><option value="km">Kilometres (km)</option><option value="mi">Miles (mi)</option></select><button class="primary" id="genBtn" style="margin-top:10px">Generate / regenerate plan</button><div id="planSummary"></div></div>
+<div class="card"><h2>Plan calendar</h2><div id="calendar"></div></div>
+<div class="card"><h2>Log a session</h2><p>Logging is manual entry only — this app does not fake GPS tracking. GPS recording lives in D Activity; use that to record a run, then log the result here.</p><div class="row"><div><label>Date</label><input type="date" id="logDate"></div><div><label>Week</label><input type="number" id="logWeek" min="1" value="1"></div></div><label>Type</label><select id="logType"><option>Easy run</option><option>Intervals</option><option>Tempo run</option><option>Long run</option><option>Run</option></select><div class="row"><div><label>Actual distance (in your chosen unit)</label><input type="number" step="0.1" id="logDist"></div><div><label>Time (minutes, optional)</label><input type="number" step="0.5" id="logMins"></div></div><label><input type="checkbox" id="logDone" style="width:auto"> Mark session done</label><div class="err" id="logErr"></div><button class="primary" id="logBtn">Save log</button><div id="stats"></div><div id="history"></div><div class="row"><button class="small" id="clearBtn">Clear all logs</button></div></div>
+<div class="card"><h2>Honest guidance</h2><p>These plans are general fitness guidance, not medical advice. Build up gradually, rest when you need to, stop if something hurts, and check with a health professional if you are unsure. Long runs grow by no more than about 10% a week, with a lighter week every fourth week.</p></div>
+</main>
+
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D RunPlan — part of the Big D system</p>
+</div>
+
+<script>
+
+// === LOGIC START ===
+const GOALS={'5K':{weeks:8,baseLong:3,peakLong:10},'10K':{weeks:10,baseLong:5,peakLong:16},'Half Marathon':{weeks:12,baseLong:8,peakLong:30}};
+const LEVELS=['beginner','intermediate'];
+const DAY_OPTIONS=[3,4,5];
+function round1(n){ return Math.round(n*10)/10; }
+function kmToMi(km){ return round1(km*0.621371); }
+function miToKm(mi){ return round1(mi/0.621371); }
+function formatDist(km,unit){ if(typeof km!=='number'||!isFinite(km)) return '—'; return unit==='mi'?kmToMi(km)+' mi':round1(km)+' km'; }
+// Long run grows by at most 10% a week, with a lighter cutback week every 4th week.
+function longRunFor(goal,level,weekIdx){
+  const g=GOALS[goal]; if(!g) return null;
+  const factor=level==='intermediate'?1.25:1;
+  let d=g.baseLong*factor;
+  for(let i=1;i<=weekIdx;i++){ if(i%4===3){ d=d*0.85; } else { d=Math.min(g.peakLong*factor, d*1.10); } }
+  return round1(d);
+}
+function generatePlan(goal,level,daysPerWeek){
+  if(!GOALS[goal]||!LEVELS.includes(level)||!DAY_OPTIONS.includes(+daysPerWeek)) return null;
+  const g=GOALS[goal]; const days=+daysPerWeek; const weeks=[];
+  for(let w=0;w<g.weeks;w++){
+    const long=longRunFor(goal,level,w);
+    const easy=round1(long*0.45), tempo=round1(long*0.55), intervals=round1(long*0.4);
+    const pool=[
+      {type:'Easy run',distanceKm:easy,detail:'Comfortable pace — you can hold a conversation.'},
+      {type:'Intervals',distanceKm:intervals,detail:'Warm up easy, then short faster repeats with easy jog recoveries, cool down easy.'},
+      {type:'Long run',distanceKm:long,detail:'Slow and steady. Walk breaks are fine.'},
+      {type:'Tempo run',distanceKm:tempo,detail:'Comfortably hard — short phrases only.'},
+      {type:'Easy run',distanceKm:easy,detail:'Comfortable pace — you can hold a conversation.'}
+    ];
+    const sessions=[];
+    // Spread chosen sessions across the week (Mon=1 .. Sun=7)
+    const picks=pool.slice(0,days);
+    const spacing=[1,3,5,2,6].slice(0,days).sort((a,b)=>a-b);
+    // Order sessions so the long run lands last in the week
+    const ordered=picks.slice().sort((a,b)=> (a.type==='Long run'?1:0)-(b.type==='Long run'?1:0));
+    ordered.forEach((s,i)=>sessions.push({day:spacing[i],type:s.type,distanceKm:s.distanceKm,detail:s.detail}));
+    weeks.push({week:w+1,sessions:sessions,restDays:7-days});
+  }
+  return {goal:goal,level:level,daysPerWeek:days,weeks:weeks};
+}
+function planTotals(plan){
+  if(!plan) return null; let dist=0,sessions=0; plan.weeks.forEach(w=>{ sessions+=w.sessions.length; w.sessions.forEach(s=>dist+=s.distanceKm); });
+  return {sessions:sessions,distanceKm:round1(dist),weeks:plan.weeks.length};
+}
+function validateRunLog(raw){
+  const errors=[];
+  if(!raw||typeof raw!=='object') return {ok:false,errors:['log is missing'],entry:null};
+  const dateOk=typeof raw.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(raw.date)&&!isNaN(new Date(raw.date+'T00:00:00Z'))&&new Date(raw.date+'T00:00:00Z').toISOString().slice(0,10)===raw.date;
+  if(!dateOk) errors.push('a real date is required');
+  const dist=+raw.distanceKm, mins=+raw.minutes;
+  if(!isFinite(dist)||dist<=0||dist>300) errors.push('distance must be more than 0 and at most 300 km');
+  if(raw.minutes!==''&&raw.minutes!=null&&(!isFinite(mins)||mins<0||mins>3000)) errors.push('time must be 0 to 3000 minutes');
+  if(!Number.isInteger(+raw.week)||+raw.week<1) errors.push('week must be a whole number from 1');
+  if(errors.length) return {ok:false,errors:errors,entry:null};
+  return {ok:true,errors:[],entry:{date:raw.date,week:+raw.week,type:String(raw.type||'Run'),distanceKm:round1(dist),minutes:isFinite(mins)?round1(mins):0,done:!!raw.done}};
+}
+function adherence(plan,logs){
+  if(!plan) return null; const t=planTotals(plan);
+  const done=(Array.isArray(logs)?logs:[]).filter(l=>l.done).length;
+  const actual=round1((Array.isArray(logs)?logs:[]).reduce((a,l)=>a+(+l.distanceKm||0),0));
+  return {plannedSessions:t.sessions,doneSessions:done,pct:t.sessions?Math.round(done/t.sessions*100):0,plannedKm:t.distanceKm,actualKm:actual};
+}
+// === LOGIC END ===
+
+
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let state={logs:loadJSON('drunplan-logs',[]),settings:loadJSON('drunplan-settings',{goal:'5K',level:'beginner',days:3,unit:'km'})};
+let plan=generatePlan(state.settings.goal,state.settings.level,state.settings.days);
+function save(){ try{ localStorage.setItem('drunplan-logs',JSON.stringify(state.logs)); localStorage.setItem('drunplan-settings',JSON.stringify(state.settings)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+const dayNames=['','Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+document.getElementById('goalSel').value=state.settings.goal; document.getElementById('levelSel').value=state.settings.level; document.getElementById('daysSel').value=String(state.settings.days); document.getElementById('unitSel').value=state.settings.unit;
+function renderPlan(){ const t=planTotals(plan); document.getElementById('planSummary').innerHTML=plan?'<p><strong>'+esc(plan.goal)+' · '+esc(plan.level)+' · '+plan.daysPerWeek+' days/week</strong> — '+t.weeks+' weeks, '+t.sessions+' sessions, '+formatDist(t.distanceKm,state.settings.unit)+' total planned.</p>':''; document.getElementById('calendar').innerHTML=plan?plan.weeks.map(w=>'<div class="session"><strong>Week '+w.week+'</strong> <span class="tag">'+w.restDays+' rest day(s)</span>'+w.sessions.map(s=>{ const done=state.logs.some(l=>l.done&&l.week===w.week&&l.type===s.type); return '<p class="'+(done?'done':'')+'">'+dayNames[s.day]+' — '+esc(s.type)+': '+formatDist(s.distanceKm,state.settings.unit)+' — '+esc(s.detail)+(done?' ✓ done':'')+'</p>'; }).join('')+'</div>').join(''):'<p>No plan yet.</p>'; renderStats(); }
+function renderStats(){ const a=adherence(plan,state.logs); document.getElementById('stats').innerHTML=a?'<p><strong>Adherence:</strong> '+a.doneSessions+' of '+a.plannedSessions+' sessions done ('+a.pct+'%) · Actual '+formatDist(a.actualKm,state.settings.unit)+' of '+formatDist(a.plannedKm,state.settings.unit)+' planned.</p>':'<p>No stats yet.</p>'; document.getElementById('history').innerHTML=state.logs.slice().reverse().map(l=>'<div class="session">'+esc(l.date)+' — Week '+l.week+' '+esc(l.type)+': '+formatDist(l.distanceKm,state.settings.unit)+(l.minutes?' in '+l.minutes+' min':'')+(l.done?' ✓ done':'')+'</div>').join(''); }
+document.getElementById('genBtn').addEventListener('click',()=>{ state.settings={goal:document.getElementById('goalSel').value,level:document.getElementById('levelSel').value,days:+document.getElementById('daysSel').value,unit:document.getElementById('unitSel').value}; plan=generatePlan(state.settings.goal,state.settings.level,state.settings.days); save(); renderPlan(); });
+document.getElementById('logBtn').addEventListener('click',()=>{ let dist=+document.getElementById('logDist').value; if(state.settings.unit==='mi') dist=miToKm(dist); const res=validateRunLog({date:document.getElementById('logDate').value,week:+document.getElementById('logWeek').value,type:document.getElementById('logType').value,distanceKm:dist,minutes:document.getElementById('logMins').value,done:document.getElementById('logDone').checked}); const err=document.getElementById('logErr'); if(!res.ok){ err.textContent=res.errors.join('; '); return; } err.textContent=''; state.logs.push(res.entry); save(); renderPlan(); });
+document.getElementById('clearBtn').addEventListener('click',()=>{ if(!state.logs.length) return; if(!confirm('Clear all logs?')) return; state.logs=[]; save(); renderPlan(); });
+(function(){ const t=new Date(); document.getElementById('logDate').value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); })();
+renderPlan();
+
+</script></body></html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Darts — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px} .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none} .logo sup{font-size:13px;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0} .free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px} .card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5} label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:100px} button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer} button.primary{background:#ffea00;color:#111;font-weight:800;width:100%} button.small{font-size:13px;padding:8px}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px} .big{font-size:30px;font-weight:900;color:#ffea00} .score{font-size:20px;font-weight:800}
+ .warn{border-left:5px solid #ff8c00;padding:8px 10px;background:#1a2027}
+ table{width:100%;border-collapse:collapse;font-size:14px} td,th{padding:6px;border-bottom:1px solid #2e3944;text-align:left}
+ .pill{display:inline-block;background:#222b33;border:1px solid #ffea00;border-radius:999px;padding:3px 10px;margin:2px;font-size:13px}
+ footer{padding:10px 16px;text-align:center} .banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Darts</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card warn"><h2>Honest limit</h2><p>D Darts is an offline scorer for the board in front of you — it does not offer online play against other people over the internet.</p><p>Full scoring, checkout suggestions and lifetime stats are kept on this device only. The paid rival locks its best stats behind a subscription; here they are free.</p><p><strong>Extra:</strong> voice score entry — say your visit score out loud and it logs it, for solo practice at the board (needs a browser that supports speech recognition; typing always works).</p></div>
+
+ <div class="card"><h2>New match</h2>
+ <div class="row"><div><label>Game</label><select id="gameType"><option value="501">501</option><option value="301">301</option><option value="cricket">Cricket</option><option value="clock">Around the Clock</option></select></div>
+ <div><label>Players (1–4)</label><select id="numPlayers"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+ <div><label>Legs to win a set</label><input id="legsToWin" type="number" value="3" min="1" max="15"></div>
+ <div><label>Sets to win match</label><input id="setsToWin" type="number" value="1" min="1" max="9"></div></div>
+ <div class="row"><div><label>Player 1 name</label><input id="pn0" value="Player 1"></div><div><label>Player 2 name</label><input id="pn1" value="Player 2"></div><div><label>Player 3 name</label><input id="pn2" value="Player 3"></div><div><label>Player 4 name</label><input id="pn3" value="Player 4"></div></div>
+ <button class="primary" id="startBtn" style="margin-top:10px">Start match</button><div class="err" id="setupErr"></div></div>
+
+ <div class="card" id="x01Card"><h2>X01 scorer (501 / 301)</h2><div id="x01Board"><p>No match running. Start one above.</p></div>
+ <div class="row"><div><label>Visit score (0–180, all 3 darts)</label><input id="visit" type="number" min="0" max="180"></div></div>
+ <div class="row" style="margin-top:8px"><button class="primary" id="visitBtn">Enter visit</button><button id="undoBtn">Undo visit</button><button id="voiceBtn">🎤 Voice entry</button></div>
+ <div class="err" id="visitErr"></div><div id="checkoutOut"></div><div id="x01Stats"></div></div>
+
+ <div class="card" id="cricketCard"><h2>Cricket</h2><div id="cricketBoard"><p>Start a Cricket match above, then tap hits here.</p></div>
+ <div class="row"><div><label>Number</label><select id="ckNum"><option>20</option><option>19</option><option>18</option><option>17</option><option>16</option><option>15</option><option value="25">Bull</option></select></div>
+ <div><label>Hit</label><select id="ckMult"><option value="1">Single</option><option value="2">Double</option><option value="3">Treble</option></select></div></div>
+ <button class="primary" id="ckBtn" style="margin-top:8px">Record hit (current player)</button><button class="small" id="ckNext" style="margin-top:8px">Next player</button><div class="err" id="ckErr"></div></div>
+
+ <div class="card" id="clockCard"><h2>Around the Clock</h2><div id="clockBoard"><p>Start an Around the Clock match above. Each player races 1 → 20 → Bull.</p></div>
+ <div class="row" style="margin-top:8px"><button class="primary" id="clockHit">Hit target</button><button id="clockMiss">Miss (next player)</button></div><div class="err" id="clockErr"></div></div>
+
+ <div class="card"><h2>Checkout chart (2–40 quick look)</h2><div id="chartOut"></div></div>
+
+ <div class="card"><h2>Match history &amp; lifetime stats (on this device only)</h2><div id="hist"></div><div id="lifeStats"></div><button class="small" id="clearHist">Clear history</button></div>
+</main>
+<footer><!-- PENDING ADSENSE REACTIVATION --><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Darts — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+function dartOptions(){
+  const opts=[];
+  for(let n=20;n>=1;n--){ opts.push({label:'T'+n,value:n*3,double:false,treble:true}); }
+  opts.push({label:'Bull',value:50,double:true});
+  for(let n=20;n>=1;n--){ opts.push({label:'D'+n,value:n*2,double:true}); }
+  opts.push({label:'25',value:25,double:false});
+  for(let n=20;n>=1;n--){ opts.push({label:'S'+n,value:n,double:false}); }
+  opts.push({label:'Miss',value:0,double:false});
+  return opts;
+}
+function isFinishDart(d){ return !!d.double; }
+function checkout(remaining,dartsLeft){
+  if(!Number.isInteger(remaining)||remaining<2||remaining>170) return null;
+  if(!Number.isInteger(dartsLeft)||dartsLeft<1||dartsLeft>3) return null;
+  const opts=dartOptions();
+  function search(rem,darts){
+    if(darts===1){ for(const d of opts){ if(d.value===rem&&isFinishDart(d)) return [d.label]; } return null; }
+    for(const d of opts){
+      if(d.value>=rem) continue;
+      const rest=search(rem-d.value,darts-1);
+      if(rest) return [d.label].concat(rest);
+    }
+    return null;
+  }
+  for(let use=1;use<=dartsLeft;use++){ const r=search(remaining,use); if(r) return r; }
+  return null;
+}
+function validVisit(v){ return Number.isInteger(v)&&v>=0&&v<=180; }
+function applyVisit(remaining,visit){
+  if(!validVisit(visit)) return {ok:false,error:'visit must be a whole number from 0 to 180',remaining:remaining,bust:false,won:false};
+  const rem=remaining-visit;
+  if(rem<0) return {ok:true,remaining:remaining,bust:true,won:false,error:''};
+  if(rem===1) return {ok:true,remaining:remaining,bust:true,won:false,error:''};
+  if(rem===0) return {ok:true,remaining:0,bust:false,won:true,error:''};
+  return {ok:true,remaining:rem,bust:false,won:false,error:''};
+}
+function threeDartAvg(totalScored,dartsThrown){ if(!isFinite(totalScored)||!isFinite(dartsThrown)||dartsThrown<=0) return 0; return Math.round(totalScored/dartsThrown*3*100)/100; }
+function firstNineAvg(visits){
+  if(!Array.isArray(visits)||!visits.length) return 0;
+  const first=visits.slice(0,3); const total=first.reduce((a,b)=>a+b,0); const darts=first.length*3;
+  return threeDartAvg(total,darts);
+}
+function count180s(visits){ if(!Array.isArray(visits)) return 0; return visits.filter(v=>v===180).length; }
+function legStats(visits,startScore){
+  const scored=visits.reduce((a,b)=>a+b,0);
+  return {visits:visits.length,darts:visits.length*3,scored:scored,avg:threeDartAvg(scored,visits.length*3),first9:firstNineAvg(visits),tons180:count180s(visits),bestVisit:visits.length?Math.max.apply(null,visits):0};
+}
+var CRICKET_NUMBERS=[20,19,18,17,16,15,25];
+function newCricketPlayer(){ const marks={}; CRICKET_NUMBERS.forEach(n=>{marks[n]=0;}); return {marks:marks,points:0}; }
+function applyCricketHit(players,idx,number,mult){
+  if(!Array.isArray(players)||!players[idx]) return {ok:false,error:'no such player'};
+  if(CRICKET_NUMBERS.indexOf(number)===-1) return {ok:false,error:'not a cricket number'};
+  if([1,2,3].indexOf(mult)===-1) return {ok:false,error:'hit must be single, double or treble'};
+  const p=players[idx]; const before=p.marks[number]; const after=Math.min(3,before+mult); const excess=(before+mult)-after;
+  p.marks[number]=after;
+  let scored=0;
+  if(excess>0){ const othersOpen=players.some((q,qi)=>qi!==idx&&q.marks[number]<3); if(othersOpen){ scored=excess*number; p.points+=scored; } }
+  return {ok:true,closed:after>=3,pointsScored:scored};
+}
+function cricketWinner(players){
+  if(!Array.isArray(players)) return -1;
+  for(let i=0;i<players.length;i++){ const p=players[i]; const allClosed=CRICKET_NUMBERS.every(n=>p.marks[n]>=3);
+    if(allClosed){ const top=Math.max.apply(null,players.map(q=>q.points)); if(p.points>=top) return i; } }
+  return -1;
+}
+function clockTarget(progress){ if(progress<20) return progress+1; if(progress===20) return 25; return 0; }
+function applyClockHit(progress,hitNumber){
+  const target=clockTarget(progress);
+  if(target===0) return {progress:progress,advanced:false,finished:true};
+  if(hitNumber===target) return {progress:progress+1,advanced:true,finished:progress+1>=21};
+  return {progress:progress,advanced:false,finished:false};
+}
+function parseVoiceScore(text){
+  if(typeof text!=='string') return null;
+  const words={'one hundred and eighty':180,'one eighty':180,'a hundred and eighty':180,'ton eighty':180,'no score':0};
+  const t=text.toLowerCase().trim();
+  if(Object.prototype.hasOwnProperty.call(words,t)) return words[t];
+  const m=t.match(/\d+/); if(m){ const v=parseInt(m[0],10); return validVisit(v)?v:null; }
+  return null;
+}
+// === LOGIC END ===
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function loadJSON(k,f){try{const v=JSON.parse(localStorage.getItem(k));return v==null?f:v;}catch(e){return f;}}
+function saveJSON(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+let history=loadJSON('ddarts-history',[]); if(!Array.isArray(history)) history=[];
+let match=null;
+function newMatch(){
+  const type=document.getElementById('gameType').value; const n=parseInt(document.getElementById('numPlayers').value,10);
+  const names=[]; for(let i=0;i<n;i++) names.push(document.getElementById('pn'+i).value.trim()||('Player '+(i+1)));
+  const legsToWin=Math.max(1,parseInt(document.getElementById('legsToWin').value,10)||1);
+  const setsToWin=Math.max(1,parseInt(document.getElementById('setsToWin').value,10)||1);
+  match={type:type,current:0,legsToWin:legsToWin,setsToWin:setsToWin,players:names.map(name=>({name:name,remaining:parseInt(type,10)||501,visits:[],legs:0,sets:0,clock:0,cricket:newCricketPlayer()})),over:false,winner:''};
+  renderAll();
+}
+function renderX01(){
+  const el=document.getElementById('x01Board');
+  if(!match||(match.type!=='501'&&match.type!=='301')){ el.innerHTML='<p>No X01 match running. Start one above.</p>'; document.getElementById('checkoutOut').innerHTML=''; document.getElementById('x01Stats').innerHTML=''; return; }
+  el.innerHTML=match.players.map((p,i)=>'<p class="'+(i===match.current?'big':'score')+'">'+esc(p.name)+': '+p.remaining+' <small>(legs '+p.legs+', sets '+p.sets+')</small></p>').join('')+(match.over?'<p class="big">🏆 '+esc(match.winner)+' wins the match!</p>':'<p>Throwing: <strong>'+esc(match.players[match.current].name)+'</strong></p>');
+  const cur=match.players[match.current];
+  const co=checkout(cur.remaining,3);
+  document.getElementById('checkoutOut').innerHTML=co?'<p>Checkout from '+cur.remaining+': <span class="pill">'+co.map(esc).join('</span> <span class="pill">')+'</span></p>':'<p>No checkout available from '+cur.remaining+' with 3 darts.</p>';
+  document.getElementById('x01Stats').innerHTML=match.players.map(p=>{ const s=legStats(p.visits,parseInt(match.type,10)); return '<p>'+esc(p.name)+' — 3-dart avg '+s.avg+', first-9 avg '+s.first9+', 180s: '+s.tons180+', best visit '+s.bestVisit+'</p>'; }).join('');
+}
+function renderCricket(){
+  const el=document.getElementById('cricketBoard');
+  if(!match||match.type!=='cricket'){ el.innerHTML='<p>Start a Cricket match above, then tap hits here.</p>'; return; }
+  let h='<table><tr><th>Number</th>'+match.players.map((p,i)=>'<th>'+esc(p.name)+(i===match.current?' ▶':'')+'</th>').join('')+'</tr>';
+  CRICKET_NUMBERS.forEach(n=>{ h+='<tr><td>'+(n===25?'Bull':n)+'</td>'+match.players.map(p=>'<td>'+('✕● '.repeat(0))+'●'.repeat(Math.min(p.cricket.marks[n],1))+' '+'✕'.repeat(p.cricket.marks[n])+' ('+p.cricket.marks[n]+'/3)</td>').join('')+'</tr>'; });
+  h+='<tr><td>Points</td>'+match.players.map(p=>'<td>'+p.cricket.points+'</td>').join('')+'</tr></table>';
+  if(match.over) h+='<p class="big">🏆 '+esc(match.winner)+' wins!</p>';
+  el.innerHTML=h;
+}
+function renderClock(){
+  const el=document.getElementById('clockBoard');
+  if(!match||match.type!=='clock'){ el.innerHTML='<p>Start an Around the Clock match above. Each player races 1 → 20 → Bull.</p>'; return; }
+  el.innerHTML=match.players.map((p,i)=>{ const t=clockTarget(p.clock); return '<p class="'+(i===match.current?'big':'score')+'">'+esc(p.name)+': '+(t===0?'finished!':'target '+(t===25?'Bull':t))+'</p>'; }).join('')+(match.over?'<p class="big">🏆 '+esc(match.winner)+' wins!</p>':'');
+}
+function renderHist(){
+  document.getElementById('hist').innerHTML=history.length?history.map(h=>'<p>'+esc(h.text)+' — '+esc(h.date)+'</p>').join(''):'<p>No finished matches yet.</p>';
+  const legs=history.length;
+  document.getElementById('lifeStats').innerHTML='<p>Finished matches recorded: '+legs+'</p>';
+}
+function renderAll(){ renderX01(); renderCricket(); renderClock(); renderHist(); }
+function finishMatch(winnerName,text){
+  match.over=true; match.winner=winnerName;
+  history.unshift({text:text,date:new Date().toLocaleDateString()}); history=history.slice(0,100); saveJSON('ddarts-history',history);
+}
+function nextPlayer(){ match.current=(match.current+1)%match.players.length; }
+document.getElementById('startBtn').addEventListener('click',newMatch);
+document.getElementById('visitBtn').addEventListener('click',()=>{
+  const err=document.getElementById('visitErr'); err.textContent='';
+  if(!match||(match.type!=='501'&&match.type!=='301')){ err.textContent='Start a 501 or 301 match first.'; return; }
+  if(match.over){ err.textContent='Match is over — start a new one.'; return; }
+  const v=parseInt(document.getElementById('visit').value,10);
+  const p=match.players[match.current];
+  const r=applyVisit(p.remaining,Number.isInteger(v)?v:-1);
+  if(!r.ok){ err.textContent=r.error; return; }
+  if(r.bust){ err.textContent='Bust! Score stays on '+p.remaining+'.'; }
+  else { p.remaining=r.remaining; p.visits.push(v); }
+  if(r.won){
+    p.legs++;
+    if(p.legs>=match.legsToWin){ p.sets++; p.legs=0; match.players.forEach(q=>{q.legs=0;}); }
+    if(p.sets>=match.setsToWin){ finishMatch(p.name,p.name+' won a '+match.type+' match'); }
+    else { match.players.forEach(q=>{ q.remaining=parseInt(match.type,10); q.visits=[]; }); err.textContent=p.name+' takes the leg! New leg started.'; }
+  }
+  if(!match.over&&!r.won) nextPlayer();
+  document.getElementById('visit').value=''; renderAll();
+});
+document.getElementById('undoBtn').addEventListener('click',()=>{
+  if(!match||!match.players) return;
+  for(let i=match.players.length-1;i>=0;i--){ const p=match.players[i]; if(p.visits&&p.visits.length){ const v=p.visits.pop(); if(match.type==='501'||match.type==='301') p.remaining+=v; match.current=i; break; } }
+  renderAll();
+});
+document.getElementById('voiceBtn').addEventListener('click',()=>{
+  const err=document.getElementById('visitErr');
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ err.textContent='Voice entry is not supported in this browser — type the score instead.'; return; }
+  const rec=new SR(); rec.lang='en-AU'; rec.interimResults=false;
+  rec.onresult=function(e){ const said=e.results[0][0].transcript; const v=parseVoiceScore(said); if(v===null){ err.textContent='Heard "'+said+'" — could not read a score from that.'; return; } document.getElementById('visit').value=v; document.getElementById('visitBtn').click(); };
+  rec.onerror=function(){ err.textContent='Voice entry failed — type the score instead.'; };
+  rec.start();
+});
+document.getElementById('ckBtn').addEventListener('click',()=>{
+  const err=document.getElementById('ckErr'); err.textContent='';
+  if(!match||match.type!=='cricket'){ err.textContent='Start a Cricket match first.'; return; }
+  if(match.over){ err.textContent='Match is over.'; return; }
+  const num=parseInt(document.getElementById('ckNum').value,10); const mult=parseInt(document.getElementById('ckMult').value,10);
+  const players=match.players.map(p=>p.cricket);
+  const r=applyCricketHit(players,match.current,num,mult);
+  if(!r.ok){ err.textContent=r.error; return; }
+  const w=cricketWinner(players);
+  if(w>=0) finishMatch(match.players[w].name,match.players[w].name+' won a Cricket match');
+  renderAll();
+});
+document.getElementById('ckNext').addEventListener('click',()=>{ if(match&&match.type==='cricket'){ nextPlayer(); renderAll(); } });
+document.getElementById('clockHit').addEventListener('click',()=>{
+  const err=document.getElementById('clockErr'); err.textContent='';
+  if(!match||match.type!=='clock'){ err.textContent='Start an Around the Clock match first.'; return; }
+  if(match.over){ err.textContent='Match is over.'; return; }
+  const p=match.players[match.current]; const t=clockTarget(p.clock);
+  const r=applyClockHit(p.clock,t); p.clock=r.progress;
+  if(r.finished){ finishMatch(p.name,p.name+' won Around the Clock'); }
+  renderAll();
+});
+document.getElementById('clockMiss').addEventListener('click',()=>{ if(match&&match.type==='clock'&&!match.over){ nextPlayer(); renderAll(); } });
+document.getElementById('clearHist').addEventListener('click',()=>{ history=[]; saveJSON('ddarts-history',history); renderHist(); });
+(function(){ let h='<p>'; for(let n=2;n<=40;n++){ const c=checkout(n,3); if(c) h+='<span class="pill">'+n+': '+c.join(' ')+'</span>'; } document.getElementById('chartOut').innerHTML=h+'</p>'; })();
+renderAll();
+</script>
+</body>
+</html>

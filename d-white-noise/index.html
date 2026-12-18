@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D White Noise — free</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+  .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;box-shadow:2px 2px 0 #b7a800, inset 0 0 0 2px #d9c400;display:flex;align-items:flex-start;justify-content:center;position:relative;font-size:38px;font-weight:900;line-height:52px;flex:none}
+  .logo .e{position:absolute;right:4px;bottom:3px;font-size:12px;font-weight:800;line-height:1}
+  h1{font-size:21px;margin:0}
+  .free{color:#ffea00;font-weight:700;font-size:14px}
+  main{flex:1;padding:8px 16px 16px;max-width:520px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+  .card{background:#1c1c1c;border:1px solid #333;border-radius:12px;padding:14px}
+  .card h2{margin:0 0 8px;font-size:16px}
+  .card p{margin:6px 0;color:#ccc;font-size:14px;line-height:1.45}
+  .colours{display:flex;flex-direction:column;gap:8px}
+  button{font-size:17px;padding:14px;border-radius:10px;border:2px solid #ffea00;background:#222;color:#fff;cursor:pointer;text-align:left}
+  button.sel{background:#ffea00;color:#111;font-weight:800}
+  button .sub{display:block;font-size:13px;font-weight:400;opacity:.75;margin-top:2px}
+  button.big{font-size:22px;padding:20px;background:#ff8c00;border-color:#ff8c00;color:#111;font-weight:900;text-align:center;width:100%}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips button{flex:1 1 30%;text-align:center;padding:12px 6px}
+  label{font-size:14px;color:#ccc;display:block;margin:10px 0 4px}
+  input[type=range]{width:100%;accent-color:#ff8c00;height:36px}
+  input[type=number],input[type=time],select{font-size:16px;padding:10px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;width:100%}
+  .countdown{font-size:34px;font-weight:900;text-align:center;color:#ffea00;min-height:42px}
+  .status{text-align:center;color:#ccc;font-size:14px;min-height:20px}
+  .note{font-size:13px;color:#aaa;line-height:1.5}
+  .val{color:#ffea00;font-weight:700}
+  .check{display:flex;align-items:center;gap:10px;font-size:15px;color:#fff;margin:10px 0 2px}
+  .check input{width:22px;height:22px;accent-color:#ff8c00;flex:none}
+  footer{padding:10px 16px 20px;text-align:center}
+  .adslot{border:1px dashed #555;color:#888;font-size:12px;padding:10px;border-radius:8px;max-width:520px;margin:0 auto}
+  .d-suite-footer{max-width:520px;margin:8px auto 0;padding:8px;text-align:center;font-size:14px;color:#ccc}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" aria-hidden="true">D<span class="e">e</span></div>
+  <div>
+    <h1>D White Noise</h1>
+    <div class="free">free — part of the Big D system</div>
+  </div>
+</header>
+<main>
+  <div class="card">
+    <h2>Pick a noise colour</h2>
+    <div class="colours" id="colours">
+      <button data-colour="white" class="sel">White noise<span class="sub">Flat, even hiss — equal energy at every frequency. Good all-round masking.</span></button>
+      <button data-colour="pink">Pink noise<span class="sub">Softer and deeper — energy falls as frequency rises (1/f). Often feels more natural.</span></button>
+      <button data-colour="grey">Grey noise<span class="sub">Noise shaped toward how human hearing actually works — a simple equal-loudness approximation, so it aims to sound even across frequencies, not just measure even.</span></button>
+      <button data-colour="brown">Brown noise<span class="sub">Deep, low rumble — energy falls fast as frequency rises (1/f&sup2;). The bass-heavy one.</span></button>
+      <button data-colour="blue">Blue noise<span class="sub">Bright and airy — energy rises as frequency rises (+3 dB per octave). The crisp, hissy one.</span></button>
+      <button data-colour="violet">Violet noise<span class="sub">Very bright — energy rises fast as frequency rises (+6 dB per octave). Sharp, high masking.</span></button>
+    </div>
+    <p>The pure noise colours, generated live on your device — no audio files, no recordings. For rain, ocean and recorded nature sounds, that's D Sleep Sounds, a different app.</p>
+  </div>
+
+  <div class="card">
+    <h2>Quick presets</h2>
+    <div class="chips" id="presetChips">
+      <button data-preset="deep">Deep sleep</button>
+      <button data-preset="focus">Focus</button>
+      <button data-preset="soft">Soft mask</button>
+      <button data-preset="bright">Bright mask</button>
+    </div>
+    <p class="note">One tap sets the colour, mix, Drift and volume. Change anything afterwards — presets are just a starting point.</p>
+  </div>
+
+  <div class="card">
+    <button class="big" id="playBtn">&#9654; Play</button>
+    <div class="status" id="status" aria-live="polite">Stopped</div>
+    <label for="vol">Volume <span class="val" id="volVal">70%</span></label>
+    <input type="range" id="vol" min="0" max="100" value="70">
+    <label for="toneRange">Brightness <span class="val" id="toneVal">Full</span></label>
+    <input type="range" id="toneRange" min="0" max="100" value="100">
+    <p class="note">Brightness rolls off the top end — slide left to muffle a harsh colour without changing its volume.</p>
+    <label for="panRange">Balance <span class="val" id="panVal">Centre</span></label>
+    <input type="range" id="panRange" min="-50" max="50" value="0">
+    <label for="fadeInSel">Soft start</label>
+    <select id="fadeInSel"><option value="0">Off — full volume straight away</option><option value="10">Fade in over 10 seconds</option><option value="30" selected>Fade in over 30 seconds</option><option value="60">Fade in over 60 seconds</option></select>
+    <p class="note">Soft start eases the sound in gently when you press Play, instead of starting at full volume. Changing it takes effect next time you press Play — it never restarts a sound that is already playing.</p>
+    <label class="check"><input type="checkbox" id="wakeLockChk"> Keep the screen on while playing</label>
+    <p class="note">Helps playback keep running on phones that pause background audio. Playback still needs this page open — screen-off / all-night playback is not guaranteed.</p>
+  </div>
+
+  <div class="card">
+    <h2>Mix a second colour</h2>
+    <p>Layer a second generated colour under the main one — like a simple mix pad, no recordings involved.</p>
+    <label for="mixSel">Second colour</label>
+    <select id="mixSel">
+      <option value="off" selected>Off — main colour only</option>
+      <option value="white">White noise</option>
+      <option value="pink">Pink noise</option>
+      <option value="grey">Grey noise</option>
+      <option value="brown">Brown noise</option>
+      <option value="blue">Blue noise</option>
+      <option value="violet">Violet noise</option>
+    </select>
+    <label for="mixVol">Second colour level <span class="val" id="mixVolVal">50%</span></label>
+    <input type="range" id="mixVol" min="0" max="100" value="50">
+  </div>
+
+  <div class="card">
+    <h2>Tone &amp; binaural generator</h2>
+    <p>Two steady tones, one in each ear. Set them apart by a few hertz and headphones give you a slow binaural beat; set them the same and it's a plain tone layer under the noise.</p>
+    <label for="toneBase">Base tone <span class="val" id="toneBaseVal">200 Hz</span></label>
+    <input type="range" id="toneBase" min="60" max="600" value="200">
+    <label for="beatRange">Beat difference <span class="val" id="beatVal">10 Hz</span></label>
+    <input type="range" id="beatRange" min="0" max="40" value="10">
+    <label for="toneVol">Tone level <span class="val" id="toneVolVal">20%</span></label>
+    <input type="range" id="toneVol" min="0" max="100" value="20">
+    <div class="chips" style="margin-top:10px">
+      <button id="toneBtn">Tone: Off</button>
+    </div>
+    <p class="note">The tone layer follows the main volume, sleep timer and fade-out, and needs headphones for the binaural effect.</p>
+  </div>
+
+  <div class="card">
+    <h2>Drift — the one extra</h2>
+    <p>Our extra: instead of one flat level all night, Drift slowly swells and settles the volume like breathing — an automatic, gentle volume wave you set once and forget.</p>
+    <label for="driftSel">Drift</label>
+    <select id="driftSel"><option value="0">Off</option><option value="60">Slow — 60 second wave</option><option value="120">Slower — 2 minute wave</option><option value="300">Slowest — 5 minute wave</option></select>
+  </div>
+  <div class="card">
+    <h2>Sleep timer</h2>
+    <div class="chips" id="timerChips">
+      <button data-min="0" class="sel">Off</button>
+      <button data-min="15">15 min</button>
+      <button data-min="30">30 min</button>
+      <button data-min="45">45 min</button>
+      <button data-min="60">60 min</button>
+      <button data-min="90">90 min</button>
+    </div>
+    <label for="customMin">Or set your own minutes (1–720)</label>
+    <input type="number" id="customMin" min="1" max="720" placeholder="e.g. 20">
+    <label for="fadeMin">Fade-out at the end</label>
+    <select id="fadeMin">
+      <option value="1">Last 1 minute</option>
+      <option value="2">Last 2 minutes</option>
+      <option value="5" selected>Last 5 minutes</option>
+      <option value="10">Last 10 minutes</option>
+    </select>
+    <div class="countdown" id="countdown"></div>
+    <p class="note">Playback needs this page open and in the foreground on most phones. Screen-off / all-night playback is not guaranteed — if you rely on sound all night, test it first and keep your normal alarm set.</p>
+  </div>
+
+  <div class="card">
+    <h2>Wake-up</h2>
+    <p>Start the noise gently at a set time, fading in — handy for a soft morning mask or a shared room.</p>
+    <label class="check"><input type="checkbox" id="wakeChk"> Wake-up on</label>
+    <label for="wakeTime">Wake time</label>
+    <input type="time" id="wakeTime" value="07:00">
+    <label for="wakeFadeSel">Wake fade-in</label>
+    <select id="wakeFadeSel"><option value="60">Fade in over 1 minute</option><option value="300" selected>Fade in over 5 minutes</option><option value="600">Fade in over 10 minutes</option></select>
+    <p class="note">The wake-up only fires while this page is open on screen — it is not a replacement for your normal alarm. Keep your alarm set.</p>
+  </div>
+</main>
+<footer>
+  <!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+  <div class="adslot">Ad</div>
+  <div class="d-suite-footer">
+    <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+    <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+    <p>What app do you want free next?</p>
+    <p>Same job or better, free. D White Noise — part of the Big D system.</p>
+    <p>We're not here to f spiders.</p>
+  </div>
+</footer>
+
+<script>
+/* LOGIC START — pure logic, no DOM / no Web Audio. Extracted and run by tests/logic.test.js under Node. */
+'use strict';
+
+/* Deterministic RNG (mulberry32) so tests are repeatable. The app passes Math.random. */
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* Scale a buffer down only if its peak exceeds maxPeak, so pink/brown can never clip. */
+function limitPeak(samples, maxPeak) {
+  const peak = maxPeak == null ? 0.95 : maxPeak;
+  let max = 0;
+  for (let i = 0; i < samples.length; i++) { const v = Math.abs(samples[i]); if (v > max) max = v; }
+  if (max > peak && max > 0) {
+    const s = peak / max;
+    for (let i = 0; i < samples.length; i++) samples[i] *= s;
+  }
+  return samples;
+}
+
+/* White noise: uniform random samples in [-0.9, 0.9]. Flat spectrum. */
+function generateWhite(length, rng) {
+  const rand = rng || Math.random;
+  const out = new Float32Array(length);
+  for (let i = 0; i < length; i++) out[i] = (rand() * 2 - 1) * 0.9;
+  return out;
+}
+
+/* Pink noise: Paul Kellet's filtered-noise approximation of 1/f.
+   Seven state variables (b0..b6), coefficients as published by Paul Kellet. */
+function generatePink(length, rng) {
+  const rand = rng || Math.random;
+  const out = new Float32Array(length);
+  let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+  for (let i = 0; i < length; i++) {
+    const white = rand() * 2 - 1;
+    b0 = 0.99886 * b0 + white * 0.0555179;
+    b1 = 0.99332 * b1 + white * 0.0750759;
+    b2 = 0.96900 * b2 + white * 0.1538520;
+    b3 = 0.86650 * b3 + white * 0.3104856;
+    b4 = 0.55000 * b4 + white * 0.5329522;
+    b5 = -0.7616 * b5 - white * 0.0168980;
+    const pink = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362;
+    b6 = white * 0.115926;
+    out[i] = pink * 0.11;
+  }
+  return limitPeak(out, 0.95);
+}
+
+/* Brown noise: white noise through a leaky integrator (1/f^2).
+   out = (last + 0.02 * white) / 1.02 keeps the walk bounded instead of drifting off. */
+function generateBrown(length, rng) {
+  const rand = rng || Math.random;
+  const out = new Float32Array(length);
+  let last = 0;
+  for (let i = 0; i < length; i++) {
+    const white = rand() * 2 - 1;
+    last = (last + 0.02 * white) / 1.02;
+    out[i] = last * 3.5;
+  }
+  return limitPeak(out, 0.95);
+}
+
+/* Blue noise: power proportional to frequency (+3 dB/octave), so amplitude
+   is proportional to sqrt(f). A plain differentiator gives power ~ f^2
+   (+6 dB/octave — that is violet, below), so blue is synthesised in the
+   frequency domain instead: random phases, amplitude sqrt(k) per bin,
+   inverse FFT. RMS-normalised, then peak-limited so it cannot clip.
+   (Second-pass review fix, 17 Dec 2026: FFT measurement showed the old
+   differentiator version measured +6.1 dB/octave, not +3.) */
+function generateBlue(length, rng) {
+  const rand = rng || Math.random;
+  if (length < 16) { /* degenerate tiny buffer: differentiator fallback */
+    const out = new Float32Array(length);
+    let prev = 0;
+    for (let i = 0; i < length; i++) { const w = rand() * 2 - 1; out[i] = (w - prev) * 0.45; prev = w; }
+    return limitPeak(out, 0.95);
+  }
+  let n = 1; while (n < length) n *= 2;
+  const re = new Float64Array(n), im = new Float64Array(n);
+  for (let k = 1; k < n / 2; k++) {
+    const amp = Math.sqrt(k), ph = rand() * Math.PI * 2;
+    re[k] = amp * Math.cos(ph); im[k] = amp * Math.sin(ph);
+    re[n - k] = re[k]; im[n - k] = -im[k];
+  }
+  /* iterative radix-2 inverse FFT (conjugate method) */
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) { const tr = re[i]; re[i] = re[j]; re[j] = tr; const ti = im[i]; im[i] = im[j]; im[j] = ti; }
+  }
+  for (let len = 2; len <= n; len *= 2) {
+    const ang = 2 * Math.PI / len; /* positive angle + 1/n scale = inverse */
+    const wr = Math.cos(ang), wi = Math.sin(ang);
+    for (let i = 0; i < n; i += len) {
+      let cwr = 1, cwi = 0;
+      for (let k = 0; k < len / 2; k++) {
+        const ur = re[i + k], ui = im[i + k];
+        const vr = re[i + k + len / 2] * cwr - im[i + k + len / 2] * cwi;
+        const vi = re[i + k + len / 2] * cwi + im[i + k + len / 2] * cwr;
+        re[i + k] = ur + vr; im[i + k] = ui + vi;
+        re[i + k + len / 2] = ur - vr; im[i + k + len / 2] = ui - vi;
+        const nwr = cwr * wr - cwi * wi; cwi = cwr * wi + cwi * wr; cwr = nwr;
+      }
+    }
+  }
+  const out = new Float32Array(length);
+  let ss = 0;
+  for (let i = 0; i < length; i++) { out[i] = re[i] / n; ss += out[i] * out[i]; }
+  const rmsNow = Math.sqrt(ss / length);
+  if (rmsNow > 0) { const s = 0.30 / rmsNow; for (let i = 0; i < length; i++) out[i] *= s; }
+  return limitPeak(out, 0.95);
+}
+
+/* Violet noise: white noise through a differentiator. Differentiating
+   multiplies amplitude by f, so power is proportional to f^2
+   (+6 dB/octave). Peak-limited so the bright top cannot clip.
+   (Second-pass review fix, 17 Dec 2026: the old version differentiated
+   TWICE and measured +12.1 dB/octave, not the stated +6.) */
+function generateViolet(length, rng) {
+  const rand = rng || Math.random;
+  const out = new Float32Array(length);
+  let prev = 0;
+  for (let i = 0; i < length; i++) {
+    const white = rand() * 2 - 1;
+    out[i] = (white - prev) * 0.45;
+    prev = white;
+  }
+  return limitPeak(out, 0.95);
+}
+
+/* Fold extra generated samples back over the head of the loop so the loop is
+   truly seamless: gen must hold loopLength + fadeLength samples. The last
+   loop sample (gen[loopLength-1]) is naturally adjacent to gen[loopLength],
+   which becomes loop sample 0 — so the seam step is an ordinary
+   sample-to-sample step, not a jump. (The old tail-toward-head blend left a
+   jump from head[fade-1] back to head[0].) */
+function foldLoopTail(gen, loopLength, fadeLength) {
+  const n = Math.max(1, Math.floor(loopLength));
+  const f = Math.max(0, Math.min(Math.floor(fadeLength || 0), Math.floor(n / 2), gen.length - n));
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) out[i] = gen[i];
+  if (f < 2) return out;
+  for (let i = 0; i < f; i++) {
+    const t = i / f;
+    out[i] = gen[n + i] * (1 - t) + gen[i] * t;
+  }
+  return out;
+}
+
+/* Legacy helper kept for compatibility: blends the tail into the head.
+   generateNoise no longer uses it (foldLoopTail is the seamless method). */
+function applyLoopCrossfade(samples, fadeLength) {
+  const n = samples.length;
+  const f = Math.max(0, Math.min(Math.floor(fadeLength || 0), Math.floor(n / 2)));
+  if (f < 2) return samples;
+  for (let i = 0; i < f; i++) {
+    const t = i / f;
+    const headIdx = i;
+    const tailIdx = n - f + i;
+    samples[tailIdx] = samples[tailIdx] * (1 - t) + samples[headIdx] * t;
+  }
+  return samples;
+}
+
+/* Grey noise: white noise shaped so it sounds evenly loud across frequencies
+   (a simple two-pole approximation of the equal-loudness curve). */
+function generateGrey(length, rng) {
+  const rand = rng || Math.random;
+  const out = new Float32Array(length);
+  let low = 0, high = 0;
+  for (let i = 0; i < length; i++) {
+    const white = rand() * 2 - 1;
+    low = 0.96 * low + 0.04 * white;
+    high = white - high * 0.4; high *= 0.7;
+    out[i] = (low * 1.6 + white * 0.35 + high * 0.25);
+  }
+  return limitPeak(out, 0.95);
+}
+/* Drift: a slow, gentle volume swell (0..1 multiplier) so the sound breathes
+   instead of sitting at one flat level. depth 0..0.5, period in ms. */
+function driftGain(nowMs, periodMs, depth) {
+  if (!periodMs || periodMs <= 0 || !depth || depth <= 0) return 1;
+  const d = Math.min(0.5, Math.max(0, depth));
+  return 1 - d + d * (0.5 - 0.5 * Math.cos((nowMs % periodMs) / periodMs * Math.PI * 2));
+}
+const NOISE_COLOURS = ['white', 'pink', 'brown', 'grey', 'blue', 'violet'];
+
+function generateNoise(colour, length, rng) {
+  if (NOISE_COLOURS.indexOf(colour) === -1) throw new Error('unknown noise colour: ' + colour);
+  if (!Number.isInteger(length) || length <= 0) throw new Error('length must be a positive integer');
+  const fade = Math.min(2048, Math.floor(length / 8));
+  const total = length + fade;
+  let buf;
+  if (colour === 'white') buf = generateWhite(total, rng);
+  else if (colour === 'pink') buf = generatePink(total, rng);
+  else if (colour === 'grey') buf = generateGrey(total, rng);
+  else if (colour === 'blue') buf = generateBlue(total, rng);
+  else if (colour === 'violet') buf = generateViolet(total, rng);
+  else buf = generateBrown(total, rng);
+  return foldLoopTail(buf, length, fade);
+}
+
+/* Brightness slider (0..100) -> low-pass cutoff in Hz, exponential sweep
+   from 400 Hz (well muffled) to 20 kHz (effectively open). */
+function toneCutoffHz(slider) {
+  const v = Math.min(100, Math.max(0, Number(slider) || 0));
+  return Math.round(400 * Math.pow(50, v / 100));
+}
+/* Balance slider (-50..50) -> stereo pan (-1..1), clamped. */
+function panFromSlider(slider) {
+  const v = Number(slider);
+  if (!isFinite(v)) return 0;
+  return Math.min(1, Math.max(-1, v / 50));
+}
+/* Binaural pair: two tone frequencies centred on the base, split by the beat. */
+function binauralPair(baseHz, beatHz) {
+  const base = Math.min(2000, Math.max(20, Number(baseHz) || 0));
+  const beat = Math.min(200, Math.max(0, Number(beatHz) || 0));
+  return [Math.max(20, base - beat / 2), base + beat / 2];
+}
+/* Mix level: second colour gain relative to the main colour (0..1). */
+function mixLevel(slider) { return clampVolume(Number(slider) / 100); }
+
+/* --- small stats helpers (used by the tests; harmless in the page) --- */
+function mean(samples) { let s = 0; for (let i = 0; i < samples.length; i++) s += samples[i]; return samples.length ? s / samples.length : 0; }
+function rms(samples) { let s = 0; for (let i = 0; i < samples.length; i++) s += samples[i] * samples[i]; return samples.length ? Math.sqrt(s / samples.length) : 0; }
+function lag1Autocorrelation(samples) {
+  const m = mean(samples); let num = 0, den = 0;
+  for (let i = 0; i < samples.length; i++) { const d = samples[i] - m; den += d * d; if (i > 0) num += d * (samples[i - 1] - m); }
+  return den > 0 ? num / den : 0;
+}
+function diffRms(samples) { /* high-frequency energy proxy: RMS of first differences */
+  if (samples.length < 2) return 0;
+  let s = 0; for (let i = 1; i < samples.length; i++) { const d = samples[i] - samples[i - 1]; s += d * d; }
+  return Math.sqrt(s / (samples.length - 1));
+}
+
+/* --- volume + sleep timer logic --- */
+function clampVolume(v) {
+  const n = Number(v);
+  if (!isFinite(n)) return 0;
+  return Math.min(1, Math.max(0, n));
+}
+function parseTimerMinutes(input) {
+  const n = Number(input);
+  if (!isFinite(n) || n <= 0) return null;
+  const mins = Math.round(n);
+  if (mins < 1 || mins > 720) return null;
+  return mins;
+}
+/* Equal-power style fade: 1 while remaining > fade, smooth (sine) fall to 0 at the end. */
+function fadeGain(remainingMs, fadeMs) {
+  if (remainingMs <= 0) return 0;
+  if (!fadeMs || fadeMs <= 0) return 1;
+  if (remainingMs >= fadeMs) return 1;
+  return Math.sin((remainingMs / fadeMs) * (Math.PI / 2));
+}
+function timerSnapshot(startedAtMs, durationMs, fadeMs, nowMs) {
+  if (!durationMs || durationMs <= 0) return { active: false, elapsedMs: 0, remainingMs: 0, phase: 'off', gain: 1, done: false };
+  const elapsedMs = Math.max(0, nowMs - startedAtMs);
+  const remainingMs = Math.max(0, durationMs - elapsedMs);
+  const effectiveFade = Math.min(fadeMs || 0, durationMs);
+  const done = remainingMs <= 0;
+  const phase = done ? 'done' : (remainingMs <= effectiveFade && effectiveFade > 0 ? 'fading' : 'playing');
+  return { active: true, elapsedMs: elapsedMs, remainingMs: remainingMs, phase: phase, gain: done ? 0 : fadeGain(remainingMs, effectiveFade), done: done };
+}
+/* When playback restarts mid-timer (e.g. switching noise colour), work out the
+   start time that preserves the time REMAINING instead of resetting the timer. */
+function timerStartForRemaining(durationMs, remainingMs, nowMs) {
+  if (!durationMs || durationMs <= 0) return nowMs;
+  const r = Math.min(durationMs, Math.max(0, remainingMs || 0));
+  return nowMs - (durationMs - r);
+}
+/* Soft start: equal-power (sine) fade-IN when playback starts, so the sound
+   eases in instead of hitting full volume instantly. 0 at the start, 1 once
+   fadeInMs has elapsed; no fade configured means full gain straight away. */
+function fadeInGain(elapsedMs, fadeInMs) {
+  if (!fadeInMs || fadeInMs <= 0) return 1;
+  if (elapsedMs <= 0) return 0;
+  if (elapsedMs >= fadeInMs) return 1;
+  return Math.sin((elapsedMs / fadeInMs) * (Math.PI / 2));
+}
+function formatCountdown(ms) {
+  const totalSec = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(totalSec / 3600), m = Math.floor((totalSec % 3600) / 60), s = totalSec % 60;
+  const mm = h > 0 ? String(m).padStart(2, '0') : String(m);
+  const ss = String(s).padStart(2, '0');
+  return h > 0 ? h + ':' + mm + ':' + ss : mm + ':' + ss;
+}
+/* Wake-up: does the current local time match an "HH:MM" wake setting? */
+function wakeDue(wakeHHMM, date) {
+  if (!/^\d{2}:\d{2}$/.test(wakeHHMM || '')) return false;
+  const hh = String(date.getHours()).padStart(2, '0');
+  const mm = String(date.getMinutes()).padStart(2, '0');
+  return (hh + ':' + mm) === wakeHHMM;
+}
+/* LOGIC END */
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { mulberry32, limitPeak, generateWhite, generatePink, generateBrown, applyLoopCrossfade, generateNoise, NOISE_COLOURS, mean, rms, lag1Autocorrelation, diffRms, clampVolume, parseTimerMinutes, fadeGain, fadeInGain, timerSnapshot, timerStartForRemaining, formatCountdown, generateGrey, driftGain, generateBlue, generateViolet, foldLoopTail, toneCutoffHz, panFromSlider, binauralPair, mixLevel, wakeDue };
+}
+</script>
+
+<script>
+(function () {
+  var colour = 'white';
+  var ctx = null, source = null, mixSource = null, gainNode = null, mixGainNode = null, filterNode = null, panNode = null;
+  var toneOscL = null, toneOscR = null, toneGainNode = null, toneOn = false;
+  var playing = false;
+  var timerStart = 0, timerDurationMs = 0, timerFadeMs = 5 * 60 * 1000, tick = null;
+  var playStartedAt = 0, activeFadeInMs = 0; /* Soft start, snapshotted on a fresh Play press */
+  var wakeLock = null, wakeFiredKey = '';
+  var BUFFER_SECONDS = 5;
+
+  var playBtn = document.getElementById('playBtn');
+  var statusEl = document.getElementById('status');
+  var countdownEl = document.getElementById('countdown');
+  var volEl = document.getElementById('vol');
+
+  function $(id) { return document.getElementById(id); }
+
+  function currentTimerGain() {
+    var g = !timerDurationMs ? 1 : timerSnapshot(timerStart, timerDurationMs, timerFadeMs, Date.now()).gain;
+    if (activeFadeInMs > 0 && playStartedAt) g *= fadeInGain(Date.now() - playStartedAt, activeFadeInMs);
+    var driftSec = Number(($('driftSel') || {}).value || 0);
+    if (driftSec > 0) g *= driftGain(Date.now(), driftSec * 1000, 0.35);
+    return g;
+  }
+  function applyGain() {
+    /* Gain staging (second-pass review fix, 17 Dec 2026): every generated
+       buffer peaks at up to 0.95, so main + mix at full level could sum to
+       1.9x volume at the destination and clip (measured: white+white at
+       vol 100%, mix 100% had ~20% of samples over unity). Normalise the
+       master gain by the worst-case input sum — main (1) + mix level +
+       tone layer (tone gain / 0.95) — so the output peak can never exceed
+       0.95 x volume. No divisor when only the main colour is playing. */
+    var mixHead = mixSource ? mixLevel($('mixVol').value) : 0;
+    var toneHead = toneGainNode ? (clampVolume($('toneVol').value / 100) * 0.5) / 0.95 : 0;
+    var staging = 1 + mixHead + toneHead;
+    if (gainNode && ctx) gainNode.gain.setTargetAtTime(clampVolume(volEl.value / 100) * currentTimerGain() / staging, ctx.currentTime, 0.1);
+    if (mixGainNode && ctx) mixGainNode.gain.setTargetAtTime(mixLevel($('mixVol').value), ctx.currentTime, 0.1);
+    if (toneGainNode && ctx) toneGainNode.gain.setTargetAtTime(clampVolume($('toneVol').value / 100) * 0.5, ctx.currentTime, 0.1);
+  }
+  function applyToneShape() {
+    if (filterNode && ctx) filterNode.frequency.setTargetAtTime(toneCutoffHz($('toneRange').value), ctx.currentTime, 0.05);
+    if (panNode && ctx && panNode.pan) panNode.pan.setTargetAtTime(panFromSlider($('panRange').value), ctx.currentTime, 0.05);
+  }
+  function makeSource(col, dest) {
+    var len = Math.floor(ctx.sampleRate * BUFFER_SECONDS);
+    var buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+    buffer.copyToChannel(generateNoise(col, len, Math.random), 0);
+    var src = ctx.createBufferSource();
+    src.buffer = buffer; src.loop = true;
+    src.connect(dest);
+    return src;
+  }
+  function startToneOscs() {
+    if (!ctx || toneOscL) return;
+    var pair = binauralPair(Number($('toneBase').value), Number($('beatRange').value));
+    toneGainNode = ctx.createGain(); toneGainNode.gain.value = 0;
+    toneGainNode.connect(gainNode);
+    function osc(freq, pan) {
+      var o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = freq;
+      var p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+      if (p) { p.pan.value = pan; o.connect(p); p.connect(toneGainNode); }
+      else o.connect(toneGainNode);
+      o.start();
+      return o;
+    }
+    toneOscL = osc(pair[0], -1);
+    toneOscR = osc(pair[1], 1);
+    applyGain();
+  }
+  function stopToneOscs() {
+    [toneOscL, toneOscR].forEach(function (o) { if (o) { try { o.stop(); } catch (e) {} try { o.disconnect(); } catch (e) {} } });
+    toneOscL = toneOscR = null;
+    if (toneGainNode) { try { toneGainNode.disconnect(); } catch (e) {} toneGainNode = null; }
+  }
+  function ensureNodes() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { statusEl.textContent = 'Web Audio is not available in this browser.'; return false; }
+    ctx = new AC();
+    gainNode = ctx.createGain();
+    filterNode = ctx.createBiquadFilter(); filterNode.type = 'lowpass'; filterNode.Q.value = 0.4;
+    panNode = ctx.createStereoPanner ? ctx.createStereoPanner() : ctx.createGain();
+    gainNode.connect(filterNode); filterNode.connect(panNode); panNode.connect(ctx.destination);
+    mixGainNode = ctx.createGain(); mixGainNode.connect(gainNode);
+    applyToneShape();
+    return true;
+  }
+  function requestWakeLock() {
+    if (!$('wakeLockChk').checked || !navigator.wakeLock) return;
+    navigator.wakeLock.request('screen').then(function (wl) { wakeLock = wl; }).catch(function () {});
+  }
+  function releaseWakeLock() { if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; } }
+  function setupMediaSession() {
+    if (!('mediaSession' in navigator)) return;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: 'D White Noise — ' + colour + ' noise', artist: 'D White Noise', album: 'Big D Apps' });
+      navigator.mediaSession.setActionHandler('play', function () { if (!playing) start(); });
+      navigator.mediaSession.setActionHandler('pause', function () { if (playing) stopAll('Stopped'); });
+    } catch (e) {}
+  }
+  function start(fadeInOverrideMs) {
+    if (!ctx) { if (!ensureNodes()) return; }
+    if (ctx.state === 'suspended') ctx.resume();
+    if (!playing) { /* fresh Play press only — a colour switch keeps the original soft start */
+      playStartedAt = Date.now();
+      activeFadeInMs = (typeof fadeInOverrideMs === 'number') ? fadeInOverrideMs
+        : Number(($('fadeInSel') || {}).value || 0) * 1000;
+    }
+    stopSources();
+    source = makeSource(colour, gainNode);
+    var mixCol = $('mixSel').value;
+    if (mixCol && mixCol !== 'off' && mixCol !== colour) mixSource = makeSource(mixCol, mixGainNode);
+    applyGain();
+    source.start();
+    if (mixSource) mixSource.start();
+    if (toneOn) startToneOscs();
+    playing = true;
+    requestWakeLock();
+    setupMediaSession();
+    if (timerDurationMs) {
+      /* Restarting mid-timer (colour switch) keeps the time remaining;
+         a fresh play from stopped starts the full timer. */
+      var snap = (timerStart && tick) ? timerSnapshot(timerStart, timerDurationMs, timerFadeMs, Date.now()) : null;
+      timerStart = (snap && !snap.done) ? timerStartForRemaining(timerDurationMs, snap.remainingMs, Date.now()) : Date.now();
+      startTick();
+    }
+    playBtn.innerHTML = '&#10073;&#10073; Pause';
+    statusEl.textContent = 'Playing ' + colour + ' noise' + (mixSource ? ' + ' + mixCol : '');
+  }
+  function stopSources() {
+    [source, mixSource].forEach(function (s) { if (s) { try { s.stop(); } catch (e) {} try { s.disconnect(); } catch (e) {} } });
+    source = null; mixSource = null;
+  }
+  function stopAll(message) {
+    stopSources();
+    stopToneOscs();
+    playing = false;
+    playStartedAt = 0; activeFadeInMs = 0;
+    stopTick();
+    releaseWakeLock();
+    countdownEl.textContent = '';
+    playBtn.innerHTML = '&#9654; Play';
+    statusEl.textContent = message || 'Stopped';
+  }
+  function startTick() {
+    stopTick();
+    tick = setInterval(function () {
+      var snap = timerSnapshot(timerStart, timerDurationMs, timerFadeMs, Date.now());
+      countdownEl.textContent = snap.done ? '' : formatCountdown(snap.remainingMs);
+      if (snap.done) { stopAll('Sleep timer finished — stopped'); return; }
+      applyGain();
+    }, 250);
+  }
+  function stopTick() { if (tick) { clearInterval(tick); tick = null; } }
+
+  playBtn.addEventListener('click', function () {
+    if (playing) { stopAll('Stopped'); return; }
+    /* Validate timer settings at Play time too — a custom value typed but
+       not yet blurred must not silently use stale settings. */
+    var custom = $('customMin').value;
+    if (custom !== '' && parseTimerMinutes(custom) === null) { statusEl.textContent = 'Timer minutes must be between 1 and 720.'; return; }
+    readTimerSettings();
+    start();
+  });
+  volEl.addEventListener('input', function () { $('volVal').textContent = volEl.value + '%'; applyGain(); });
+  $('toneRange').addEventListener('input', function () {
+    var hz = toneCutoffHz(this.value);
+    $('toneVal').textContent = this.value >= 100 ? 'Full' : (hz >= 1000 ? (hz / 1000).toFixed(1).replace(/\.0$/, '') + ' kHz' : hz + ' Hz');
+    applyToneShape();
+  });
+  $('panRange').addEventListener('input', function () {
+    var v = Number(this.value);
+    $('panVal').textContent = v === 0 ? 'Centre' : (v < 0 ? 'Left ' + Math.abs(v) * 2 + '%' : 'Right ' + v * 2 + '%');
+    applyToneShape();
+  });
+  $('mixVol').addEventListener('input', function () { $('mixVolVal').textContent = this.value + '%'; applyGain(); });
+  $('mixSel').addEventListener('change', function () { if (playing) start(); });
+
+  $('colours').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-colour]'); if (!b) return;
+    colour = b.dataset.colour;
+    var all = this.querySelectorAll('button[data-colour]');
+    for (var i = 0; i < all.length; i++) all[i].classList.toggle('sel', all[i] === b);
+    if (playing) start(); /* regenerate in the new colour */
+  });
+
+  var PRESETS = {
+    deep:  { colour: 'brown', mix: 'pink',  mixVol: 40, vol: 70, drift: '120', tone: 100 },
+    focus: { colour: 'white', mix: 'off',   mixVol: 50, vol: 55, drift: '0',   tone: 100 },
+    soft:  { colour: 'pink',  mix: 'brown', mixVol: 50, vol: 65, drift: '60',  tone: 70 },
+    bright:{ colour: 'white', mix: 'blue',  mixVol: 35, vol: 60, drift: '0',   tone: 100 }
+  };
+  $('presetChips').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-preset]'); if (!b) return;
+    var p = PRESETS[b.dataset.preset]; if (!p) return;
+    colour = p.colour;
+    var all = $('colours').querySelectorAll('button[data-colour]');
+    for (var i = 0; i < all.length; i++) all[i].classList.toggle('sel', all[i].dataset.colour === colour);
+    $('mixSel').value = p.mix; $('mixVol').value = p.mixVol; $('mixVolVal').textContent = p.mixVol + '%';
+    volEl.value = p.vol; $('volVal').textContent = p.vol + '%';
+    $('driftSel').value = p.drift;
+    $('toneRange').value = p.tone; $('toneRange').dispatchEvent(new Event('input'));
+    if (playing) start(); else statusEl.textContent = 'Preset set: ' + b.textContent.trim();
+  });
+
+  $('toneBtn').addEventListener('click', function () {
+    toneOn = !toneOn;
+    this.textContent = toneOn ? 'Tone: On' : 'Tone: Off';
+    this.classList.toggle('sel', toneOn);
+    if (!playing && toneOn) { statusEl.textContent = 'Tone will start with the noise — press Play.'; return; }
+    if (playing) { if (toneOn) startToneOscs(); else stopToneOscs(); }
+  });
+  function retuneTone() {
+    $('toneBaseVal').textContent = $('toneBase').value + ' Hz';
+    $('beatVal').textContent = $('beatRange').value + ' Hz';
+    $('toneVolVal').textContent = $('toneVol').value + '%';
+    if (toneOscL && toneOscR) {
+      var pair = binauralPair(Number($('toneBase').value), Number($('beatRange').value));
+      toneOscL.frequency.setTargetAtTime(pair[0], ctx.currentTime, 0.05);
+      toneOscR.frequency.setTargetAtTime(pair[1], ctx.currentTime, 0.05);
+    }
+    applyGain();
+  }
+  $('toneBase').addEventListener('input', retuneTone);
+  $('beatRange').addEventListener('input', retuneTone);
+  $('toneVol').addEventListener('input', retuneTone);
+
+  function readTimerSettings() {
+    var custom = $('customMin').value;
+    var mins = null;
+    if (custom !== '') { mins = parseTimerMinutes(custom); if (mins === null) { statusEl.textContent = 'Timer minutes must be between 1 and 720.'; return false; } }
+    else {
+      var sel = document.querySelector('#timerChips button.sel');
+      mins = sel ? Number(sel.dataset.min) : 0;
+    }
+    timerDurationMs = mins ? mins * 60 * 1000 : 0;
+    timerFadeMs = Number($('fadeMin').value) * 60 * 1000;
+    if (playing && timerDurationMs) { timerStart = Date.now(); startTick(); }
+    if (playing && !timerDurationMs) { stopTick(); countdownEl.textContent = ''; applyGain(); }
+    return true;
+  }
+  $('timerChips').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-min]'); if (!b) return;
+    var all = this.querySelectorAll('button[data-min]');
+    for (var i = 0; i < all.length; i++) all[i].classList.toggle('sel', all[i] === b);
+    $('customMin').value = '';
+    readTimerSettings();
+  });
+  $('customMin').addEventListener('change', readTimerSettings);
+  $('customMin').addEventListener('input', function () {
+    /* Typing a custom value takes precedence over the chips right away. */
+    var all = $('timerChips').querySelectorAll('button[data-min]');
+    for (var i = 0; i < all.length; i++) all[i].classList.remove('sel');
+  });
+  /* Fade-length change must NOT reset the running timer (bug fix): it only
+     changes how the end of the existing timer fades. */
+  $('fadeMin').addEventListener('change', function () {
+    timerFadeMs = Number(this.value) * 60 * 1000;
+  });
+  $('driftSel').addEventListener('change', function(){ applyGain(); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && playing) requestWakeLock();
+  });
+  /* Wake-up check, once a second; fires at most once per set minute. */
+  setInterval(function () {
+    if (!$('wakeChk').checked || playing) return;
+    var now = new Date();
+    if (!wakeDue($('wakeTime').value, now)) return;
+    var key = now.toDateString() + ' ' + $('wakeTime').value;
+    if (wakeFiredKey === key) return;
+    wakeFiredKey = key;
+    readTimerSettings();
+    start(Number($('wakeFadeSel').value) * 1000);
+    if (playing) statusEl.textContent = 'Wake-up — playing ' + colour + ' noise';
+  }, 1000);
+  /* 250 ms refresh keeps Drift and the soft-start fade-in smooth. */
+  setInterval(function(){ if (playing) applyGain(); }, 250);
+})();
+</script>
+</body>
+</html>

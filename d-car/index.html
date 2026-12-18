@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Car — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800;width:100%} button.small{font-size:13px;padding:8px}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .tag.warn{background:#5a2d1e;color:#ffb37a}.tag.over{background:#5a1e1e;color:#ff9d7a}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}.ok{color:#8fe388;font-size:14px}
+ .item{border-bottom:1px solid #2e3944;padding:8px 0;font-size:14px;color:#d7dee5}.item:last-child{border-bottom:none}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Car</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>Every car cost, one free app</h2>
+ <p>Fuel log, service log and rego, insurance and licence renewal countdowns — together in one app, free, with full cost reports and CSV export. The paid car apps make you pay to unlock extra vehicles, reports and exports, or split reminders across apps. Here there is no vehicle limit and nothing is locked.</p>
+ <p><strong>Honest limit:</strong> reminders are shown in the app when you open it — a web app can't send push notifications while it's closed. Everything lives on this device only.</p>
+ <div class="row"><div><label for="vehicleSel">Vehicle</label><select id="vehicleSel"></select></div>
+ <div><label for="newVehicle">Add a vehicle</label><input id="newVehicle" placeholder="e.g. Ute, Family wagon"></div></div>
+ <button class="small" id="addVehicle">Add vehicle</button>
+ <p id="stats"></p></div>
+
+ <div class="card"><h2>Fuel log</h2>
+ <div class="row"><div><label for="fDate">Date</label><input id="fDate" type="date"></div>
+ <div><label for="fOdo">Odometer (km)</label><input id="fOdo" type="number" inputmode="decimal" min="0"></div></div>
+ <div class="row"><div><label for="fLitres">Litres</label><input id="fLitres" type="number" inputmode="decimal" min="0" step="0.01"></div>
+ <div><label for="fCost">Total cost ($)</label><input id="fCost" type="number" inputmode="decimal" min="0" step="0.01"></div></div>
+ <p class="err" id="fMsg"></p>
+ <button class="primary" id="fAdd">Add fill-up</button>
+ <p id="fuelStats"></p>
+ <div id="fuelList"></div></div>
+
+ <div class="card"><h2>Service &amp; maintenance log</h2>
+ <div class="row"><div><label for="sDate">Date done</label><input id="sDate" type="date"></div>
+ <div><label for="sOdo">Odometer (km)</label><input id="sOdo" type="number" inputmode="decimal" min="0"></div></div>
+ <div class="row"><div><label for="sWhat">What was done</label><input id="sWhat" placeholder="e.g. Oil + filter, tyres rotated"></div>
+ <div><label for="sCost">Cost ($)</label><input id="sCost" type="number" inputmode="decimal" min="0" step="0.01"></div></div>
+ <div class="row"><div><label for="sNextDate">Next due (date)</label><input id="sNextDate" type="date"></div>
+ <div><label for="sNextOdo">Next due (odometer km)</label><input id="sNextOdo" type="number" inputmode="decimal" min="0"></div></div>
+ <p class="err" id="sMsg"></p>
+ <button class="primary" id="sAdd">Add service record</button>
+ <div id="serviceList"></div></div>
+
+ <div class="card"><h2>Renewals — rego, insurance, licence</h2>
+ <div class="row"><div><label for="rKind">Type</label><select id="rKind"><option value="Rego">Rego</option><option value="Insurance">Insurance</option><option value="Licence">Licence</option><option value="Other">Other</option></select></div>
+ <div><label for="rDue">Due date</label><input id="rDue" type="date"></div></div>
+ <div class="row"><div><label for="rCost">Cost ($, optional)</label><input id="rCost" type="number" inputmode="decimal" min="0" step="0.01"></div>
+ <div><label for="rNote">Note</label><input id="rNote" placeholder="e.g. CTP included"></div></div>
+ <button class="primary" id="rAdd">Add renewal</button>
+ <div id="renewalList"></div></div>
+
+ <div class="card"><h2>Cost reports</h2>
+ <p id="reportOut"></p>
+ <div class="row"><button id="exportCsv">Export all records (CSV)</button><button id="clearVehicle">Clear this vehicle's records</button></div>
+ <p id="exportMsg"></p></div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Car — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+function round2(n){ return Math.round((Number(n)||0)*100)/100; }
+function consumptionL100(litres, distanceKm){
+  var L=Number(litres), d=Number(distanceKm);
+  if(!(L>0)||!(d>0)) return 0;
+  return round2(L/d*100);
+}
+function pricePerLitre(cost, litres){
+  var c=Number(cost), L=Number(litres);
+  if(!(L>0)||!(c>=0)) return 0;
+  return round2(c/L);
+}
+function sortedFuel(entries){
+  return (Array.isArray(entries)?entries:[]).slice().sort(function(a,b){ return Number(a.odo)-Number(b.odo); });
+}
+function fuelStats(entries){
+  var list=sortedFuel(entries);
+  var fills=list.map(function(e,i){
+    var dist=i>0? Number(e.odo)-Number(list[i-1].odo) : 0;
+    return {date:e.date, odo:Number(e.odo), litres:Number(e.litres), cost:Number(e.cost), distanceKm:dist>0?dist:0, l100:dist>0?consumptionL100(e.litres,dist):0, perLitre:pricePerLitre(e.cost,e.litres)};
+  });
+  var totalLitres=0,totalCost=0; fills.forEach(function(f){ totalLitres+=f.litres; totalCost+=f.cost; });
+  var totalDist=fills.length>1? fills[fills.length-1].odo-fills[0].odo : 0;
+  // consumption needs fuel burned over distance: litres of all fills after the first, over total distance
+  var burnLitres=0; for(var i=1;i<fills.length;i++) burnLitres+=fills[i].litres;
+  var avgL100=totalDist>0&&burnLitres>0? round2(burnLitres/totalDist*100):0;
+  var costPerKm=totalDist>0? round2(totalCost/totalDist) : 0;
+  var measured=fills.filter(function(f){ return f.l100>0; });
+  var trend=null;
+  if(measured.length>=2){
+    var half=Math.floor(measured.length/2);
+    var first=measured.slice(0,half||1), second=measured.slice(half||1);
+    function avg(a){ return a.length? round2(a.reduce(function(s,f){return s+f.l100;},0)/a.length):0; }
+    trend={earlierAvg:avg(first), laterAvg:avg(second), change:round2(avg(second)-avg(first))};
+  }
+  return {fills:fills, count:fills.length, totalLitres:round2(totalLitres), totalCost:round2(totalCost), totalDistanceKm:totalDist, avgL100:avgL100, costPerKm:costPerKm, trend:trend};
+}
+function daysBetween(fromIso, toIso){
+  var a=new Date(String(fromIso)+'T00:00:00Z'), b=new Date(String(toIso)+'T00:00:00Z');
+  if(isNaN(a.getTime())||isNaN(b.getTime())) return null;
+  return Math.round((b.getTime()-a.getTime())/86400000);
+}
+function daysRemaining(dueIso, todayIso){ return daysBetween(todayIso, dueIso); }
+function renewalStatus(dueIso, todayIso){
+  var d=daysRemaining(dueIso, todayIso);
+  if(d===null) return {days:null, state:'unknown'};
+  if(d<0) return {days:d, state:'overdue'};
+  if(d<=30) return {days:d, state:'due-soon'};
+  return {days:d, state:'ok'};
+}
+function serviceDueStatus(service, currentOdo, todayIso){
+  var out={due:false, byDate:false, byOdo:false, reasons:[]};
+  if(!service) return out;
+  if(service.nextDate){
+    var d=daysRemaining(service.nextDate, todayIso);
+    if(d!==null&&d<=30){ out.byDate=true; out.reasons.push(d<0?'date overdue by '+(-d)+' day(s)':'date due in '+d+' day(s)'); }
+  }
+  if(service.nextOdo!=null&&service.nextOdo!==''&&Number(currentOdo)>=0&&currentOdo!==''){
+    var left=Number(service.nextOdo)-Number(currentOdo);
+    if(left<=1000){ out.byOdo=true; out.reasons.push(left<0?'odometer overdue by '+(-left)+' km':'odometer due in '+left+' km'); }
+  }
+  out.due=out.byDate||out.byOdo;
+  return out;
+}
+function latestOdo(state){
+  var max=0;
+  (state&&state.fuel||[]).forEach(function(e){ if(Number(e.odo)>max) max=Number(e.odo); });
+  (state&&state.services||[]).forEach(function(e){ if(Number(e.odo)>max) max=Number(e.odo); });
+  return max;
+}
+function costReport(state){
+  var byCategory={fuel:0, service:0, renewal:0}, byYear={}, total=0;
+  function add(cat, date, cost){
+    var c=Number(cost)||0; byCategory[cat]=round2(byCategory[cat]+c); total=round2(total+c);
+    var y=String(date||'').slice(0,4)||'unknown'; byYear[y]=round2((byYear[y]||0)+c);
+  }
+  (state&&state.fuel||[]).forEach(function(e){ add('fuel', e.date, e.cost); });
+  (state&&state.services||[]).forEach(function(e){ add('service', e.date, e.cost); });
+  (state&&state.renewals||[]).forEach(function(e){ add('renewal', e.due, e.cost); });
+  return {byCategory:byCategory, byYear:byYear, total:total};
+}
+function csvEscape(s){
+  var v=String(s==null?'':s);
+  return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v;
+}
+function recordsToCSV(vehicleName, state){
+  var lines=['vehicle,type,date,odometer_km,detail,litres,cost'];
+  (state&&state.fuel||[]).forEach(function(e){ lines.push([csvEscape(vehicleName),'fuel',e.date,e.odo,'Fill-up',e.litres,e.cost].join(',')); });
+  (state&&state.services||[]).forEach(function(e){ lines.push([csvEscape(vehicleName),'service',e.date,e.odo,csvEscape(e.what),'',e.cost].join(',')); });
+  (state&&state.renewals||[]).forEach(function(e){ lines.push([csvEscape(vehicleName),'renewal',e.due,'',csvEscape(e.kind+(e.note?' — '+e.note:'')),'',e.cost].join(',')); });
+  return lines.join('\n');
+}
+function validateFuel(e){
+  if(!e||!e.date) return 'A date is needed.';
+  if(!(Number(e.odo)>=0)) return 'An odometer reading is needed.';
+  if(!(Number(e.litres)>0)) return 'Litres must be more than zero.';
+  if(!(Number(e.cost)>=0)) return 'A cost is needed.';
+  return '';
+}
+function validateService(e){
+  if(!e||!e.date) return 'A date is needed.';
+  if(!e.what||!String(e.what).trim()) return 'Say what was done.';
+  if(!(Number(e.cost)>=0)) return 'A cost is needed (0 is fine).';
+  return '';
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let data=loadJSON('dcar',{vehicles:[{id:'v1',name:'My car'}],current:'v1',records:{v1:{fuel:[],services:[],renewals:[]}}});
+function save(){ try{ localStorage.setItem('dcar',JSON.stringify(data)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function todayStr(){ const t=new Date(); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); }
+function rec(){ if(!data.records[data.current]) data.records[data.current]={fuel:[],services:[],renewals:[]}; return data.records[data.current]; }
+function vehName(){ const v=data.vehicles.find(v=>v.id===data.current); return v?v.name:'My car'; }
+['fDate','sDate'].forEach(id=>{ document.getElementById(id).value=todayStr(); });
+function render(){
+  const sel=document.getElementById('vehicleSel');
+  sel.innerHTML=data.vehicles.map(v=>'<option value="'+esc(v.id)+'"'+(v.id===data.current?' selected':'')+'>'+esc(v.name)+'</option>').join('');
+  const st=rec(); const fs=fuelStats(st.fuel); const rep=costReport(st); const odo=latestOdo(st);
+  document.getElementById('stats').innerHTML='<span class="tag">'+data.vehicles.length+' vehicle(s)</span><span class="tag">Latest odometer: '+(odo?odo+' km':'—')+'</span><span class="tag">Total spend: $'+rep.total.toFixed(2)+'</span>';
+  document.getElementById('fuelStats').innerHTML=fs.count? ('Average consumption: <strong>'+(fs.avgL100?fs.avgL100+' L/100km':'needs 2+ fill-ups')+'</strong> · total fuel $'+fs.totalCost.toFixed(2)+' · cost per km '+(fs.costPerKm?'$'+fs.costPerKm.toFixed(2):'—')+(fs.trend?(' · trend: '+fs.trend.earlierAvg+' → '+fs.trend.laterAvg+' L/100km ('+(fs.trend.change<=0?'improving':'using more')+')') : '')) : 'No fill-ups yet.';
+  document.getElementById('fuelList').innerHTML=fs.fills.slice().reverse().map(f=>'<div class="item"><strong>'+esc(f.date)+'</strong> — '+f.odo+' km · '+f.litres+' L · $'+Number(f.cost).toFixed(2)+(f.l100?' · '+f.l100+' L/100km':'')+(f.perLitre?' · $'+f.perLitre.toFixed(2)+'/L':'')+'</div>').join('');
+  document.getElementById('serviceList').innerHTML=st.services.length? st.services.slice().sort((a,b)=>a.date<b.date?1:-1).map(s=>{
+    const due=serviceDueStatus(s,odo,todayStr());
+    return '<div class="item"><strong>'+esc(s.date)+'</strong> — '+esc(s.what)+' · $'+Number(s.cost).toFixed(2)+(s.nextDate?' · next by '+esc(s.nextDate):'')+(s.nextOdo?' · next at '+esc(s.nextOdo)+' km':'')+(due.due?' <span class="tag warn">Due: '+esc(due.reasons.join('; '))+'</span>':'')+'</div>';
+  }).join('') : '<p>No service records yet.</p>';
+  document.getElementById('renewalList').innerHTML=st.renewals.length? st.renewals.slice().sort((a,b)=>a.due<b.due?-1:1).map(r=>{
+    const rs=renewalStatus(r.due,todayStr());
+    const cls=rs.state==='overdue'?'over':(rs.state==='due-soon'?'warn':'');
+    const label=rs.days===null?'':(rs.days<0?Math.abs(rs.days)+' days overdue':(rs.days===0?'due today':rs.days+' days to go'));
+    return '<div class="item"><strong>'+esc(r.kind)+'</strong> — due '+esc(r.due)+(r.cost?' · $'+Number(r.cost).toFixed(2):'')+(r.note?' · '+esc(r.note):'')+' <span class="tag '+cls+'">'+label+'</span></div>';
+  }).join('') : '<p>No renewals tracked yet.</p>';
+  const years=Object.keys(rep.byYear).sort();
+  document.getElementById('reportOut').innerHTML='<span class="tag">Fuel $'+rep.byCategory.fuel.toFixed(2)+'</span><span class="tag">Service $'+rep.byCategory.service.toFixed(2)+'</span><span class="tag">Renewals $'+rep.byCategory.renewal.toFixed(2)+'</span><span class="tag">All-in $'+rep.total.toFixed(2)+'</span>'+(years.length?'<br>By year: '+years.map(y=>esc(y)+' $'+rep.byYear[y].toFixed(2)).join(' · '):'');
+}
+document.getElementById('vehicleSel').addEventListener('change',e=>{ data.current=e.target.value; save(); render(); });
+document.getElementById('addVehicle').addEventListener('click',()=>{
+  const name=document.getElementById('newVehicle').value.trim(); if(!name) return;
+  const id='v'+Date.now(); data.vehicles.push({id:id,name:name}); data.records[id]={fuel:[],services:[],renewals:[]}; data.current=id;
+  document.getElementById('newVehicle').value=''; save(); render();
+});
+document.getElementById('fAdd').addEventListener('click',()=>{
+  const e={date:document.getElementById('fDate').value,odo:Number(document.getElementById('fOdo').value),litres:Number(document.getElementById('fLitres').value),cost:Number(document.getElementById('fCost').value)};
+  const err=validateFuel(e); const msg=document.getElementById('fMsg');
+  if(err){ msg.textContent=err; return; } msg.textContent='';
+  rec().fuel.push(e); save(); render();
+});
+document.getElementById('sAdd').addEventListener('click',()=>{
+  const e={date:document.getElementById('sDate').value,odo:Number(document.getElementById('sOdo').value)||0,what:document.getElementById('sWhat').value,cost:Number(document.getElementById('sCost').value),nextDate:document.getElementById('sNextDate').value,nextOdo:document.getElementById('sNextOdo').value===''?null:Number(document.getElementById('sNextOdo').value)};
+  const err=validateService(e); const msg=document.getElementById('sMsg');
+  if(err){ msg.textContent=err; return; } msg.textContent='';
+  rec().services.push(e); save(); render();
+});
+document.getElementById('rAdd').addEventListener('click',()=>{
+  const due=document.getElementById('rDue').value; if(!due) return;
+  rec().renewals.push({kind:document.getElementById('rKind').value,due:due,cost:Number(document.getElementById('rCost').value)||0,note:document.getElementById('rNote').value});
+  save(); render();
+});
+document.getElementById('exportCsv').addEventListener('click',()=>{
+  let csv=''; data.vehicles.forEach(v=>{ csv+=recordsToCSV(v.name,data.records[v.id]||{fuel:[],services:[],renewals:[]})+'\n'; });
+  const blob=new Blob([csv],{type:'text/csv'}); const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='d-car-records.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  document.getElementById('exportMsg').innerHTML='<span class="ok">CSV downloaded for all vehicles.</span>';
+});
+document.getElementById('clearVehicle').addEventListener('click',()=>{
+  if(confirm('Delete all records for '+vehName()+'? This cannot be undone.')){ data.records[data.current]={fuel:[],services:[],renewals:[]}; save(); render(); }
+});
+render();
+</script>
+</body>
+</html>

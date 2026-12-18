@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Fish — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800;width:100%} button.small{font-size:13px;padding:8px}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}.ok{color:#8fe388;font-size:14px}
+ .item{border-bottom:1px solid #2e3944;padding:8px 0;font-size:14px;color:#d7dee5}.item:last-child{border-bottom:none}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+ .cell{aspect-ratio:1;border:1px solid #3a4753;border-radius:6px;font-size:10px;padding:2px;overflow:hidden;cursor:pointer;background:#12181e;color:#fff;text-align:center}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Fish</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>Full logbook + solunar times - free</h2>
+ <p>Log every catch, run a trip log, keep personal bests, and use the solunar best-times calculator - the planning features other apps gate, here free and on this device only.</p>
+ <p><strong>Honest limits:</strong> no live weather, no live tide data and no social feed in this app - it never connects to anything. Solunar times are <em>solunar theory</em> (moon-based feeding-period estimates), not a guarantee of fish. Guide notes are general only: <strong>check your state rules - guides change</strong>, including size, bag and closed-season rules, before you keep any fish.</p></div>
+ <div class="card"><h2>Solunar best times</h2><label>Date</label><input id="solDate" type="date"><p><button class="primary" id="solBtn">Calculate</button></p><div id="solOut"></div></div>
+ <div class="card"><h2>Catch log</h2>
+ <label>Species</label><select id="cSpecies"></select>
+ <div class="row"><div><label>Date</label><input id="cDate" type="date"></div><div><label>Spot (typed)</label><input id="cSpot" placeholder="e.g. river mouth rocks"></div></div>
+ <label>Bait / lure</label><input id="cBait" placeholder="e.g. soft plastic, prawn">
+ <div class="row"><div><label>Length (cm)</label><input id="cLen" type="number" min="0" step="0.1"></div><div><label>Weight (kg)</label><input id="cWt" type="number" min="0" step="0.01"></div></div>
+ <label>Photo (optional, display only on this device - never uploaded; only the file name is noted in the log)</label><input id="cPhoto" type="file" accept="image/*">
+ <label style="display:inline;color:#fff"><input type="checkbox" id="cKept" style="width:auto"> Kept (unchecked = released)</label>
+ <p><button class="primary" id="cAdd">Add catch</button></p><p id="statsInfo"></p><div id="cList"></div></div>
+ <div class="card"><h2>Trip log</h2>
+ <div class="row"><div><label>Place</label><input id="tPlace"></div><div><label>Date</label><input id="tDate" type="date"></div><div><label>Hours</label><input id="tHours" type="number" min="0" step="0.5"></div></div>
+ <label>Notes</label><input id="tNotes"><p><button class="primary" id="tAdd">Add trip</button></p><div id="tList"></div></div>
+ <div class="card"><h2>AU species guide</h2><p>General guide only - check your state rules, guides change.</p><div id="guideList"></div></div>
+
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Fish — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const SPECIES=[{"name": "Barramundi", "water": "salt/estuary", "where": "Mangrove edges, snags and rock bars in northern estuaries and rivers.", "months": [10, 11, 12, 1, 2, 3], "bait": "Live prawns, hard-body lures and soft plastics", "note": "Common keeper range around 58cm in many areas"}, {"name": "Mangrove Jack", "water": "salt/estuary", "where": "Snags, rock walls and mangroves in northern estuaries.", "months": [11, 12, 1, 2, 3], "bait": "Prawns, baitfish and diving lures", "note": "Aggressive fighter; size limits vary"}, {"name": "Dusky Flathead", "water": "salt/estuary", "where": "Sand flats, weed edges and estuary channels.", "months": [1, 2, 3, 4, 9, 10, 11, 12], "bait": "Soft plastics, prawns and whitebait", "note": "Slot limits apply in some states"}, {"name": "Sand Whiting", "water": "salt/estuary", "where": "Sand flats, surf gutters and estuary shallows.", "months": [10, 11, 12, 1, 2, 3], "bait": "Bloodworms, beach worms, yabbies and small poppers", "note": "Bag limits commonly apply"}, {"name": "Yellowfin Bream", "water": "salt/estuary", "where": "Rock walls, pontoons, oyster racks and surf gutters.", "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "bait": "Prawns, bread and small lures", "note": "Minimum sizes vary by state"}, {"name": "Australian Salmon", "water": "salt/coast", "where": "Surf gutters, headlands and schooling bait balls.", "months": [4, 5, 6, 7, 8, 9], "bait": "Metal slices, pilchards and beach worms", "note": "Great sport on light gear"}, {"name": "Tailor", "water": "salt/coast", "where": "Surf gutters at dawn and dusk, headlands and estuary mouths.", "months": [3, 4, 5, 6, 7, 8, 9, 10], "bait": "Metal lures, pilchards and garfish", "note": "Sharp teeth - use a trace"}, {"name": "Snapper", "water": "salt/coast", "where": "Offshore reef, rubble and bay marks.", "months": [4, 5, 6, 7, 8, 9, 10, 11], "bait": "Pilchards, squid, soft plastics and jigs", "note": "Closed seasons apply in some states"}, {"name": "King George Whiting", "water": "salt/coast", "where": "Sand patches among seagrass in southern bays.", "months": [10, 11, 12, 1, 2, 3, 4], "bait": "Pipis, squid strips and prawns", "note": "Premium table fish; size limits vary"}, {"name": "Mulloway", "water": "salt/estuary", "where": "Deep estuary holes, bridges and surf gutters at night.", "months": [9, 10, 11, 12, 1, 2, 3], "bait": "Soft vibes, live bait and fresh squid", "note": "Best around tide changes"}, {"name": "Threadfin Salmon", "water": "salt/estuary", "where": "Northern mud flats, drains and creek mouths.", "months": [9, 10, 11, 12, 1, 2], "bait": "Vibes, prawn imitations and live bait", "note": "Powerful runs in shallow water"}, {"name": "Giant Trevally", "water": "salt/coast", "where": "Reef edges, channels and bait schools in the north.", "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "bait": "Poppers, stickbaits and live bait", "note": "Brutal fighter - heavy gear helps"}, {"name": "Queenfish", "water": "salt/coast", "where": "Northern flats, rock walls and bait schools.", "months": [10, 11, 12, 1, 2, 3], "bait": "Small lures, poppers and live bait", "note": "Acrobatic jumps on hook-up"}, {"name": "Spanish Mackerel", "water": "salt/coast", "where": "Offshore bait schools, reef edges and trolling runs.", "months": [11, 12, 1, 2, 3, 4, 5], "bait": "Trolled lures, garfish and live bait", "note": "Wire trace recommended"}, {"name": "Coral Trout", "water": "salt/coast", "where": "Coral reef and bommies in the north.", "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "bait": "Pilchards, squid and soft plastics", "note": "Reef rules and closures vary"}, {"name": "Murray Cod", "water": "fresh", "where": "Snags and deep holes in Murray-Darling rivers.", "months": [12, 1, 2, 3], "bait": "Large hard-bodies, spinnerbaits and yabbies", "note": "Closed season applies - check before fishing"}, {"name": "Golden Perch", "water": "fresh", "where": "Snags, rock walls and impoundments inland.", "months": [9, 10, 11, 12, 1, 2, 3], "bait": "Shrimp, worms, vibes and spinnerbaits", "note": "Also called yellowbelly"}, {"name": "Australian Bass", "water": "fresh", "where": "Coastal rivers, snags and impoundments in the east.", "months": [9, 10, 11, 12, 1, 2, 3], "bait": "Surface lures at dawn and cicada imitations", "note": "Catch-and-release common in wild rivers"}, {"name": "Barred Javelin", "water": "salt/estuary", "where": "Sandy estuary bottoms and drains in the north.", "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "bait": "Prawns and small baitfish", "note": "Also called grunter"}, {"name": "Saratoga", "water": "fresh", "where": "Northern billabongs and weedy river edges.", "months": [9, 10, 11, 12, 1, 2], "bait": "Surface lures and flies at dawn", "note": "Ancient species - handle gently"}, {"name": "Sooty Grunter", "water": "fresh", "where": "Northern creeks and rocky pools.", "months": [10, 11, 12, 1, 2, 3], "bait": "Small lures and crickets", "note": "Strong fighter for its size"}, {"name": "Rainbow Trout", "water": "fresh", "where": "Cold southern and highland streams and lakes.", "months": [9, 10, 11, 12, 1, 2, 3, 4, 5], "bait": "Flies, small lures and worms", "note": "Seasonal closures in many streams"}, {"name": "Brown Trout", "water": "fresh", "where": "Cold streams, lakes and highland rivers.", "months": [9, 10, 11, 12, 1, 2, 3, 4, 5], "bait": "Flies, soft plastics and minnow lures", "note": "Wary - approach quietly"}, {"name": "Redfin Perch", "water": "fresh", "where": "Impoundments and slow rivers, mostly southern.", "months": [9, 10, 11, 12, 1, 2, 3], "bait": "Worms, jigs and small soft plastics", "note": "Introduced species - do not release in some states"}, {"name": "European Carp", "water": "fresh", "where": "Murky rivers, lakes and irrigation channels.", "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "bait": "Corn, bread, worms and dough", "note": "Pest species - never release"}, {"name": "Silver Perch", "water": "fresh", "where": "Inland rivers and impoundments.", "months": [9, 10, 11, 12, 1, 2], "bait": "Worms, shrimp and small lures", "note": "Protected in some wild rivers"}, {"name": "Eel-tailed Catfish", "water": "fresh", "where": "Inland rivers and billabongs.", "months": [10, 11, 12, 1, 2, 3], "bait": "Worms, shrimp and dough", "note": "Watch the spines when handling"}, {"name": "Longfin Eel", "water": "fresh/estuary", "where": "Weedy river edges, dams and drains.", "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "bait": "Worms and dough at night", "note": "Very strong - use sturdy gear"}, {"name": "Luderick", "water": "salt/coast", "where": "Rock walls and weed beds along the east coast.", "months": [5, 6, 7, 8, 9, 10, 11], "bait": "Green weed and cabbage weed under a float", "note": "Also called blackfish"}, {"name": "Dart", "water": "salt/coast", "where": "Surf gutters and sandy points in the east and north.", "months": [10, 11, 12, 1, 2, 3], "bait": "Pipis, worms and small poppers", "note": "Fun on very light gear"}, {"name": "Garfish", "water": "salt/estuary", "where": "Weed beds and calm estuary surface schools.", "months": [1, 2, 3, 4, 9, 10, 11, 12], "bait": "Bread dough and small float rigs", "note": "Gentle bite - light floats help"}, {"name": "Leatherjacket", "water": "salt/coast", "where": "Reef, weed and jetty pylons.", "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "bait": "Prawn pieces and squid strips", "note": "Sharp beak - small hooks"}];
+const SYNODIC=29.530588853;
+function moonAge(dateStr){ const known=Date.UTC(2000,0,6,18,14)/86400000; const d=Date.parse(dateStr+'T12:00:00Z')/86400000; let age=(d-known)%SYNODIC; if(age<0) age+=SYNODIC; return age; }
+function moonIllumination(age){ return Math.round((1-Math.cos(2*Math.PI*age/SYNODIC))/2*100); }
+function phaseName(age){ if(age<1.85) return 'New moon'; if(age<7.38) return 'Waxing crescent'; if(age<9.22) return 'First quarter'; if(age<14.77) return 'Waxing gibbous'; if(age<16.61) return 'Full moon'; if(age<22.15) return 'Waning gibbous'; if(age<23.99) return 'Last quarter'; return 'Waning crescent'; }
+function fmtHour(h){ let x=((h%24)+24)%24; let hh=Math.floor(x); let mm=Math.round((x-hh)*60); if(mm===60){mm=0;hh=(hh+1)%24;} const ap=hh<12?'am':'pm'; let h12=hh%12; if(h12===0) h12=12; return h12+':'+String(mm).padStart(2,'0')+ap; }
+function solunar(dateStr){
+  const age=moonAge(dateStr); const transit=(12+age*0.841)%24; const under=(transit+12.42)%24;
+  const major=[{label:'Major (moon overhead)',start:fmtHour(transit-1),end:fmtHour(transit+1)},{label:'Major (moon underfoot)',start:fmtHour(under-1),end:fmtHour(under+1)}];
+  const minor=[{label:'Minor (moonrise approx)',start:fmtHour(transit-6.21-0.5),end:fmtHour(transit-6.21+0.5)},{label:'Minor (moonset approx)',start:fmtHour(transit+6.21-0.5),end:fmtHour(transit+6.21+0.5)}];
+  const illum=moonIllumination(age);
+  let rating='Fair'; if(age<2||Math.abs(age-14.77)<2) rating='Strong - near new/full moon'; else if(Math.abs(age-7.38)<2||Math.abs(age-22.15)<2) rating='Moderate - near quarter moon';
+  return {age:Math.round(age*10)/10,illumination:illum,phase:phaseName(age),major:major,minor:minor,rating:rating};
+}
+function speciesByName(n){ return SPECIES.find(s=>s.name===n)||null; }
+function inSeason(name,month){ const s=speciesByName(name); return s? s.months.includes(month):false; }
+function emptyCatchLog(){ return {catches:[],trips:[]}; }
+function addCatch(log,entry){
+  const l=log&&Array.isArray(log.catches)?log:emptyCatchLog(); if(!l.trips) l.trips=[];
+  if(!entry||!entry.species) return l;
+  l.catches.push({species:String(entry.species),date:String(entry.date||''),spot:String(entry.spot||''),bait:String(entry.bait||''),lengthCm:Math.max(0,parseFloat(entry.lengthCm)||0),weightKg:Math.max(0,parseFloat(entry.weightKg)||0),kept:!!entry.kept,photoName:String(entry.photoName||'')});
+  return l;
+}
+function addTrip(log,entry){ const l=log&&Array.isArray(log.catches)?log:emptyCatchLog(); if(!l.trips) l.trips=[]; if(!entry||!entry.place) return l; l.trips.push({place:String(entry.place),date:String(entry.date||''),hours:Math.max(0,parseFloat(entry.hours)||0),notes:String(entry.notes||'')}); return l; }
+function catchStats(log){
+  const l=log&&Array.isArray(log.catches)?log:emptyCatchLog(); const by={}; let biggest=null;
+  l.catches.forEach(c=>{ by[c.species]=by[c.species]||{count:0,bestKg:0,bestCm:0}; by[c.species].count++; if(c.weightKg>by[c.species].bestKg) by[c.species].bestKg=c.weightKg; if(c.lengthCm>by[c.species].bestCm) by[c.species].bestCm=c.lengthCm; if(!biggest||c.weightKg>biggest.weightKg) biggest=c; });
+  return {total:l.catches.length,species:Object.keys(by).length,bySpecies:by,biggest:biggest,trips:(l.trips||[]).length};
+}
+
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let log=loadJSON('dfish',emptyCatchLog()); if(!log.trips) log.trips=[];
+function save(){ try{ localStorage.setItem('dfish',JSON.stringify(log)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+SPECIES.forEach(s=>{ const o=document.createElement('option'); o.value=s.name; o.textContent=s.name; document.getElementById('cSpecies').appendChild(o); });
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+document.getElementById('guideList').innerHTML=SPECIES.map(s=>'<div class="item"><strong>'+esc(s.name)+'</strong> ('+esc(s.water)+')<br>'+esc(s.where)+'<br><em>Best months:</em> '+s.months.map(m=>MN[m-1]).join(', ')+'<br><em>Baits/lures:</em> '+esc(s.bait)+'<br><em>Note:</em> '+esc(s.note)+' - check your state rules, guides change.</div>').join('');
+document.getElementById('solBtn').addEventListener('click',()=>{ const d=document.getElementById('solDate').value; if(!d){ document.getElementById('solOut').innerHTML='<p class="err">Pick a date first.</p>'; return; } const s=solunar(d); document.getElementById('solOut').innerHTML='<p><span class="tag">'+esc(s.phase)+'</span><span class="tag">Moon age '+s.age+' days</span><span class="tag">lit '+s.illumination+'%</span><span class="tag">'+esc(s.rating)+'</span></p>'+s.major.concat(s.minor).map(p=>'<div class="item"><strong>'+esc(p.label)+':</strong> '+p.start+' - '+p.end+'</div>').join('')+'<p>Solunar theory only - not a guarantee, and no live tide or weather data is used.</p>'; });
+let photoName='';
+document.getElementById('cPhoto').addEventListener('change',e=>{ photoName=e.target.files&&e.target.files[0]?e.target.files[0].name:''; });
+function renderLog(){ const st=catchStats(log); document.getElementById('statsInfo').innerHTML='<span class="tag">Catches: '+st.total+'</span><span class="tag">Species: '+st.species+'</span>'+(st.biggest?'<span class="tag">Biggest: '+esc(st.biggest.species)+' '+st.biggest.weightKg+'kg</span>':''); document.getElementById('cList').innerHTML=log.catches.slice().reverse().map(c=>'<div class="item"><strong>'+esc(c.species)+'</strong> - '+esc(c.date)+' - '+esc(c.spot)+'<br>'+esc(c.bait)+' - '+c.lengthCm+'cm - '+c.weightKg+'kg - '+(c.kept?'kept':'released')+(c.photoName?'<br>Photo noted: '+esc(c.photoName):'')+'</div>').join('')||'<p>No catches yet.</p>'; document.getElementById('tList').innerHTML=log.trips.slice().reverse().map(t=>'<div class="item"><strong>'+esc(t.place)+'</strong> - '+esc(t.date)+' - '+t.hours+'h<br>'+esc(t.notes)+'</div>').join('')||'<p>No trips yet.</p>'; }
+document.getElementById('cAdd').addEventListener('click',()=>{ addCatch(log,{species:document.getElementById('cSpecies').value,date:document.getElementById('cDate').value,spot:document.getElementById('cSpot').value,bait:document.getElementById('cBait').value,lengthCm:document.getElementById('cLen').value,weightKg:document.getElementById('cWt').value,kept:document.getElementById('cKept').checked,photoName:photoName}); photoName=''; save(); renderLog(); });
+document.getElementById('tAdd').addEventListener('click',()=>{ addTrip(log,{place:document.getElementById('tPlace').value,date:document.getElementById('tDate').value,hours:document.getElementById('tHours').value,notes:document.getElementById('tNotes').value}); save(); renderLog(); });
+renderLog();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Password Generator — free</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:10px;padding:14px 16px}
+  .logo{font-size:42px;font-weight:900;color:#ffea00;line-height:1;position:relative}
+  .logo sup{font-size:14px;color:#ffea00;position:absolute;top:2px;right:-12px}
+  h1{font-size:20px;margin:0} .free{color:#ffea00;font-weight:700}
+  main{flex:1;padding:16px;display:flex;flex-direction:column;gap:14px;max-width:520px;margin:0 auto;width:100%}
+  button{font-size:17px;padding:14px;border-radius:12px;border:2px solid #ffea00;background:#ffea00;color:#111;font-weight:800;cursor:pointer;width:100%}
+  button.secondary{background:#222;color:#fff;font-weight:400}
+  label{font-size:15px;display:flex;align-items:center;gap:10px}
+  input[type=checkbox]{width:22px;height:22px}
+  input[type=range]{flex:1}
+  #pw{font-family:ui-monospace,Menlo,monospace;font-size:19px;word-break:break-all;background:#222;border:1px solid #444;border-radius:10px;padding:16px;min-height:60px;text-align:center}
+  .bar{height:10px;border-radius:5px;background:#333;overflow:hidden}
+  .bar div{height:100%;background:#ffea00;width:0%}
+  .note{font-size:13px;color:#999}
+  footer{padding:10px;text-align:center}
+  .adslot{border:1px dashed #555;color:#888;font-size:12px;padding:10px;border-radius:8px;max-width:520px;margin:0 auto}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Password Generator</h1><div class="free">free</div></div></header>
+<main>
+  <div id="pw" aria-live="polite"></div>
+  <div class="bar"><div id="barFill"></div></div>
+  <p class="note" id="strength"></p>
+  <label>Length: <span id="lenOut">16</span> <input type="range" id="len" min="4" max="128" value="16"></label>
+  <label><input type="checkbox" id="lower" checked> Lowercase (a-z)</label>
+  <label><input type="checkbox" id="upper" checked> Uppercase (A-Z)</label>
+  <label><input type="checkbox" id="digits" checked> Numbers (0-9)</label>
+  <label><input type="checkbox" id="symbols"> Symbols (!@#$…)</label>
+  <label>Minimum numbers: <input type="number" id="minDigits" min="0" max="20" value="0" style="width:64px;font-size:16px;padding:6px"></label>
+  <label>Minimum symbols: <input type="number" id="minSymbols" min="0" max="20" value="0" style="width:64px;font-size:16px;padding:6px"></label>
+  <label><input type="checkbox" id="noAmbig"> Avoid look-alikes (no l, 1, O, 0 — easier to type by hand)</label>
+  <div style="border:1px solid #444;border-radius:10px;padding:12px">
+    <strong>Passphrase mode</strong>
+    <label>Words: <span id="wOut">5</span> <input type="range" id="words" min="3" max="12" value="5"></label>
+    <label>Separator:
+      <select id="wSep" style="font-size:16px;padding:6px">
+        <option value="-" selected>Hyphen (-)</option>
+        <option value=" ">Space</option>
+        <option value="_">Underscore (_)</option>
+        <option value=".">Dot (.)</option>
+        <option value="">None</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="wCap"> Capitalise each word</label>
+    <label><input type="checkbox" id="wNum" checked> Add a number at the end</label>
+    <button id="makePhrase" class="secondary">Make a passphrase instead</button>
+  </div>
+  <button id="make">Make a new password</button>
+  <button id="copy" class="secondary">Copy password</button>
+  <p class="note" id="copyMsg" aria-live="polite"></p>
+  <button id="batch" class="secondary">Make 5 to choose from</button>
+  <div id="batchList"></div>
+  <div style="border:1px solid #444;border-radius:10px;padding:12px">
+    <strong>Quick tools</strong>
+    <label>PIN length: <span id="pinOut">6</span> <input type="range" id="pinLen" min="4" max="12" value="6"></label>
+    <button id="makePin" class="secondary">Make a PIN</button>
+    <button id="makeUser" class="secondary" style="margin-top:6px">Make a username instead</button>
+  </div>
+  <div style="border:1px solid #444;border-radius:10px;padding:12px">
+    <strong>History (this visit only)</strong>
+    <p class="note">Kept in this page's memory only — never stored, and gone when you close the page. Tap one to use it again.</p>
+    <div id="historyList"></div>
+    <button id="clearHistory" class="secondary" style="margin-top:6px">Clear history</button>
+  </div>
+  <p class="note">Made on this device with secure randomness (crypto.getRandomValues). Nothing is stored or sent anywhere — copy it into your password manager.</p>
+</main>
+<!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+<footer><div class="adslot">Ad</div></footer>
+<script src="logic.js"></script>
+<script>
+const history=[];
+function addHistory(v){
+  if(!v || history[0]===v) return;
+  history.unshift(v); if(history.length>20) history.pop();
+  const el=document.getElementById('historyList'); el.innerHTML='';
+  history.forEach(p=>{ const b=document.createElement('button'); b.className='secondary'; b.style.marginTop='6px'; b.style.fontFamily='ui-monospace,Menlo,monospace'; b.textContent=p; b.title='Tap to use this one'; b.addEventListener('click',()=>{ document.getElementById('pw').textContent=p; document.getElementById('strength').textContent='From this visit\'s history — make a new one to see its strength.'; document.getElementById('barFill').style.width='0%'; }); el.appendChild(b); });
+}
+document.getElementById('clearHistory').addEventListener('click',()=>{ history.length=0; document.getElementById('historyList').innerHTML=''; });
+function opts(){
+  return { length:+document.getElementById('len').value,
+    lower:document.getElementById('lower').checked, upper:document.getElementById('upper').checked,
+    digits:document.getElementById('digits').checked, symbols:document.getElementById('symbols').checked,
+    minDigits:+document.getElementById('minDigits').value||0, minSymbols:+document.getElementById('minSymbols').value||0,
+    excludeAmbiguous:document.getElementById('noAmbig').checked };
+}
+function make(){
+  const o=opts(), pwEl=document.getElementById('pw');
+  document.getElementById('lenOut').textContent=o.length;
+  try{
+    const v=DPassword.generate(o);
+    pwEl.textContent=v; addHistory(v);
+    const bits=DPassword.entropyBits(o);
+    showStrength(bits);
+    document.getElementById('barFill').style.width=Math.min(100, bits/128*100)+'%';
+  }catch(e){
+    pwEl.textContent='';
+    document.getElementById('strength').textContent=e.message;
+    document.getElementById('barFill').style.width='0%';
+  }
+}
+document.getElementById('make').addEventListener('click',make);
+['len','lower','upper','digits','symbols','noAmbig','minDigits','minSymbols'].forEach(id=>document.getElementById(id).addEventListener('input',make));
+function showStrength(bits){
+  document.getElementById('strength').textContent='Strength: '+DPassword.strengthLabel(bits)+' — about '+bits+' bits of entropy. At 10 billion guesses a second, cracking it takes '+DPassword.crackTimeLabel(bits)+' (rough guide only).';
+  document.getElementById('barFill').style.width=Math.min(100, bits/128*100)+'%';
+}
+document.getElementById('words').addEventListener('input',()=>{ document.getElementById('wOut').textContent=document.getElementById('words').value; });
+document.getElementById('makePhrase').addEventListener('click',()=>{
+  const o={ words:+document.getElementById('words').value, separator:document.getElementById('wSep').value, capitalise:document.getElementById('wCap').checked, addNumber:document.getElementById('wNum').checked };
+  document.getElementById('wOut').textContent=o.words;
+  try{ const v=DPassword.generatePassphrase(o); document.getElementById('pw').textContent=v; addHistory(v); showStrength(DPassword.passphraseEntropyBits(o)); }catch(e){ document.getElementById('pw').textContent=''; document.getElementById('strength').textContent=e.message; document.getElementById('barFill').style.width='0%'; }
+});
+document.getElementById('pinLen').addEventListener('input',()=>{ document.getElementById('pinOut').textContent=document.getElementById('pinLen').value; });
+document.getElementById('makePin').addEventListener('click',()=>{
+  const o={ length:+document.getElementById('pinLen').value, digits:true };
+  try{ const v=DPassword.generate(o); document.getElementById('pw').textContent=v; addHistory(v); showStrength(DPassword.entropyBits(o)); }catch(e){ document.getElementById('pw').textContent=''; document.getElementById('strength').textContent=e.message; document.getElementById('barFill').style.width='0%'; }
+});
+document.getElementById('makeUser').addEventListener('click',()=>{
+  try{
+    const v=DPassword.generateUsername({});
+    document.getElementById('pw').textContent=v; addHistory(v);
+    document.getElementById('strength').textContent='Username made on this device — pair it with a strong password from above.';
+    document.getElementById('barFill').style.width='0%';
+  }catch(e){ document.getElementById('pw').textContent=''; document.getElementById('strength').textContent=e.message; document.getElementById('barFill').style.width='0%'; }
+});
+document.getElementById('batch').addEventListener('click',()=>{
+  const o=opts();
+  const el=document.getElementById('batchList'); el.innerHTML='';
+  try{
+    for(let i=0;i<5;i++){ const p=DPassword.generate(o); const b=document.createElement('button'); b.className='secondary'; b.style.marginTop='6px'; b.style.fontFamily='ui-monospace,Menlo,monospace'; b.textContent=p; b.title='Tap to use this one'; b.addEventListener('click',()=>{ document.getElementById('pw').textContent=p; addHistory(p); showStrength(DPassword.entropyBits(o)); }); el.appendChild(b); }
+  }catch(e){ document.getElementById('pw').textContent=''; document.getElementById('strength').textContent=e.message; document.getElementById('barFill').style.width='0%'; }
+});
+document.getElementById('copy').addEventListener('click',async()=>{
+  const pw=document.getElementById('pw').textContent, msg=document.getElementById('copyMsg');
+  if(!pw){ msg.textContent='Nothing to copy yet — make a password first.'; return; }
+  try{ await navigator.clipboard.writeText(pw); msg.textContent='Copied.'; }
+  catch(e){
+    const ta=document.createElement('textarea'); ta.value=pw; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ if(document.execCommand('copy')) msg.textContent='Copied.'; else msg.textContent='Copy did not work in this browser — long-press the password to copy it by hand.'; }
+    catch(e2){ msg.textContent='Copy did not work in this browser — long-press the password to copy it by hand.'; }
+    ta.remove();
+  }
+  setTimeout(()=>{ if(msg.textContent==='Copied.') msg.textContent=''; },3000);
+});
+make();
+</script>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>D Password Generator</strong> &mdash; part of the Big D system (the D system).</p><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>We're not here to f spiders.</p></div>
+</body>
+</html>

@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D BMI — free</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+  .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;border:2px solid #ff8c00;box-shadow:2px 2px 0 #ff8c00;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;line-height:1;position:relative;flex:0 0 auto}
+  .logo sup{font-size:12px;font-weight:900;position:absolute;top:3px;right:5px}
+  h1{font-size:22px;margin:0}
+  .free{color:#ffea00;font-weight:700;font-size:14px}
+  main{flex:1;padding:8px 16px 16px;max-width:520px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+  .card{background:#1c1c1c;border:1px solid #333;border-radius:12px;padding:14px}
+  .card h2{margin:0 0 8px;font-size:16px}
+  p{margin:6px 0;line-height:1.45}
+  .muted{color:#ccc;font-size:14px}
+  .toggle{display:flex;gap:8px}
+  .toggle button{flex:1}
+  button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222;color:#fff;cursor:pointer}
+  button.active{background:#ffea00;color:#111;font-weight:800}
+  button.big{width:100%;font-size:19px;padding:16px;background:#ffea00;color:#111;font-weight:800;border-color:#ff8c00}
+  label{display:block;font-size:14px;color:#ccc;margin:10px 0 4px}
+  input{font-size:18px;padding:12px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;width:100%}
+  .row{display:flex;gap:8px}
+  .row>div{flex:1}
+  .hidden{display:none}
+  .result{text-align:center}
+  .bmi-num{font-size:56px;font-weight:900;color:#ffea00;line-height:1.05}
+  .category{font-size:20px;font-weight:800;margin-top:4px}
+  .bandwrap{position:relative;margin:14px 0 6px}
+  .bandbar{display:flex;height:14px;border-radius:7px;overflow:hidden;border:1px solid #444}
+  .bandmarker{position:absolute;top:-4px;width:4px;height:22px;background:#fff;border:1px solid #111;border-radius:2px;transform:translateX(-50%);box-shadow:0 0 4px #000}
+  select{font-size:16px;padding:12px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;width:100%}
+  .histrow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #333;font-size:14px}
+  .smallbtn{font-size:14px;padding:9px}
+  .bandbar span{display:block;height:100%}
+  .b-under{flex:185;background:#6ec3df}
+  .b-healthy{flex:65;background:#7ac74f}
+  .b-over{flex:50;background:#ffea00}
+  .b-obese{flex:100;background:#ff8c00}
+  .bandlabels{display:flex;font-size:11px;color:#aaa}
+  .bandlabels span{text-align:center}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{padding:7px 6px;border-bottom:1px solid #333;text-align:left}
+  tr.current td{background:#2a2a12;font-weight:700;color:#ffea00}
+  .error{color:#ff9d9d;font-weight:700;text-align:center;min-height:20px}
+  .notice{border:1px solid #ff8c00;border-radius:10px;padding:12px;background:#221a08;font-size:14px;line-height:1.5}
+  footer{padding:10px 16px 18px;text-align:center}
+  .adslot{border:1px dashed #555;color:#888;font-size:12px;padding:10px;border-radius:8px;max-width:520px;margin:0 auto}
+  .d-suite-footer{max-width:520px;margin:8px auto 0;padding:8px 16px;text-align:center;font-size:14px;color:#ccc}
+  a{color:#ffea00}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" aria-hidden="true">D<sup>e</sup></div>
+  <div>
+    <h1>D BMI</h1>
+    <div class="free">free — part of the Big D system</div>
+  </div>
+</header>
+<main>
+  <div class="card">
+    <h2>Body-mass index (BMI) calculator</h2>
+    <p class="muted">Enter your height and weight. Everything is worked out on this device — nothing is stored or sent anywhere.</p>
+    <div class="toggle" role="group" aria-label="Units">
+      <button id="metricBtn" class="active" type="button">Metric (cm / kg)</button>
+      <button id="imperialBtn" type="button">Imperial (ft / in / lb)</button>
+    </div>
+
+    <div id="metricFields">
+      <label for="heightCm">Height (cm)</label>
+      <input id="heightCm" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 175">
+      <label for="weightKg">Weight (kg)</label>
+      <input id="weightKg" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 70">
+    </div>
+
+    <div id="imperialFields" class="hidden">
+      <label>Height</label>
+      <div class="row">
+        <div><input id="heightFt" type="number" inputmode="numeric" min="0" step="1" placeholder="Feet" aria-label="Height in feet"></div>
+        <div><input id="heightIn" type="number" inputmode="decimal" min="0" step="any" placeholder="Inches" aria-label="Height in inches"></div>
+      </div>
+      <label for="weightLb">Weight (lb)</label>
+      <input id="weightLb" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 154">
+    </div>
+
+    <div style="height:12px"></div>
+    <button id="calcBtn" class="big" type="button">Calculate BMI</button>
+    <p id="error" class="error" aria-live="polite"></p>
+  </div>
+
+  <div class="card hidden" id="resultCard">
+    <div class="result">
+      <div class="muted">Your BMI is</div>
+      <div class="bmi-num" id="bmiNum">—</div>
+      <div class="category" id="bmiCategory">—</div>
+    </div>
+    <div class="bandwrap">
+      <div class="bandbar" aria-hidden="true">
+        <span class="b-under"></span><span class="b-healthy"></span><span class="b-over"></span><span class="b-obese"></span>
+      </div>
+      <div class="bandmarker hidden" id="bandMarker" title="Where your BMI sits on the scale"></div>
+    </div>
+    <p class="muted" style="text-align:center;font-size:12px;margin:2px 0 0">The white marker shows where your BMI sits. Categories are worked out from the exact value before the displayed number is rounded.</p>
+    <div class="bandlabels" aria-hidden="true">
+      <span style="flex:185">Under</span><span style="flex:65">Healthy</span><span style="flex:50">Over</span><span style="flex:100">Obese</span>
+    </div>
+    <p id="healthyRange" style="text-align:center;margin-top:12px"></p>
+    <p id="primeText" style="text-align:center;color:#ffea00"></p>
+    <p id="extraIndices" style="text-align:center" class="muted"></p>
+    <p id="deltaText" style="text-align:center"></p>
+    <div style="margin-top:12px;border-top:1px solid #333;padding-top:12px">
+      <label for="targetWeight">Target weight (optional, same units as above)</label>
+      <div class="row">
+        <div style="flex:2"><input id="targetWeight" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 70"></div>
+        <div style="flex:1"><button id="targetBtn" type="button" style="width:100%">Check target</button></div>
+      </div>
+      <p id="targetOut" style="text-align:center;font-weight:700" aria-live="polite"></p>
+    </div>
+    <div id="whatIfBox" style="margin-top:14px;border-top:1px solid #333;padding-top:12px">
+      <h2 style="font-size:15px;margin:0 0 6px">What-if explorer</h2>
+      <p class="muted" style="margin:0 0 8px">Drag to preview the BMI and category at a different weight for the same height. A preview only — nothing is saved.</p>
+      <label for="whatIfRange" id="whatIfLabel">Preview weight</label>
+      <input id="whatIfRange" type="range" step="0.5" style="padding:0">
+      <p id="whatIfResult" style="text-align:center;font-weight:700" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="card hidden" id="historyCard">
+    <h2>Your results this visit</h2>
+    <p class="muted">Kept only while this page is open — closing the page clears the list. Nothing is stored or sent anywhere. Download a copy if you want to keep one.</p>
+    <div id="historyList"></div>
+    <div class="row" style="margin-top:10px">
+      <div><button id="csvBtn" class="smallbtn" type="button" style="width:100%">Download CSV</button></div>
+      <div><button id="clearHistBtn" class="smallbtn" type="button" style="width:100%">Clear list</button></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Standard WHO category bands (adults)</h2>
+    <table id="bandTable">
+      <tr><th>Category</th><th>BMI</th></tr>
+      <tr data-band="underweight"><td>Underweight</td><td>Below 18.5</td></tr>
+      <tr data-band="healthy"><td>Healthy weight</td><td>18.5 – 24.9</td></tr>
+      <tr data-band="overweight"><td>Overweight</td><td>25.0 – 29.9</td></tr>
+      <tr data-band="obese1"><td>Obese — class I</td><td>30.0 – 34.9</td></tr>
+      <tr data-band="obese2"><td>Obese — class II</td><td>35.0 – 39.9</td></tr>
+      <tr data-band="obese3"><td>Obese — class III</td><td>40.0 and above</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Ideal-weight formulas &amp; daily energy estimate</h2>
+    <p class="muted">Two extras the paid apps charge for. The four long-published ideal-weight formulas often disagree — that spread is the honest picture. The energy figure is a rough estimate of daily energy use (Mifflin–St Jeor), general information only — not a diet plan, calorie target or medical advice. First work out your BMI above, then fill in these two fields.</p>
+    <div class="toggle" role="group" aria-label="Sex for formulas">
+      <button id="sexMaleBtn" class="active" type="button">Male</button>
+      <button id="sexFemaleBtn" type="button">Female</button>
+    </div>
+    <label for="ageYears">Age (years)</label>
+    <input id="ageYears" type="number" inputmode="numeric" min="10" max="120" step="1" placeholder="e.g. 35">
+    <label for="activitySel">Activity level</label>
+    <select id="activitySel">
+      <option value="sedentary">Mostly sitting / little exercise</option>
+      <option value="light">Light exercise 1–3 days a week</option>
+      <option value="moderate" selected>Moderate exercise 3–5 days a week</option>
+      <option value="active">Hard exercise 6–7 days a week</option>
+      <option value="very-active">Very hard exercise / physical job</option>
+    </select>
+    <button id="extrasBtn" class="big" type="button" style="margin-top:10px">Work out formulas &amp; energy</button>
+    <p id="idealOut" style="text-align:center;font-weight:700" aria-live="polite"></p>
+    <p id="energyOut" style="text-align:center" aria-live="polite"></p>
+  </div>
+
+  <div class="card" style="border-color:#ffea00">
+    <h2>Waist-to-height ratio &amp; body-fat estimate</h2>
+    <p class="muted">A second, simple size guide some people use alongside BMI: your waist measurement compared with your height. General information only — not medical advice and not a diagnosis (see the notice below).</p>
+    <div class="toggle" role="group" aria-label="Tape measure units">
+      <button id="waistCmBtn" class="active" type="button">cm</button>
+      <button id="waistInBtn" type="button">inches</button>
+    </div>
+    <label for="waistCm" id="waistLabel">Waist (cm, measured around the belly button)</label>
+    <input id="waistCm" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 85">
+    <label for="waistHeightCm" id="waistHeightLabel">Your height (cm)</label>
+    <input id="waistHeightCm" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 175">
+    <label for="neckCm" id="neckLabel">Neck (cm, just below the Adam's apple) — for the body-fat estimate</label>
+    <input id="neckCm" type="number" inputmode="decimal" min="0" step="any" placeholder="optional, e.g. 38">
+    <label for="hipCm" id="hipLabel">Hip (cm, widest point) — needed for the female body-fat estimate</label>
+    <input id="hipCm" type="number" inputmode="decimal" min="0" step="any" placeholder="optional, e.g. 95">
+    <p class="muted">The body-fat estimate uses the same Male/Female choice as the formulas card above and the US Navy tape-measure method. It is a rough estimate with wide error margins — not a measurement.</p>
+    <button id="waistBtn" class="big" type="button" style="margin-top:10px">Work out the ratio</button>
+    <p id="waistOut" style="text-align:center;font-weight:700" aria-live="polite"></p>
+    <p id="bodyFatOut" style="text-align:center" aria-live="polite"></p>
+    <p class="muted">A commonly used rule of thumb is to keep your waist under half your height (a ratio under 0.5). It is only a rough guide — bodies vary, and a health professional can advise on your own situation.</p>
+  </div>
+
+  <div class="notice">
+    <strong>Please read:</strong> BMI is a general guide only — it is not medical advice and not a diagnosis.
+    BMI does not account for muscle mass, body composition, pregnancy, age, sex, or ethnic background, so it can
+    mislead for athletes, pregnant people, older people and growing children. For advice about your own health
+    and weight, see a health professional.
+  </div>
+</main>
+<footer>
+  <!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+  <div class="adslot">Ad</div>
+  <div class="d-suite-footer">
+    <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+    <p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p>
+    <p>D BMI — part of the Big D system</p>
+    <p>We're not here to f spiders</p>
+  </div>
+</footer>
+<script>
+/* BMI CORE START — pure logic, no DOM. Extracted and tested by tests/run-tests.js in Node. */
+var BMI_BANDS = [
+  { id: 'underweight', label: 'Underweight', min: 0,    max: 18.5 },
+  { id: 'healthy',     label: 'Healthy weight', min: 18.5, max: 25 },
+  { id: 'overweight',  label: 'Overweight', min: 25,   max: 30 },
+  { id: 'obese1',      label: 'Obese — class I', min: 30, max: 35 },
+  { id: 'obese2',      label: 'Obese — class II', min: 35, max: 40 },
+  { id: 'obese3',      label: 'Obese — class III', min: 40, max: Infinity }
+];
+function isPositiveFinite(n) { return typeof n === 'number' && isFinite(n) && n > 0; }
+function round1(n) { return Math.round(n * 10) / 10; }
+/* Unit conversions (exact international definitions) */
+function kgFromLb(lb) { return lb * 0.45359237; }
+function lbFromKg(kg) { return kg / 0.45359237; }
+function cmFromInches(inches) { return inches * 2.54; }
+function inchesFromCm(cm) { return cm / 2.54; }
+function cmFromFtIn(feet, inches) {
+  if (!isPositiveFinite(feet) && !(feet === 0)) return null;
+  if (typeof inches !== 'number' || !isFinite(inches) || inches < 0) return null;
+  var totalInches = feet * 12 + inches;
+  if (!isPositiveFinite(totalInches)) return null;
+  return cmFromInches(totalInches);
+}
+function ftInFromCm(cm) {
+  if (!isPositiveFinite(cm)) return null;
+  var totalInches = inchesFromCm(cm);
+  var feet = Math.floor(totalInches / 12);
+  var inches = round1(totalInches - feet * 12);
+  if (inches >= 12) { feet += 1; inches = 0; } /* rounding carry: never show 12 inches */
+  return { feet: feet, inches: inches };
+}
+/* BMI = weight (kg) / height (m)^2. Returns null for any invalid input. */
+function bmiFromMetric(weightKg, heightCm) {
+  if (!isPositiveFinite(weightKg) || !isPositiveFinite(heightCm)) return null;
+  var m = heightCm / 100;
+  var bmi = weightKg / (m * m);
+  return isFinite(bmi) && bmi > 0 ? bmi : null;
+}
+function bmiFromImperial(weightLb, feet, inches) {
+  var heightCm = cmFromFtIn(feet, inches);
+  if (heightCm === null || !isPositiveFinite(weightLb)) return null;
+  return bmiFromMetric(kgFromLb(weightLb), heightCm);
+}
+/* Category is decided on the unrounded BMI, matching the WHO band edges. */
+function categoryFor(bmi) {
+  if (typeof bmi !== 'number' || !isFinite(bmi) || bmi <= 0) return null;
+  for (var i = 0; i < BMI_BANDS.length; i++) {
+    if (bmi >= BMI_BANDS[i].min && bmi < BMI_BANDS[i].max) return BMI_BANDS[i];
+  }
+  return null;
+}
+/* Healthy weight range for a height: BMI 18.5 up to (not including) 25.
+   The displayed top figure uses 24.9 so the range reads the same as the bands table. */
+function healthyWeightRangeKg(heightCm) {
+  if (!isPositiveFinite(heightCm)) return null;
+  var m = heightCm / 100;
+  return { lowKg: 18.5 * m * m, highKg: 24.9 * m * m };
+}
+function healthyWeightRangeLb(heightCm) {
+  var r = healthyWeightRangeKg(heightCm);
+  if (r === null) return null;
+  return { lowLb: lbFromKg(r.lowKg), highLb: lbFromKg(r.highKg) };
+}
+/* EXTRA FEATURE — What-if explorer support.
+   How far a weight sits from the healthy range for a height, in kg.
+   status: 'under' (kg = amount below the low edge), 'healthy' (kg = 0),
+   'over' (kg = amount above the 24.9 display edge). Null on invalid input. */
+function weightDeltaToHealthyKg(weightKg, heightCm) {
+  var r = healthyWeightRangeKg(heightCm);
+  if (r === null || !isPositiveFinite(weightKg)) return null;
+  if (weightKg < r.lowKg) return { status: 'under', kg: r.lowKg - weightKg };
+  if (weightKg > r.highKg) return { status: 'over', kg: weightKg - r.highKg };
+  return { status: 'healthy', kg: 0 };
+}
+/* BMI at any preview weight for a fixed height — the what-if calculation. */
+function previewBmi(weightKg, heightCm) {
+  var bmi = bmiFromMetric(weightKg, heightCm);
+  if (bmi === null) return null;
+  var cat = categoryFor(bmi);
+  return cat === null ? null : { bmi: bmi, category: cat };
+}
+/* STRENGTHENED EXTRA — BMI Prime: the BMI as a ratio of 25 (the top of the
+   healthy band), so 1.00 = BMI 25. Null on invalid input. */
+function bmiPrime(bmi) {
+  if (typeof bmi !== 'number' || !isFinite(bmi) || bmi <= 0) return null;
+  return bmi / 25;
+}
+/* STRENGTHENED EXTRA — waist-to-height ratio, in the core so it is tested.
+   Bands are descriptive only (general information, not a diagnosis):
+   under 0.4 / 0.4 to under 0.5 / 0.5 to under 0.6 / 0.6 and above.
+   The commonly cited rule of thumb is to keep the ratio under 0.5. */
+var WHTR_BANDS = [
+  { id: 'under', label: 'Under 0.4', min: 0, max: 0.4 },
+  { id: 'half', label: '0.4 to under 0.5 — under half your height', min: 0.4, max: 0.5 },
+  { id: 'over-half', label: '0.5 to under 0.6 — over half your height', min: 0.5, max: 0.6 },
+  { id: 'well-over', label: '0.6 and above — well over half your height', min: 0.6, max: Infinity }
+];
+function waistToHeight(waistCm, heightCm) {
+  if (!isPositiveFinite(waistCm) || !isPositiveFinite(heightCm)) return null;
+  var ratio = waistCm / heightCm;
+  if (!isFinite(ratio) || ratio <= 0) return null;
+  for (var i = 0; i < WHTR_BANDS.length; i++) {
+    if (ratio >= WHTR_BANDS[i].min && ratio < WHTR_BANDS[i].max) {
+      return { ratio: ratio, band: WHTR_BANDS[i] };
+    }
+  }
+  return null;
+}
+/* EXTRA — Ponderal index (kg / m^3) and the Trefethen "new BMI"
+   (1.3 * kg / m^2.5). Both are alternative size indices shown alongside
+   the standard BMI for comparison — general information only. */
+function ponderalIndex(weightKg, heightCm) {
+  if (!isPositiveFinite(weightKg) || !isPositiveFinite(heightCm)) return null;
+  var m = heightCm / 100;
+  var v = weightKg / (m * m * m);
+  return isFinite(v) && v > 0 ? v : null;
+}
+function newBmi(weightKg, heightCm) {
+  if (!isPositiveFinite(weightKg) || !isPositiveFinite(heightCm)) return null;
+  var m = heightCm / 100;
+  var v = 1.3 * weightKg / Math.pow(m, 2.5);
+  return isFinite(v) && v > 0 ? v : null;
+}
+/* EXTRA — ideal-weight estimates from four long-published formulas
+   (Devine, Robinson, Miller, Hamwi). Each starts from a base weight at
+   5 ft (152.4 cm) and adds a fixed amount per inch over 5 ft (subtracting
+   below 5 ft). sex is 'male' or 'female'. These are rough formula
+   estimates for general information only — not a target or advice. */
+var IDEAL_FORMULAS = [
+  { id: 'devine',  label: 'Devine',  male: { base: 50,   perInch: 2.3  }, female: { base: 45.5, perInch: 2.3  } },
+  { id: 'robinson', label: 'Robinson', male: { base: 52,   perInch: 1.9  }, female: { base: 49,   perInch: 1.7  } },
+  { id: 'miller',  label: 'Miller',  male: { base: 56.2, perInch: 1.41 }, female: { base: 53.1, perInch: 1.36 } },
+  { id: 'hamwi',   label: 'Hamwi',   male: { base: 48,   perInch: 2.7  }, female: { base: 45.5, perInch: 2.2  } }
+];
+function idealWeightsKg(heightCm, sex) {
+  if (!isPositiveFinite(heightCm) || (sex !== 'male' && sex !== 'female')) return null;
+  var overInches = inchesFromCm(heightCm) - 60;
+  var out = {};
+  for (var i = 0; i < IDEAL_FORMULAS.length; i++) {
+    var f = IDEAL_FORMULAS[i][sex];
+    out[IDEAL_FORMULAS[i].id] = f.base + f.perInch * overInches;
+  }
+  return out;
+}
+/* EXTRA — resting energy estimate (Mifflin–St Jeor BMR) and a daily
+   energy estimate at a chosen activity level. A rough general-information
+   estimate only — not a diet plan, calorie target or medical advice. */
+function bmrMifflin(weightKg, heightCm, ageYears, sex) {
+  if (!isPositiveFinite(weightKg) || !isPositiveFinite(heightCm)) return null;
+  if (typeof ageYears !== 'number' || !isFinite(ageYears) || ageYears < 10 || ageYears > 120) return null;
+  if (sex !== 'male' && sex !== 'female') return null;
+  return 10 * weightKg + 6.25 * heightCm - 5 * ageYears + (sex === 'male' ? 5 : -161);
+}
+var ACTIVITY_LEVELS = [
+  { id: 'sedentary', label: 'Mostly sitting / little exercise', factor: 1.2 },
+  { id: 'light', label: 'Light exercise 1–3 days a week', factor: 1.375 },
+  { id: 'moderate', label: 'Moderate exercise 3–5 days a week', factor: 1.55 },
+  { id: 'active', label: 'Hard exercise 6–7 days a week', factor: 1.725 },
+  { id: 'very-active', label: 'Very hard exercise / physical job', factor: 1.9 }
+];
+function dailyEnergyKcal(weightKg, heightCm, ageYears, sex, activityId) {
+  var bmr = bmrMifflin(weightKg, heightCm, ageYears, sex);
+  if (bmr === null) return null;
+  for (var i = 0; i < ACTIVITY_LEVELS.length; i++) {
+    if (ACTIVITY_LEVELS[i].id === activityId) return { bmr: bmr, daily: bmr * ACTIVITY_LEVELS[i].factor };
+  }
+  return null;
+}
+/* EXTRA — body-fat percentage estimate by the US Navy tape-measure
+   method. Needs waist and neck (and hip for females), all in cm, plus
+   height in cm. An estimate with wide error margins — general
+   information only, not a measurement or a diagnosis. */
+function navyBodyFatPct(sex, waistCm, neckCm, hipCm, heightCm) {
+  if (sex !== 'male' && sex !== 'female') return null;
+  if (!isPositiveFinite(waistCm) || !isPositiveFinite(neckCm) || !isPositiveFinite(heightCm)) return null;
+  function log10(x) { return Math.log(x) / Math.LN10; }
+  var density;
+  if (sex === 'male') {
+    if (waistCm <= neckCm) return null;
+    density = 1.0324 - 0.19077 * log10(waistCm - neckCm) + 0.15456 * log10(heightCm);
+  } else {
+    if (!isPositiveFinite(hipCm) || waistCm + hipCm <= neckCm) return null;
+    density = 1.29579 - 0.35004 * log10(waistCm + hipCm - neckCm) + 0.22100 * log10(heightCm);
+  }
+  if (!isFinite(density) || density <= 0) return null;
+  var pct = 495 / density - 450;
+  return isFinite(pct) && pct > 0 && pct < 80 ? pct : null;
+}
+/* BMI CORE END */
+
+(function () {
+  var units = 'metric';
+  var lastKg = null, lastCm = null; /* canonical values for the what-if explorer; kept in memory only, never stored */
+  var $ = function (id) { return document.getElementById(id); };
+
+  function updateWhatIf() {
+    if (lastKg === null || lastCm === null) return;
+    var slider = $('whatIfRange');
+    var displayWeight, unit;
+    if (units === 'metric') { displayWeight = parseFloat(slider.value); unit = 'kg'; }
+    else { displayWeight = parseFloat(slider.value); unit = 'lb'; }
+    var kg = units === 'metric' ? displayWeight : kgFromLb(displayWeight);
+    var p = previewBmi(kg, lastCm);
+    if (p === null) { $('whatIfResult').textContent = ''; return; }
+    $('whatIfLabel').textContent = 'Preview weight: ' + round1(displayWeight) + ' ' + unit;
+    $('whatIfResult').textContent = 'At ' + round1(displayWeight) + ' ' + unit + ': BMI ' + round1(p.bmi).toFixed(1) + ' — ' + p.category.label;
+  }
+
+  function setupWhatIf(weightKg, heightCm) {
+    lastKg = weightKg; lastCm = heightCm;
+    var slider = $('whatIfRange');
+    var centre = units === 'metric' ? weightKg : lbFromKg(weightKg);
+    var span = Math.max(10, centre * 0.3);
+    slider.min = Math.max(1, Math.floor(centre - span));
+    slider.max = Math.ceil(centre + span);
+    slider.value = centre;
+    updateWhatIf();
+  }
+
+  function setUnits(next) {
+    /* Convert the values already typed so switching units doesn't lose them. */
+    if (next !== units) {
+      if (next === 'imperial') {
+        var cm = parseFloat($('heightCm').value), kg = parseFloat($('weightKg').value);
+        if (isPositiveFinite(cm)) { var f = ftInFromCm(cm); $('heightFt').value = f.feet; $('heightIn').value = f.inches; }
+        if (isPositiveFinite(kg)) $('weightLb').value = round1(lbFromKg(kg));
+      } else {
+        var ft = parseFloat($('heightFt').value), inch = parseFloat($('heightIn').value), lb = parseFloat($('weightLb').value);
+        var hCm = cmFromFtIn(isFinite(ft) ? ft : 0, isFinite(inch) ? inch : 0);
+        if (hCm !== null) $('heightCm').value = round1(hCm);
+        if (isPositiveFinite(lb)) $('weightKg').value = round1(kgFromLb(lb));
+      }
+    }
+    units = next;
+    $('metricBtn').classList.toggle('active', units === 'metric');
+    $('imperialBtn').classList.toggle('active', units === 'imperial');
+    $('metricFields').classList.toggle('hidden', units !== 'metric');
+    $('imperialFields').classList.toggle('hidden', units !== 'imperial');
+    $('error').textContent = '';
+    if (!$('resultCard').classList.contains('hidden')) calculate();
+  }
+
+  function calculate() {
+    var bmi, rangeText, canonKg, canonCm, deltaText;
+    if (units === 'metric') {
+      var cm = parseFloat($('heightCm').value), kg = parseFloat($('weightKg').value);
+      bmi = bmiFromMetric(kg, cm);
+      if (bmi === null) { showError('Please enter a height and weight above zero.'); return; }
+      canonKg = kg; canonCm = cm;
+      var r = healthyWeightRangeKg(cm);
+      rangeText = 'Healthy weight range for ' + round1(cm) + ' cm: about ' + round1(r.lowKg) + ' kg to ' + round1(r.highKg) + ' kg.';
+      var d = weightDeltaToHealthyKg(kg, cm);
+      deltaText = d.status === 'healthy' ? 'That weight is inside the healthy range for this height.' :
+        d.status === 'under' ? 'That is about ' + round1(d.kg) + ' kg below the healthy range for this height.' :
+        'That is about ' + round1(d.kg) + ' kg above the healthy range for this height.';
+    } else {
+      var ft = parseFloat($('heightFt').value), inch = parseFloat($('heightIn').value), lb = parseFloat($('weightLb').value);
+      bmi = bmiFromImperial(lb, isFinite(ft) ? ft : 0, isFinite(inch) ? inch : 0);
+      if (bmi === null) { showError('Please enter a height and weight above zero.'); return; }
+      var hCm2 = cmFromFtIn(isFinite(ft) ? ft : 0, isFinite(inch) ? inch : 0);
+      canonKg = kgFromLb(lb); canonCm = hCm2;
+      var r2 = healthyWeightRangeLb(hCm2);
+      rangeText = 'Healthy weight range for your height: about ' + round1(r2.lowLb) + ' lb to ' + round1(r2.highLb) + ' lb.';
+      var d2 = weightDeltaToHealthyKg(canonKg, hCm2);
+      var dLb = round1(lbFromKg(d2.kg));
+      deltaText = d2.status === 'healthy' ? 'That weight is inside the healthy range for this height.' :
+        d2.status === 'under' ? 'That is about ' + dLb + ' lb below the healthy range for this height.' :
+        'That is about ' + dLb + ' lb above the healthy range for this height.';
+    }
+    $('error').textContent = '';
+    var cat = categoryFor(bmi);
+    $('bmiNum').textContent = round1(bmi).toFixed(1);
+    $('bmiCategory').textContent = cat.label;
+    $('healthyRange').textContent = rangeText;
+    $('deltaText').textContent = deltaText;
+    var marker = $('bandMarker');
+    marker.classList.remove('hidden');
+    marker.style.left = Math.min(99, Math.max(1, Math.min(bmi, 40) / 40 * 100)) + '%';
+    var pond = ponderalIndex(canonKg, canonCm), nb = newBmi(canonKg, canonCm);
+    $('extraIndices').textContent = (pond !== null && nb !== null) ?
+      'Ponderal index: ' + round1(pond).toFixed(1) + ' · New BMI (Trefethen): ' + round1(nb).toFixed(1) + ' — alternative indices some calculators show, for comparison only.' : '';
+    setupWhatIf(canonKg, canonCm);
+    var rows = document.querySelectorAll('#bandTable tr[data-band]');
+    for (var i = 0; i < rows.length; i++) rows[i].classList.toggle('current', rows[i].getAttribute('data-band') === cat.id);
+    $('resultCard').classList.remove('hidden');
+  }
+
+  function showError(msg) {
+    $('error').textContent = msg;
+    $('resultCard').classList.add('hidden');
+  }
+
+  $('whatIfRange').addEventListener('input', updateWhatIf);
+  $('metricBtn').addEventListener('click', function () { setUnits('metric'); });
+  $('imperialBtn').addEventListener('click', function () { setUnits('imperial'); });
+  $('calcBtn').addEventListener('click', calculate);
+  ['heightCm', 'weightKg', 'heightFt', 'heightIn', 'weightLb'].forEach(function (id) {
+    $(id).addEventListener('input', function () {
+      if (!$('resultCard').classList.contains('hidden')) calculate();
+    });
+    $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') calculate(); });
+  });
+})();
+</script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var sex = 'male';
+  var waistUnit = 'cm';
+  function numOr0(v) { var n = parseFloat(v); return isFinite(n) ? n : 0; }
+  function currentBmi() {
+    var metric = !$('metricFields').classList.contains('hidden');
+    if (metric) return bmiFromMetric(parseFloat($('weightKg').value), parseFloat($('heightCm').value));
+    return bmiFromImperial(parseFloat($('weightLb').value), numOr0($('heightFt').value), numOr0($('heightIn').value));
+  }
+  /* Canonical kg / cm from the main form, whichever unit mode is showing. */
+  function currentKgCm() {
+    var metric = !$('metricFields').classList.contains('hidden');
+    if (metric) {
+      var kg = parseFloat($('weightKg').value), cm = parseFloat($('heightCm').value);
+      return (isPositiveFinite(kg) && isPositiveFinite(cm)) ? { kg: kg, cm: cm } : null;
+    }
+    var lb = parseFloat($('weightLb').value);
+    var cm2 = cmFromFtIn(numOr0($('heightFt').value), numOr0($('heightIn').value));
+    return (isPositiveFinite(lb) && cm2 !== null) ? { kg: kgFromLb(lb), cm: cm2 } : null;
+  }
+  function updPrime() {
+    if ($('resultCard').classList.contains('hidden')) return;
+    var b = currentBmi();
+    var p = bmiPrime(b);
+    if (p !== null) $('primeText').textContent = 'BMI Prime: ' + p.toFixed(2) + ' — your BMI as a share of 25, the top of the healthy band (1.00 = BMI 25).';
+  }
+  $('calcBtn').addEventListener('click', function () { setTimeout(updPrime, 0); });
+  $('metricBtn').addEventListener('click', function () { setTimeout(updPrime, 0); });
+  $('imperialBtn').addEventListener('click', function () { setTimeout(updPrime, 0); });
+  ['heightCm', 'weightKg', 'heightFt', 'heightIn', 'weightLb'].forEach(function (id) {
+    $(id).addEventListener('input', function () { setTimeout(updPrime, 0); });
+    $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') setTimeout(updPrime, 0); });
+  });
+
+  /* --- Target weight check (uses the what-if core) --- */
+  $('targetBtn').addEventListener('click', function () {
+    var kc = currentKgCm();
+    var t = parseFloat($('targetWeight').value);
+    if (kc === null) { $('targetOut').textContent = 'Work out your BMI above first.'; return; }
+    var metric = !$('metricFields').classList.contains('hidden');
+    var tKg = metric ? t : kgFromLb(t);
+    var p = previewBmi(tKg, kc.cm);
+    if (p === null) { $('targetOut').textContent = 'Enter a target weight above zero.'; return; }
+    var diff = kc.kg - tKg;
+    var diffDisp = metric ? round1(Math.abs(diff)) + ' kg' : round1(lbFromKg(Math.abs(diff))) + ' lb';
+    var away = diff === 0 ? 'You are at that weight now.' :
+      'That is ' + diffDisp + ' ' + (diff > 0 ? 'below' : 'above') + ' your current weight.';
+    $('targetOut').textContent = 'At ' + round1(t) + (metric ? ' kg' : ' lb') + ': BMI ' + round1(p.bmi).toFixed(1) + ' — ' + p.category.label + '. ' + away;
+  });
+
+  /* --- Session history (memory only — cleared when the page closes) --- */
+  var history = [];
+  function renderHistory() {
+    $('historyCard').classList.toggle('hidden', history.length === 0);
+    var html = '';
+    history.forEach(function (h) {
+      html += '<div class="histrow"><span>' + h.when + '</span><span>' + h.weight + '</span><span>BMI ' + h.bmi + '</span><span>' + h.category + '</span></div>';
+    });
+    $('historyList').innerHTML = html;
+  }
+  function recordHistory() {
+    if ($('resultCard').classList.contains('hidden')) return;
+    var kc = currentKgCm();
+    if (kc === null) return;
+    var b = bmiFromMetric(kc.kg, kc.cm);
+    var cat = categoryFor(b);
+    if (b === null || cat === null) return;
+    var metric = !$('metricFields').classList.contains('hidden');
+    var wDisp = metric ? round1(kc.kg) + ' kg' : round1(lbFromKg(kc.kg)) + ' lb';
+    var now = new Date();
+    var when = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
+    var entry = { when: when, weight: wDisp, bmi: round1(b).toFixed(1), category: cat.label, kg: round1(kc.kg * 100) / 100, cm: round1(kc.cm * 100) / 100 };
+    if (history.length && history[0].kg === entry.kg && history[0].cm === entry.cm) return; /* no duplicate rows */
+    history.unshift(entry);
+    if (history.length > 20) history.pop();
+    renderHistory();
+  }
+  $('calcBtn').addEventListener('click', function () { setTimeout(recordHistory, 0); });
+  ['heightCm', 'weightKg', 'heightFt', 'heightIn', 'weightLb'].forEach(function (id) {
+    $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') setTimeout(recordHistory, 0); });
+  });
+  $('clearHistBtn').addEventListener('click', function () { history = []; renderHistory(); });
+  $('csvBtn').addEventListener('click', function () {
+    if (!history.length) return;
+    var rows = ['time,weight_kg,height_cm,bmi,category'];
+    history.slice().reverse().forEach(function (h) { rows.push(h.when + ',' + h.kg + ',' + h.cm + ',' + h.bmi + ',"' + h.category + '"'); });
+    var blob = new Blob([rows.join('\n')], { type: 'text/csv' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'd-bmi-results.csv';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 500);
+  });
+
+  /* --- Ideal-weight formulas + daily energy estimate --- */
+  function setSex(next) {
+    sex = next;
+    $('sexMaleBtn').classList.toggle('active', sex === 'male');
+    $('sexFemaleBtn').classList.toggle('active', sex === 'female');
+  }
+  $('sexMaleBtn').addEventListener('click', function () { setSex('male'); });
+  $('sexFemaleBtn').addEventListener('click', function () { setSex('female'); });
+  $('extrasBtn').addEventListener('click', function () {
+    var kc = currentKgCm();
+    if (kc === null) { $('idealOut').textContent = 'Work out your BMI above first, so your height and weight are in.'; $('energyOut').textContent = ''; return; }
+    var iw = idealWeightsKg(kc.cm, sex);
+    var metric = !$('metricFields').classList.contains('hidden');
+    function disp(kg) { return metric ? round1(kg) + ' kg' : round1(lbFromKg(kg)) + ' lb'; }
+    $('idealOut').textContent = 'Ideal-weight formula estimates for your height: Devine ' + disp(iw.devine) + ' · Robinson ' + disp(iw.robinson) + ' · Miller ' + disp(iw.miller) + ' · Hamwi ' + disp(iw.hamwi) + '. Rough formula estimates only — not a target.';
+    var age = parseFloat($('ageYears').value);
+    var e = dailyEnergyKcal(kc.kg, kc.cm, age, sex, $('activitySel').value);
+    $('energyOut').textContent = e === null ? 'Add your age (10–120) to see the daily energy estimate.' :
+      'Estimated resting energy (BMR): about ' + Math.round(e.bmr) + ' kcal/day. Estimated daily energy use at your activity level: about ' + Math.round(e.daily) + ' kcal/day. A rough general-information estimate only — not a diet plan or calorie target.';
+  });
+
+  /* --- Waist card: cm / inches toggle, ratio + Navy body-fat estimate --- */
+  function tapeToCm(v) { return waistUnit === 'cm' ? v : cmFromInches(v); }
+  function setWaistUnit(next) {
+    if (next !== waistUnit) {
+      var conv = next === 'in' ? function (v) { return isPositiveFinite(v) ? round1(inchesFromCm(v)) : v; }
+                               : function (v) { return isPositiveFinite(v) ? round1(cmFromInches(v)) : v; };
+      ['waistCm', 'waistHeightCm', 'neckCm', 'hipCm'].forEach(function (id) {
+        var v = parseFloat($(id).value);
+        if (isPositiveFinite(v)) $(id).value = conv(v);
+      });
+    }
+    waistUnit = next;
+    $('waistCmBtn').classList.toggle('active', waistUnit === 'cm');
+    $('waistInBtn').classList.toggle('active', waistUnit === 'in');
+    var u = waistUnit === 'cm' ? 'cm' : 'inches';
+    $('waistLabel').textContent = 'Waist (' + u + ', measured around the belly button)';
+    $('waistHeightLabel').textContent = 'Your height (' + u + ')';
+    $('neckLabel').textContent = 'Neck (' + u + ', just below the Adam\'s apple) — for the body-fat estimate';
+    $('hipLabel').textContent = 'Hip (' + u + ', widest point) — needed for the female body-fat estimate';
+  }
+  $('waistCmBtn').addEventListener('click', function () { setWaistUnit('cm'); });
+  $('waistInBtn').addEventListener('click', function () { setWaistUnit('in'); });
+  function runWaist() {
+    var w = tapeToCm(parseFloat($('waistCm').value)), h = tapeToCm(parseFloat($('waistHeightCm').value));
+    /* If the waist-card height is blank, reuse the main height (either unit mode). */
+    if (!isPositiveFinite(h)) {
+      var kc = currentKgCm();
+      if (kc !== null) { h = kc.cm; $('waistHeightCm').value = waistUnit === 'cm' ? round1(h) : round1(inchesFromCm(h)); }
+    }
+    var res = waistToHeight(w, h);
+    if (res === null) { $('waistOut').textContent = 'Enter both your waist and your height to see the ratio.'; $('bodyFatOut').textContent = ''; return; }
+    var r = Math.round(res.ratio * 100) / 100;
+    $('waistOut').textContent = 'Your waist-to-height ratio is ' + r + ' — ' + res.band.label + ' (general guide only — under 0.5 is the common rule of thumb, not medical advice).';
+    var neck = tapeToCm(parseFloat($('neckCm').value)), hip = tapeToCm(parseFloat($('hipCm').value));
+    if (isPositiveFinite(neck)) {
+      var bf = navyBodyFatPct(sex, w, neck, hip, h);
+      $('bodyFatOut').textContent = bf === null ? 'Body-fat estimate needs a neck measurement smaller than your waist (and a hip measurement for the female method).' :
+        'Body-fat estimate (US Navy tape method): about ' + round1(bf).toFixed(1) + '% — a rough estimate with wide error margins, not a measurement.';
+    } else {
+      $('bodyFatOut').textContent = 'Add your neck measurement to also get a body-fat estimate.';
+    }
+  }
+  $('waistBtn').addEventListener('click', runWaist);
+  ['waistCm', 'waistHeightCm', 'neckCm', 'hipCm'].forEach(function (id) {
+    $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') runWaist(); });
+  });
+})();
+</script>
+</body>
+</html>

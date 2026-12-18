@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Morse Code — free</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+  .logo{width:52px;height:52px;background:#ffea00;color:#111;font-size:38px;font-weight:900;line-height:52px;text-align:center;border-radius:6px;position:relative;box-shadow:inset 0 0 0 2px #ff8c00;flex:0 0 auto}
+  .logo sup{font-size:13px;position:absolute;top:-4px;right:3px;color:#111}
+  h1{font-size:21px;margin:0}
+  .free{color:#ffea00;font-weight:700;font-size:14px}
+  main{flex:1;padding:0 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+  .card{background:#1c1c1c;border:1px solid #333;border-radius:12px;padding:14px}
+  .card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+  textarea,input,select{width:100%;font-size:17px;padding:11px;border-radius:8px;border:1px solid #444;background:#222;color:#fff}
+  textarea{min-height:84px;resize:vertical}
+  .out{font-size:20px;letter-spacing:2px;word-break:break-word;min-height:30px;background:#181818;border:1px solid #333;border-radius:8px;padding:10px}
+  .row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1;min-width:110px}
+  button{font-size:16px;padding:13px;border-radius:10px;border:2px solid #ffea00;background:#222;color:#fff;cursor:pointer}
+  button.primary{background:#ffea00;color:#111;font-weight:800}
+  button.accent{border-color:#ff8c00}
+  button:disabled{opacity:.45;cursor:default}
+  label{font-size:14px;color:#ccc;display:block;margin-bottom:6px}
+  .flash{height:130px;border-radius:12px;background:#222;border:2px solid #444;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900;color:#555;transition:background .05s}
+  .flash.on{background:#ffea00;color:#111;border-color:#ff8c00}
+  .small{font-size:13px;color:#bbb;line-height:1.5}
+  .keybtn{width:100%;font-size:20px;padding:26px;background:#ffea00;color:#111;font-weight:900;border-color:#ff8c00;user-select:none;-webkit-user-select:none;touch-action:none}
+  table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #333;padding:5px 7px;text-align:left}th{color:#ffea00}
+  footer{padding:10px 16px 20px;text-align:center}
+  .adslot{border:1px dashed #555;color:#888;font-size:12px;padding:10px;border-radius:8px;max-width:640px;margin:0 auto}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" aria-label="D logo">D<sup>e</sup></div>
+  <div><h1>D Morse Code</h1><div class="free">free — part of the Big D system</div></div>
+</header>
+<main>
+  <section class="card">
+    <h2>Text to Morse</h2>
+    <label for="textIn">Your text (A–Z, 0–9 and common punctuation)</label>
+    <textarea id="textIn" placeholder="SOS or HELLO WORLD">SOS</textarea>
+    <div style="height:8px"></div>
+    <div class="out" id="morseOut" aria-live="polite"></div>
+    <div style="height:8px"></div>
+    <div class="row">
+      <button id="copyMorseBtn">Copy Morse</button>
+      <button id="useForDecodeBtn">Send to decoder ↓</button>
+    </div>
+    <p class="small" id="encodeNote"></p>
+  </section>
+
+  <section class="card">
+    <h2>SOS &amp; emergency signalling</h2>
+    <p class="small">This app's job is communication — learning Morse and sending a clear signal when your voice or a normal call may not work. Tap a phrase to load it above, then press Play: the beeps and the big on-screen flash repeat the pattern people recognise by sight and sound. In a real emergency, call emergency services first if you can.</p>
+    <div class="row">
+      <button class="primary" data-phrase="SOS">SOS ··· −−− ···</button>
+      <button data-phrase="HELP">HELP</button>
+      <button data-phrase="MAYDAY">MAYDAY</button>
+    </div>
+    <div style="height:8px"></div>
+    <div class="row">
+      <button data-phrase="YES">YES</button>
+      <button data-phrase="NO">NO</button>
+      <button data-phrase="SOS SOS">Repeat SOS</button>
+    </div>
+    <p class="small">Signal tip: three short, three long, three short is SOS. Keep the phone screen facing whoever needs to see it and repeat the signal.</p>
+  </section>
+
+  <section class="card">
+    <h2>Learn Morse — quick drill</h2>
+    <p class="small">Learn one character at a time. Look at the character, say or tap its code in your head, then reveal and check. Press Next for another.</p>
+    <div class="out" id="drillChar" style="text-align:center;font-size:34px">S</div>
+    <div class="out" id="drillAnswer" style="text-align:center;margin-top:8px">? — try it first</div>
+    <div style="height:8px"></div>
+    <label for="lessonSel">Guided course — lessons add a few characters at a time, in the order they're easiest to learn by ear</label>
+    <select id="lessonSel"></select>
+    <p class="small" id="lessonNote"></p>
+    <div class="row">
+      <button id="drillRevealBtn">Hide / reveal code</button>
+      <button class="primary" id="drillNextBtn">Next character</button>
+      <button id="drillPlayBtn">Play this character</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Listen &amp; copy — practice game</h2>
+    <p class="small">Press Play prompt and listen — a character or short group from your current course lesson plays as beeps. Type what you heard, then check yourself. No scores are kept anywhere; the tally below is just for this visit.</p>
+    <div class="row">
+      <button class="primary" id="quizPlayBtn">▶ Play prompt</button>
+      <button id="quizNewBtn">New prompt</button>
+    </div>
+    <div style="height:8px"></div>
+    <label for="quizIn">What did you hear?</label>
+    <input id="quizIn" type="text" autocomplete="off" autocapitalize="characters" placeholder="Type the characters">
+    <div style="height:8px"></div>
+    <button id="quizCheckBtn" style="width:100%">Check my answer</button>
+    <p class="small" id="quizResult" aria-live="polite"></p>
+  </section>
+
+  <section class="card">
+    <h2>Morse to Text</h2>
+    <label for="morseIn">Morse code — space between letters, / between words (• and − style symbols paste in fine too)</label>
+    <textarea id="morseIn" placeholder="... --- ..."></textarea>
+    <div style="height:8px"></div>
+    <div class="out" id="textOut" aria-live="polite" style="letter-spacing:1px"></div>
+    <div style="height:8px"></div>
+    <button id="copyTextBtn" style="width:100%">Copy text</button>
+    <p class="small" id="decodeNote"></p>
+  </section>
+
+  <section class="card">
+    <h2>Play it</h2>
+    <div class="flash" id="flashBox">●</div>
+    <div style="height:10px"></div>
+    <label for="wpm">Speed: <span id="wpmLabel">20</span> WPM (<span id="unitLabel">60</span> ms per dot)</label>
+    <input type="range" id="wpm" min="5" max="50" step="1" value="20">
+    <label for="freq">Tone: <span id="freqLabel">600</span> Hz</label>
+    <input type="range" id="freq" min="300" max="1000" step="10" value="600">
+    <label for="farnsworthSel">Gap stretch (Farnsworth) — characters stay at full speed, gaps get longer while you learn</label>
+    <select id="farnsworthSel">
+      <option value="1">Off — standard gaps</option>
+      <option value="1.75">Gentle stretch</option>
+      <option value="2.75">Wide stretch</option>
+    </select>
+    <div style="height:8px"></div>
+    <div class="row">
+      <button class="primary" id="playBtn">▶ Play sound + flash</button>
+      <button class="accent" id="stopBtn" disabled>■ Stop</button>
+    </div>
+    <div style="height:8px"></div>
+    <button id="exportWavBtn" style="width:100%">⬇ Save as audio file (.wav) — free here; the paid apps charge extra for audio export</button>
+    <label style="margin-top:10px"><input type="checkbox" id="vibrateToggle" style="width:auto"> Vibrate in time too — our extra (free here; some paid Morse apps charge extra for vibration output). Works only where the device and browser support vibration — many phones do, most desktops and iPhones do not.</label>
+    <p class="small">Playback uses the text in the “Text to Morse” box. Sound is made on your device with Web Audio; the big panel flashes on screen in time with the beeps.</p>
+    <p class="small"><strong>Honest note:</strong> this is screen flash only. A web page cannot reliably control your phone torch / flashlight — torch playback is limited and not guaranteed, so this app does not claim to do it.</p>
+  </section>
+
+  <section class="card">
+    <h2>Signal plan — our new extra</h2>
+    <p class="small">A letter-by-letter plan for the message in the “Text to Morse” box, at the speed set above: each character, its code, and how long its beeps last, plus the total sending time. Use it to practise, or to check a signal will not take too long to send.</p>
+    <div class="out" id="signalPlanOut" style="font-size:15px;letter-spacing:1px;white-space:pre-wrap" aria-live="polite"></div>
+    <div style="height:8px"></div>
+    <button id="copyPlanBtn" style="width:100%">Copy signal plan</button>
+  </section>
+
+  <section class="card">
+    <h2>Tap practice (optional)</h2>
+    <p class="small">Hold the key: a short hold is a dot, a longer hold is a dash. Pause to finish a letter; pause longer to finish a word. Your taps decode below.</p>
+    <button class="keybtn" id="tapKey">HOLD — TAP KEY</button>
+    <div style="height:8px"></div>
+    <div class="out" id="practiceMorse"></div>
+    <div class="out" id="practiceText" style="letter-spacing:1px;margin-top:8px"></div>
+    <div style="height:8px"></div>
+    <button id="practiceClear" style="width:100%">Clear practice</button>
+  </section>
+
+  <section class="card">
+    <h2>Hear Morse — sound decoder</h2>
+    <p class="small">Let the app listen to Morse beeps from another device or radio and decode them live — free and unlimited here; the paid apps let you try this a few times, then charge. Your browser will ask for microphone permission. Listening and decoding happen on this device only; nothing is recorded or sent anywhere. Set the Tone slider above near the pitch of the beeps for best results, and set Speed near the sender's speed.</p>
+    <div class="row">
+      <button class="primary" id="micStartBtn">🎙 Start listening</button>
+      <button class="accent" id="micStopBtn" disabled>■ Stop listening</button>
+    </div>
+    <div style="height:8px"></div>
+    <div class="out" id="micMorse" aria-live="polite"></div>
+    <div class="out" id="micText" style="letter-spacing:1px;margin-top:8px" aria-live="polite"></div>
+    <p class="small" id="micNote"></p>
+  </section>
+
+  <section class="card">
+    <h2>Reference chart</h2>
+    <div id="chart"></div>
+    <h3 style="color:#ffea00;font-size:15px;margin:14px 0 6px">Prosigns — shorthand signals sent as one run-together code</h3>
+    <table>
+      <tr><th>Prosign</th><th>Sent as</th><th>Means</th></tr>
+      <tr><td>SOS</td><td>···−−−···</td><td>Distress — help needed</td></tr>
+      <tr><td>AR</td><td>·−·−·</td><td>End of message</td></tr>
+      <tr><td>SK</td><td>···−·−</td><td>End of contact</td></tr>
+      <tr><td>BT</td><td>−···−</td><td>Break / new paragraph (same code as =)</td></tr>
+      <tr><td>KN</td><td>−·−−·</td><td>Go ahead, specific station only</td></tr>
+      <tr><td>AS</td><td>·−···</td><td>Wait / stand by</td></tr>
+    </table>
+  </section>
+</main>
+<footer>
+  <!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+  <div class="adslot">Ad</div>
+  <div style="max-width:640px;margin:16px auto 0;text-align:center">
+    <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+    <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+    <p>What app do you want free next?</p>
+    <p>We're not here to f spiders</p>
+    <p class="small">D Morse Code — part of the Big D system. Everything runs on-device; nothing you type leaves this page.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+// === MORSE LOGIC START ===
+const MORSE_MAP = {
+  "A":".-","B":"-...","C":"-.-.","D":"-..","E":".","F":"..-.","G":"--.","H":"....","I":"..","J":".---",
+  "K":"-.-","L":".-..","M":"--","N":"-.","O":"---","P":".--.","Q":"--.-","R":".-.","S":"...","T":"-",
+  "U":"..-","V":"...-","W":".--","X":"-..-","Y":"-.--","Z":"--..",
+  "0":"-----","1":".----","2":"..---","3":"...--","4":"....-","5":".....","6":"-....","7":"--...","8":"---..","9":"----.",
+  ".":".-.-.-",",":"--..--","?":"..--..","'":".----.","!":"-.-.--","/":"-..-.","(":"-.--.",")":"-.--.-",
+  "&":".-...",":":"---...",";":"-.-.-.","=":"-...-","+":".-.-.","-":"-....-","_":"..--.-",'"':".-..-.","$":"...-..-","@":".--.-."
+};
+const REVERSE_MAP = {};
+Object.keys(MORSE_MAP).forEach(function (k) { REVERSE_MAP[MORSE_MAP[k]] = k; });
+
+function encode(text) {
+  const unsupported = [];
+  const words = String(text == null ? "" : text).toUpperCase().trim().split(/\s+/).filter(Boolean);
+  const encodedWords = words.map(function (word) {
+    return word.split("").map(function (ch) {
+      if (Object.prototype.hasOwnProperty.call(MORSE_MAP, ch)) return MORSE_MAP[ch];
+      unsupported.push(ch);
+      return ""; // skipped, reported via unsupported list
+    }).filter(Boolean).join(" ");
+  }).filter(function (w) { return w.length > 0; });
+  return { morse: encodedWords.join(" / "), unsupported: unsupported };
+}
+function encodeText(text) { return encode(text).morse; }
+
+// Accepts the symbol styles people actually paste: ASCII . and -, plus
+// bullet/dot variants (• · ∙ ⋅ *) and Unicode dashes (− – —).
+function normalizeMorse(morse) {
+  return String(morse == null ? "" : morse)
+    .replace(/[•·∙⋅*]/g, ".")
+    .replace(/[−–—]/g, "-");
+}
+function decode(morse) {
+  const unknown = [];
+  const cleaned = normalizeMorse(morse).trim();
+  if (!cleaned) return { text: "", unknown: unknown };
+  const words = cleaned.split(/\s*\/\s*|\s{2,}/);
+  const decodedWords = words.map(function (word) {
+    return word.split(/\s+/).filter(Boolean).map(function (code) {
+      if (Object.prototype.hasOwnProperty.call(REVERSE_MAP, code)) return REVERSE_MAP[code];
+      unknown.push(code);
+      return "�";
+    }).join("");
+  });
+  return { text: decodedWords.join(" "), unknown: unknown };
+}
+function decodeMorse(morse) { return decode(morse).text; }
+
+function clampWpm(wpm) {
+  const n = Number(wpm);
+  if (!isFinite(n)) return 20;
+  return Math.min(50, Math.max(5, n));
+}
+// PARIS standard: one unit = 1200 / WPM milliseconds.
+function unitMs(wpm) { return 1200 / clampWpm(wpm); }
+function symbolDurationMs(symbol, wpm) {
+  const u = unitMs(wpm);
+  return symbol === "-" ? 3 * u : u; // anything else ('.') is one unit
+}
+// Builds a playback schedule: [{on:true|false, durationMs, symbol?}]
+// dit=1u, dah=3u, intra-character gap=1u, letter gap=3u, word gap=7u.
+// Optional gapScale > 1 stretches the letter/word gaps only (Farnsworth-style:
+// characters stay at full speed, the spaces between them get longer).
+function buildSchedule(morse, wpm, gapScale) {
+  const u = unitMs(wpm);
+  const gs = (typeof gapScale === "number" && gapScale > 1) ? gapScale : 1;
+  const events = [];
+  const cleaned = normalizeMorse(morse).trim();
+  if (!cleaned) return events;
+  const words = cleaned.split(/\s*\/\s*/);
+  words.forEach(function (word, wi) {
+    const letters = word.split(/\s+/).filter(Boolean);
+    letters.forEach(function (code, li) {
+      code.split("").forEach(function (sym, si) {
+        if (si > 0) events.push({ on: false, durationMs: u, kind: "intra" });
+        events.push({ on: true, durationMs: symbolDurationMs(sym, wpm), symbol: sym, kind: "symbol" });
+      });
+      if (li < letters.length - 1) events.push({ on: false, durationMs: 3 * u * gs, kind: "letter-gap" });
+    });
+    if (wi < words.length - 1) events.push({ on: false, durationMs: (3 + 4 * gs) * u, kind: "word-gap" });
+  });
+  return events;
+}
+function scheduleDurationMs(morse, wpm, gapScale) {
+  return buildSchedule(morse, wpm, gapScale).reduce(function (sum, e) { return sum + e.durationMs; }, 0);
+}
+// Tap practice: classify a hold duration as dot or dash at a given speed.
+function classifyHold(durationMs, wpm) { return durationMs < 2 * unitMs(wpm) ? "." : "-"; }
+
+// Builds a navigator.vibrate() pattern from the playback schedule:
+// [on, off, on, off, ...] durations in ms, starting with ON.
+// The schedule already alternates on/off starting with ON, so this is a duration map;
+// a trailing OFF is dropped because vibration patterns end cleanly on the last ON.
+function buildVibratePattern(morse, wpm, gapScale) {
+  const events = buildSchedule(morse, wpm, gapScale);
+  if (!events.length) return [];
+  const pattern = events.map(function (e) { return Math.round(e.durationMs); });
+  if (pattern.length && !events[events.length - 1].on) pattern.pop();
+  return pattern;
+}
+// NEW EXTRA — Signal Plan: a letter-by-letter breakdown of a message
+// (character, code, and how long its ON time lasts at the chosen speed),
+// plus the full message duration from the tested schedule. Helps a learner
+// practise, or a sender plan how long a signal will take to send.
+function signalPlan(text, wpm, gapScale) {
+  const u = unitMs(wpm);
+  const entries = []; const unsupported = [];
+  String(text == null ? "" : text).toUpperCase().split("").forEach(function (ch) {
+    if (/\s/.test(ch)) { entries.push({ char: " ", code: "/", onMs: 0 }); return; }
+    if (!Object.prototype.hasOwnProperty.call(MORSE_MAP, ch)) { unsupported.push(ch); return; }
+    const code = MORSE_MAP[ch];
+    let onMs = 0;
+    code.split("").forEach(function (sym, i) { if (i > 0) onMs += u; onMs += symbolDurationMs(sym, wpm); });
+    entries.push({ char: ch, code: code, onMs: Math.round(onMs) });
+  });
+  return { entries: entries, unsupported: unsupported, totalMs: Math.round(scheduleDurationMs(encodeText(text), wpm, gapScale)), unitMs: Math.round(u), wpm: clampWpm(wpm) };
+}
+function formatSignalPlan(text, wpm, gapScale) {
+  const plan = signalPlan(text, wpm, gapScale);
+  const lines = plan.entries.map(function (e) { return e.char === " " ? "(word gap) /" : (e.char + "  " + e.code + "  \u2014 " + e.onMs + " ms on"); });
+  lines.push("Total: about " + (plan.totalMs / 1000).toFixed(1) + " seconds at " + plan.wpm + " WPM");
+  return lines.join("\n");
+}
+// Sound decoder core: turn a list of heard on/off segments ([{on, durationMs}])
+// into a Morse string at a given speed. Gaps are classified between their
+// nominal lengths, not at them — under 2 units is inside a letter (nominal 1;
+// 2 is the same midpoint classifyHold uses for dit vs dah), 2–5.5 units end a
+// letter (nominal 3), 5.5+ units end a word (nominal 7) — so a gap measured
+// slightly short (microphone timing, a human sender) still decodes instead of
+// merging letters, and a Gentle Farnsworth letter gap (5.25 units) stays a
+// letter gap. Pure logic so the microphone UI (and tests) can share it.
+function decodeSegments(segments, wpm) {
+  const u = unitMs(wpm);
+  let out = "";
+  (segments || []).forEach(function (seg) {
+    if (seg.on) out += classifyHold(seg.durationMs, wpm);
+    else if (!out) { /* leading silence before the first beep: ignore */ }
+    else if (seg.durationMs >= 5.5 * u) out += " / ";
+    else if (seg.durationMs >= 2 * u) out += " ";
+  });
+  return out.trim();
+}
+// Guided course: cumulative character groups, easiest pairs first (Koch-style
+// order). Lesson n uses every character from lessons 1..n.
+const LESSONS = [
+  ["E", "T"], ["A", "N"], ["I", "M"], ["S", "O"], ["K", "R"], ["U", "W"],
+  ["D", "G"], ["H", "V"], ["B", "C", "F"], ["L", "P", "Q"], ["X", "Y", "Z", "J"],
+  ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
+  [".", ",", "?", "'", "!", "/", "(", ")", "&", ":", ";", "=", "+", "-", "_", "\"", "$", "@"]
+];
+function lessonPool(lessonIndex) {
+  if (lessonIndex == null || lessonIndex < 0) return Object.keys(MORSE_MAP);
+  const pool = [];
+  for (let i = 0; i <= Math.min(lessonIndex, LESSONS.length - 1); i++) pool.push.apply(pool, LESSONS[i]);
+  return pool;
+}
+const MorseLogic = { MORSE_MAP, REVERSE_MAP, encode, encodeText, decode, decodeMorse, normalizeMorse, clampWpm, unitMs, symbolDurationMs, buildSchedule, scheduleDurationMs, classifyHold, buildVibratePattern, signalPlan, formatSignalPlan, decodeSegments, LESSONS, lessonPool };
+if (typeof module !== "undefined" && module.exports) module.exports = MorseLogic;
+// === MORSE LOGIC END ===
+
+// ---- UI (browser only) ----
+if (typeof document !== "undefined") {
+  const $ = function (id) { return document.getElementById(id); };
+  const textIn = $("textIn"), morseOut = $("morseOut"), morseIn = $("morseIn"), textOut = $("textOut");
+  function gapScale() { const s = $("farnsworthSel"); return s ? Number(s.value) : 1; }
+  function refreshEncode() {
+    const r = encode(textIn.value);
+    morseOut.textContent = r.morse || "—";
+    $("encodeNote").textContent = r.unsupported.length ? ("Skipped unsupported character(s): " + r.unsupported.join(" ")) : "";
+    var planEl = $("signalPlanOut"); if (planEl) planEl.textContent = formatSignalPlan(textIn.value, Number($("wpm").value), gapScale());
+    return r.morse;
+  }
+  function refreshDecode() {
+    const r = decode(morseIn.value);
+    textOut.textContent = r.text || "—";
+    $("decodeNote").textContent = r.unknown.length ? ("Unknown code(s) shown as �: " + r.unknown.join(" ")) : "";
+    return r.text;
+  }
+  textIn.addEventListener("input", refreshEncode);
+  morseIn.addEventListener("input", refreshDecode);
+  $("useForDecodeBtn").addEventListener("click", function () { morseIn.value = refreshEncode(); refreshDecode(); });
+  $("copyMorseBtn").addEventListener("click", function () { if (navigator.clipboard) navigator.clipboard.writeText(morseOut.textContent).catch(function () {}); });
+  $("copyTextBtn").addEventListener("click", function () { if (navigator.clipboard) navigator.clipboard.writeText(textOut.textContent).catch(function () {}); });
+
+  // Reference chart
+  (function buildChart() {
+    const entries = Object.keys(MORSE_MAP);
+    let html = "<table><tr><th>Character</th><th>Code</th><th>Character</th><th>Code</th></tr>";
+    for (let i = 0; i < entries.length; i += 2) {
+      const a = entries[i], b = entries[i + 1];
+      html += "<tr><td>" + a.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</td><td>" + MORSE_MAP[a] + "</td><td>" +
+        (b ? b.replace(/&/g, "&amp;").replace(/</g, "&lt;") : "") + "</td><td>" + (b ? MORSE_MAP[b] : "") + "</td></tr>";
+    }
+    $("chart").innerHTML = html + "</table>";
+  })();
+
+  // Playback: Web Audio beeps + screen flash, driven by buildSchedule.
+  let audioCtx = null, timers = [], playing = false;
+  function setFlash(on, sym) { const f = $("flashBox"); f.classList.toggle("on", on); f.textContent = on ? (sym === "-" ? "—" : "●") : "●"; }
+  function stopPlayback() {
+    timers.forEach(clearTimeout); timers = [];
+    if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
+    playing = false; setFlash(false);
+    if (navigator.vibrate) { try { navigator.vibrate(0); } catch (e) {} }
+    $("playBtn").disabled = false; $("stopBtn").disabled = true;
+  }
+  $("wpm").addEventListener("input", function () {
+    $("wpmLabel").textContent = this.value;
+    $("unitLabel").textContent = Math.round(unitMs(Number(this.value))); refreshEncode();
+  });
+  $("freq").addEventListener("input", function () { $("freqLabel").textContent = this.value; });
+  $("copyPlanBtn").addEventListener("click", function () { if (navigator.clipboard) navigator.clipboard.writeText(formatSignalPlan(textIn.value, Number($("wpm").value), gapScale())).catch(function () {}); });
+  $("farnsworthSel").addEventListener("change", refreshEncode);
+  $("stopBtn").addEventListener("click", stopPlayback);
+  // Plays any Morse string with sound + flash (+ vibration if ticked).
+  // Used by the main Play button, the drill and the quiz, so practising a
+  // character never overwrites the message in the Text box.
+  function playMorse(morse) {
+    if (!morse) return;
+    stopPlayback();
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { alert("Web Audio is not available in this browser — flash playback only."); }
+    else { audioCtx = new AC(); if (audioCtx.resume) audioCtx.resume(); }
+    const wpm = Number($("wpm").value), freq = Number($("freq").value);
+    const events = buildSchedule(morse, wpm, gapScale());
+    if ($("vibrateToggle").checked && navigator.vibrate) { try { navigator.vibrate(buildVibratePattern(morse, wpm, gapScale())); } catch (e) {} }
+    playing = true; $("playBtn").disabled = true; $("stopBtn").disabled = false;
+    let t = audioCtx ? audioCtx.currentTime + 0.05 : 0;
+    let elapsed = 0;
+    events.forEach(function (ev) {
+      if (ev.on) {
+        if (audioCtx) {
+          const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+          osc.type = "sine"; osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(0.5, t + 0.01);
+          gain.gain.setValueAtTime(0.5, t + ev.durationMs / 1000 - 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + ev.durationMs / 1000);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + ev.durationMs / 1000 + 0.02);
+        }
+        const sym = ev.symbol, startAt = elapsed;
+        timers.push(setTimeout(function () { setFlash(true, sym); }, startAt));
+        timers.push(setTimeout(function () { setFlash(false); }, startAt + ev.durationMs));
+      }
+      if (audioCtx) t += ev.durationMs / 1000;
+      elapsed += ev.durationMs;
+    });
+    timers.push(setTimeout(stopPlayback, elapsed + 100));
+  }
+  $("playBtn").addEventListener("click", function () { playMorse(refreshEncode()); });
+
+  // Audio export: render the current message to a .wav file, on-device.
+  function bufferToWav(buf) {
+    const n = buf.length, sr = buf.sampleRate, data = buf.getChannelData(0);
+    const out = new DataView(new ArrayBuffer(44 + n * 2));
+    function wstr(off, s) { for (let i = 0; i < s.length; i++) out.setUint8(off + i, s.charCodeAt(i)); }
+    wstr(0, "RIFF"); out.setUint32(4, 36 + n * 2, true); wstr(8, "WAVEfmt ");
+    out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
+    out.setUint32(24, sr, true); out.setUint32(28, sr * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true);
+    wstr(36, "data"); out.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) { const v = Math.max(-1, Math.min(1, data[i])); out.setInt16(44 + i * 2, v * 32767, true); }
+    return new Blob([out.buffer], { type: "audio/wav" });
+  }
+  $("exportWavBtn").addEventListener("click", function () {
+    const morse = refreshEncode();
+    if (!morse) return;
+    const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!OC) { alert("Audio export is not available in this browser."); return; }
+    const wpm = Number($("wpm").value), freq = Number($("freq").value);
+    const events = buildSchedule(morse, wpm, gapScale());
+    const totalSec = events.reduce(function (s, e) { return s + e.durationMs; }, 0) / 1000 + 0.2;
+    const ctx = new OC(1, Math.ceil(44100 * totalSec), 44100);
+    let t = 0.05;
+    events.forEach(function (ev) {
+      if (ev.on) {
+        const osc = ctx.createOscillator(), gain = ctx.createGain(), d = ev.durationMs / 1000;
+        osc.type = "sine"; osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.5, t + 0.01);
+        gain.gain.setValueAtTime(0.5, t + Math.max(0.011, d - 0.01));
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(t); osc.stop(t + d + 0.02);
+      }
+      t += ev.durationMs / 1000;
+    });
+    ctx.startRendering().then(function (buf) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(bufferToWav(buf));
+      a.download = "d-morse-code.wav";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    }).catch(function () { alert("Audio export failed in this browser."); });
+  });
+
+  // Tap practice
+  let practice = "", pressStart = 0, letterTimer = null, wordTimer = null;
+  function renderPractice() {
+    $("practiceMorse").textContent = practice || "—";
+    $("practiceText").textContent = decodeMorse(practice) || "—";
+  }
+  function schedulePracticeGaps() {
+    const wpm = Number($("wpm").value), u = unitMs(wpm);
+    clearTimeout(letterTimer); clearTimeout(wordTimer);
+    letterTimer = setTimeout(function () { if (practice && !practice.endsWith(" ") && !practice.endsWith("/")) { practice += " "; renderPractice(); } }, 3 * u);
+    wordTimer = setTimeout(function () { if (practice && !practice.endsWith("/")) { practice = practice.replace(/\s+$/, "") + " / "; renderPractice(); } }, 7 * u);
+  }
+  const key = $("tapKey");
+  function pressOn(e) { e.preventDefault(); clearTimeout(letterTimer); clearTimeout(wordTimer); pressStart = Date.now(); setFlash(true, "."); }
+  function pressOff(e) {
+    e.preventDefault(); if (!pressStart) return;
+    const held = Date.now() - pressStart; pressStart = 0; setFlash(false);
+    practice += classifyHold(held, Number($("wpm").value));
+    renderPractice(); schedulePracticeGaps();
+  }
+  key.addEventListener("pointerdown", pressOn);
+  key.addEventListener("pointerup", pressOff);
+  key.addEventListener("pointercancel", function (e) { if (pressStart) pressOff(e); });
+  key.addEventListener("pointerleave", function (e) { if (pressStart) pressOff(e); });
+  $("practiceClear").addEventListener("click", function () { practice = ""; clearTimeout(letterTimer); clearTimeout(wordTimer); renderPractice(); });
+
+  // Emergency phrase presets
+  document.querySelectorAll("button[data-phrase]").forEach(function (b) {
+    b.addEventListener("click", function () { textIn.value = b.getAttribute("data-phrase"); refreshEncode(); textIn.scrollIntoView({ block: "center" }); });
+  });
+
+  // Learn drill + guided course
+  let drillCh = "S", drillShown = false;
+  const lessonSel = $("lessonSel");
+  (function buildLessons() {
+    let html = '<option value="-1">All characters (54)</option>';
+    LESSONS.forEach(function (group, i) {
+      html += '<option value="' + i + '">Lesson ' + (i + 1) + " — adds " + group.join(" ") + "</option>";
+    });
+    lessonSel.innerHTML = html;
+    lessonSel.value = "-1";
+  })();
+  function drillPool() { return lessonPool(Number(lessonSel.value)); }
+  function renderLessonNote() {
+    const pool = drillPool();
+    $("lessonNote").textContent = Number(lessonSel.value) < 0
+      ? "Drill and quiz draw from the full set of 54 characters."
+      : ("Lesson " + (Number(lessonSel.value) + 1) + " of " + LESSONS.length + " — drill and quiz draw from " + pool.length + " characters so far: " + pool.join(" "));
+  }
+  function renderDrill() {
+    $("drillChar").textContent = drillCh;
+    $("drillAnswer").textContent = drillShown ? MORSE_MAP[drillCh] : "? — try it first";
+  }
+  function nextDrill() {
+    const pool = drillPool();
+    drillCh = pool[Math.floor(Math.random() * pool.length)];
+    drillShown = false; renderDrill();
+  }
+  lessonSel.addEventListener("change", function () { renderLessonNote(); nextDrill(); newQuizPrompt(); });
+  $("drillRevealBtn").addEventListener("click", function () { drillShown = !drillShown; renderDrill(); });
+  $("drillNextBtn").addEventListener("click", nextDrill);
+  $("drillPlayBtn").addEventListener("click", function () { playMorse(MORSE_MAP[drillCh]); });
+  renderLessonNote();
+  renderDrill();
+
+  // Listen & copy quiz
+  let quizAnswer = "", quizScore = 0, quizTries = 0;
+  function newQuizPrompt() {
+    const pool = drillPool().filter(function (c) { return /[A-Z0-9]/.test(c); });
+    const src = pool.length ? pool : ["S", "O"];
+    if (Math.random() < 0.5 || src.length < 3) quizAnswer = src[Math.floor(Math.random() * src.length)];
+    else { quizAnswer = ""; for (let i = 0; i < 3; i++) quizAnswer += src[Math.floor(Math.random() * src.length)]; }
+    $("quizIn").value = "";
+    $("quizResult").textContent = "New prompt ready — press Play prompt and listen.";
+  }
+  $("quizNewBtn").addEventListener("click", newQuizPrompt);
+  $("quizPlayBtn").addEventListener("click", function () { if (quizAnswer) playMorse(encodeText(quizAnswer)); });
+  $("quizCheckBtn").addEventListener("click", function () {
+    if (!quizAnswer) { newQuizPrompt(); return; }
+    const guess = $("quizIn").value.toUpperCase().replace(/\s+/g, "");
+    quizTries++;
+    if (guess === quizAnswer) { quizScore++; $("quizResult").textContent = "✔ Correct — that was " + quizAnswer + " (" + encodeText(quizAnswer) + "). Score: " + quizScore + " / " + quizTries + ". New prompt loaded."; newQuizPromptKeepMsg(); }
+    else $("quizResult").textContent = "✘ Not quite — that was " + quizAnswer + " (" + encodeText(quizAnswer) + "), you typed " + (guess || "(nothing)") + ". Score: " + quizScore + " / " + quizTries + ". Press Play prompt to hear it again, or New prompt.";
+  });
+  function newQuizPromptKeepMsg() { const msg = $("quizResult").textContent; newQuizPrompt(); $("quizResult").textContent = msg; }
+  newQuizPrompt();
+
+  // Sound decoder (microphone): detect tone energy near the chosen pitch,
+  // turn on/off runs into segments, decode with the tested decodeSegments().
+  let micCtx = null, micStream = null, micRaf = 0, micSegs = [], micOn = false, micSince = 0;
+  function renderMic() {
+    const m = decodeSegments(micSegs, Number($("wpm").value));
+    $("micMorse").textContent = m || "—";
+    $("micText").textContent = decodeMorse(m) || "—";
+  }
+  function stopMic() {
+    cancelAnimationFrame(micRaf);
+    if (micStream) micStream.getTracks().forEach(function (t) { t.stop(); });
+    if (micCtx) { try { micCtx.close(); } catch (e) {} }
+    micCtx = null; micStream = null; micOn = false;
+    $("micStartBtn").disabled = false; $("micStopBtn").disabled = true;
+  }
+  $("micStopBtn").addEventListener("click", function () { stopMic(); $("micNote").textContent = "Stopped."; });
+  $("micStartBtn").addEventListener("click", function () {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $("micNote").textContent = "Microphone access is not available in this browser."; return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      micCtx = new AC(); if (micCtx.resume) micCtx.resume();
+      micStream = stream;
+      const src = micCtx.createMediaStreamSource(stream);
+      const an = micCtx.createAnalyser(); an.fftSize = 2048;
+      src.connect(an);
+      const data = new Uint8Array(an.frequencyBinCount);
+      micSegs = []; micOn = false; micSince = performance.now();
+      $("micStartBtn").disabled = true; $("micStopBtn").disabled = false;
+      $("micNote").textContent = "Listening… play Morse beeps near the microphone.";
+      renderMic();
+      (function tick() {
+        micRaf = requestAnimationFrame(tick);
+        an.getByteFrequencyData(data);
+        const freq = Number($("freq").value);
+        const bin = Math.round(freq / (micCtx.sampleRate / an.fftSize));
+        let level = 0; for (let i = -1; i <= 1; i++) level = Math.max(level, data[Math.max(0, Math.min(data.length - 1, bin + i))] || 0);
+        const on = level > 90, now = performance.now();
+        if (on !== micOn) {
+          micSegs.push({ on: micOn, durationMs: now - micSince });
+          micOn = on; micSince = now;
+          renderMic();
+        } else if (!on && micSegs.length && now - micSince >= 7 * unitMs(Number($("wpm").value))) {
+          // long silence: flush the trailing gap once so the last word lands
+          if (!micSegs.length || micSegs[micSegs.length - 1].on) { micSegs.push({ on: false, durationMs: now - micSince }); renderMic(); }
+        }
+      })();
+    }).catch(function () { $("micNote").textContent = "Microphone permission was not given, so the sound decoder cannot listen."; });
+  });
+
+  refreshEncode(); renderPractice();
+}
+</script>
+</body>
+</html>

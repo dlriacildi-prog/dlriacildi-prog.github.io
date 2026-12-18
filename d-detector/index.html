@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>D Detector</title>
+    <style>
+      :root {
+        --bg: #f2f4ec;
+        --panel: #ffffff;
+        --panel-2: #e9ede0;
+        --ink: #161a0e;
+        --ink-soft: #4c5340;
+        --ink-faint: #7c846d;
+        --line: #d5dac6;
+        --yellow: #ffea00;
+        --yellow-deep: #e6bf00;
+        --green: #3fbf1f;
+        --green-bright: #57d92e;
+        --red: #e5321e;
+        --amber: #f08c00;
+        --tile: #fffbe0;
+        --tile-edge: #d9c400;
+        --shadow: 0 2px 0 rgba(22, 26, 14, 0.9);
+        --ad-bg: #ecefe3;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0e1108;
+          --panel: #171b0f;
+          --panel-2: #1f2513;
+          --ink: #f2f5e6;
+          --ink-soft: #b9c1a4;
+          --ink-faint: #828b6e;
+          --line: #333b22;
+          --yellow: #ffea00;
+          --yellow-deep: #ffd500;
+          --green: #57d92e;
+          --green-bright: #7bf04e;
+          --red: #ff5a3c;
+          --amber: #ffa726;
+          --tile: #23230a;
+          --tile-edge: #8a7d00;
+          --shadow: 0 2px 0 rgba(0, 0, 0, 0.9);
+          --ad-bg: #141809;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+      .wrap { max-width: 620px; margin: 0 auto; padding: 14px 14px 26px; }
+
+      /* ---------- top row ---------- */
+      .topbar { display: flex; align-items: center; gap: 12px; }
+      .dmark {
+        width: 52px; height: 52px; flex: 0 0 52px;
+        background: var(--tile);
+        border: 2px solid var(--tile-edge);
+        border-radius: 9px;
+        box-shadow: 0 3px 0 rgba(0,0,0,0.28);
+        position: relative;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .dmark .d {
+        font-weight: 900; font-size: 34px; line-height: 1;
+        color: var(--yellow);
+        -webkit-text-stroke: 1.5px rgba(22,26,14,0.85);
+        text-shadow: 0 2px 0 rgba(22,26,14,0.85);
+        transform: translateY(-2px);
+      }
+      @media (prefers-color-scheme: dark) {
+        .dmark .d { -webkit-text-stroke: 1.5px rgba(0,0,0,0.9); text-shadow: 0 2px 0 rgba(0,0,0,0.9); }
+      }
+      .dmark .e {
+        position: absolute; right: 5px; bottom: 3px;
+        font-size: 12px; font-weight: 700; color: var(--ink-soft); line-height: 1;
+      }
+      .brand { flex: 1 1 auto; min-width: 0; }
+      .brand .name { font-weight: 900; font-size: 22px; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.05; }
+      .brand .sub { font-size: 12.5px; color: var(--ink-soft); font-weight: 600; letter-spacing: 0.02em; }
+      .status {
+        flex: 0 0 auto;
+        display: inline-flex; align-items: center; gap: 7px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; font-weight: 600;
+        padding: 8px 11px; border: 1.5px solid var(--line); border-radius: 999px;
+        background: var(--panel); color: var(--ink-soft);
+        text-transform: uppercase; letter-spacing: 0.06em;
+      }
+      .status .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ink-faint); flex: 0 0 9px; }
+      .status.live { color: var(--ink); border-color: var(--green); }
+      .status.live .dot { background: var(--green-bright); box-shadow: 0 0 0 4px rgba(87,217,46,0.22); }
+      .status.est { border-color: var(--amber); }
+      .status.est .dot { background: var(--amber); box-shadow: 0 0 0 4px rgba(240,140,0,0.2); }
+      .status.dead { border-color: var(--red); color: var(--red); }
+      .status.dead .dot { background: var(--red); }
+
+      .honest {
+        margin: 12px 2px 0; font-size: 13px; line-height: 1.45; color: var(--ink-soft); font-weight: 500;
+      }
+
+      /* ---------- readout panel ---------- */
+      .panel {
+        background: var(--panel);
+        border: 1.5px solid var(--line);
+        border-radius: 14px;
+        padding: 16px 16px 14px;
+        margin-top: 14px;
+      }
+      .readout-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+      .big-read { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; line-height: 0.95; }
+      .big-read .num { font-size: clamp(56px, 17vw, 84px); letter-spacing: -0.02em; }
+      .big-read .unit { font-size: 20px; font-weight: 600; color: var(--ink-soft); margin-left: 4px; }
+      .signal { text-align: right; }
+      .signal .label {
+        display: inline-block; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em;
+        font-size: 15px; padding: 7px 12px; border-radius: 8px;
+        background: var(--panel-2); color: var(--ink-soft); border: 1.5px solid var(--line);
+      }
+      .signal .label.s0 { color: var(--ink); }
+      .signal .label.s1 { background: rgba(87,217,46,0.16); border-color: var(--green); color: var(--ink); }
+      .signal .label.s2 { background: rgba(255,213,0,0.22); border-color: var(--yellow-deep); color: var(--ink); }
+      .signal .label.s3 { background: rgba(240,140,0,0.18); border-color: var(--amber); color: var(--ink); }
+      .signal .label.s4 { background: rgba(229,50,30,0.14); border-color: var(--red); color: var(--red); }
+      .signal .peak { margin-top: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; color: var(--ink-soft); }
+      .signal .peak b { color: var(--ink); font-weight: 700; }
+
+      /* gauge */
+      .gauge-wrap { margin-top: 6px; }
+      svg.gauge { display: block; width: 100%; height: auto; }
+      .needle { transition: transform 90ms linear; transform-origin: 200px 168px; transform-box: view-box; }
+      @media (prefers-reduced-motion: reduce) { .needle { transition: none; } }
+
+      /* deviation bar */
+      .dev-row { margin-top: 4px; }
+      .dev-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); }
+      .dev-head .val { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 15px; color: var(--ink); letter-spacing: 0; text-transform: none; }
+      .dev-track { margin-top: 7px; height: 16px; border-radius: 6px; background: var(--panel-2); border: 1.5px solid var(--line); overflow: hidden; position: relative; }
+      .dev-fill { height: 100%; width: 0%; background: var(--green); transition: width 90ms linear, background 150ms; }
+      @media (prefers-reduced-motion: reduce) { .dev-fill { transition: none; } }
+      .dev-meta { display: flex; justify-content: space-between; margin-top: 7px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--ink-soft); flex-wrap: wrap; gap: 4px 12px; }
+      .dev-meta b { color: var(--ink); font-weight: 700; }
+
+      /* ---------- axes ---------- */
+      .axes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 14px; }
+      .axis {
+        background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px; padding: 11px 12px 12px;
+      }
+      .axis .ax-head { display: flex; justify-content: space-between; align-items: baseline; }
+      .axis .ax-name { font-weight: 900; font-size: 16px; }
+      .axis .ax-name.x { color: var(--red); }
+      .axis .ax-name.y { color: var(--green); }
+      .axis .ax-name.z { color: #1e7fd9; }
+      @media (prefers-color-scheme: dark) { .axis .ax-name.z { color: #57b6ff; } }
+      .axis .ax-val { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; font-size: clamp(15px, 4.6vw, 19px); }
+      .axis .ax-unit { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; color: var(--ink-faint); }
+      .ax-track { margin-top: 9px; height: 9px; border-radius: 5px; background: var(--panel-2); position: relative; overflow: hidden; }
+      .ax-track::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1.5px; background: var(--ink-faint); opacity: 0.6; }
+      .ax-bar { position: absolute; top: 0; bottom: 0; background: var(--ink); }
+      .ax-bar.x { background: var(--red); }
+      .ax-bar.y { background: var(--green); }
+      .ax-bar.z { background: #1e7fd9; }
+      @media (prefers-color-scheme: dark) { .ax-bar.z { background: #57b6ff; } }
+
+      /* ---------- graph ---------- */
+      .graph-panel { margin-top: 14px; }
+      .graph-head { display: flex; justify-content: space-between; align-items: baseline; }
+      .graph-head h2 { margin: 0; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-soft); }
+      .graph-head .legend { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; color: var(--ink-faint); }
+      .graph-head .legend .sw { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin: 0 4px 2px 8px; }
+      canvas#graph { display: block; width: 100%; height: 118px; margin-top: 10px; }
+
+      /* ---------- controls ---------- */
+      .controls { margin-top: 14px; display: grid; gap: 10px; }
+      .btn-row { display: flex; gap: 10px; }
+      .btn {
+        appearance: none; border: 0; cursor: pointer;
+        font-family: inherit; font-weight: 800; letter-spacing: 0.03em;
+        border-radius: 12px; padding: 13px 16px; font-size: 16px;
+        min-height: 52px;
+      }
+      .btn:focus-visible, .toggle:focus-visible, input[type="range"]:focus-visible { outline: 3px solid var(--yellow-deep); outline-offset: 2px; }
+      .btn-start {
+        flex: 1 1 auto; background: var(--yellow); color: #161a0e;
+        border: 2px solid #161a0e; box-shadow: var(--shadow); text-transform: uppercase;
+      }
+      .btn-start.running { background: var(--red); border-color: #161a0e; color: #fff; }
+      @media (prefers-color-scheme: dark) { .btn-start { border-color: #000; } .btn-start.running { border-color: #000; } }
+      .btn-cal {
+        flex: 0 1 auto; background: var(--panel); color: var(--ink);
+        border: 2px solid var(--ink); box-shadow: var(--shadow);
+      }
+      .btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+      .toggles { display: flex; gap: 10px; }
+      .toggle {
+        flex: 1 1 0; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px;
+        padding: 10px 13px; cursor: pointer; font-family: inherit;
+        font-weight: 700; font-size: 14.5px; color: var(--ink); min-height: 48px;
+      }
+      .toggle .pill {
+        width: 44px; height: 25px; border-radius: 999px; background: var(--panel-2);
+        border: 1.5px solid var(--line); position: relative; flex: 0 0 44px; transition: background 120ms;
+      }
+      .toggle .pill::after {
+        content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
+        border-radius: 50%; background: var(--ink-faint); transition: left 120ms, background 120ms;
+      }
+      .toggle[aria-pressed="true"] .pill { background: var(--yellow); border-color: var(--yellow-deep); }
+      .toggle[aria-pressed="true"] .pill::after { left: 21px; background: #161a0e; }
+      .thresh { background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px; padding: 11px 13px 13px; }
+      .thresh label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); }
+      .thresh label output { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink); font-size: 13.5px; text-transform: none; letter-spacing: 0; }
+      .thresh input[type="range"] { width: 100%; margin: 8px 0 0; accent-color: var(--yellow-deep); min-height: 36px; }
+      .cal-note { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--ink-faint); text-align: center; min-height: 15px; }
+
+      /* ---------- unavailable ---------- */
+      .unavailable {
+        display: none; margin-top: 14px; border: 2px solid var(--red); border-radius: 14px;
+        background: var(--panel); padding: 18px 16px; text-align: center;
+      }
+      .unavailable.show { display: block; }
+      .unavailable .u-title { font-weight: 900; font-size: 19px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--red); }
+      .unavailable p { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+
+      /* ---------- ad slot + footer ---------- */
+.banner-slot{width:100%;max-width:728px;margin:14px auto 0;overflow:hidden;line-height:0;min-height:50px}.banner-slot:empty{display:none}.banner-slot .ad-label{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#888;line-height:1.4;text-align:center}
+      .feedback {
+        margin: 16px 4px 0; text-align: center; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); line-height: 1.5;
+      }
+      .free-line { margin: 8px 4px 0; text-align: center; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; color: var(--ink-faint); letter-spacing: 0.04em; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+
+      <div class="topbar">
+        <div class="dmark" aria-hidden="true"><span class="d">D</span><span class="e">e</span></div>
+        <div class="brand">
+          <div class="name">Detector</div>
+          <div class="sub">Metal &middot; studs &middot; live wiring</div>
+        </div>
+        <div class="status" id="statusPill"><span class="dot"></span><span id="statusText">Idle</span></div>
+      </div>
+
+      <p class="honest">Detects magnetic disturbance from ferrous metal and live wiring near your phone&rsquo;s sensor. Sensitivity and sensor access vary by phone and browser &mdash; some browsers expose no magnetometer at all.</p>
+
+      <section class="panel" aria-label="Field strength">
+        <div class="readout-row">
+          <div class="big-read"><span class="num" id="totalNum">&ndash;&ndash;.&ndash;</span><span class="unit">&micro;T</span></div>
+          <div class="signal">
+            <span class="label s0" id="signalLabel">No reading</span>
+            <div class="peak">PEAK <b id="peakVal">&ndash;</b> &micro;T</div>
+          </div>
+        </div>
+
+        <div class="gauge-wrap">
+          <svg class="gauge" viewBox="0 0 400 196" role="img" aria-label="Field strength gauge, 0 to 250 microtesla">
+            <!-- zones: -90deg (0) .. +90deg (250) -->
+            <path d="M 40 168 A 128 128 0 0 1 148.6 51.4" fill="none" stroke="var(--green)" stroke-width="17" opacity="0.55"/>
+            <path d="M 148.6 51.4 A 128 128 0 0 1 251.4 51.4" fill="none" stroke="var(--yellow-deep)" stroke-width="17" opacity="0.65"/>
+            <path d="M 251.4 51.4 A 128 128 0 0 1 360 168" fill="none" stroke="var(--red)" stroke-width="17" opacity="0.55"/>
+            <g id="ticks" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="var(--ink-faint)" font-weight="600"></g>
+            <g class="needle" id="needle">
+              <polygon points="196,168 204,168 200,58" fill="var(--ink)"/>
+              <circle cx="200" cy="168" r="11" fill="var(--ink)"/>
+              <circle cx="200" cy="168" r="4.5" fill="var(--yellow)"/>
+            </g>
+            <text x="200" y="192" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="var(--ink-faint)" letter-spacing="2">TOTAL FIELD &middot; &micro;T</text>
+          </svg>
+        </div>
+
+        <div class="dev-row">
+          <div class="dev-head"><span>Deviation from baseline</span><span class="val" id="devVal">&ndash; &micro;T</span></div>
+          <div class="dev-track"><div class="dev-fill" id="devFill"></div></div>
+          <div class="dev-meta">
+            <span>BASELINE <b id="baseVal">&ndash;</b> &micro;T</span>
+            <span>MIN <b id="minVal">&ndash;</b> &micro;T</span>
+            <span>AVG <b id="avgVal">&ndash;</b> &micro;T</span>
+            <span id="modeVal">SENSOR: &ndash;</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="unavailable" id="unavailableBox" role="alert">
+        <div class="u-title">Sensor unavailable</div>
+        <p id="unavailableText">This browser isn&rsquo;t giving the page a magnetometer or a compass, so there&rsquo;s nothing honest to show. Try Chrome on Android, or a phone/browser that exposes a sensor.</p>
+      </div>
+
+      <section class="axes" aria-label="Axis readouts">
+        <div class="axis">
+          <div class="ax-head"><span class="ax-name x">X</span><span><span class="ax-val" id="xVal">&ndash;</span> <span class="ax-unit">&micro;T</span></span></div>
+          <div class="ax-track"><div class="ax-bar x" id="xBar"></div></div>
+        </div>
+        <div class="axis">
+          <div class="ax-head"><span class="ax-name y">Y</span><span><span class="ax-val" id="yVal">&ndash;</span> <span class="ax-unit">&micro;T</span></span></div>
+          <div class="ax-track"><div class="ax-bar y" id="yBar"></div></div>
+        </div>
+        <div class="axis">
+          <div class="ax-head"><span class="ax-name z">Z</span><span><span class="ax-val" id="zVal">&ndash;</span> <span class="ax-unit">&micro;T</span></span></div>
+          <div class="ax-track"><div class="ax-bar z" id="zBar"></div></div>
+        </div>
+      </section>
+
+      <section class="panel graph-panel" aria-label="Live graph">
+        <div class="graph-head">
+          <h2>Live field</h2>
+          <div class="legend"><span class="sw" style="background:var(--green)"></span>field<span class="sw" style="background:var(--ink-faint)"></span>baseline</div>
+        </div>
+        <canvas id="graph" width="600" height="118"></canvas>
+      </section>
+
+      <section class="controls" aria-label="Controls">
+        <div class="btn-row">
+          <button class="btn btn-start" id="startBtn" type="button">Start detecting</button>
+          <button class="btn btn-cal" id="calBtn" type="button" disabled>Calibrate</button>
+        </div>
+        <div class="toggles">
+          <button class="toggle" id="soundToggle" type="button" aria-pressed="true"><span>Sound</span><span class="pill" aria-hidden="true"></span></button>
+          <button class="toggle" id="vibeToggle" type="button" aria-pressed="true"><span>Vibrate</span><span class="pill" aria-hidden="true"></span></button>
+        </div>
+        <div class="thresh">
+          <label for="threshRange"><span>Vibration alert threshold</span><output id="threshOut">15 &micro;T</output></label>
+          <input type="range" id="threshRange" min="5" max="60" step="1" value="15" />
+          <div style="font-size:12.5px;color:var(--ink-soft);margin-top:6px;line-height:1.45">This is the sensitivity control: lower = more sensitive (alerts sooner, on smaller disturbances); higher = only strong finds alert. In compass mode the same number is degrees of heading shift.</div>
+        </div>
+        <div class="cal-note" id="calNote">Baseline auto-sets when you start. Calibrate in a clear spot, away from metal.</div>
+      </section>
+
+      <section class="panel" aria-label="How to scan a wall">
+        <div class="graph-head"><h2>Scanning a wall — quick guide</h2></div>
+        <ol style="margin:10px 0 2px;padding-left:20px;line-height:1.55;font-size:14px;color:var(--ink-soft)">
+          <li>Press Start and hold the phone still, away from metal, while the baseline sets.</li>
+          <li>Hold the phone flat against the wall and slide it slowly sideways.</li>
+          <li>Short rises that repeat at regular gaps are usually the screws or nails fixing the sheet to a stud — the stud runs through those points.</li>
+          <li>A rise that runs the whole height usually means a steel stud or a pipe — stop and check before drilling.</li>
+          <li>Mark the strongest spots in the find log below. This sensor only reacts to magnetic (ferrous) metal — it cannot see wood, plastic, copper or aluminium. It is a helper, not a guarantee: always check for wiring and pipes before you drill.</li>
+        </ol>
+      </section>
+
+      <div class="banner-slot" data-banner-slot="footer"><span class="ad-label">Advertisement</span><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-1291106312008409" data-ad-slot="4700776143" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>
+
+      <p class="feedback">Does the paid version do something we don&rsquo;t? Tell us and we&rsquo;ll build it.</p><p class="feedback">What app do you want free next?</p>
+      <p class="feedback">We're not here to f spiders.</p>
+      <p class="free-line">FREE FOR LIFE &middot; NO ACCOUNT &middot; NOTHING LEAVES THIS PHONE</p>
+
+    </main>
+
+    <script>
+    (function () {
+      "use strict";
+
+      var $ = function (id) { return document.getElementById(id); };
+      var totalNum = $("totalNum"), signalLabel = $("signalLabel"), peakVal = $("peakVal"),
+          needle = $("needle"), devVal = $("devVal"), devFill = $("devFill"),
+          baseVal = $("baseVal"), modeVal = $("modeVal"),
+          minVal = $("minVal"), avgVal = $("avgVal"),
+          xVal = $("xVal"), yVal = $("yVal"), zVal = $("zVal"),
+          xBar = $("xBar"), yBar = $("yBar"), zBar = $("zBar"),
+          startBtn = $("startBtn"), calBtn = $("calBtn"),
+          soundToggle = $("soundToggle"), vibeToggle = $("vibeToggle"),
+          threshRange = $("threshRange"), threshOut = $("threshOut"),
+          statusPill = $("statusPill"), statusText = $("statusText"),
+          unavailableBox = $("unavailableBox"), unavailableText = $("unavailableText"),
+          calNote = $("calNote"),
+          graph = $("graph"), gtx = graph.getContext("2d");
+
+      /* ---------- gauge ticks ---------- */
+      (function buildTicks() {
+        var g = $("ticks"), vals = [0, 50, 100, 150, 200, 250], i, v, a, r1 = 104, r2 = 114, rt = 88,
+            cx = 200, cy = 168, line, txt;
+        for (i = 0; i < vals.length; i++) {
+          v = vals[i]; a = Math.PI - (v / 250) * Math.PI;
+          line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          line.setAttribute("x1", cx + r1 * Math.cos(a)); line.setAttribute("y1", cy - r1 * Math.sin(a));
+          line.setAttribute("x2", cx + r2 * Math.cos(a)); line.setAttribute("y2", cy - r2 * Math.sin(a));
+          line.setAttribute("stroke", "var(--ink-faint)"); line.setAttribute("stroke-width", "2");
+          g.appendChild(line);
+          txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          txt.setAttribute("x", cx + rt * Math.cos(a)); txt.setAttribute("y", cy - rt * Math.sin(a) + 4);
+          txt.setAttribute("text-anchor", "middle"); txt.textContent = v;
+          g.appendChild(txt);
+        }
+      })();
+
+      /* ---------- state ---------- */
+      var running = false;
+      var mode = "none";            // 'mag' | 'ori' | 'none'
+      var sensor = null;
+      var latest = null;            // {x,y,z,total}
+      var baseline = null;          // µT
+      var baseSamples = [], baseDone = false;
+      var peak = 0;
+      var threshold = 15;
+      var soundOn = true, vibeOn = true;
+      var history = [];             // total field samples for graph
+      var lastVibe = 0, lastUi = 0;
+      var minTotal = null, sumTotal = 0, countTotal = 0;  // µT stats (magnetometer mode only)
+
+      /* Compass fallback state (heading only — never a µT reading) */
+      var oriHandler = null, oriBase = null, oriSamples = [], oriBaseDone = false, lastHeading = null;
+
+      /* ---------- audio ---------- */
+      var actx = null, osc = null, gain = null;
+      function audioStart() {
+        if (!soundOn) return;
+        try {
+          if (!actx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            actx = new AC();
+            osc = actx.createOscillator(); gain = actx.createGain();
+            osc.type = "sine"; osc.frequency.value = 90; gain.gain.value = 0;
+            osc.connect(gain); gain.connect(actx.destination); osc.start();
+          }
+          if (actx.state === "suspended") actx.resume();
+        } catch (e) { /* no audio */ }
+      }
+      function audioUpdate(dev) {
+        if (!actx || !osc || !gain) return;
+        var t = actx.currentTime;
+        if (!soundOn || !running || dev === null || dev < 2) {
+          gain.gain.setTargetAtTime(0, t, 0.06);
+          return;
+        }
+        var f = 90 + Math.min(dev, 140) * 4.2;
+        var g = Math.min(0.14, 0.02 + dev * 0.0012);
+        osc.frequency.setTargetAtTime(f, t, 0.05);
+        gain.gain.setTargetAtTime(g, t, 0.05);
+      }
+      function audioStop() {
+        if (actx && gain) { try { gain.gain.setTargetAtTime(0, actx.currentTime, 0.03); } catch (e) {} }
+      }
+
+      /* ---------- status / signal ---------- */
+      function setStatus(cls, text) {
+        statusPill.className = "status" + (cls ? " " + cls : "");
+        statusText.textContent = text;
+      }
+      function signalFor(dev) {
+        if (dev === null) return ["No reading", "s0"];
+        if (dev < 5) return ["Quiet", "s1"];
+        if (dev < 15) return ["Slight disturbance", "s2"];
+        if (dev < 40) return ["Disturbance", "s3"];
+        if (dev < 90) return ["Strong — metal near", "s4"];
+        return ["Metal / wire close", "s4"];
+      }
+
+      /* ---------- rendering ---------- */
+      function fmt(n, d) { return (n < 0 ? "−" : "") + Math.abs(n).toFixed(d); }
+      function setBar(el, v) {
+        // scale ±150 µT
+        var p = Math.max(-150, Math.min(150, v)) / 150 * 50;
+        if (p >= 0) { el.style.left = "50%"; el.style.width = p + "%"; }
+        else { el.style.left = (50 + p) + "%"; el.style.width = (-p) + "%"; }
+      }
+      function render(now) {
+        if (!latest) return;
+        var total = latest.total;
+        var dev = (baseline === null) ? null : Math.abs(total - baseline);
+
+        totalNum.textContent = fmt(total, 1);
+        if (total > peak) { peak = total; }
+        peakVal.textContent = peak ? fmt(peak, 0) : "–";
+
+        var angle = -90 + (Math.min(total, 250) / 250) * 180;
+        needle.style.transform = "rotate(" + angle + "deg)";
+
+        var sig = signalFor(dev);
+        signalLabel.textContent = sig[0];
+        signalLabel.className = "label " + sig[1];
+
+        if (dev === null) {
+          devVal.textContent = "– µT";
+          devFill.style.width = "0%";
+        } else {
+          devVal.textContent = fmt(dev, 1) + " µT";
+          devFill.style.width = Math.min(100, dev / 120 * 100) + "%";
+          devFill.style.background = dev < 5 ? "var(--green)" : dev < 15 ? "var(--yellow-deep)" : dev < 40 ? "var(--amber)" : "var(--red)";
+        }
+        baseVal.textContent = baseline === null ? "–" : fmt(baseline, 1);
+        minVal.textContent = minTotal === null ? "–" : fmt(minTotal, 1);
+        avgVal.textContent = countTotal ? fmt(sumTotal / countTotal, 1) : "–";
+
+        {
+          xVal.textContent = fmt(latest.x, 1); yVal.textContent = fmt(latest.y, 1); zVal.textContent = fmt(latest.z, 1);
+          setBar(xBar, latest.x); setBar(yBar, latest.y); setBar(zBar, latest.z);
+        }
+
+        audioUpdate(dev);
+
+        if (vibeOn && running && dev !== null && dev >= threshold && navigator.vibrate) {
+          if (now - lastVibe > 650) {
+            lastVibe = now;
+            var ms = Math.round(Math.min(220, 40 + dev * 1.6));
+            try { navigator.vibrate(ms); } catch (e) {}
+          }
+        }
+      }
+
+      /* ---------- graph ---------- */
+      function drawGraph() {
+        var w = graph.width, h = graph.height;
+        var styles = getComputedStyle(document.documentElement);
+        var panelBg = styles.getPropertyValue("--panel").trim() || "#fff";
+        var grid = styles.getPropertyValue("--line").trim() || "#ccc";
+        var faint = styles.getPropertyValue("--ink-faint").trim() || "#888";
+        var lineC = styles.getPropertyValue("--green").trim() || "#3fbf1f";
+        gtx.clearRect(0, 0, w, h);
+        gtx.fillStyle = panelBg; gtx.fillRect(0, 0, w, h);
+        var maxV = 120;
+        var i, v;
+        for (i = 0; i < history.length; i++) { if (history[i] > maxV) maxV = history[i]; }
+        if (baseline !== null && baseline > maxV) maxV = baseline;
+        maxV = Math.ceil(maxV * 1.15 / 50) * 50;
+
+        gtx.strokeStyle = grid; gtx.lineWidth = 1;
+        for (i = 1; i <= 3; i++) {
+          var y = (h / 4) * i;
+          gtx.beginPath(); gtx.moveTo(0, y); gtx.lineTo(w, y); gtx.stroke();
+        }
+        gtx.fillStyle = faint; gtx.font = "10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+        gtx.fillText(maxV + (mode === "ori" ? "° heading" : " µT"), 4, 12);
+        gtx.fillText("0", 4, h - 4);
+
+        if (baseline !== null) {
+          var by = h - (baseline / maxV) * h;
+          gtx.strokeStyle = faint; gtx.setLineDash([5, 4]); gtx.lineWidth = 1.2;
+          gtx.beginPath(); gtx.moveTo(0, by); gtx.lineTo(w, by); gtx.stroke();
+          gtx.setLineDash([]);
+        }
+        if (history.length > 1) {
+          gtx.strokeStyle = lineC; gtx.lineWidth = 2.2; gtx.beginPath();
+          for (i = 0; i < history.length; i++) {
+            var x = (i / (299)) * w;
+            var yy = h - (Math.min(history[i], maxV) / maxV) * h;
+            if (i === 0) gtx.moveTo(x, yy); else gtx.lineTo(x, yy);
+          }
+          gtx.stroke();
+        }
+      }
+      function sizeGraph() {
+        var r = graph.getBoundingClientRect();
+        var dpr = window.devicePixelRatio || 1;
+        graph.width = Math.round(r.width * dpr);
+        graph.height = Math.round(118 * dpr);
+        drawGraph();
+      }
+      window.addEventListener("resize", sizeGraph);
+
+      /* ---------- reading pipeline ---------- */
+      function onReading(x, y, z) {
+        var total = Math.sqrt(x * x + y * y + z * z);
+        latest = { x: x, y: y, z: z, total: total };
+        if (minTotal === null || total < minTotal) minTotal = total;
+        sumTotal += total; countTotal++;
+
+        if (!baseDone) {
+          baseSamples.push(total);
+          if (baseSamples.length >= 30) {
+            var s = 0, i;
+            for (i = 0; i < baseSamples.length; i++) s += baseSamples[i];
+            baseline = s / baseSamples.length;
+            baseDone = true;
+            calNote.textContent = "Baseline set at " + fmt(baseline, 1) + " µT. Move slowly along the wall or ground.";
+          }
+        }
+        history.push(total);
+        if (history.length > 300) history.shift();
+
+        var now = performance.now();
+        if (now - lastUi > 50) { lastUi = now; render(now); drawGraph(); }
+      }
+
+      /* ---------- magnetometer (Generic Sensor API) ---------- */
+      function startMagnetometer() {
+        return new Promise(function (resolve) {
+          if (!("Magnetometer" in window)) { resolve(false); return; }
+          var settled = false;
+          function ok() { if (!settled) { settled = true; resolve(true); } }
+          function fail() { if (!settled) { settled = true; resolve(false); } }
+          try {
+            var s = new Magnetometer({ frequency: 60 });
+            s.addEventListener("reading", function () {
+              ok();
+              if (s.x === null || s.y === null || s.z === null) return;
+              onReading(s.x, s.y, s.z);
+            });
+            s.addEventListener("error", function () {
+              fail();
+              if (running && mode === "mag") { stopSensor(); showUnavailable("The magnetometer stopped reporting. Sensor access may have been revoked by the browser."); }
+            });
+            sensor = s;
+            s.start();
+            setTimeout(fail, 3500); // no readings → magnetometer unusable here, try the compass fallback
+          } catch (e) { fail(); }
+        });
+      }
+
+      /* Compass fallback: if there is no magnetometer, Start falls back to
+         compass heading variance. It NEVER converts heading into a µT
+         figure — No µT in compass mode: the big readout stays blank, axes
+         and graph stay empty, and only the heading shift (in degrees) is
+         shown, clearly labelled. Magnetic metal near the phone deflects
+         the compass heading, so a shift while you hold the phone at a
+         steady angle is a real, honest signal — just not a µT one.
+         If neither sensor answers, the app says so. */
+      function angDiff(a, b) { var d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; }
+      function renderCompass(dev) {
+        var sig = dev < 3 ? ["Quiet", "s1"] : dev < 8 ? ["Slight shift", "s2"] : dev < 15 ? ["Heading shifting", "s3"] : dev < 30 ? ["Strong shift — check here", "s4"] : ["Big shift — metal may be near", "s4"];
+        signalLabel.textContent = sig[0];
+        signalLabel.className = "label " + sig[1];
+        devVal.textContent = fmt(dev, 1) + "° heading shift";
+        devFill.style.width = Math.min(100, dev / 60 * 100) + "%";
+        devFill.style.background = dev < 3 ? "var(--green)" : dev < 8 ? "var(--yellow-deep)" : dev < 15 ? "var(--amber)" : "var(--red)";
+        if (oriBase !== null) {
+          baseVal.textContent = fmt(oriBase, 0);
+          if (baseVal.nextSibling) baseVal.nextSibling.textContent = " ° heading";
+        }
+        audioUpdate(dev);
+        if (vibeOn && running && dev >= threshold && navigator.vibrate) {
+          var now = performance.now();
+          if (now - lastVibe > 650) {
+            lastVibe = now;
+            try { navigator.vibrate(Math.round(Math.min(220, 40 + dev * 3))); } catch (e) {}
+          }
+        }
+      }
+      function onCompassEvent(e) {
+        var h = null;
+        if (typeof e.webkitCompassHeading === "number" && isFinite(e.webkitCompassHeading)) h = e.webkitCompassHeading;
+        else if (typeof e.alpha === "number" && isFinite(e.alpha)) h = (360 - e.alpha) % 360;
+        if (h === null || mode !== "ori" || !running) return;
+        lastHeading = h;
+        if (!oriBaseDone) {
+          oriSamples.push(h);
+          if (oriSamples.length >= 20) {
+            var sx = 0, sy = 0, i;
+            for (i = 0; i < oriSamples.length; i++) { sx += Math.cos(oriSamples[i] * Math.PI / 180); sy += Math.sin(oriSamples[i] * Math.PI / 180); }
+            oriBase = (Math.atan2(sy, sx) * 180 / Math.PI + 360) % 360;
+            oriBaseDone = true;
+            calNote.textContent = "Compass baseline set at " + fmt(oriBase, 0) + "°. Hold the phone at the same angle and sweep slowly — a heading shift can mean magnetic metal nearby. The alert threshold works in degrees in this mode.";
+            renderCompass(0);
+          }
+          return;
+        }
+        renderCompass(angDiff(h, oriBase));
+      }
+      function startCompassFallback() {
+        return new Promise(function (resolve) {
+          if (typeof DeviceOrientationEvent === "undefined") { resolve(false); return; }
+          var settled = false;
+          function done(v) { if (!settled) { settled = true; resolve(v); } }
+          function begin() {
+            var handler = function (e) {
+              if ((typeof e.webkitCompassHeading === "number") || (typeof e.alpha === "number" && e.alpha !== null)) done(true);
+              onCompassEvent(e);
+            };
+            oriHandler = handler;
+            window.addEventListener("deviceorientationabsolute", handler, true);
+            window.addEventListener("deviceorientation", handler, true);
+            setTimeout(function () { done(false); }, 3000); // no heading events → no compass either
+          }
+          if (typeof DeviceOrientationEvent.requestPermission === "function") {
+            DeviceOrientationEvent.requestPermission().then(function (r) {
+              if (r === "granted") begin(); else done(false);
+            }).catch(function () { done(false); });
+          } else { begin(); }
+        });
+      }
+      function stopCompass() {
+        if (oriHandler) {
+          window.removeEventListener("deviceorientationabsolute", oriHandler, true);
+          window.removeEventListener("deviceorientation", oriHandler, true);
+          oriHandler = null;
+        }
+      }
+
+      /* ---------- unavailable ---------- */
+      function showUnavailable(msg) {
+        unavailableText.textContent = msg;
+        unavailableBox.classList.add("show");
+        setStatus("dead", "No sensor");
+        modeVal.textContent = "SENSOR: NONE";
+      }
+      function hideUnavailable() { unavailableBox.classList.remove("show"); }
+
+      /* ---------- start / stop ---------- */
+      function resetRun() {
+        latest = null; baseline = null; baseSamples = []; baseDone = false;
+        peak = 0; history = [];
+        minTotal = null; sumTotal = 0; countTotal = 0;
+        oriBase = null; oriSamples = []; oriBaseDone = false; lastHeading = null;
+        if (baseVal.nextSibling) baseVal.nextSibling.textContent = " µT";
+        minVal.textContent = "–"; avgVal.textContent = "–";
+        totalNum.textContent = "––.–";
+        signalLabel.textContent = "Reading…"; signalLabel.className = "label s0";
+        peakVal.textContent = "–"; devVal.textContent = "– µT"; devFill.style.width = "0%";
+        baseVal.textContent = "–";
+        xVal.textContent = "–"; yVal.textContent = "–"; zVal.textContent = "–";
+        xBar.style.width = "0%"; yBar.style.width = "0%"; zBar.style.width = "0%";
+        needle.style.transform = "rotate(-90deg)";
+        calNote.textContent = "Calibrating baseline — hold still, away from metal…";
+        drawGraph();
+      }
+      function stopSensor() {
+        if (sensor) { try { sensor.stop(); } catch (e) {} sensor = null; }
+        stopCompass();
+      }
+      function stopAll() {
+        running = false;
+        stopSensor();
+        audioStop();
+        if (navigator.vibrate) { try { navigator.vibrate(0); } catch (e) {} }
+        startBtn.textContent = "Start detecting";
+        startBtn.classList.remove("running");
+        calBtn.disabled = true;
+        setStatus("", "Idle");
+        signalLabel.textContent = "Stopped"; signalLabel.className = "label s0";
+      }
+
+      startBtn.addEventListener("click", function () {
+        if (running) { stopAll(); return; }
+        hideUnavailable();
+        resetRun();
+        running = true;
+        startBtn.textContent = "Stop";
+        startBtn.classList.add("running");
+        setStatus("", "Starting…");
+        audioStart();
+
+        var perm = null;
+        if (navigator.permissions && navigator.permissions.query) {
+          perm = navigator.permissions.query({ name: "magnetometer" }).catch(function () { return null; });
+        }
+        Promise.resolve(perm).then(function () {
+          return startMagnetometer();
+        }).then(function (gotMag) {
+          if (!running) return;
+          if (gotMag && sensor) {
+            mode = "mag";
+            modeVal.textContent = "SENSOR: MAGNETOMETER";
+            setStatus("live", "Live");
+            calBtn.disabled = false;
+            return;
+          }
+          stopSensor();
+          if (!running) return;
+          // No magnetometer → fall back to compass heading variance (see
+          // the note above startCompassFallback: heading only, never µT).
+          mode = "ori";
+          setStatus("", "Trying compass…");
+          calNote.textContent = "No magnetometer here — trying the compass. Hold still while the heading baseline sets…";
+          return startCompassFallback().then(function (gotCompass) {
+            if (!running) return;
+            if (gotCompass) {
+              modeVal.textContent = "SENSOR: COMPASS (heading only — no µT)";
+              setStatus("est", "Compass mode");
+              calBtn.disabled = false;
+              signalLabel.textContent = "Reading…"; signalLabel.className = "label s0";
+              return;
+            }
+            stopCompass();
+            mode = "none";
+            running = false;
+            startBtn.textContent = "Start detecting";
+            startBtn.classList.remove("running");
+            calBtn.disabled = true;
+            signalLabel.textContent = "No reading"; signalLabel.className = "label s0";
+            calNote.textContent = "Baseline auto-sets when you start. Calibrate in a clear spot, away from metal.";
+            showUnavailable("This browser isn’t giving the page a magnetometer or a compass, so there’s nothing honest to show. Try Chrome on Android, or a phone/browser that exposes a sensor.");
+          });
+        });
+      });
+
+      calBtn.addEventListener("click", function () {
+        if (mode === "ori") {
+          if (lastHeading === null) return;
+          oriBase = lastHeading; oriBaseDone = true; oriSamples = [];
+          calNote.textContent = "Compass baseline set at " + fmt(oriBase, 0) + "°. Heading shifts from here are what you’re hunting.";
+          renderCompass(0);
+          if (navigator.vibrate) { try { navigator.vibrate(30); } catch (e) {} }
+          return;
+        }
+        if (!latest) return;
+        baseline = latest.total;
+        baseDone = true; baseSamples = [];
+        peak = latest.total;
+        calNote.textContent = "Baseline set at " + fmt(baseline, 1) + " µT. Deviations from here are what you’re hunting.";
+        if (navigator.vibrate) { try { navigator.vibrate(30); } catch (e) {} }
+      });
+
+      soundToggle.addEventListener("click", function () {
+        soundOn = !soundOn;
+        soundToggle.setAttribute("aria-pressed", soundOn ? "true" : "false");
+        if (soundOn && running) audioStart();
+        if (!soundOn) audioStop();
+      });
+      vibeToggle.addEventListener("click", function () {
+        vibeOn = !vibeOn;
+        vibeToggle.setAttribute("aria-pressed", vibeOn ? "true" : "false");
+        if (!vibeOn && navigator.vibrate) { try { navigator.vibrate(0); } catch (e) {} }
+      });
+      threshRange.addEventListener("input", function () {
+        threshold = parseInt(threshRange.value, 10);
+        threshOut.textContent = threshold + " µT";
+      });
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) audioStop();
+      });
+
+      needle.style.transform = "rotate(-90deg)";
+      sizeGraph();
+    })();
+    </script>
+  <section class="card" id="g4-footer" style="max-width:620px;margin:0 auto 14px" aria-label="About this D app"><section class="card" id="g4-extra" aria-label="Find log"><h2>Extra in D: find log</h2><p>Mark a spot only when there is a real reading on screen. If there is no real reading, nothing is logged — this app never invents one.</p><button type="button" id="g4-find-mark">Mark this find</button> <button type="button" id="g4-find-clear">Clear log</button><p id="g4-find-msg" aria-live="polite"></p><ul id="g4-find-list"></ul></section><p>D Detector • Part of the D system (Big D system)</p><p><strong>The Big D Guarantee: free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed.</strong></p><p>D Detector is free — no subscription, no purchases. Paid rival shown for comparison only: Metal Detector – Stud Finder — $0.99/week, $2.99/mo, $5.99/yr. ⚠️ Currency unverified in the listing record — do not assume USD.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p></section><script src="logic.js"></script><script src="extra.js"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1291106312008409" crossorigin="anonymous"></script>
+</body>
+</html>

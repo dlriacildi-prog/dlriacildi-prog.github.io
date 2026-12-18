@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>D Swim Log — free</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px}.logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}.logo sup{font-size:13px;position:absolute;top:3px;right:5px}
+h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+.card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}input,select{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+.row{display:flex;gap:8px}.row>*{flex:1}button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}button.primary{background:#ffea00;color:#111;font-weight:800;width:100%}button.small{font-size:13px;padding:8px}.err{color:#ff9d7a;font-size:14px;min-height:18px}
+.tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}.big{font-size:26px;font-weight:900;color:#ffea00}ul{margin:6px 0;padding-left:20px;font-size:14px;color:#d7dee5;line-height:1.5}
+footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}.d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}a{color:#ffd94d}
+.session{border-left:5px solid #ffea00;padding:8px 0 8px 10px;margin:8px 0}.bar{background:#2a343f;border-radius:8px;height:16px;overflow:hidden}.bar>div{background:#ffea00;height:100%}
+@media print{body{background:#fff;color:#000}header,.no-print,footer,.d-suite-footer{display:none!important}.card{border:1px solid #999;background:#fff;color:#000;break-inside:avoid}.card h2,p,li{color:#000}}
+</style></head>
+<body><header><div class="logo">D<sup>e</sup></div><div><h1>D Swim Log</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+<div class="card"><h2>Log a swim</h2><p>Type in each swim after your session — distance, time, pool length and how the distance split across strokes. D Swim Log works out your pace per 100 m, laps and SWOLF (strokes + seconds per length, lower is smoother) from what you enter.</p>
+<label for="fDate">Date</label><input type="date" id="fDate">
+<div class="row"><div><label for="fDist">Distance (metres)</label><input type="number" id="fDist" min="1" placeholder="e.g. 1000"></div><div><label for="fDur">Duration (minutes)</label><input type="number" id="fDur" min="0" step="0.1" placeholder="e.g. 25"></div></div>
+<div class="row"><div><label for="fPool">Pool length (m)</label><select id="fPool"><option>25</option><option>50</option><option>20</option><option>33</option></select></div><div><label for="fStrokes">Strokes in one length (optional, for SWOLF)</label><input type="number" id="fStrokes" min="0" placeholder="e.g. 18"></div></div>
+<p style="font-size:13px;color:#aeb9c2">Stroke mix — metres per stroke (must add up to the total distance; leave all blank for all-freestyle):</p>
+<div class="row"><div><label for="fFree">Freestyle m</label><input type="number" id="fFree" min="0"></div><div><label for="fBack">Backstroke m</label><input type="number" id="fBack" min="0"></div></div>
+<div class="row"><div><label for="fBreast">Breaststroke m</label><input type="number" id="fBreast" min="0"></div><div><label for="fFly">Butterfly m</label><input type="number" id="fFly" min="0"></div></div>
+<label for="fNotes">Notes (optional)</label><input id="fNotes" placeholder="e.g. felt strong, new goggles">
+<div class="err" id="formErr"></div><button class="primary" id="addBtn">Save swim</button></div>
+<div class="card"><h2>Totals, personal bests &amp; goal</h2><div id="statsView"></div>
+<label for="goalInput">Weekly distance goal (metres)</label><input type="number" id="goalInput" min="0" placeholder="e.g. 3000"><button class="small" id="goalBtn">Set goal</button><div id="goalView"></div></div>
+<div class="card"><h2>Workout library — poolside cards</h2><p>Three original sessions. <strong>Your +1 extra:</strong> print a poolside workout card and leave your phone in the locker — the paid apps keep printable sessions behind a subscription.</p><div id="libView"></div><button class="small no-print" id="printBtn">Print workout cards</button></div>
+<div class="card"><h2>History &amp; export</h2><div id="historyView"></div><div class="row no-print"><button class="small" id="csvBtn">Export CSV</button><button class="small" id="clearBtn">Clear all swims</button></div><div id="csvOut"></div></div>
+<div class="card"><h2>Honest note — read this first</h2><p><strong>D Swim Log is a manual log only.</strong> It cannot read a swim watch and there is <strong>no watch auto-detection</strong> — a web page cannot read an Apple Watch or Garmin swim. Every number here comes from what you type in, and every pace, total and best is calculated from those entries. General fitness logging only, not medical advice.</p></div>
+</main>
+
+<footer><div class="banner-slot"><!-- PENDING ADSENSE REACTIVATION -->Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Swim Log — part of the Big D system</p>
+</div>
+
+<script>
+// === LOGIC START ===
+const STROKES=['freestyle','backstroke','breaststroke','butterfly'];
+function round1(n){ return Math.round(n*10)/10; }
+function validDate(d){ return typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&!isNaN(new Date(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d; }
+function lapsFor(distanceM,poolM){ if(!(distanceM>0)||!(poolM>0)) return 0; return Math.round((distanceM/poolM)*10)/10; }
+function paceSecPer100(distanceM,durationSec){ if(!(distanceM>0)||!(durationSec>0)) return 0; return durationSec/(distanceM/100); }
+function formatPace(secPer100){
+  if(!(secPer100>0)||!isFinite(secPer100)) return '—';
+  const total=Math.round(secPer100); const m=Math.floor(total/60), s=total%60;
+  return m+':'+String(s).padStart(2,'0')+'/100m';
+}
+function swolfFor(strokesPerLength,secondsPerLength){ if(!(strokesPerLength>0)||!(secondsPerLength>0)) return 0; return Math.round(strokesPerLength+secondsPerLength); }
+function validateEntry(raw){
+  const errors=[];
+  if(!raw||typeof raw!=='object') return {ok:false,errors:['entry is missing'],entry:null};
+  if(!validDate(raw.date)) errors.push('a real date is required');
+  const dist=+raw.distanceM, durMin=+raw.durationMin, pool=+raw.poolM;
+  if(!isFinite(dist)||dist<25||dist>50000) errors.push('distance must be 25 to 50000 metres');
+  if(!isFinite(durMin)||durMin<=0||durMin>1440) errors.push('duration must be over 0 and up to 1440 minutes');
+  if([20,25,33,50].indexOf(pool)<0) errors.push('pool length must be 20, 25, 33 or 50 metres');
+  const mix={}; let mixSum=0, anyMix=false;
+  STROKES.forEach(s=>{ const v=raw.strokeMix&&raw.strokeMix[s]!=null?+raw.strokeMix[s]:0; if(!isFinite(v)||v<0) errors.push('stroke metres cannot be negative'); if(v>0) anyMix=true; mix[s]=Math.round(v); mixSum+=mix[s]; });
+  if(anyMix&&Math.abs(mixSum-dist)>1) errors.push('stroke mix must add up to the total distance');
+  if(!anyMix&&isFinite(dist)) mix.freestyle=Math.round(dist);
+  const strokesPerLength=raw.strokesPerLength!=null&&raw.strokesPerLength!==''?+raw.strokesPerLength:0;
+  if(!isFinite(strokesPerLength)||strokesPerLength<0||strokesPerLength>200) errors.push('strokes per length must be 0 to 200');
+  if(errors.length) return {ok:false,errors:errors,entry:null};
+  const durationSec=Math.round(durMin*60);
+  const entry={date:raw.date,distanceM:Math.round(dist),durationSec:durationSec,poolM:pool,strokeMix:mix,strokesPerLength:Math.round(strokesPerLength),notes:String(raw.notes||'').slice(0,200),
+    laps:lapsFor(dist,pool),paceSecPer100:round1(paceSecPer100(dist,durationSec)),
+    swolf:swolfFor(strokesPerLength, durationSec/Math.max(1,dist/pool))};
+  return {ok:true,errors:[],entry:entry};
+}
+function weekKey(dateStr){
+  const d=new Date(dateStr+'T00:00:00Z'); if(isNaN(d)) return null;
+  const monday=new Date(d); const dow=(d.getUTCDay()+6)%7; monday.setUTCDate(d.getUTCDate()-dow);
+  return monday.toISOString().slice(0,10);
+}
+function totalsByWeek(entries){
+  const out={}; (Array.isArray(entries)?entries:[]).forEach(e=>{ const k=weekKey(e.date); if(!k) return; if(!out[k]) out[k]={distanceM:0,durationSec:0,sessions:0}; out[k].distanceM+=+e.distanceM||0; out[k].durationSec+=+e.durationSec||0; out[k].sessions++; });
+  return out;
+}
+function totalsByMonth(entries){
+  const out={}; (Array.isArray(entries)?entries:[]).forEach(e=>{ if(!validDate(e.date)) return; const k=e.date.slice(0,7); if(!out[k]) out[k]={distanceM:0,durationSec:0,sessions:0}; out[k].distanceM+=+e.distanceM||0; out[k].durationSec+=+e.durationSec||0; out[k].sessions++; });
+  return out;
+}
+function personalBests(entries){
+  const list=(Array.isArray(entries)?entries:[]).filter(e=>e&&+e.distanceM>0);
+  if(!list.length) return {longest:null,fastestPace:null,mostLaps:null};
+  const longest=list.slice().sort((a,b)=>b.distanceM-a.distanceM)[0];
+  const paced=list.filter(e=>+e.distanceM>=100&&+e.paceSecPer100>0);
+  const fastestPace=paced.length?paced.slice().sort((a,b)=>a.paceSecPer100-b.paceSecPer100)[0]:null;
+  const mostLaps=list.slice().sort((a,b)=>(b.laps||0)-(a.laps||0))[0];
+  return {longest:longest,fastestPace:fastestPace,mostLaps:mostLaps};
+}
+function goalProgress(entries,goalM,refDate){
+  if(!(goalM>0)) return {goalM:0,doneM:0,pct:0};
+  const wk=weekKey(refDate); if(!wk) return {goalM:goalM,doneM:0,pct:0};
+  const totals=totalsByWeek(entries); const done=totals[wk]?totals[wk].distanceM:0;
+  return {goalM:goalM,doneM:done,pct:Math.min(100,Math.round(done/goalM*100))};
+}
+function toCSV(entries){
+  const head='date,distance_m,duration_min,pool_m,laps,pace_per_100m,swolf,freestyle_m,backstroke_m,breaststroke_m,butterfly_m,notes';
+  const rows=(Array.isArray(entries)?entries:[]).map(e=>[e.date,e.distanceM,round1(e.durationSec/60),e.poolM,e.laps,formatPace(e.paceSecPer100),e.swolf||'',e.strokeMix.freestyle||0,e.strokeMix.backstroke||0,e.strokeMix.breaststroke||0,e.strokeMix.butterfly||0,'"'+String(e.notes||'').replace(/"/g,'""')+'"'].join(','));
+  return [head].concat(rows).join('\n');
+}
+const WORKOUTS=[
+ {id:'steady-1k',name:'Steady 1K Builder',totalM:1000,sets:['Warm-up: 4 × 50m easy freestyle, 20s rest','Main: 4 × 100m steady freestyle, 30s rest','Technique: 4 × 25m catch-up drill, 15s rest','Cool-down: 100m easy any stroke']},
+ {id:'pyramid',name:'Pyramid Ladders',totalM:1500,sets:['Warm-up: 200m easy mixed strokes','Pyramid: 50m, 100m, 150m, 200m, 150m, 100m, 50m freestyle, 20s rest between','Cool-down: 200m easy any stroke']},
+ {id:'speed-play',name:'Speed Play 1200',totalM:1200,sets:['Warm-up: 4 × 50m easy freestyle, 20s rest','Main: 8 × 50m — fast 25m, easy 25m — 30s rest','Kick: 4 × 25m kick with board, 20s rest','Cool-down: 200m easy any stroke']}
+];
+// === LOGIC END ===
+
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let state={entries:loadJSON('dswim-entries',[]),goalM:loadJSON('dswim-goal',0)};
+function save(){ try{ localStorage.setItem('dswim-entries',JSON.stringify(state.entries)); localStorage.setItem('dswim-goal',JSON.stringify(state.goalM)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function todayStr(){ const t=new Date(); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); }
+function renderStats(){
+  const weeks=totalsByWeek(state.entries), months=totalsByMonth(state.entries);
+  const wk=Object.keys(weeks).sort(), mk=Object.keys(months).sort();
+  const pb=personalBests(state.entries);
+  let h='<p><strong>'+state.entries.length+' swim(s) logged</strong></p>';
+  h+=wk.length?'<p>Weekly totals: '+wk.map(k=>k+': '+weeks[k].distanceM+' m ('+weeks[k].sessions+' swim/s)').join(' · ')+'</p>':'<p>No swims yet.</p>';
+  h+=mk.length?'<p>Monthly totals: '+mk.map(k=>k+': '+months[k].distanceM+' m').join(' · ')+'</p>':'';
+  if(pb.longest) h+='<p>Personal bests — Longest: '+pb.longest.distanceM+' m on '+esc(pb.longest.date)+(pb.fastestPace?' · Fastest pace: '+formatPace(pb.fastestPace.paceSecPer100)+' over '+pb.fastestPace.distanceM+' m on '+esc(pb.fastestPace.date):'')+' · Most laps: '+pb.mostLaps.laps+' on '+esc(pb.mostLaps.date)+'</p>';
+  document.getElementById('statsView').innerHTML=h;
+  const g=goalProgress(state.entries,state.goalM,todayStr());
+  document.getElementById('goalView').innerHTML=state.goalM>0?'<p>This week: '+g.doneM+' m of '+g.goalM+' m goal — <strong>'+g.pct+'%</strong></p><div class="bar"><div style="width:'+g.pct+'%"></div></div>':'<p>No weekly goal set.</p>';
+  document.getElementById('historyView').innerHTML=state.entries.length?state.entries.slice().reverse().map(e=>'<div class="session"><strong>'+esc(e.date)+'</strong> — '+e.distanceM+' m in '+round1(e.durationSec/60)+' min · '+e.laps+' laps of '+e.poolM+' m · pace '+formatPace(e.paceSecPer100)+(e.swolf?' · SWOLF '+e.swolf:'')+'<br>'+STROKES.filter(s=>e.strokeMix[s]>0).map(s=>s+' '+e.strokeMix[s]+' m').join(' · ')+(e.notes?'<br>'+esc(e.notes):'')+'</div>').join(''):'<p>No swims logged yet.</p>';
+}
+function renderLib(){ document.getElementById('libView').innerHTML=WORKOUTS.map(w=>'<div class="session"><strong>'+esc(w.name)+'</strong> — '+w.totalM+' m<ul>'+w.sets.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></div>').join(''); }
+document.getElementById('addBtn').addEventListener('click',()=>{
+  const res=validateEntry({date:document.getElementById('fDate').value,distanceM:+document.getElementById('fDist').value,durationMin:+document.getElementById('fDur').value,poolM:+document.getElementById('fPool').value,strokesPerLength:document.getElementById('fStrokes').value,notes:document.getElementById('fNotes').value,strokeMix:{freestyle:+document.getElementById('fFree').value||0,backstroke:+document.getElementById('fBack').value||0,breaststroke:+document.getElementById('fBreast').value||0,butterfly:+document.getElementById('fFly').value||0}});
+  const err=document.getElementById('formErr'); if(!res.ok){ err.textContent=res.errors.join('; '); return; } err.textContent='';
+  state.entries.push(res.entry); save(); renderStats();
+});
+document.getElementById('goalBtn').addEventListener('click',()=>{ const v=+document.getElementById('goalInput').value; state.goalM=isFinite(v)&&v>0?Math.round(v):0; save(); renderStats(); });
+document.getElementById('csvBtn').addEventListener('click',()=>{ const csv=toCSV(state.entries); const blob=new Blob([csv],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='d-swim-log.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); document.getElementById('csvOut').innerHTML='<p>CSV downloaded ('+state.entries.length+' rows).</p>'; });
+document.getElementById('printBtn').addEventListener('click',()=>{ window.print(); });
+document.getElementById('clearBtn').addEventListener('click',()=>{ if(!state.entries.length) return; if(!confirm('Clear all swims?')) return; state.entries=[]; save(); renderStats(); });
+const dEl=document.getElementById('fDate'); if(dEl&&!dEl.value) dEl.value=todayStr();
+const gEl=document.getElementById('goalInput'); if(gEl&&state.goalM>0) gEl.value=state.goalM;
+renderStats(); renderLib();
+</script></body></html>

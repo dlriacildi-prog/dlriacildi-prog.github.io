@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>D Split — free</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px}.logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}.logo sup{font-size:13px;position:absolute;top:3px;right:5px}
+h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+.card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+.row{display:flex;gap:8px}.row>*{flex:1}button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}button.primary{background:#ffea00;color:#111;font-weight:800;width:100%}button.small{font-size:13px;padding:8px}.err{color:#ff9d7a;font-size:14px;min-height:18px}
+.tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}.big{font-size:26px;font-weight:900;color:#ffea00}ul{margin:6px 0;padding-left:20px;font-size:14px;color:#d7dee5;line-height:1.5}
+footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}.d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}a{color:#ffd94d}
+.item{border-left:5px solid #ffea00;padding:8px 0 8px 10px;margin:8px 0}
+</style></head>
+<body><header><div class="logo">D<sup>e</sup></div><div><h1>D Split</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+<div class="card"><h2>Split bills — every split type free</h2><p>Groups, expenses, equal / shares / percentage / exact splits, balances and settle-up with the fewest payments. Paid bill-splitting apps charge a monthly fee per person for the advanced splits — here every split type is free for the whole group.</p><p><strong>Honest limit:</strong> groups live on this device only. There is no live multi-user sync — your friends cannot log into a shared live group here. Share the exported text summary below so everyone sees who owes whom.</p></div>
+<div class="card"><h2>Group</h2><label for="groupName">Group name</label><input id="groupName" placeholder="House share, Trip crew…"><label for="memberNames">People (comma-separated)</label><input id="memberNames" placeholder="Alex, Sam, Jo"><div class="err" id="groupErr"></div><button class="primary" id="saveGroupBtn">Save group</button><div id="groupOut"></div></div>
+<div class="card"><h2>Add an expense</h2><label for="expDesc">What for</label><input id="expDesc" placeholder="Groceries, rent, dinner…"><div class="row"><div><label for="expAmount">Amount ($)</label><input type="number" step="0.01" min="0" id="expAmount"></div><div><label for="expPayer">Paid by</label><select id="expPayer"></select></div></div>
+<label for="splitMode">Split</label><select id="splitMode"><option value="equal">Equal between everyone</option><option value="shares">By shares</option><option value="percent">By percentages</option><option value="exact">Exact amounts</option></select>
+<label for="splitValues">Values for shares / percentages / exact $ (comma-separated, in the same order as your people — leave blank for equal)</label><input id="splitValues" placeholder="e.g. 2,1,1  or  50,25,25  or  20,10,10">
+<div class="err" id="expErr"></div><button class="primary" id="addExpBtn">Save expense</button><div id="expList"></div></div>
+<div class="card"><h2>Balances &amp; settle up</h2><div id="balanceOut"></div><label for="summaryOut">Shareable text summary</label><textarea id="summaryOut" rows="7" readonly></textarea><div class="row"><button class="small" id="summaryBtn">Build summary</button><button class="small" id="clearBtn">Clear all data</button></div></div>
+<div class="card"><h2>Extra: itemised restaurant split</h2><p>Split a meal line by line — who had what — with the tip split in proportion to what each person had. No photograph and no receipt scanning needed: type the lines in.</p>
+<label for="itemLines">Items — one per line: Item name | price | people who had it (comma-separated)</label><textarea id="itemLines" rows="4" placeholder="Pizza | 24 | Alex, Sam&#10;Salad | 12 | Jo&#10;Drinks | 18 | Alex, Sam, Jo"></textarea>
+<label for="tipPct">Tip (%)</label><input type="number" step="0.5" min="0" id="tipPct" value="10"><div class="err" id="itemErr"></div><button class="primary" id="itemBtn">Split the meal</button><div id="itemOut"></div></div>
+</main>
+<footer><!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on --><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Split — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+function toCents(dollars){ return Math.round((+dollars)*100); }
+function fmt(cents){ const c=Math.round(+cents||0); const sign=c<0?'-':''; const a=Math.abs(c); return sign+'$'+Math.floor(a/100)+'.'+String(a%100).padStart(2,'0'); }
+// Largest-remainder proportional allocation in whole cents; result always sums exactly to totalCents.
+function allocate(totalCents,weights){
+  const w=(Array.isArray(weights)?weights:[]).map(x=>Math.max(0,+x||0));
+  const sum=w.reduce((a,b)=>a+b,0);
+  if(!w.length||sum<=0||!isFinite(totalCents)) return w.map(()=>0);
+  const raw=w.map(x=>totalCents*x/sum);
+  const base=raw.map(x=>Math.floor(x));
+  let rem=Math.round(totalCents-base.reduce((a,b)=>a+b,0));
+  const order=raw.map((x,i)=>({i:i,frac:x-Math.floor(x)})).sort((a,b)=>b.frac-a.frac||a.i-b.i);
+  for(let k=0;k<order.length&&rem>0;k++,rem--) base[order[k].i]++;
+  for(let k=0;k<order.length&&rem<0;k++,rem++) base[order[k].i]--;
+  return base;
+}
+function splitExpense(amountCents,mode,people,values){
+  const errors=[];
+  if(!Number.isInteger(amountCents)||amountCents<=0) errors.push('amount must be a positive whole number of cents');
+  if(!Array.isArray(people)||people.length<1) errors.push('at least one person is needed');
+  if(errors.length) return {ok:false,errors:errors,allocations:null};
+  let alloc=null;
+  if(mode==='equal'){ alloc=allocate(amountCents,people.map(()=>1)); }
+  else if(mode==='shares'){ const v=(values||[]).map(Number); if(v.length!==people.length||v.some(x=>!isFinite(x)||x<0)||v.reduce((a,b)=>a+b,0)<=0) errors.push('shares must be one non-negative number per person, with at least one above zero'); else alloc=allocate(amountCents,v); }
+  else if(mode==='percent'){ const v=(values||[]).map(Number); const s=v.reduce((a,b)=>a+(isFinite(b)?b:0),0); if(v.length!==people.length||v.some(x=>!isFinite(x)||x<0)) errors.push('percentages must be one non-negative number per person'); else if(Math.abs(s-100)>0.01) errors.push('percentages must add up to 100'); else alloc=allocate(amountCents,v); }
+  else if(mode==='exact'){ const v=(values||[]).map(x=>toCents(x)); if(v.length!==people.length||v.some(x=>!isFinite(x)||x<0)) errors.push('exact amounts must be one non-negative amount per person'); else if(v.reduce((a,b)=>a+b,0)!==amountCents) errors.push('exact amounts must add up to the expense total'); else alloc=v; }
+  else errors.push('unknown split mode');
+  if(errors.length) return {ok:false,errors:errors,allocations:null};
+  const allocations={}; people.forEach((p,i)=>{ allocations[p]=(allocations[p]||0)+alloc[i]; });
+  return {ok:true,errors:[],allocations:allocations};
+}
+function validateExpense(raw,people){
+  const amountCents=toCents(raw&&raw.amount);
+  if(!raw||!String(raw.description||'').trim()) return {ok:false,errors:['a description is required'],entry:null};
+  if(!people.includes(raw.payer)) return {ok:false,errors:['payer must be a group member'],entry:null};
+  const res=splitExpense(amountCents,raw.mode,people,raw.values);
+  if(!res.ok) return {ok:false,errors:res.errors,entry:null};
+  return {ok:true,errors:[],entry:{description:String(raw.description).trim(),amountCents:amountCents,payer:raw.payer,mode:raw.mode,allocations:res.allocations}};
+}
+function computeBalances(people,expenses){
+  const bal={}; (people||[]).forEach(p=>bal[p]=0);
+  (Array.isArray(expenses)?expenses:[]).forEach(e=>{ if(bal[e.payer]==null) bal[e.payer]=0; bal[e.payer]+=e.amountCents; Object.keys(e.allocations||{}).forEach(p=>{ if(bal[p]==null) bal[p]=0; bal[p]-=e.allocations[p]; }); });
+  return bal;
+}
+// Greedy simplify-debts: match biggest debtor to biggest creditor; at most (non-zero members - 1) payments.
+function simplifyDebts(balances){
+  const debtors=[],creditors=[];
+  Object.keys(balances||{}).forEach(p=>{ const v=Math.round(balances[p]); if(v<0) debtors.push({who:p,amt:-v}); if(v>0) creditors.push({who:p,amt:v}); });
+  debtors.sort((a,b)=>b.amt-a.amt); creditors.sort((a,b)=>b.amt-a.amt);
+  const out=[]; let i=0,j=0;
+  while(i<debtors.length&&j<creditors.length){ const pay=Math.min(debtors[i].amt,creditors[j].amt); if(pay>0) out.push({from:debtors[i].who,to:creditors[j].who,cents:pay}); debtors[i].amt-=pay; creditors[j].amt-=pay; if(debtors[i].amt===0) i++; if(creditors[j].amt===0) j++; }
+  return out;
+}
+function itemisedSplit(items,tipPercent){
+  const errors=[];
+  if(!Array.isArray(items)||!items.length) return {ok:false,errors:['add at least one item'],perPerson:null,subtotalCents:0,tipCents:0,totalCents:0};
+  const per={}; let subtotal=0;
+  for(const it of items){ const cents=toCents(it.price); if(!it||!String(it.name||'').trim()||!isFinite(cents)||cents<=0||!Array.isArray(it.people)||!it.people.length){ errors.push('each item needs a name, a price above zero and at least one person'); continue; } subtotal+=cents; const shares=allocate(cents,it.people.map(()=>1)); it.people.forEach((p,k)=>{ per[p]=(per[p]||0)+shares[k]; }); }
+  if(errors.length) return {ok:false,errors:errors,perPerson:null,subtotalCents:0,tipCents:0,totalCents:0};
+  const tipPct=isFinite(+tipPercent)&&+tipPercent>=0?+tipPercent:0;
+  const tipCents=Math.round(subtotal*tipPct/100);
+  const names=Object.keys(per);
+  const tipShares=allocate(tipCents,names.map(n=>per[n]));
+  const perPerson={}; names.forEach((n,k)=>{ perPerson[n]={itemsCents:per[n],tipCents:tipShares[k],totalCents:per[n]+tipShares[k]}; });
+  return {ok:true,errors:[],perPerson:perPerson,subtotalCents:subtotal,tipCents:tipCents,totalCents:subtotal+tipCents};
+}
+function buildSummary(groupName,people,expenses,balances,settlements){
+  const lines=['D Split — '+(groupName||'Group'),'Expenses:'];
+  (expenses||[]).forEach(e=>{ lines.push('- '+e.description+': '+fmt(e.amountCents)+' paid by '+e.payer); });
+  lines.push('Balances:');
+  (people||[]).forEach(p=>{ const v=balances[p]||0; lines.push('- '+p+': '+(v>0?'is owed '+fmt(v):v<0?'owes '+fmt(-v):'settled')); });
+  lines.push('Settle up:');
+  if(!(settlements||[]).length) lines.push('- Nothing to settle.');
+  (settlements||[]).forEach(s=>{ lines.push('- '+s.from+' pays '+s.to+' '+fmt(s.cents)); });
+  lines.push('Groups live on one device in D Split — this summary is the shareable copy.');
+  return lines.join('\n');
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let state={group:loadJSON('dsplit-group',{name:'',members:[]}),expenses:loadJSON('dsplit-expenses',[])};
+function save(){ try{ localStorage.setItem('dsplit-group',JSON.stringify(state.group)); localStorage.setItem('dsplit-expenses',JSON.stringify(state.expenses)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+const $=id=>document.getElementById(id);
+if(state.group.name) $('groupName').value=state.group.name;
+if(state.group.members.length) $('memberNames').value=state.group.members.join(', ');
+function render(){
+  const m=state.group.members;
+  $('groupOut').innerHTML=m.length?'<p><strong>'+esc(state.group.name||'Group')+'</strong> — '+m.map(esc).join(', ')+'</p>':'<p>No group saved yet.</p>';
+  $('expPayer').innerHTML=m.map(p=>'<option>'+esc(p)+'</option>').join('');
+  $('expList').innerHTML=state.expenses.slice().reverse().map(e=>'<div class="item"><strong>'+esc(e.description)+'</strong> — '+fmt(e.amountCents)+' paid by '+esc(e.payer)+' <span class="tag">'+esc(e.mode)+'</span><br>'+Object.keys(e.allocations).map(p=>esc(p)+' '+fmt(e.allocations[p])).join(' · ')+'</div>').join('');
+  const bal=computeBalances(m,state.expenses); const st=simplifyDebts(bal);
+  $('balanceOut').innerHTML=m.length?('<p>'+m.map(p=>{ const v=bal[p]||0; return '<strong>'+esc(p)+'</strong>: '+(v>0?'is owed '+fmt(v):v<0?'owes '+fmt(-v):'settled'); }).join('<br>')+'</p><p><strong>Settle up ('+st.length+' payment'+(st.length===1?'':'s')+'):</strong></p>'+(st.length?st.map(s=>'<div class="item">'+esc(s.from)+' pays '+esc(s.to)+' <strong>'+fmt(s.cents)+'</strong></div>').join(''):'<p>Nothing to settle.</p>')):'<p>Save a group first.</p>';
+}
+$('saveGroupBtn').addEventListener('click',()=>{ const members=$('memberNames').value.split(',').map(s=>s.trim()).filter(Boolean); const uniq=[...new Set(members)]; if(uniq.length<2){ $('groupErr').textContent='Add at least two different people.'; return; } $('groupErr').textContent=''; state.group={name:$('groupName').value.trim(),members:uniq}; save(); render(); });
+$('addExpBtn').addEventListener('click',()=>{ const vals=$('splitValues').value.trim()?$('splitValues').value.split(',').map(s=>s.trim()):state.group.members.map(()=> ''); const mode=$('splitMode').value; const res=validateExpense({description:$('expDesc').value,amount:$('expAmount').value,payer:$('expPayer').value,mode:mode,values:mode==='equal'?[]:vals},state.group.members); if(!res.ok){ $('expErr').textContent=res.errors.join('; '); return; } $('expErr').textContent=''; state.expenses.push(res.entry); save(); render(); });
+$('summaryBtn').addEventListener('click',()=>{ const bal=computeBalances(state.group.members,state.expenses); $('summaryOut').value=buildSummary(state.group.name,state.group.members,state.expenses,bal,simplifyDebts(bal)); });
+$('itemBtn').addEventListener('click',()=>{ const items=[]; const lines=$('itemLines').value.split('\n').map(s=>s.trim()).filter(Boolean); for(const line of lines){ const parts=line.split('|').map(s=>s.trim()); items.push({name:parts[0]||'',price:+parts[1],people:(parts[2]||'').split(',').map(s=>s.trim()).filter(Boolean)}); } const res=itemisedSplit(items,+$('tipPct').value); if(!res.ok){ $('itemErr').textContent=res.errors.join('; '); $('itemOut').innerHTML=''; return; } $('itemErr').textContent=''; $('itemOut').innerHTML='<p>Subtotal '+fmt(res.subtotalCents)+' + tip '+fmt(res.tipCents)+' = <strong>'+fmt(res.totalCents)+'</strong></p>'+Object.keys(res.perPerson).map(p=>'<div class="item"><strong>'+esc(p)+'</strong> — items '+fmt(res.perPerson[p].itemsCents)+' + tip '+fmt(res.perPerson[p].tipCents)+' = <strong>'+fmt(res.perPerson[p].totalCents)+'</strong></div>').join(''); });
+$('clearBtn').addEventListener('click',()=>{ if(!state.expenses.length&&!state.group.members.length) return; if(!confirm('Clear all D Split data on this device?')) return; state={group:{name:'',members:[]},expenses:[]}; $('groupName').value=''; $('memberNames').value=''; save(); render(); });
+render();
+</script></body></html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Pregnant — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800}
+ .big{font-size:28px;font-weight:900;color:#ffea00;text-align:center;padding:10px 0}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}.ok{color:#8fe388;font-size:14px}
+ .item{border-bottom:1px solid #2e3944;padding:8px 0;font-size:14px;color:#d7dee5}.item:last-child{border-bottom:none}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}
+ img.photo{max-width:100%;border-radius:8px;margin-top:6px}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Pregnant</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>All 40 weeks, kick counter and contraction timer — all free</h2>
+ <p>Every week of content plus both timing tools are open from the start, on-device only. <strong>General information only — this app is not medical advice and does not replace your care provider.</strong> If you are worried about movements, pain, bleeding or anything else, contact your midwife, doctor or hospital straight away. Due dates are estimates; many healthy babies arrive before or after them.</p></div>
+ <div class="card"><h2>Due-date calculator</h2><label for="lmp">First day of last period (LMP)</label><input type="date" id="lmp">
+ <label for="cycle">Usual cycle length (days)</label><input type="number" id="cycle" value="28" min="20" max="45">
+ <button class="primary" id="calc" style="width:100%;margin-top:8px">Calculate</button><p id="dueOut"></p></div>
+ <div class="card"><h2>Week by week</h2><label for="weekSel">Week</label><select id="weekSel"></select><p id="weekInfo"></p></div>
+ <div class="card"><h2>Kick counter</h2><div class="big" id="kickClock">0m 00s</div><div class="big" id="kickCount">0</div>
+ <div class="row"><button id="kickStartBtn">Start session</button><button id="kickTap" class="primary" style="width:auto">Tap — kick!</button><button id="kickSave">Save session</button></div><div id="kickHist"></div></div>
+ <div class="card"><h2>Contraction timer</h2><div class="big" id="conClock">0m 00s</div>
+ <div class="row"><button id="conStartBtn">Contraction starts</button><button id="conStopBtn">Contraction ends</button></div><div id="conHist"></div></div>
+ <div class="card"><h2>Appointments</h2><label for="apptWhen">When</label><input type="datetime-local" id="apptWhen">
+ <label for="apptWhat">What</label><input id="apptWhat" placeholder="e.g. Midwife check"><label for="apptWhere">Where</label><input id="apptWhere" placeholder="Clinic / hospital">
+ <button class="primary" id="apptAdd" style="width:100%;margin-top:8px">Add appointment</button><div id="apptList"></div></div>
+ <div class="card"><h2>Weight log</h2><div class="row"><div><label for="weightDate">Date</label><input type="date" id="weightDate"></div><div><label for="weightKg">Weight (kg)</label><input type="number" id="weightKg" step="0.1"></div></div>
+ <p id="weightMsg" class="err"></p><button class="primary" id="weightAdd" style="width:100%">Log weight</button><div id="weightList"></div></div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Pregnant — part of the Big D system</p>
+</div>
+<script>
+
+// === LOGIC START ===
+const WEEKS=[{"week": 1, "size": "a poppy seed", "note": "The fertilised egg has implanted and the foundations of the placenta are forming."}, {"week": 2, "size": "a sesame seed", "note": "The neural tube, which becomes the brain and spine, is beginning to form."}, {"week": 3, "size": "a lentil", "note": "Tiny buds that will become arms are appearing and the heart is starting to beat."}, {"week": 4, "size": "a blueberry", "note": "Facial features begin to take shape and the brain is growing quickly."}, {"week": 5, "size": "a kidney bean", "note": "All essential organs have begun to form and tiny fingers are starting."}, {"week": 6, "size": "a grape", "note": "The embryo is moving in small jerks, though far too small to feel yet."}, {"week": 7, "size": "a kumquat", "note": "Reflexes are developing and the intestines are forming inside the cord area."}, {"week": 8, "size": "a fig", "note": "Tiny toes are visible and the baby can open and close its fingers."}, {"week": 9, "size": "a lemon", "note": "The baby is starting to make small movements and the urinary system is working."}, {"week": 10, "size": "a lime", "note": "Toenails are forming and the baby can bend its limbs."}, {"week": 11, "size": "a plum", "note": "The vocal cords are forming and the baby may start to hiccup in time."}, {"week": 12, "size": "a peach", "note": "The baby can turn its head and its kidneys are producing urine."}, {"week": 13, "size": "a lemon (larger)", "note": "The skeleton is hardening from cartilage toward bone."}, {"week": 14, "size": "an orange", "note": "The baby can make facial expressions and may suck its thumb."}, {"week": 15, "size": "an avocado", "note": "The eyes are moving and the legs are growing longer than the arms."}, {"week": 16, "size": "an onion", "note": "The baby can hear muffled sounds and its skin is still very thin."}, {"week": 17, "size": "a pomegranate", "note": "Vernix, a creamy coating, begins to protect the baby's skin."}, {"week": 18, "size": "a banana", "note": "Swallowing is practised and a fine hair called lanugo covers the body."}, {"week": 19, "size": "a capsicum", "note": "The baby's kicks and rolls are often felt clearly around now."}, {"week": 20, "size": "a rockmelon wedge", "note": "Taste buds are forming and the lungs continue to branch and grow."}, {"week": 21, "size": "a large mango", "note": "The baby opens its eyes for the first time around this stage."}, {"week": 22, "size": "an ear of corn", "note": "The baby responds to sounds and light with movement."}, {"week": 23, "size": "a cauliflower", "note": "Lung development continues and the baby practises breathing movements."}, {"week": 24, "size": "a cos lettuce head", "note": "The baby's brain is growing rapidly and sleep cycles are forming."}, {"week": 25, "size": "a swede", "note": "Layers of fat are building under the skin, smoothing it out."}, {"week": 26, "size": "a coconut", "note": "The baby can blink and has eyelashes; the lungs keep maturing."}, {"week": 27, "size": "a pineapple", "note": "The central nervous system is maturing and body fat is increasing."}, {"week": 28, "size": "a butternut pumpkin", "note": "The baby is getting cramped and movements feel stronger and more defined."}, {"week": 29, "size": "a cabbage", "note": "The baby may settle head-down and keeps gaining weight steadily."}, {"week": 30, "size": "a durian-sized bundle", "note": "The lungs are nearly mature and the baby practises gripping."}, {"week": 31, "size": "a honeydew melon", "note": "The baby's skull bones are still flexible for birth."}, {"week": 32, "size": "a bunch of silverbeet", "note": "Vernix thickens and the baby continues to gain about half a pound a week."}, {"week": 33, "size": "a large jicama", "note": "The baby's brain and lungs continue maturing toward birth."}, {"week": 34, "size": "a mini watermelon", "note": "The baby is running out of room and movements are rolls and pushes."}, {"week": 35, "size": "a jackfruit", "note": "Lanugo is mostly gone and the baby keeps storing fat."}, {"week": 36, "size": "a small pumpkin", "note": "The baby is considered early term and could arrive in the coming weeks."}, {"week": 37, "size": "a watermelon slice", "note": "The baby is full term range soon; the placenta keeps supplying nutrients."}, {"week": 38, "size": "a pumpkin", "note": "Most babies are head-down and ready, gaining weight each day."}, {"week": 39, "size": "a watermelon", "note": "Full term \u2014 the baby is fully developed and birth is near."}, {"week": 40, "size": "a large watermelon", "note": "At due date the baby is ready; many healthy births happen in the week either side."}];
+function parseISO(iso){ if(!/^\d{4}-\d{2}-\d{2}$/.test(iso||'')) return null; const d=new Date(iso+'T00:00:00Z'); return isNaN(d)?null:d; }
+function isoOf(d){ return d.toISOString().slice(0,10); }
+function dueDate(lmpISO,cycle){
+  const lmp=parseISO(lmpISO); if(!lmp) return null; const c=Math.min(45,Math.max(20,Number(cycle)||28));
+  const d=new Date(lmp); d.setUTCDate(d.getUTCDate()+280+(c-28)); return isoOf(d);
+}
+function gestationalAge(lmpISO,todayISO){
+  const lmp=parseISO(lmpISO), today=parseISO(todayISO)||new Date(); if(!lmp) return null;
+  const days=Math.floor((today-lmp)/86400000); if(days<0) return null;
+  return {days:days, weeks:Math.floor(days/7), remDays:days%7};
+}
+function weekInfo(week){ const w=Math.min(40,Math.max(1,Math.round(Number(week)||1))); return WEEKS[w-1]||null; }
+function kickStats(sessions){
+  const ss=Array.isArray(sessions)?sessions:[]; const total=ss.reduce((s,x)=>s+(Number(x.count)||0),0);
+  return {sessions:ss.length,totalKicks:total, avgPerSession:ss.length?Math.round(total/ss.length*10)/10:0};
+}
+function contractionStats(list){
+  const cs=(Array.isArray(list)?list:[]).filter(c=>c.end>c.start).slice().sort((a,b)=>a.start-b.start);
+  if(!cs.length) return {count:0,avgDurationSec:0,avgIntervalSec:0};
+  const dur=cs.reduce((s,c)=>s+(c.end-c.start)/1000,0)/cs.length;
+  let interval=0; if(cs.length>1){ let t=0; for(let i=1;i<cs.length;i++) t+=(cs[i].start-cs[i-1].start)/1000; interval=t/(cs.length-1); }
+  return {count:cs.length, avgDurationSec:Math.round(dur), avgIntervalSec:Math.round(interval)};
+}
+function fmtClock(sec){ sec=Math.max(0,Math.round(sec||0)); return Math.floor(sec/60)+'m '+String(sec%60).padStart(2,'0')+'s'; }
+function validWeight(kg){ const v=Number(kg); return v>20&&v<300; }
+// === LOGIC END ===
+
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let st=loadJSON('dpregnant',{lmp:'',cycle:28,kicks:[],contractions:[],appointments:[],weights:[]});
+let kickStart=0,kickCount=0,conStart=0,kickTimer=null,conTimer=null;
+function save(){ try{ localStorage.setItem('dpregnant',JSON.stringify(st)); }catch(e){} }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function todayISO(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function render(){
+ const due=dueDate(st.lmp,st.cycle); const ga=gestationalAge(st.lmp,todayISO());
+ document.getElementById('dueOut').innerHTML=due?('Estimated due date: <strong>'+esc(due)+'</strong>'+(ga?' — you are about '+ga.weeks+' week(s) and '+ga.remDays+' day(s) along (estimate from LMP).':'')):'Enter your LMP to calculate an estimated due date.';
+ const wk=ga?Math.min(40,ga.weeks+1):Number(document.getElementById('weekSel').value)||1;
+ if(ga) document.getElementById('weekSel').value=String(wk);
+ const info=weekInfo(wk); document.getElementById('weekInfo').innerHTML=info?('<strong>Week '+info.week+':</strong> about the size of '+esc(info.size)+'.<br>'+esc(info.note)):'';
+ const ks=kickStats(st.kicks); document.getElementById('kickHist').innerHTML='<p>'+ks.sessions+' session(s), '+ks.totalKicks+' kicks total, average '+ks.avgPerSession+' per session.</p>'+st.kicks.slice().reverse().map(k=>'<div class="item">'+esc(k.when)+' — '+k.count+' kicks in '+fmtClock(k.durationSec)+'</div>').join('');
+ const cs=contractionStats(st.contractions); document.getElementById('conHist').innerHTML='<p>'+cs.count+' timed, average duration '+fmtClock(cs.avgDurationSec)+', average interval '+fmtClock(cs.avgIntervalSec)+'.</p>'+st.contractions.slice().reverse().map(c=>'<div class="item">'+esc(new Date(c.start).toLocaleString())+' — lasted '+fmtClock((c.end-c.start)/1000)+'</div>').join('');
+ document.getElementById('apptList').innerHTML=st.appointments.length?st.appointments.slice().sort((a,b)=>a.when<b.when?-1:1).map(a=>'<div class="item">'+esc(a.when)+' — '+esc(a.what)+(a.where?' @ '+esc(a.where):'')+'</div>').join(''):'<p>No appointments logged yet.</p>';
+ document.getElementById('weightList').innerHTML=st.weights.length?st.weights.slice().sort((a,b)=>a.date<b.date?-1:1).map(w=>'<div class="item">'+esc(w.date)+' — '+w.kg+' kg</div>').join(''):'<p>No weights logged yet.</p>';
+}
+document.getElementById('calc').addEventListener('click',()=>{ st.lmp=document.getElementById('lmp').value; st.cycle=Number(document.getElementById('cycle').value)||28; save(); render(); });
+document.getElementById('weekSel').addEventListener('change',render);
+document.getElementById('kickStartBtn').addEventListener('click',()=>{ kickStart=Date.now(); kickCount=0; document.getElementById('kickCount').textContent='0'; document.getElementById('kickClock').textContent='0m 00s'; clearInterval(kickTimer); kickTimer=setInterval(()=>{ document.getElementById('kickClock').textContent=fmtClock((Date.now()-kickStart)/1000); },500); });
+document.getElementById('kickTap').addEventListener('click',()=>{ if(!kickStart) return; kickCount++; document.getElementById('kickCount').textContent=String(kickCount); });
+document.getElementById('kickSave').addEventListener('click',()=>{ if(!kickStart) return; clearInterval(kickTimer); st.kicks.push({when:new Date().toLocaleString(),count:kickCount,durationSec:Math.round((Date.now()-kickStart)/1000)}); kickStart=0; save(); render(); });
+document.getElementById('conStartBtn').addEventListener('click',()=>{ conStart=Date.now(); document.getElementById('conClock').textContent='0m 00s'; clearInterval(conTimer); conTimer=setInterval(()=>{ document.getElementById('conClock').textContent=fmtClock((Date.now()-conStart)/1000); },500); });
+document.getElementById('conStopBtn').addEventListener('click',()=>{ if(!conStart) return; clearInterval(conTimer); st.contractions.push({start:conStart,end:Date.now()}); conStart=0; save(); render(); });
+document.getElementById('apptAdd').addEventListener('click',()=>{ const when=document.getElementById('apptWhen').value, what=document.getElementById('apptWhat').value.trim(); if(!when||!what) return; st.appointments.push({when:when,what:what,where:document.getElementById('apptWhere').value.trim()}); save(); render(); });
+document.getElementById('weightAdd').addEventListener('click',()=>{ const kg=Number(document.getElementById('weightKg').value); if(!validWeight(kg)){ document.getElementById('weightMsg').textContent='Enter a weight between 20 and 300 kg.'; return; } st.weights.push({date:document.getElementById('weightDate').value||todayISO(),kg:kg}); save(); render(); });
+document.getElementById('lmp').value=st.lmp||''; document.getElementById('cycle').value=st.cycle||28; document.getElementById('weightDate').value=todayISO();
+let opts=''; for(let i=1;i<=40;i++) opts+='<option value="'+i+'">Week '+i+'</option>'; document.getElementById('weekSel').innerHTML=opts; render();
+
+</script>
+</body>
+</html>

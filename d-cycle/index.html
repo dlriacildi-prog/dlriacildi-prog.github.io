@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Cycle — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800;width:100%} button.small{font-size:13px;padding:8px}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+ .cal div{padding:8px 2px;text-align:center;font-size:13px;border-radius:8px;background:#12181e;color:#d7dee5}
+ .cal .hd{background:none;color:#aeb9c2;font-weight:700}
+ .cal .period{background:#8c2f39;color:#fff;font-weight:700}
+ .cal .predicted{border:2px dashed #ff8c00;background:#12181e}
+ .cal .fertile{border:2px solid #3f9e4d;background:#12181e}
+ .cal .today{outline:2px solid #ffea00}
+ .hist{border-bottom:1px solid #2e3944;padding:8px 0;font-size:14px;color:#d7dee5}.hist:last-child{border-bottom:none}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+ .note{font-size:12px;color:#aeb9c2;border:1px solid #3a4753;border-radius:8px;padding:8px}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Cycle</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>100% private — on this device only</h2>
+ <p>No account, no cloud, no data taken. Everything you log stays in this browser on this device, and you can download a full copy of your own data any time below.</p>
+ <p class="note"><strong>Estimates only:</strong> predictions are simple estimates worked out from your own logged averages. They are not medical advice and must not be used as contraception. If you have health concerns, talk to a doctor.</p></div>
+
+ <div class="card"><h2>Calendar</h2>
+ <div class="row"><button id="prevMonth" class="small">← Prev</button><strong id="calTitle" style="align-self:center;text-align:center"></strong><button id="nextMonth" class="small">Next →</button></div>
+ <div class="cal" id="cal"></div>
+ <p><span class="tag">Filled red = logged period</span><span class="tag">Dashed = predicted period (estimate)</span><span class="tag">Green ring = estimated fertile window</span></p>
+ <p id="predInfo"></p></div>
+
+ <div class="card"><h2>Log a period</h2>
+ <div class="row"><div><label for="pStart">Period start</label><input id="pStart" type="date"></div>
+ <div><label for="pEnd">Period end (optional while ongoing)</label><input id="pEnd" type="date"></div></div>
+ <div class="err" id="pErr"></div><button class="primary" id="addPeriod">Add period</button></div>
+
+ <div class="card"><h2>Log a day</h2>
+ <label for="dDate">Date</label><input id="dDate" type="date">
+ <label for="dFlow">Flow</label><select id="dFlow"><option value="">—</option><option value="none">None</option><option value="spotting">Spotting</option><option value="light">Light</option><option value="medium">Medium</option><option value="heavy">Heavy</option></select>
+ <label>Symptoms (tap any that apply)</label><div class="row" id="symBox"></div>
+ <label>Mood (tap any that apply)</label><div class="row" id="moodBox"></div>
+ <label for="dNote">Note (optional)</label><input id="dNote" placeholder="Anything you want to remember">
+ <div class="err" id="dErr"></div><button class="primary" id="addDay">Save day</button>
+ <div id="dayList"></div></div>
+
+ <div class="card"><h2>Your statistics</h2><div id="stats"></div></div>
+
+ <div class="card"><h2>History</h2><div id="history"></div></div>
+
+ <div class="card"><h2>Your data — you own it</h2>
+ <div class="row"><button class="small" id="exportBtn">Download my data (JSON)</button>
+ <button class="small" id="clearBtn">Delete everything</button></div>
+ <label for="importFile">Import a D Cycle JSON file</label><input id="importFile" type="file" accept=".json,application/json">
+ <div class="err" id="ioMsg"></div></div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Cycle — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const FLOWS = ['none','spotting','light','medium','heavy'];
+const SYMPTOMS = ['Cramps','Headache','Back pain','Bloating','Tender breasts','Fatigue','Nausea','Acne'];
+const MOODS = ['Calm','Happy','Irritable','Sad','Anxious','Energetic','Tired'];
+function isValidDateString(s){
+  if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d=new Date(s+'T00:00:00Z'); return !isNaN(d) && d.toISOString().slice(0,10)===s;
+}
+function addDays(iso,days){ const d=new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+days); return d.toISOString().slice(0,10); }
+function diffDays(a,b){ return Math.round((new Date(b+'T00:00:00Z')-new Date(a+'T00:00:00Z'))/86400000); }
+function validatePeriod(raw,existing){
+  const errors=[];
+  if(!raw||typeof raw!=='object') return {ok:false,errors:['period is missing'],period:null};
+  if(!isValidDateString(raw.start)) errors.push('a real start date is required');
+  let end=null;
+  if(raw.end!==''&&raw.end!=null){ if(!isValidDateString(raw.end)) errors.push('end date must be a real date'); else end=raw.end; }
+  if(errors.length===0&&end&&diffDays(raw.start,end)<0) errors.push('end cannot be before start');
+  if(errors.length===0&&end&&diffDays(raw.start,end)>14) errors.push('period length over 14 days looks wrong — check the dates');
+  if(errors.length===0&&Array.isArray(existing)){
+    const clash=existing.some(p=>{ const pEnd=p.end||p.start; const nEnd=end||raw.start; return raw.start<=pEnd && p.start<=nEnd; });
+    if(clash) errors.push('this overlaps a period you already logged');
+  }
+  if(errors.length) return {ok:false,errors,period:null};
+  return {ok:true,errors:[],period:{start:raw.start,end:end}};
+}
+function validateDayLog(raw){
+  const errors=[];
+  if(!raw||typeof raw!=='object') return {ok:false,errors:['day is missing'],log:null};
+  if(!isValidDateString(raw.date)) errors.push('a real date is required');
+  const flow=raw.flow==null?'':raw.flow;
+  if(flow!==''&&!FLOWS.includes(flow)) errors.push('pick a flow from the list');
+  const pick=(list,allowed)=>{ const out=[]; (Array.isArray(list)?list:[]).forEach(v=>{ if(!allowed.includes(v)) errors.push('unknown entry: '+v); else if(!out.includes(v)) out.push(v); }); return out; };
+  const symptoms=pick(raw.symptoms,SYMPTOMS), moods=pick(raw.moods,MOODS);
+  if(errors.length) return {ok:false,errors,log:null};
+  return {ok:true,errors:[],log:{date:raw.date,flow:flow,symptoms:symptoms,moods:moods,note:typeof raw.note==='string'?raw.note.trim().slice(0,300):''}};
+}
+function sortPeriods(list){ return (Array.isArray(list)?list.slice():[]).sort((a,b)=>a.start<b.start?-1:a.start>b.start?1:0); }
+function cycleStats(periods){
+  const ps=sortPeriods(periods);
+  const cycles=[]; for(let i=1;i<ps.length;i++) cycles.push(diffDays(ps[i-1].start,ps[i].start));
+  const lengths=ps.filter(p=>p.end).map(p=>diffDays(p.start,p.end)+1);
+  const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*10)/10:null;
+  return {periodCount:ps.length, cycleLengths:cycles, periodLengths:lengths,
+    avgCycle:avg(cycles), avgPeriod:avg(lengths),
+    minCycle:cycles.length?Math.min.apply(null,cycles):null, maxCycle:cycles.length?Math.max.apply(null,cycles):null};
+}
+function predictions(periods){
+  const ps=sortPeriods(periods); const s=cycleStats(ps);
+  // Honest gate: predictions only after at least 2 logged cycles (2 period starts = 1+ full cycle between them).
+  if(ps.length<2||s.avgCycle==null) return null;
+  const lastStart=ps[ps.length-1].start;
+  const nextStart=addDays(lastStart, Math.round(s.avgCycle));
+  const periodLen=s.avgPeriod?Math.round(s.avgPeriod):5;
+  const nextEnd=addDays(nextStart, periodLen-1);
+  const ovulation=addDays(nextStart,-14);
+  return {nextStart:nextStart, nextEnd:nextEnd, ovulation:ovulation,
+    fertileStart:addDays(ovulation,-5), fertileEnd:addDays(ovulation,1),
+    avgCycle:s.avgCycle, basedOn:s.cycleLengths.length};
+}
+function calendarMonth(year,month,periods,pred){
+  // Returns 42 cells (6 weeks) starting Monday before/on the 1st.
+  const first=new Date(Date.UTC(year,month,1)); let dow=(first.getUTCDay()+6)%7; // Mon=0
+  const startIso=addDays(first.toISOString().slice(0,10), -dow);
+  const cells=[];
+  for(let i=0;i<42;i++){
+    const iso=addDays(startIso,i); const inMonth=+iso.slice(5,7)===month+1;
+    let kind='';
+    (Array.isArray(periods)?periods:[]).forEach(p=>{ const e=p.end||p.start; if(iso>=p.start&&iso<=e) kind='period'; });
+    if(!kind&&pred){ if(iso>=pred.nextStart&&iso<=pred.nextEnd) kind='predicted'; else if(iso>=pred.fertileStart&&iso<=pred.fertileEnd) kind='fertile'; }
+    cells.push({iso:iso,day:+iso.slice(8,10),inMonth:inMonth,kind:kind});
+  }
+  return cells;
+}
+function exportData(state){
+  return JSON.stringify({app:'d-cycle',version:1,periods:sortPeriods(state.periods||[]),dayLogs:state.dayLogs||{}},null,2);
+}
+function parseImport(text){
+  let j; try{ j=JSON.parse(text); }catch(e){ return {ok:false,errors:['that file is not valid JSON'],state:null}; }
+  if(!j||typeof j!=='object'||!Array.isArray(j.periods)||typeof j.dayLogs!=='object'||j.dayLogs===null) return {ok:false,errors:['that file does not look like a D Cycle export'],state:null};
+  const errors=[]; const periods=[];
+  j.periods.forEach(r=>{ const v=validatePeriod(r,periods); if(v.ok) periods.push(v.period); else errors.push('a saved period was skipped: '+v.errors.join('; ')); });
+  const dayLogs={};
+  Object.keys(j.dayLogs).forEach(k=>{ const raw=Object.assign({},j.dayLogs[k],{date:k}); const v=validateDayLog(raw); if(v.ok) dayLogs[v.log.date]=v.log; else errors.push('a saved day was skipped ('+k+')'); });
+  return {ok:errors.length===0, errors:errors, state:{periods:sortPeriods(periods),dayLogs:dayLogs}};
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let saved=loadJSON('dcycle',{periods:[],dayLogs:{}});
+let state={periods:[],dayLogs:{}};
+if(saved&&Array.isArray(saved.periods)) saved.periods.forEach(r=>{ const v=validatePeriod(r,state.periods); if(v.ok) state.periods.push(v.period); });
+if(saved&&saved.dayLogs&&typeof saved.dayLogs==='object') Object.keys(saved.dayLogs).forEach(k=>{ const v=validateDayLog(Object.assign({},saved.dayLogs[k],{date:k})); if(v.ok) state.dayLogs[v.log.date]=v.log; });
+state.periods=sortPeriods(state.periods);
+function save(){ try{ localStorage.setItem('dcycle', JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+const pickedSym=new Set(), pickedMood=new Set();
+function chipBox(id,items,set){ const box=document.getElementById(id); box.innerHTML=''; items.forEach(it=>{ const b=document.createElement('button'); b.type='button'; b.className='small'; b.textContent=it; b.addEventListener('click',()=>{ if(set.has(it)){ set.delete(it); b.style.background='#222b33'; b.style.color='#fff'; } else { set.add(it); b.style.background='#ffea00'; b.style.color='#111'; } }); box.appendChild(b); }); }
+chipBox('symBox',SYMPTOMS,pickedSym); chipBox('moodBox',MOODS,pickedMood);
+let viewD=new Date(); viewD.setDate(1);
+function renderCal(){
+  const y=viewD.getFullYear(), m=viewD.getMonth();
+  document.getElementById('calTitle').textContent=viewD.toLocaleString('en-AU',{month:'long',year:'numeric'});
+  const pred=predictions(state.periods);
+  const todayIso=new Date().toLocaleDateString('en-CA');
+  const cells=calendarMonth(y,m,state.periods,pred);
+  document.getElementById('cal').innerHTML=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>'<div class="hd">'+d+'</div>').join('')+
+    cells.map(c=>'<div class="'+(c.kind||'')+(c.iso===todayIso?' today':'')+'" style="'+(c.inMonth?'':'opacity:.35')+'">'+c.day+'</div>').join('');
+  const pi=document.getElementById('predInfo');
+  if(!state.periods.length) pi.textContent='No periods logged yet. Log your first period below and your calendar, history and statistics will build from your own entries — nothing is guessed.';
+  else if(!pred) pi.textContent='Predictions unlock after at least 2 logged cycles (2 period starts, so there is one full cycle between them to average). Until then D Cycle shows only what you have actually logged.';
+  else pi.innerHTML='<strong>Estimates from your own averages</strong> (avg cycle '+pred.avgCycle+' days, from '+pred.basedOn+' cycle'+(pred.basedOn===1?'':'s')+'): next period about <strong>'+esc(pred.nextStart)+'</strong> to '+esc(pred.nextEnd)+'; estimated fertile window '+esc(pred.fertileStart)+' to '+esc(pred.fertileEnd)+'. Estimates only — not medical advice, not contraception.';
+}
+function renderStats(){
+  const s=cycleStats(state.periods); const box=document.getElementById('stats');
+  if(!s.periodCount){ box.innerHTML='<p>No data yet — statistics appear once you log a period.</p>'; return; }
+  box.innerHTML='<p><span class="tag">Periods logged: '+s.periodCount+'</span>'+
+   (s.avgCycle!=null?'<span class="tag">Average cycle: '+s.avgCycle+' days</span><span class="tag">Cycle range: '+s.minCycle+'–'+s.maxCycle+' days</span>':'<span class="tag">Log one more period start to get a cycle length</span>')+
+   (s.avgPeriod!=null?'<span class="tag">Average period length: '+s.avgPeriod+' days</span>':'')+'</p>';
+}
+function renderHistory(){
+  const box=document.getElementById('history');
+  if(!state.periods.length){ box.innerHTML='<p>No periods logged yet.</p>'; return; }
+  box.innerHTML=sortPeriods(state.periods).slice().reverse().map((p,i,arr)=>{
+    const len=p.end?diffDays(p.start,p.end)+1:null;
+    return '<div class="hist"><strong>'+esc(p.start)+'</strong>'+(p.end?' to '+esc(p.end)+' ('+len+' days)':' — ongoing / no end logged')+' <button class="small" data-delp="'+esc(p.start)+'">Delete</button></div>';
+  }).join('');
+}
+function renderDays(){
+  const keys=Object.keys(state.dayLogs).sort().reverse().slice(0,14);
+  document.getElementById('dayList').innerHTML=keys.length? '<h3 style="font-size:14px;color:#ffea00">Recent day logs</h3>'+keys.map(k=>{ const l=state.dayLogs[k]; return '<div class="hist"><strong>'+esc(k)+'</strong> '+esc(l.flow||'')+(l.symptoms.length?' · '+esc(l.symptoms.join(', ')):'')+(l.moods.length?' · '+esc(l.moods.join(', ')):'')+(l.note?' · '+esc(l.note):'')+'</div>'; }).join('') : '';
+}
+function renderAll(){ renderCal(); renderStats(); renderHistory(); renderDays(); }
+document.getElementById('prevMonth').addEventListener('click',()=>{ viewD.setMonth(viewD.getMonth()-1); renderCal(); });
+document.getElementById('nextMonth').addEventListener('click',()=>{ viewD.setMonth(viewD.getMonth()+1); renderCal(); });
+document.getElementById('addPeriod').addEventListener('click',()=>{
+  const err=document.getElementById('pErr');
+  const v=validatePeriod({start:document.getElementById('pStart').value,end:document.getElementById('pEnd').value},state.periods);
+  if(!v.ok){ err.textContent='Check the period: '+v.errors.join('; ')+'.'; return; }
+  err.textContent=''; state.periods=sortPeriods(state.periods.concat([v.period])); save(); renderAll();
+});
+document.getElementById('addDay').addEventListener('click',()=>{
+  const err=document.getElementById('dErr');
+  const v=validateDayLog({date:document.getElementById('dDate').value,flow:document.getElementById('dFlow').value,symptoms:Array.from(pickedSym),moods:Array.from(pickedMood),note:document.getElementById('dNote').value});
+  if(!v.ok){ err.textContent='Check the day: '+v.errors.join('; ')+'.'; return; }
+  err.textContent=''; state.dayLogs[v.log.date]=v.log; save(); renderDays();
+});
+document.getElementById('history').addEventListener('click',e=>{ const b=e.target.closest('button[data-delp]'); if(!b) return; state.periods=state.periods.filter(p=>p.start!==b.dataset.delp); save(); renderAll(); });
+document.getElementById('exportBtn').addEventListener('click',()=>{
+  const blob=new Blob([exportData(state)],{type:'application/json'}); const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='d-cycle-data.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),300);
+});
+document.getElementById('importFile').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0]; const msg=document.getElementById('ioMsg'); if(!f) return;
+  const r=new FileReader(); r.onload=()=>{ const res=parseImport(String(r.result||'')); if(res.state&&res.state.periods.length>=0&&res.ok){ state=res.state; save(); renderAll(); msg.textContent=''; } else if(res.state&&!res.ok){ state=res.state; save(); renderAll(); msg.textContent='Imported with notes: '+res.errors.join('; '); } else { msg.textContent='Import failed: '+res.errors.join('; '); } };
+  r.readAsText(f);
+});
+document.getElementById('clearBtn').addEventListener('click',()=>{ if(!state.periods.length&&!Object.keys(state.dayLogs).length) return; if(!confirm('Delete ALL your D Cycle data from this device? Download a copy first if you want to keep it.')) return; state={periods:[],dayLogs:{}}; save(); renderAll(); });
+(function(){ const t=new Date().toLocaleDateString('en-CA'); document.getElementById('dDate').value=t; document.getElementById('pStart').value=t; })();
+renderAll();
+</script>
+</body>
+</html>

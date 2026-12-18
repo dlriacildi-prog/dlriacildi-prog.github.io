@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>D Activity</title>
+    <style>
+      :root {
+        --bg: #f2f4f0;
+        --surface: #ffffff;
+        --surface-2: #e9ede6;
+        --ink: #16181d;
+        --muted: #596068;
+        --border: #dde1d9;
+        --yellow: #ffea00;
+        --yellow-ink: #191a00;
+        --green: #1d9e57;
+        --green-soft: #e2f4e9;
+        --red: #c62f3b;
+        --red-soft: #fbe9ea;
+        --tile: #1d1f24;
+        --shadow: 0 1px 2px rgba(20, 24, 18, .06), 0 8px 24px rgba(20, 24, 18, .06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1114;
+          --surface: #181b20;
+          --surface-2: #22262d;
+          --ink: #f2f3ef;
+          --muted: #a3a9b1;
+          --border: #2c313a;
+          --green: #4cc97e;
+          --green-soft: #173325;
+          --red: #ff6b76;
+          --red-soft: #3a1d20;
+          --tile: #23262d;
+          --shadow: none;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+        font-size: 16px;
+        line-height: 1.45;
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      button { font: inherit; cursor: pointer; }
+      .wrap { max-width: 660px; margin: 0 auto; padding: 0 16px 40px; }
+
+      /* Header */
+      header {
+        display: flex; align-items: center; gap: 12px;
+        padding: 18px 2px 14px;
+      }
+      .logo-tile {
+        position: relative; flex: 0 0 auto;
+        width: 52px; height: 52px; border-radius: 10px;
+        background: var(--tile);
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: var(--shadow);
+      }
+      .logo-tile .d {
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+        font-weight: 700; font-size: 38px; line-height: 1;
+        color: var(--yellow);
+        transform: translateY(-2px);
+      }
+      .logo-tile .e {
+        position: absolute; right: 6px; bottom: 4px;
+        font-size: 11px; font-weight: 700; color: var(--yellow); opacity: .85;
+      }
+      header h1 {
+        margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.01em;
+      }
+      header .tag { margin: 0; color: var(--muted); font-size: 14px; }
+      .free-badge {
+        margin-left: auto; flex: 0 0 auto;
+        background: var(--yellow); color: var(--yellow-ink);
+        font-weight: 700; font-size: 14px;
+        padding: 6px 12px; border-radius: 999px;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        padding: 18px;
+        margin-bottom: 14px;
+      }
+      .card h2 { margin: 0 0 4px; font-size: 19px; font-weight: 700; }
+      .card .sub { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+
+      /* Mode selector */
+      .modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      .mode-btn {
+        min-height: 48px;
+        border: 1.5px solid var(--border);
+        background: var(--surface-2);
+        color: var(--ink);
+        border-radius: 10px;
+        font-weight: 600; font-size: 16px;
+        padding: 10px 6px;
+      }
+      .mode-btn[aria-pressed="true"] {
+        background: var(--ink); color: var(--yellow); border-color: var(--ink);
+      }
+      .mode-btn:disabled { opacity: .55; cursor: default; }
+
+      /* GPS status */
+      .gps-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+      .gps-pill {
+        display: inline-flex; align-items: center; gap: 7px;
+        font-size: 13.5px; font-weight: 600;
+        background: var(--surface-2); color: var(--muted);
+        padding: 6px 11px; border-radius: 999px;
+      }
+      .gps-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: 0 0 auto; }
+      .gps-pill.locked { background: var(--green-soft); color: var(--green); }
+      .gps-pill.locked .gps-dot { background: var(--green); }
+      .gps-pill.weak { color: var(--red); background: var(--red-soft); }
+      .gps-pill.weak .gps-dot { background: var(--red); }
+      .gps-pill.searching .gps-dot { background: var(--yellow); box-shadow: 0 0 0 2px rgba(255,213,0,.35); }
+      .state-label { font-size: 13.5px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+
+      /* Big readouts */
+      .big-row { display: flex; align-items: flex-end; gap: 18px; flex-wrap: wrap; margin: 6px 0 2px; }
+      .big-dist {
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+        font-weight: 700; font-size: clamp(64px, 18vw, 92px); line-height: .95;
+        letter-spacing: -.01em; font-variant-numeric: tabular-nums;
+      }
+      .big-dist small { font-size: .38em; font-weight: 600; color: var(--muted); margin-left: 4px; }
+      .big-time {
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+        font-weight: 600; font-size: clamp(34px, 9vw, 44px); line-height: 1;
+        font-variant-numeric: tabular-nums; padding-bottom: 8px;
+      }
+      .big-time small { display: block; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 3px; }
+
+      .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+      .metric {
+        background: var(--surface-2); border-radius: 10px; padding: 12px 14px;
+      }
+      .metric .v {
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; font-weight: 700;
+        font-size: 32px; line-height: 1.05; font-variant-numeric: tabular-nums;
+      }
+      .metric .v small { font-size: 15px; font-weight: 600; color: var(--muted); }
+      .metric .k { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-top: 2px; }
+
+      /* Controls */
+      .controls { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+      .btn {
+        flex: 1 1 120px; min-height: 54px;
+        border-radius: 12px; border: 1.5px solid transparent;
+        font-size: 17px; font-weight: 700; padding: 12px 14px;
+      }
+      .btn-start { background: var(--yellow); color: var(--yellow-ink); }
+      .btn-pause { background: var(--surface-2); color: var(--ink); border-color: var(--border); }
+      .btn-stop { background: var(--red); color: #fff; }
+      @media (prefers-color-scheme: dark) { .btn-stop { color: #1c0508; background: #ff8089; } }
+      .btn-save { background: var(--green); color: #fff; }
+      @media (prefers-color-scheme: dark) { .btn-save { color: #06230f; background: #4cc97e; } }
+      .btn-ghost { background: transparent; color: var(--muted); border-color: var(--border); }
+      .btn[hidden] { display: none; }
+
+      /* Splits + history lists */
+      .split-list, .hist-list { list-style: none; margin: 0; padding: 0; }
+      .split-list li {
+        display: flex; justify-content: space-between; gap: 12px;
+        padding: 10px 2px; border-top: 1px solid var(--border);
+        font-variant-numeric: tabular-nums;
+      }
+      .split-list li:first-child { border-top: none; }
+      .split-list .km { font-weight: 700; }
+      .split-list .st { color: var(--muted); }
+      .split-list .st b { color: var(--ink); font-weight: 600; }
+      .empty-note { color: var(--muted); font-size: 14.5px; margin: 4px 0 0; }
+
+      .finish-panel {
+        border: 1.5px solid var(--green); border-radius: 12px;
+        padding: 14px; margin-top: 18px; background: var(--green-soft);
+      }
+      .finish-panel h3 { margin: 0 0 4px; font-size: 17px; }
+      .finish-panel p { margin: 0; font-size: 15px; }
+      .finish-panel .controls { margin-top: 12px; }
+      .finish-panel[hidden] { display: none; }
+
+      .totals { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 8px; }
+      .totals[hidden] { display: none; }
+      .totals div { font-size: 14px; color: var(--muted); }
+      .totals b { display: block; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; font-size: 26px; color: var(--ink); line-height: 1.1; font-variant-numeric: tabular-nums; }
+      .hist-list li {
+        display: flex; align-items: center; gap: 12px;
+        padding: 12px 2px; border-top: 1px solid var(--border);
+      }
+      .hist-list li:first-child { border-top: none; }
+      .hist-main { flex: 1 1 auto; min-width: 0; }
+      .hist-main .t { font-weight: 700; font-size: 16px; }
+      .hist-main .d { color: var(--muted); font-size: 13.5px; }
+      .hist-stats { text-align: right; font-variant-numeric: tabular-nums; flex: 0 0 auto; }
+      .hist-stats .dist { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; font-weight: 700; font-size: 24px; line-height: 1.1; }
+      .hist-stats .pace { color: var(--muted); font-size: 13.5px; }
+      .del-btn {
+        flex: 0 0 auto; min-height: 40px; min-width: 64px;
+        border: 1.5px solid var(--border); background: transparent; color: var(--red);
+        border-radius: 9px; font-weight: 600; font-size: 14px; padding: 8px 10px;
+      }
+      .del-btn.armed { background: var(--red); color: #fff; border-color: var(--red); }
+      @media (prefers-color-scheme: dark) { .del-btn.armed { color: #1c0508; background: #ff8089; border-color: #ff8089; } }
+
+      .settings-row { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 14px; font-size: 14px; color: var(--muted); font-weight: 600; }
+      .settings-row label { display: flex; align-items: center; gap: 7px; }
+      .settings-row input[type="number"] { width: 76px; padding: 8px; border: 1.5px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; }
+      .settings-row input[type="checkbox"] { width: 20px; height: 20px; }
+      .manual-box { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 14px; }
+      .manual-box h3 { margin: 0 0 4px; font-size: 16px; }
+      .manual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .manual-grid label { display: flex; flex-direction: column; gap: 5px; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+      .manual-grid input, .manual-grid select { padding: 9px; border: 1.5px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; }
+      .finish-panel input[type="text"] { width: 100%; padding: 11px; border: 1.5px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--ink); font: inherit; margin-bottom: 4px; }
+
+      /* Rating card */
+      .rating-card { border-color: var(--yellow); }
+      .rating-card[hidden] { display: none; }
+      .rating-card p { margin: 0 0 10px; font-size: 15px; }
+      .rating-card .row { display: flex; gap: 10px; flex-wrap: wrap; }
+      .rating-card button { min-height: 44px; padding: 10px 16px; border-radius: 10px; font-weight: 600; }
+      .rate-yes { background: var(--yellow); color: var(--yellow-ink); border: none; }
+      .rate-no { background: transparent; color: var(--muted); border: 1.5px solid var(--border); }
+
+      .note p { margin: 0 0 10px; font-size: 15px; }
+      .note p:last-child { margin-bottom: 0; }
+      .maths { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px; }
+      .maths h3 { margin: 0 0 6px; font-size: 16px; }
+      .maths p, .maths li { font-size: 14.5px; color: var(--muted); }
+      .maths p { margin: 0 0 8px; }
+      .maths ul { margin: 6px 0 10px; padding-left: 20px; }
+      .maths b { color: var(--ink); }
+      .check-pass { color: var(--green); font-weight: 700; }
+
+      /* Banner ad slot: one quiet 50px labelled slot, empty, no ad network code. */
+      .ad-slot { min-height: 50px; display: flex; align-items: center; justify-content: center; border: 1px dashed var(--border); border-radius: 10px; color: var(--muted); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 14px; background: var(--surface); }
+
+      footer {
+        margin-top: 22px; border-top: 1px solid var(--border);
+        padding-top: 18px; color: var(--muted); font-size: 14.5px;
+      }
+      footer h2 { color: var(--ink); font-size: 17px; margin: 0 0 8px; }
+      footer p { margin: 0 0 10px; }
+      footer .feedback { color: var(--ink); font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="logo-tile" aria-hidden="true"><span class="d">D</span><span class="e">e</span></div>
+        <div>
+          <h1>D Activity</h1>
+          <p class="tag">GPS activity logger for walks, runs and rides.</p>
+        </div>
+        <span class="free-badge">Free</span>
+      </header>
+
+      <main>
+        <!-- Recorder -->
+        <section class="card" aria-label="Recorder">
+          <div class="modes" role="group" aria-label="Activity type">
+            <button type="button" class="mode-btn" data-mode="walk" aria-pressed="true">Walk</button>
+            <button type="button" class="mode-btn" data-mode="run" aria-pressed="false">Run</button>
+            <button type="button" class="mode-btn" data-mode="ride" aria-pressed="false">Ride</button>
+            <button type="button" class="mode-btn" data-mode="hike" aria-pressed="false">Hike</button>
+          </div>
+
+          <div style="height:14px"></div>
+          <div class="gps-row">
+            <span class="gps-pill" id="gpsPill"><span class="gps-dot"></span><span id="gpsText">GPS idle — press Start</span></span>
+            <span class="state-label" id="stateLabel">Ready</span>
+          </div>
+
+          <div class="big-row">
+            <div class="big-dist"><span id="distVal">0.00</span><small>km</small></div>
+            <div class="big-time"><small>Elapsed time</small><span id="timeVal">0:00:00</span></div>
+          </div>
+
+          <div class="metric-grid">
+            <div class="metric"><div class="v" id="curPace">–:––</div><div class="k">Current pace /km</div></div>
+            <div class="metric"><div class="v" id="avgPace">–:––</div><div class="k">Average pace /km</div></div>
+            <div class="metric"><div class="v" id="curSpeed">0.0 <small>km/h</small></div><div class="k">Current speed</div></div>
+            <div class="metric"><div class="v" id="avgSpeed">0.0 <small>km/h</small></div><div class="k">Average speed</div></div>
+            <div class="metric"><div class="v" id="calVal">0</div><div class="k">Calories (est.)</div></div>
+            <div class="metric"><div class="v" id="elevVal">0 <small>m</small></div><div class="k">Elevation gain</div></div>
+          </div>
+
+          <div class="settings-row">
+            <label>Weight kg <input type="number" id="weightKg" min="30" max="250" step="1" value="75"></label>
+            <label>Weekly goal km <input type="number" id="goalKm" min="0" max="1000" step="1" value="20"></label>
+            <label><input type="checkbox" id="wakeToggle" checked> Keep screen on</label>
+          </div>
+
+          <div class="controls">
+            <button type="button" class="btn btn-start" id="btnStart">Start</button>
+            <button type="button" class="btn btn-pause" id="btnPause" hidden>Pause</button>
+            <button type="button" class="btn btn-pause" id="btnResume" hidden>Resume</button>
+            <button type="button" class="btn btn-stop" id="btnStop" hidden>Stop</button>
+          </div>
+
+          <div class="finish-panel" id="finishPanel" hidden>
+            <h3>Activity finished</h3>
+            <p id="finishSummary"></p>
+            <input type="text" id="actName" maxlength="60" placeholder="Name this activity (optional)" autocomplete="off">
+            <div class="controls">
+              <button type="button" class="btn btn-save" id="btnSave">Save activity</button>
+              <button type="button" class="btn btn-ghost" id="btnGpxFinish" hidden>Export GPX</button>
+              <button type="button" class="btn btn-ghost" id="btnDiscard">Discard</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Splits -->
+        <section class="card" aria-label="Kilometre splits">
+          <h2>Kilometre splits</h2>
+          <p class="sub">One line per kilometre, timed from your GPS track.</p>
+          <ul class="split-list" id="splitList"></ul>
+          <p class="empty-note" id="splitEmpty">Splits appear here as you pass each kilometre mark.</p>
+        </section>
+
+        <!-- Rating prompt (gentle, skippable, never blocking; shown at most twice) -->
+        <section class="card rating-card" id="ratingCard" hidden aria-label="Rate D Activity">
+          <p><strong>Enjoying D Activity?</strong> If it earns its keep, a rating wherever you got it helps free apps get found. No pressure either way.</p>
+          <div class="row">
+            <button type="button" class="rate-yes" id="rateYes">Will do</button>
+            <button type="button" class="rate-no" id="rateNo">Not now</button>
+          </div>
+        </section>
+
+        <!-- History -->
+        <section class="card" aria-label="Saved activities">
+          <h2>History</h2>
+          <p class="sub">Saved on this device only. Nothing is uploaded anywhere.</p>
+          <div class="totals" id="totals" hidden>
+            <div><b id="totCount">0</b>Activities</div>
+            <div><b id="totDist">0.00 km</b>Total distance</div>
+            <div><b id="totTime">0:00:00</b>Total time</div>
+            <div><b id="totWeek">0.00 km</b>This week</div>
+          </div>
+          <p class="empty-note" id="goalLine"></p>
+          <ul class="hist-list" id="histList"></ul>
+          <div class="manual-box">
+            <h3>Log an activity by hand</h3>
+            <p class="sub">Forgot to press Start, or did it on another device? Add it here — totals only, no GPS track.</p>
+            <div class="manual-grid">
+              <label>Type <select id="mType"><option value="walk">Walk</option><option value="run">Run</option><option value="ride">Ride</option><option value="hike">Hike</option></select></label>
+              <label>Distance (km) <input type="number" id="mDist" min="0.01" step="0.01" placeholder="5.00"></label>
+              <label>Duration (minutes) <input type="number" id="mMins" min="1" step="1" placeholder="30"></label>
+              <label>Date &amp; time <input type="datetime-local" id="mDate"></label>
+            </div>
+            <p class="empty-note" id="manualMsg"></p>
+            <div class="controls"><button type="button" class="btn btn-save" id="btnManual">Add activity</button></div>
+          </div>
+          <p class="empty-note" id="histEmpty">No saved activities yet. Finish a walk, run or ride and save it — it will show up here.</p>
+        </section>
+
+        <!-- Plain notes -->
+        <section class="card note" aria-label="About this app">
+          <h2>A logger, nothing more</h2>
+          <p>D Activity is a tool, plain and simple. There are <strong>no social features</strong> — no feed, no followers, no segments, no leaderboards and no clubs — and it doesn't imitate any. It just records your activity and keeps it on this device.</p>
+          <p><strong>GPS honesty:</strong> your distance is only as good as your phone's GPS fix. Outdoors with a clear view of the sky gives the best results; tall buildings, tunnels and heavy tree cover can make the track wobble, and a wobbly track can add or shave distance. Fixes worse than about ±50&nbsp;m are ignored while recording, and jumps faster than your activity allows are filtered out.</p>
+          <div class="maths">
+            <h3>How the numbers are worked out — and checked</h3>
+            <p>Distance is summed point to point from GPS using the haversine formula on a spherical Earth (radius 6,371&nbsp;km). Pace is elapsed time divided by distance; speed is distance divided by elapsed time. The maths in this page was tested against known values, and it re-checks itself every time the page loads:</p>
+            <ul id="mathsList"></ul>
+            <p>Those checks prove the arithmetic. They can't prove real-world GPS accuracy: that has <strong>not been field-tested on a real phone yet — including the nubia Focus 5G this app is first headed for</strong> — so on-device distances may vary with fix quality, antenna and surroundings. Treat the second decimal place as GPS-grade, not survey-grade.</p>
+          </div>
+        </section>
+
+        
+      </main>
+
+      <footer>
+        <h2>The Big D Guarantee</h2>
+        <p>Free apps for life, pro from day one, as good as or better than the original paid app. No subscriptions, no purchases ever, no free trials, no videos to watch to unlock anything, no account needed, no data taken, no cookies, no hidden costs, agendas or terms. Only a few minimal, non-invasive banner ads to keep the lights on.</p>
+        <p class="feedback">D Activity — part of the Big D system.</p>
+        <p class="feedback">Does the paid version do something we don't? Tell us and we'll build it.</p>
+        <p class="feedback">What app do you want free next?</p>
+        <p>We're not here to f spiders</p>
+        <!-- PENDING ADSENSE REACTIVATION -->
+        <div class="ad-slot" role="complementary" aria-label="Advertisement"><span>Advertisement</span></div>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        'use strict';
+
+        var EARTH_R = 6371000; // metres
+        var HIST_KEY = 'd-activity-history-v1';
+        var RATE_KEY = 'd-activity-rating-v1';
+        var MAX_SPEED = { walk: 6, run: 12, ride: 30, hike: 7 }; // m/s plausibility caps
+        var MET = { walk: 3.5, run: 9.8, ride: 7.5, hike: 6.0 }; // standard MET values for calorie estimates
+        var SET_KEY = 'd-activity-settings-v1';
+        var settings = { weight: 75, goalKm: 20, wake: true };
+        try {
+          var sRaw = JSON.parse(localStorage.getItem(SET_KEY) || 'null');
+          if (sRaw) {
+            if (sRaw.weight >= 30 && sRaw.weight <= 250) settings.weight = sRaw.weight;
+            if (sRaw.goalKm >= 0 && sRaw.goalKm <= 1000) settings.goalKm = sRaw.goalKm;
+            if (typeof sRaw.wake === 'boolean') settings.wake = sRaw.wake;
+          }
+        } catch (e) {}
+        function saveSettings() { try { localStorage.setItem(SET_KEY, JSON.stringify(settings)); } catch (e) {} }
+        function caloriesKcal(type, kg, hours) {
+          if (!hours || hours <= 0 || !kg || kg <= 0) return 0;
+          return Math.round((MET[type] || 3.5) * kg * hours);
+        }
+
+        // ---------- Pure maths (exposed for testing) ----------
+        function haversineM(a, b) {
+          var dLat = (b.lat - a.lat) * Math.PI / 180;
+          var dLon = (b.lon - a.lon) * Math.PI / 180;
+          var sLat = Math.sin(dLat / 2), sLon = Math.sin(dLon / 2);
+          var h = sLat * sLat + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * sLon * sLon;
+          return 2 * EARTH_R * Math.asin(Math.sqrt(h));
+        }
+        function paceSecPerKm(distanceM, elapsedSec) {
+          if (!distanceM || distanceM <= 0 || !isFinite(elapsedSec)) return null;
+          return elapsedSec / (distanceM / 1000);
+        }
+        function speedKmh(distanceM, elapsedSec) {
+          if (!elapsedSec || elapsedSec <= 0) return 0;
+          return (distanceM / elapsedSec) * 3.6;
+        }
+        function fmtClock(totalSec) {
+          totalSec = Math.max(0, Math.floor(totalSec));
+          var h = Math.floor(totalSec / 3600), m = Math.floor((totalSec % 3600) / 60), s = totalSec % 60;
+          return h + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        }
+        function fmtPace(secPerKm) {
+          if (secPerKm === null || !isFinite(secPerKm) || secPerKm <= 0) return '–:––';
+          var t = Math.round(secPerKm);
+          return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+        }
+        // Group-5 extra: free GPX export of the real recorded track (rivals gate or website-only this).
+        function escXml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+        function capName(s) { s = String(s || 'walk'); return s.charAt(0).toUpperCase() + s.slice(1); }
+        function buildGpx(a) {
+          var pts = (a && a.track) || [];
+          var out = ['<?xml version="1.0" encoding="UTF-8"?>',
+            '<gpx version="1.1" creator="D Activity" xmlns="http://www.topografix.com/GPX/1/1">',
+            '<trk><name>' + escXml(capName(a.type) + ' ' + (a.date || '')) + '</name><type>' + escXml(a.type || 'walk') + '</type><trkseg>'];
+          pts.forEach(function (pt) {
+            out.push('<trkpt lat="' + Number(pt.lat).toFixed(6) + '" lon="' + Number(pt.lon).toFixed(6) + '">' + (pt.alt !== null && pt.alt !== undefined ? '<ele>' + Number(pt.alt).toFixed(1) + '</ele>' : '') + '<time>' + new Date(pt.t).toISOString() + '</time></trkpt>');
+          });
+          out.push('</trkseg></trk></gpx>');
+          return out.join('\n');
+        }
+        window.DActivityMath = { haversineM: haversineM, paceSecPerKm: paceSecPerKm, speedKmh: speedKmh, fmtClock: fmtClock, fmtPace: fmtPace, buildGpx: buildGpx, caloriesKcal: caloriesKcal };
+
+        // ---------- State ----------
+        var state = 'idle'; // idle | recording | paused | finished
+        var mode = 'walk';
+        var distanceM = 0;
+        var elapsedBefore = 0;      // seconds banked before current segment
+        var segmentStart = null;    // ms timestamp when current segment began
+        var timerId = null;
+        var watchId = null;
+        var lastPoint = null;       // {lat, lon}
+        var track = [];             // accepted GPS points {lat, lon, t} for GPX export
+        var samples = [];           // {t: elapsedSec, d: distanceM} for current pace
+        var elevGainM = 0;          // accumulated positive altitude change (m)
+        var lastAlt = null;         // last GPS altitude seen (m)
+        var movingSec = 0;          // elapsed time actually moving (>= 0.5 m/s)
+        var wakeLock = null;
+        var splits = [];            // {km, splitSec, totalSec}
+        var nextSplitAt = 1000;
+        var lastSplitElapsed = 0;
+        var pendingActivity = null;
+
+        // ---------- Elements ----------
+        function el(id) { return document.getElementById(id); }
+        var gpsPill = el('gpsPill'), gpsText = el('gpsText'), stateLabel = el('stateLabel');
+        var distVal = el('distVal'), timeVal = el('timeVal');
+        var curPaceEl = el('curPace'), avgPaceEl = el('avgPace'), curSpeedEl = el('curSpeed'), avgSpeedEl = el('avgSpeed');
+        var calValEl = el('calVal'), elevValEl = el('elevVal');
+        var btnStart = el('btnStart'), btnPause = el('btnPause'), btnResume = el('btnResume'), btnStop = el('btnStop');
+        var finishPanel = el('finishPanel'), finishSummary = el('finishSummary');
+        var splitList = el('splitList'), splitEmpty = el('splitEmpty');
+
+        function elapsedSec() {
+          var e = elapsedBefore;
+          if (state === 'recording' && segmentStart !== null) e += (Date.now() - segmentStart) / 1000;
+          return e;
+        }
+
+        function setGps(kind, text) {
+          gpsPill.className = 'gps-pill' + (kind ? ' ' + kind : '');
+          gpsText.textContent = text;
+        }
+
+        function render() {
+          var e = elapsedSec();
+          distVal.textContent = (distanceM / 1000).toFixed(2);
+          timeVal.textContent = fmtClock(e);
+
+          // Current pace/speed from the last ~20 s of samples
+          var curSpeedMs = 0;
+          if (samples.length >= 2) {
+            var nowE = e, winStart = nowE - 20, i = samples.length - 1;
+            while (i > 0 && samples[i - 1].t >= winStart) i--;
+            var dt = nowE - samples[i].t, dd = distanceM - samples[i].d;
+            if (dt >= 3 && dd > 0) curSpeedMs = dd / dt;
+          }
+          var curPace = curSpeedMs > 0.2 ? 1000 / curSpeedMs : null;
+          curPaceEl.textContent = fmtPace(curPace);
+          curSpeedEl.innerHTML = (curSpeedMs * 3.6).toFixed(1) + ' <small>km/h</small>';
+
+          avgPaceEl.textContent = fmtPace(paceSecPerKm(distanceM, e));
+          avgSpeedEl.innerHTML = speedKmh(distanceM, e).toFixed(1) + ' <small>km/h</small>';
+          calValEl.textContent = caloriesKcal(mode, settings.weight, e / 3600);
+          elevValEl.innerHTML = Math.round(elevGainM) + ' <small>m</small>';
+
+          stateLabel.textContent = state === 'recording' ? 'Recording' : state === 'paused' ? 'Paused' : state === 'finished' ? 'Finished' : 'Ready';
+        }
+
+        function renderSplits() {
+          splitList.innerHTML = '';
+          splits.forEach(function (sp) {
+            var li = document.createElement('li');
+            var left = document.createElement('span');
+            left.className = 'km'; left.textContent = 'Km ' + sp.km;
+            var right = document.createElement('span');
+            right.className = 'st';
+            right.innerHTML = '';
+            var b = document.createElement('b'); b.textContent = mode === 'ride' ? (1000 / sp.splitSec * 3.6).toFixed(1) + ' km/h' : fmtPace(sp.splitSec);
+            right.appendChild(b);
+            right.appendChild(document.createTextNode('  ·  total ' + fmtClock(sp.totalSec)));
+            li.appendChild(left); li.appendChild(right);
+            splitList.appendChild(li);
+          });
+          splitEmpty.style.display = splits.length ? 'none' : '';
+        }
+
+        // ---------- GPS ----------
+        function onPosition(pos) {
+          var c = pos.coords;
+          var acc = c.accuracy || 999;
+          if (acc > 50) {
+            setGps('weak', 'GPS weak · ±' + Math.round(acc) + ' m — fix ignored');
+            return;
+          }
+          setGps('locked', 'GPS locked · ±' + Math.max(1, Math.round(acc)) + ' m');
+          if (state !== 'recording') return;
+          var pt = { lat: c.latitude, lon: c.longitude, alt: (typeof c.altitude === 'number' ? c.altitude : null) };
+          if (!lastPoint) { lastPoint = pt; if (pt.alt !== null) lastAlt = pt.alt; track.push({ lat: pt.lat, lon: pt.lon, alt: pt.alt, t: Date.now() }); samples.push({ t: elapsedSec(), d: distanceM }); return; }
+          var seg = haversineM(lastPoint, pt);
+          var nowE = elapsedSec();
+          var prev = samples[samples.length - 1];
+          var dt = prev ? nowE - prev.t : 0;
+          if (seg < 2) return; // jitter / standing still
+          if (dt > 0 && seg / dt > MAX_SPEED[mode]) return; // impossible jump — glitch
+          if (dt > 0 && seg / dt >= 0.5) movingSec += dt;
+          distanceM += seg;
+          lastPoint = pt;
+          if (pt.alt !== null) {
+            if (lastAlt !== null) { var dAlt = pt.alt - lastAlt; if (dAlt >= 1) elevGainM += dAlt; }
+            lastAlt = pt.alt;
+          }
+          track.push({ lat: pt.lat, lon: pt.lon, alt: pt.alt, t: Date.now() });
+          if (track.length > 5000) track = track.filter(function (_, i) { return i % 2 === 0; });
+          samples.push({ t: nowE, d: distanceM });
+          if (samples.length > 400) samples = samples.slice(-200);
+          while (distanceM >= nextSplitAt) {
+            var total = elapsedSec();
+            splits.push({ km: nextSplitAt / 1000, splitSec: total - lastSplitElapsed, totalSec: total });
+            lastSplitElapsed = total;
+            nextSplitAt += 1000;
+          }
+          renderSplits();
+          render();
+        }
+        function onGpsError(err) {
+          if (err && err.code === 1) setGps('weak', 'Location permission denied — distance can\'t be tracked');
+          else if (err && err.code === 3) setGps('searching', 'GPS timed out — still trying…');
+          else setGps('weak', 'GPS signal unavailable — still trying…');
+        }
+        function startWatch() {
+          if (!('geolocation' in navigator)) { setGps('weak', 'This device has no GPS / location support'); return; }
+          setGps('searching', 'Waiting for GPS fix…');
+          watchId = navigator.geolocation.watchPosition(onPosition, onGpsError, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
+        }
+        function stopWatch() {
+          if (watchId !== null && 'geolocation' in navigator) navigator.geolocation.clearWatch(watchId);
+          watchId = null;
+        }
+
+        // ---------- Controls ----------
+        function setControls() {
+          btnStart.hidden = state !== 'idle';
+          btnPause.hidden = state !== 'recording';
+          btnResume.hidden = state !== 'paused';
+          btnStop.hidden = !(state === 'recording' || state === 'paused');
+          document.querySelectorAll('.mode-btn').forEach(function (b) {
+            b.disabled = state !== 'idle';
+            b.setAttribute('aria-pressed', b.getAttribute('data-mode') === mode ? 'true' : 'false');
+          });
+        }
+        function startTimer() { stopTimer(); timerId = setInterval(render, 250); }
+        function requestWake() {
+          if (!settings.wake || !('wakeLock' in navigator)) return;
+          try {
+            navigator.wakeLock.request('screen').then(function (w) {
+              // The request resolves async: if the user already paused/stopped
+              // (or turned the toggle off), release the lock instead of leaking it.
+              if (state !== 'recording' || !settings.wake) { try { w.release(); } catch (e) {} return; }
+              wakeLock = w;
+              if (w.addEventListener) w.addEventListener('release', function () { if (wakeLock === w) wakeLock = null; });
+            }).catch(function () {});
+          } catch (e) {}
+        }
+        // The system auto-releases the wake lock when the page is hidden;
+        // re-acquire it when the user comes back mid-recording.
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'visible' && state === 'recording' && !wakeLock) requestWake();
+        });
+        function releaseWake() { if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; } }
+        function stopTimer() { if (timerId !== null) clearInterval(timerId); timerId = null; }
+
+        function resetRecorder() {
+          distanceM = 0; elapsedBefore = 0; segmentStart = null;
+          lastPoint = null; samples = []; splits = []; track = []; nextSplitAt = 1000; lastSplitElapsed = 0;
+          elevGainM = 0; lastAlt = null; movingSec = 0;
+          var nameInput = el('actName'); if (nameInput) nameInput.value = '';
+          pendingActivity = null;
+          finishPanel.hidden = true;
+          setGps('', 'GPS idle — press Start');
+          renderSplits(); render();
+        }
+
+        btnStart.addEventListener('click', function () {
+          if (state !== 'idle') return;
+          resetRecorder();
+          state = 'recording';
+          segmentStart = Date.now();
+          startWatch(); startTimer(); requestWake(); setControls(); render();
+        });
+        btnPause.addEventListener('click', function () {
+          if (state !== 'recording') return;
+          elapsedBefore = elapsedSec();
+          segmentStart = null;
+          state = 'paused';
+          stopWatch(); stopTimer(); releaseWake(); setControls(); render();
+          setGps('', 'Paused — GPS off');
+        });
+        btnResume.addEventListener('click', function () {
+          if (state !== 'paused') return;
+          state = 'recording';
+          segmentStart = Date.now();
+          lastPoint = null; // avoid a jump from wherever you are now
+          startWatch(); startTimer(); requestWake(); setControls(); render();
+        });
+        btnStop.addEventListener('click', function () {
+          if (state !== 'recording' && state !== 'paused') return;
+          elapsedBefore = elapsedSec();
+          segmentStart = null;
+          state = 'finished';
+          stopWatch(); stopTimer(); releaseWake(); setControls(); render();
+          setGps('', 'Stopped');
+          pendingActivity = {
+            id: 'a' + Date.now(),
+            date: new Date().toISOString(),
+            type: mode,
+            distanceM: Math.round(distanceM),
+            durationSec: Math.round(elapsedBefore),
+            kcal: caloriesKcal(mode, settings.weight, elapsedBefore / 3600),
+            elevGainM: Math.round(elevGainM),
+            movingSec: Math.round(movingSec),
+            track: track.slice()
+          };
+          el('btnGpxFinish').hidden = pendingActivity.track.length < 2;
+          var p = paceSecPerKm(pendingActivity.distanceM, pendingActivity.durationSec);
+          finishSummary.textContent =
+            cap(mode) + ' · ' + (pendingActivity.distanceM / 1000).toFixed(2) + ' km · ' +
+            fmtClock(pendingActivity.durationSec) +
+            (p ? ' · avg pace ' + fmtPace(p) + ' /km' : '') +
+            ' · avg ' + speedKmh(pendingActivity.distanceM, pendingActivity.durationSec).toFixed(1) + ' km/h' +
+            (pendingActivity.movingSec && pendingActivity.movingSec < pendingActivity.durationSec - 5 ? ' · moving ' + fmtClock(pendingActivity.movingSec) : '') +
+            ' · ~' + pendingActivity.kcal + ' kcal' +
+            (pendingActivity.elevGainM > 0 ? ' · ↑ ' + pendingActivity.elevGainM + ' m gain' : '');
+          finishPanel.hidden = false;
+          finishPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+        function downloadGpx(a) {
+          var blob = new Blob([buildGpx(a)], { type: 'application/gpx+xml' });
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement('a'); link.href = url; link.download = 'd-activity-' + (a.date || '').slice(0, 10) + '.gpx';
+          document.body.appendChild(link); link.click();
+          setTimeout(function () { link.remove(); URL.revokeObjectURL(url); }, 400);
+        }
+        el('btnGpxFinish').addEventListener('click', function () { if (pendingActivity) downloadGpx(pendingActivity); });
+        el('btnSave').addEventListener('click', function () {
+          if (!pendingActivity) return;
+          pendingActivity.name = (el('actName').value || '').trim();
+          if (!persistNew(pendingActivity)) {
+            finishSummary.textContent = 'Storage is full or blocked on this device, so this activity could not be saved. Export the GPX above first so you don\'t lose the track.';
+            el('btnGpxFinish').hidden = !(pendingActivity.track && pendingActivity.track.length >= 2);
+            return;
+          }
+          var savedCount = loadHistory().length;
+          pendingActivity = null;
+          state = 'idle';
+          resetRecorder(); setControls();
+          renderHistory();
+          maybeShowRating(savedCount);
+        });
+        el('btnDiscard').addEventListener('click', function () {
+          pendingActivity = null;
+          state = 'idle';
+          resetRecorder(); setControls();
+        });
+
+        document.querySelectorAll('.mode-btn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            if (state !== 'idle') return;
+            mode = b.getAttribute('data-mode');
+            setControls();
+          });
+        });
+
+        function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+        // ---------- History (on-device only) ----------
+        function loadHistory() {
+          try {
+            var raw = localStorage.getItem(HIST_KEY);
+            var arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr : [];
+          } catch (e) { return []; }
+        }
+        function saveHistory(arr) {
+          try { localStorage.setItem(HIST_KEY, JSON.stringify(arr)); return true; }
+          catch (e) { return false; }
+        }
+        // Save with fallbacks so a full storage never silently swallows an activity:
+        // first thin a long GPS track, then (last resort) save the totals without the track.
+        // Non-destructive: attempts are made on copies, and a.track is only changed
+        // once a save has actually succeeded — if every attempt fails, the caller
+        // still holds the full track and can offer GPX export instead of losing it.
+        function persistNew(a) {
+          var origTrack = a.track ? a.track.slice() : a.track;
+          var useTrack = origTrack;
+          if (useTrack && useTrack.length > 1200) {
+            var step = Math.ceil(useTrack.length / 1200);
+            useTrack = useTrack.filter(function (_, i) { return i % step === 0; });
+          }
+          var hist = loadHistory();
+          hist.unshift(Object.assign({}, a, { track: useTrack }));
+          if (saveHistory(hist)) { a.track = useTrack; return true; }
+          hist[0] = Object.assign({}, a, { track: [] });
+          if (saveHistory(hist)) { a.track = []; return true; }
+          a.track = origTrack;
+          return false;
+        }
+        function fmtDate(iso) {
+          var d = new Date(iso);
+          if (isNaN(d.getTime())) return '';
+          return d.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) +
+            ', ' + d.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' });
+        }
+        function renderHistory() {
+          var hist = loadHistory();
+          var list = el('histList');
+          list.innerHTML = '';
+          el('histEmpty').style.display = hist.length ? 'none' : '';
+          el('totals').hidden = !hist.length;
+          var td = 0, tt = 0, wd = 0;
+          var weekStart = new Date(); weekStart.setHours(0, 0, 0, 0); weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+          hist.forEach(function (a) {
+            td += a.distanceM || 0; tt += a.durationSec || 0;
+            var aDate = new Date(a.date); if (!isNaN(aDate.getTime()) && aDate >= weekStart) wd += a.distanceM || 0;
+            var gpxBtn = null;
+            var li = document.createElement('li');
+            var main = document.createElement('div'); main.className = 'hist-main';
+            var t = document.createElement('div'); t.className = 't'; t.textContent = (a.name ? a.name : cap(a.type || 'walk')) + (a.manual ? ' (logged by hand)' : '');
+            var d = document.createElement('div'); d.className = 'd'; d.textContent = fmtDate(a.date) + ' · ' + fmtClock(a.durationSec || 0) +
+              (a.movingSec && a.movingSec < (a.durationSec || 0) - 5 ? ' · moving ' + fmtClock(a.movingSec) : '') +
+              (a.kcal ? ' · ~' + a.kcal + ' kcal' : '') +
+              (a.elevGainM ? ' · ↑ ' + a.elevGainM + ' m gain' : '');
+            main.appendChild(t); main.appendChild(d);
+            var stats = document.createElement('div'); stats.className = 'hist-stats';
+            var dist = document.createElement('div'); dist.className = 'dist'; dist.textContent = ((a.distanceM || 0) / 1000).toFixed(2) + ' km';
+            var pace = document.createElement('div'); pace.className = 'pace';
+            var p = paceSecPerKm(a.distanceM, a.durationSec);
+            pace.textContent = a.type === 'ride'
+              ? speedKmh(a.distanceM, a.durationSec).toFixed(1) + ' km/h avg'
+              : (p ? fmtPace(p) + ' /km avg' : '—');
+            stats.appendChild(dist); stats.appendChild(pace);
+            var del = document.createElement('button');
+            del.type = 'button'; del.className = 'del-btn'; del.textContent = 'Delete';
+            del.setAttribute('aria-label', 'Delete ' + (a.type || 'activity') + ' from ' + fmtDate(a.date));
+            del.addEventListener('click', function () {
+              if (!del.classList.contains('armed')) {
+                del.classList.add('armed'); del.textContent = 'Sure?';
+                setTimeout(function () { del.classList.remove('armed'); del.textContent = 'Delete'; }, 3000);
+                return;
+              }
+              var arr = loadHistory().filter(function (x) { return x.id !== a.id; });
+              saveHistory(arr);
+              renderHistory();
+            });
+            if (a.track && a.track.length >= 2) {
+              gpxBtn = document.createElement('button');
+              gpxBtn.type = 'button'; gpxBtn.className = 'del-btn'; gpxBtn.textContent = 'GPX';
+              gpxBtn.setAttribute('aria-label', 'Export GPX for ' + fmtDate(a.date));
+              gpxBtn.addEventListener('click', function () { downloadGpx(a); });
+            }
+            li.appendChild(main); li.appendChild(stats); if (gpxBtn) li.appendChild(gpxBtn); li.appendChild(del);
+            list.appendChild(li);
+          });
+          el('totCount').textContent = hist.length;
+          el('totDist').textContent = (td / 1000).toFixed(2) + ' km';
+          el('totTime').textContent = fmtClock(tt);
+          el('totWeek').textContent = (wd / 1000).toFixed(2) + ' km';
+          var gl = el('goalLine');
+          if (settings.goalKm > 0) {
+            gl.style.display = '';
+            gl.textContent = 'Weekly goal: ' + (wd / 1000).toFixed(1) + ' of ' + settings.goalKm + ' km (' + Math.min(100, Math.round(wd / (settings.goalKm * 10))) + '%)' + (wd / 1000 >= settings.goalKm ? ' — goal reached.' : '');
+          } else { gl.style.display = 'none'; }
+        }
+
+        // ---------- Rating prompts: at most two, gentle, skippable ----------
+        function ratingState() {
+          try { return JSON.parse(localStorage.getItem(RATE_KEY) || '{"shown":0}'); }
+          catch (e) { return { shown: 0 }; }
+        }
+        function maybeShowRating(totalSaved) {
+          var r = ratingState();
+          if (r.shown >= 2) return;
+          if ((r.shown === 0 && totalSaved >= 1) || (r.shown === 1 && totalSaved >= 4)) {
+            el('ratingCard').hidden = false;
+          }
+        }
+        function dismissRating() {
+          var r = ratingState();
+          r.shown = (r.shown || 0) + 1;
+          try { localStorage.setItem(RATE_KEY, JSON.stringify(r)); } catch (e) {}
+          el('ratingCard').hidden = true;
+        }
+        el('rateYes').addEventListener('click', dismissRating);
+        el('rateNo').addEventListener('click', dismissRating);
+
+        // ---------- Manual entry (log an activity you forgot to record) ----------
+        el('btnManual').addEventListener('click', function () {
+          var msg = el('manualMsg');
+          var km = parseFloat(el('mDist').value), mins = parseFloat(el('mMins').value);
+          if (!isFinite(km) || km <= 0) { msg.textContent = 'Enter a distance in kilometres first.'; return; }
+          if (!isFinite(mins) || mins <= 0) { msg.textContent = 'Enter a duration in minutes first.'; return; }
+          var when = el('mDate').value ? new Date(el('mDate').value) : new Date();
+          if (isNaN(when.getTime())) when = new Date();
+          var type = el('mType').value;
+          var a = {
+            id: 'm' + Date.now(),
+            date: when.toISOString(),
+            type: type,
+            distanceM: Math.round(km * 1000),
+            durationSec: Math.round(mins * 60),
+            kcal: caloriesKcal(type, settings.weight, mins / 60),
+            manual: true,
+            track: []
+          };
+          if (!persistNew(a)) { msg.textContent = 'Storage is full or blocked on this device — the activity could not be saved.'; return; }
+          msg.textContent = 'Added: ' + cap(type) + ' · ' + km.toFixed(2) + ' km · ' + fmtClock(a.durationSec) + '.';
+          el('mDist').value = ''; el('mMins').value = '';
+          renderHistory();
+          maybeShowRating(loadHistory().length);
+        });
+
+        // ---------- Settings binding ----------
+        (function bindSettings() {
+          var wEl = el('weightKg'), gEl = el('goalKm'), kEl = el('wakeToggle');
+          if (wEl) {
+            wEl.value = settings.weight;
+            wEl.addEventListener('change', function () {
+              var v = parseFloat(wEl.value);
+              if (v >= 30 && v <= 250) { settings.weight = v; saveSettings(); render(); }
+            });
+          }
+          if (gEl) {
+            gEl.value = settings.goalKm;
+            gEl.addEventListener('change', function () {
+              var v = parseFloat(gEl.value);
+              if (v >= 0 && v <= 1000) { settings.goalKm = v; saveSettings(); renderHistory(); }
+            });
+          }
+          if (kEl) {
+            kEl.checked = settings.wake;
+            kEl.addEventListener('change', function () {
+              settings.wake = kEl.checked; saveSettings();
+              if (settings.wake && state === 'recording') requestWake(); else releaseWake();
+            });
+          }
+        })();
+
+        // ---------- Maths self-checks (rendered in the "How the numbers" section) ----------
+        function runMathsChecks() {
+          var checks = [];
+          var d1 = haversineM({ lat: 0, lon: 0 }, { lat: 0, lon: 1 });
+          checks.push({ label: '1° of longitude on the equator', got: (d1 / 1000).toFixed(3) + ' km', want: '111.195 km', pass: Math.abs(d1 - 111194.93) < 1 });
+          var d2 = haversineM({ lat: -27.4698, lon: 153.0251 }, { lat: -27.4598, lon: 153.0251 });
+          checks.push({ label: '0.01° of latitude (Brisbane)', got: (d2).toFixed(1) + ' m', want: '1,111.9 m', pass: Math.abs(d2 - 1111.95) < 1 });
+          var p = paceSecPerKm(5000, 1500);
+          checks.push({ label: 'Pace for 5 km in 25:00', got: fmtPace(p) + ' /km', want: '5:00 /km', pass: p === 300 });
+          var s = speedKmh(5000, 1500);
+          checks.push({ label: 'Speed for 5 km in 25:00', got: s.toFixed(1) + ' km/h', want: '12.0 km/h', pass: Math.abs(s - 12) < 0.01 });
+          var kcal = caloriesKcal('run', 70, 0.5);
+          checks.push({ label: 'Calories for a 70 kg runner, 30 min (9.8 MET)', got: kcal + ' kcal', want: '343 kcal', pass: kcal === 343 });
+          var ul = el('mathsList');
+          checks.forEach(function (c) {
+            var li = document.createElement('li');
+            var b = document.createElement('b'); b.textContent = c.label + ': ';
+            li.appendChild(b);
+            li.appendChild(document.createTextNode(c.got + ' (expected ' + c.want + ') '));
+            var tag = document.createElement('span');
+            tag.className = 'check-pass'; tag.textContent = c.pass ? '✓ pass' : '✗ check';
+            if (!c.pass) tag.style.color = 'var(--red)';
+            li.appendChild(tag);
+            ul.appendChild(li);
+          });
+          return checks;
+        }
+        window.DActivityMath.runChecks = runMathsChecks;
+
+        // ---------- Init ----------
+        resetRecorder();
+        setControls();
+        renderHistory();
+        runMathsChecks();
+        render();
+      })();
+    </script>
+  </body>
+</html>

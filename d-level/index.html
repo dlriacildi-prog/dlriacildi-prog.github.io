@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Level — free</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:10px;padding:14px 16px}
+  .logo{font-size:42px;font-weight:900;color:#ffea00;line-height:1;position:relative}
+  .logo sup{font-size:14px;color:#ff8c00;position:absolute;top:2px;right:-12px}
+  h1{font-size:20px;margin:0}.free{color:#ffea00;font-weight:700}
+  main{flex:1;padding:16px;max-width:520px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:14px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{flex:1;min-width:70px}
+  button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222;color:#fff;cursor:pointer}
+  button.on{background:#ffea00;color:#111;font-weight:800}
+  #dial{width:240px;height:240px;border-radius:50%;border:3px solid #ffea00;margin:10px auto;position:relative}
+  #needle{position:absolute;left:50%;top:50%;width:4px;height:100px;background:#ffea00;transform-origin:50% 100%;transform:translate(-50%,-100%)}
+  .cardinal{position:absolute;font-weight:900;color:#ffea00;font-size:18px;transform:translate(-50%,-50%)}
+  .dtick{position:absolute;left:50%;top:50%;width:2px;height:10px;background:#666;transform-origin:50% 0}
+  .big{font-size:44px;font-weight:900;text-align:center;color:#ffea00}
+  #bubbleBox{position:relative;height:180px;background:#1c1c1c;border:1px solid #333;border-radius:12px;overflow:hidden}
+  #bubble{position:absolute;width:44px;height:44px;border-radius:50%;background:#ffea00;opacity:.85;left:50%;top:50%;transform:translate(-50%,-50%);transition:left .08s linear,top .08s linear}
+  #bubble.level{outline:4px solid #37e08b}
+  .target{position:absolute;left:50%;top:50%;width:52px;height:52px;border:2px solid #37e08b;border-radius:50%;transform:translate(-50%,-50%)}
+  .cross{position:absolute;background:#444}.cross.h{left:0;right:0;top:50%;height:1px}.cross.v{top:0;bottom:0;left:50%;width:1px}
+  .vial{position:relative;height:44px;background:#1c1c1c;border:1px solid #333;border-radius:22px;overflow:hidden}
+  .vial .vb{position:absolute;width:36px;height:36px;border-radius:50%;background:#ffea00;opacity:.85;top:50%;transform:translate(-50%,-50%);transition:left .08s linear,top .08s linear}
+  .vial .mid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#37e08b}
+  .vial.vert{height:120px;width:44px;margin:0 auto;border-radius:22px}
+  .vial.vert .vb{left:50%}
+  .vial.vert .mid{left:0;right:0;top:50%;bottom:auto;width:auto;height:2px}
+  #ruler{position:relative;height:90px;background:#222;border:1px solid #444;border-radius:8px;overflow:hidden}
+  .tick{position:absolute;top:0;width:1px;background:#ffea00}
+  .tick span{position:absolute;top:22px;left:3px;font-size:11px;color:#ccc}
+  #camWrap{position:relative;background:#000;border-radius:12px;overflow:hidden;min-height:220px}
+  #camVideo{width:100%;display:block}
+  #camOverlay{position:absolute;inset:0;pointer-events:none}
+  #camOverlay .cross{background:#ffea00;opacity:.7}
+  #camTilt{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:28px;font-weight:900;color:#ffea00;text-shadow:0 1px 4px #000}
+  footer{padding:10px;text-align:center}.adslot{border:1px dashed #555;color:#888;font-size:12px;padding:10px;border-radius:8px;max-width:520px;margin:0 auto}
+  .panel{display:none}.panel.show{display:block}
+  .note{text-align:center;color:#999;font-size:13px}
+  #levelState{text-align:center;font-weight:900;font-size:18px;color:#37e08b;min-height:22px}
+  #savedList{list-style:none;padding:0;margin:8px 0;font-size:14px}
+  #savedList li{background:#1c1c1c;border:1px solid #333;border-radius:8px;padding:8px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
+  select{font-size:16px;padding:10px;border-radius:10px;background:#222;color:#fff;border:2px solid #ffea00;width:100%}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Level</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+  <div class="tabs" role="tablist">
+    <button data-t="level" class="on">Level</button>
+    <button data-t="compass">Compass</button>
+    <button data-t="ruler">Ruler</button>
+    <button data-t="camera">Camera</button>
+  </div>
+
+  <div class="panel show" id="p-level">
+    <button id="startBtn2" style="width:100%">Start sensors</button>
+    <p class="note" id="lstatus">Tap Start sensors to begin.</p>
+    <div id="bubbleBox"><div class="cross h"></div><div class="cross v"></div><div class="target"></div><div id="bubble"></div></div>
+    <div class="big" id="tilt">0.0°</div>
+    <div id="levelState"></div>
+    <div style="display:flex;gap:8px;text-align:center">
+      <div style="flex:1;background:#1c1c1c;border:1px solid #333;border-radius:10px;padding:8px">Side tilt<b id="tiltX" style="display:block;color:#ffea00;font-size:20px">—</b></div>
+      <div style="flex:1;background:#1c1c1c;border:1px solid #333;border-radius:10px;padding:8px">Forward tilt<b id="tiltY" style="display:block;color:#ffea00;font-size:20px">—</b></div>
+    </div>
+    <div style="height:8px"></div>
+    <p class="note" style="margin:0">Horizontal vial</p>
+    <div class="vial" id="vialH"><div class="mid"></div><div class="vb" id="vialHb" style="left:50%"></div></div>
+    <div style="height:8px"></div>
+    <p class="note" style="margin:0">Vertical vial (plumb)</p>
+    <div class="vial vert" id="vialV"><div class="mid"></div><div class="vb" id="vialVb" style="top:50%"></div></div>
+    <div style="height:8px"></div>
+    <label class="note" for="unitSel" style="display:block;text-align:left">Units</label>
+    <select id="unitSel">
+      <option value="deg" selected>Degrees (°)</option>
+      <option value="pct">Percent slope (%)</option>
+      <option value="mmm">mm per metre (mm/m)</option>
+      <option value="rise">Rise per 12 (roof pitch)</option>
+      <option value="ratio">Ratio 1 : X</option>
+    </select>
+    <div style="height:8px"></div>
+    <div class="tabs"><button id="holdBtn">Hold reading</button><button id="beepBtn">Level beep: off (D extra)</button></div>
+    <div class="tabs"><button id="zeroBtn">Zero here (relative)</button><button id="saveBtn">Save reading</button></div>
+    <div class="tabs"><button id="calBtn">Calibrate flat</button><button id="calClearBtn">Clear calibration</button></div>
+    <div class="tabs"><button id="wakeBtn">Keep screen on: off</button></div>
+    <p class="note" id="calStatus">Not calibrated on this phone — using raw sensor values.</p>
+    <ul id="savedList"></ul>
+    <button id="clearSavedBtn" style="width:100%;display:none">Clear saved readings</button>
+    <p class="note">Level beep: turn it on and the phone beeps when the surface is level, so you can adjust with both hands without looking at the screen.</p>
+    <p class="note">Zero here measures relative angles from the position you are in now — handy for matching an existing slope. Calibrate flat corrects a phone case or uneven back: put the phone on a surface you know is flat, then tap Calibrate flat.</p>
+    <p class="note">Bubble in the middle = flat. Readings come straight from your phone's sensors — a good guide, not a calibrated instrument.</p>
+  </div>
+
+  <div class="panel" id="p-compass">
+    <div id="dial"><div id="needle"></div></div>
+    <div class="big" id="heading">—°</div>
+    <p class="note" id="cstatus">Tap Start sensors to begin.</p>
+    <button id="startBtn" style="width:100%">Start sensors</button>
+  </div>
+
+  <div class="panel" id="p-ruler">
+    <div class="tabs"><button id="cmBtn" class="on">cm</button><button id="inBtn">inches</button></div>
+    <div style="height:10px"></div>
+    <div id="ruler"></div>
+    <p style="color:#999;font-size:13px">On-screen scale is approximate — screen sizes differ. Check against a real ruler once and it stays consistent on this phone.</p>
+  </div>
+
+  <div class="panel" id="p-camera">
+    <div id="camWrap">
+      <video id="camVideo" autoplay playsinline muted></video>
+      <div id="camOverlay"><div class="cross h"></div><div class="cross v"></div><div id="camTilt">—°</div></div>
+    </div>
+    <p class="note" id="camStatus">Camera mode: line the crosshair up with a roofline, fence or picture rail and read its slope. The camera stays on this phone — nothing is uploaded.</p>
+    <div class="tabs"><button id="camStartBtn">Start camera</button><button id="camStopBtn">Stop camera</button></div>
+  </div>
+</main>
+<footer><!-- PENDING ADSENSE REACTIVATION --><div class="adslot">Ad</div></footer>
+<script>
+let started=false;
+document.querySelectorAll('.tabs button[data-t]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tabs button[data-t]').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));
+  document.getElementById('p-'+b.dataset.t).classList.add('show');
+  if(b.dataset.t==='ruler') drawRuler(unit); // panel was display:none at load, so clientWidth was 0 — redraw now it is visible
+  if(b.dataset.t!=='camera') stopCamera();
+}));
+// Compass dial markings
+(function(){
+  const dial=document.getElementById('dial');
+  const cards=[['N',0],['E',90],['S',180],['W',270]];
+  cards.forEach(([t,deg])=>{
+    const s=document.createElement('span'); s.className='cardinal'; s.textContent=t;
+    const r=98, a=(deg-90)*Math.PI/180;
+    s.style.left=(120+Math.cos(a)*r)+'px'; s.style.top=(120+Math.sin(a)*r)+'px';
+    dial.appendChild(s);
+  });
+  for(let d=0;d<360;d+=30){
+    const t=document.createElement('div'); t.className='dtick';
+    t.style.transform=`rotate(${d}deg) translate(-50%,-118px)`;
+    dial.appendChild(t);
+  }
+})();
+const dirs=['N','NE','E','SE','S','SW','W','NW'];
+let lastRaw=null, gotSensorData=false;
+let held=false, beepOn=false, lastBeep=0, audioCtx=null;
+let cal={beta:0,gamma:0};
+try{ const c=JSON.parse(localStorage.getItem('dlevel-cal')||'null'); if(c&&isFinite(c.beta)&&isFinite(c.gamma)) cal=c; }catch(e){}
+let ref=null; // relative zero {beta,gamma} in calibrated space
+let unitMode='deg';
+let sm=null; // smoothed bubble position only (numbers stay raw)
+function fmtTotal(deg){
+  if(unitMode==='deg') return deg.toFixed(1)+'°';
+  const t=Math.tan(deg*Math.PI/180);
+  if(unitMode==='pct') return (t*100).toFixed(1)+'%';
+  if(unitMode==='mmm') return Math.round(t*1000)+' mm/m';
+  if(unitMode==='rise') return (t*12).toFixed(1)+' in 12';
+  if(unitMode==='ratio') return t===0?'level':'1 : '+(1/Math.abs(t)).toFixed(1);
+  return deg.toFixed(1)+'°';
+}
+function updateCalStatus(){
+  const el=document.getElementById('calStatus');
+  el.textContent=(cal.beta||cal.gamma)?'Calibrated on this phone — offsets applied. Clear calibration to go back to raw values.':'Not calibrated on this phone — using raw sensor values.';
+}
+updateCalStatus();
+function onOrient(e){
+  let h=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.alpha!=null?360-e.alpha:null);
+  if(h!=null){ gotSensorData=true; document.getElementById('heading').textContent=Math.round(h)+'° '+dirs[Math.round(h/45)%8];
+    document.getElementById('needle').style.transform=`translate(-50%,-100%) rotate(${-h}deg)`; }
+  if(e.beta!=null&&e.gamma!=null){
+    gotSensorData=true; lastRaw={beta:e.beta,gamma:e.gamma};
+    if(held) return; // Hold freezes the level display only; the compass keeps tracking
+    let ab=e.beta-cal.beta, ag=e.gamma-cal.gamma;
+    if(ref){ ab-=ref.beta; ag-=ref.gamma; }
+    const bx=Math.max(-40,Math.min(40,ag)), by=Math.max(-40,Math.min(40,ab));
+    if(!sm) sm={x:bx,y:by}; else { sm.x+=(bx-sm.x)*0.4; sm.y+=(by-sm.y)*0.4; }
+    const bub=document.getElementById('bubble');
+    bub.style.left=`calc(50% + ${sm.x*2}px)`; bub.style.top=`calc(50% + ${sm.y*2}px)`;
+    const total=Math.hypot(ab,ag);
+    document.getElementById('tilt').textContent=fmtTotal(total);
+    document.getElementById('tiltX').textContent=ag.toFixed(1)+'°';
+    document.getElementById('tiltY').textContent=ab.toFixed(1)+'°';
+    document.getElementById('camTilt').textContent=total.toFixed(1)+'°';
+    const isLevel=total<0.5;
+    bub.classList.toggle('level',isLevel);
+    document.getElementById('levelState').textContent=isLevel?'LEVEL':'';
+    document.getElementById('vialHb').style.left=`calc(50% + ${bx*1.1}px)`;
+    document.getElementById('vialVb').style.top=`calc(50% + ${by*1.1}px)`;
+    if(beepOn && total<0.5 && Date.now()-lastBeep>1200){ lastBeep=Date.now(); beep(); }
+  }
+}
+function beep(){
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.resume) audioCtx.resume();
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.frequency.value=880; g.gain.value=0.08; o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime+0.15);
+  }catch(e){}
+}
+document.getElementById('holdBtn').addEventListener('click',e=>{
+  held=!held; e.target.textContent=held?'Held — tap to resume':'Hold reading'; e.target.classList.toggle('on',held);
+});
+document.getElementById('beepBtn').addEventListener('click',e=>{
+  beepOn=!beepOn; e.target.textContent=beepOn?'Level beep: on (D extra)':'Level beep: off (D extra)'; e.target.classList.toggle('on',beepOn);
+  if(beepOn) beep(); // creates/resumes the AudioContext inside the user gesture, so later beeps are not blocked
+});
+document.getElementById('zeroBtn').addEventListener('click',e=>{
+  if(ref){ ref=null; e.target.textContent='Zero here (relative)'; e.target.classList.remove('on'); return; }
+  if(!lastRaw) return;
+  ref={beta:lastRaw.beta-cal.beta, gamma:lastRaw.gamma-cal.gamma};
+  e.target.textContent='Relative zero on — tap to clear'; e.target.classList.add('on');
+});
+document.getElementById('calBtn').addEventListener('click',()=>{
+  if(!lastRaw) { document.getElementById('calStatus').textContent='Start the sensors and put the phone on a flat surface first.'; return; }
+  cal={beta:lastRaw.beta, gamma:lastRaw.gamma};
+  try{ localStorage.setItem('dlevel-cal',JSON.stringify(cal)); }catch(e){}
+  ref=null; document.getElementById('zeroBtn').textContent='Zero here (relative)'; document.getElementById('zeroBtn').classList.remove('on');
+  updateCalStatus();
+});
+document.getElementById('calClearBtn').addEventListener('click',()=>{
+  cal={beta:0,gamma:0};
+  try{ localStorage.removeItem('dlevel-cal'); }catch(e){}
+  ref=null; document.getElementById('zeroBtn').textContent='Zero here (relative)'; document.getElementById('zeroBtn').classList.remove('on'); // ref was stored in calibrated space, so it is invalid once calibration is cleared
+  updateCalStatus();
+});
+document.getElementById('unitSel').addEventListener('change',e=>{ unitMode=e.target.value; if(lastRaw) onOrient({beta:lastRaw.beta,gamma:lastRaw.gamma,alpha:null}); });
+// Saved readings (D extra: rivals charge for saved measurements)
+let saved=[];
+try{ saved=JSON.parse(localStorage.getItem('dlevel-saved')||'[]'); if(!Array.isArray(saved)) saved=[]; }catch(e){ saved=[]; }
+function renderSaved(){
+  const ul=document.getElementById('savedList'); ul.innerHTML='';
+  saved.forEach((s,i)=>{
+    const li=document.createElement('li');
+    const a=document.createElement('span'); a.textContent=s.text;
+    const b=document.createElement('button'); b.textContent='Delete'; b.style.padding='6px 10px'; b.style.fontSize='13px';
+    b.addEventListener('click',()=>{ saved.splice(i,1); persistSaved(); renderSaved(); });
+    li.appendChild(a); li.appendChild(b); ul.appendChild(li);
+  });
+  document.getElementById('clearSavedBtn').style.display=saved.length?'block':'none';
+}
+function persistSaved(){ try{ localStorage.setItem('dlevel-saved',JSON.stringify(saved)); }catch(e){} }
+document.getElementById('saveBtn').addEventListener('click',()=>{
+  if(!lastRaw) return;
+  const t=document.getElementById('tilt').textContent, x=document.getElementById('tiltX').textContent, y=document.getElementById('tiltY').textContent;
+  saved.unshift({text:`${t}  (side ${x}, forward ${y}) — ${new Date().toLocaleTimeString()}`});
+  if(saved.length>50) saved.length=50;
+  persistSaved(); renderSaved();
+});
+document.getElementById('clearSavedBtn').addEventListener('click',()=>{ saved=[]; persistSaved(); renderSaved(); });
+renderSaved();
+// Keep screen on (wake lock, where the browser supports it)
+let wakeLock=null;
+document.getElementById('wakeBtn').addEventListener('click',async e=>{
+  try{
+    if(wakeLock){ await wakeLock.release(); wakeLock=null; e.target.textContent='Keep screen on: off'; e.target.classList.remove('on'); return; }
+    if(!navigator.wakeLock){ e.target.textContent='Keep screen on: not supported here'; return; }
+    wakeLock=await navigator.wakeLock.request('screen');
+    e.target.textContent='Keep screen on: on'; e.target.classList.add('on');
+    wakeLock.addEventListener('release',()=>{ wakeLock=null; e.target.textContent='Keep screen on: off'; e.target.classList.remove('on'); });
+  }catch(err){ e.target.textContent='Keep screen on: could not be set'; }
+});
+async function startSensors(){
+  if(started) return;
+  if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+    try{ const r=await DeviceOrientationEvent.requestPermission(); if(r!=='granted'){ setStatus('Sensor permission was not granted — compass and level cannot run.'); return; } }catch(e){ setStatus('Sensor permission failed — compass and level cannot run.'); return; }
+  }
+  window.addEventListener('deviceorientation',onOrient);
+  window.addEventListener('deviceorientationabsolute',onOrient);
+  started=true;
+  setStatus('Sensors on.');
+  setTimeout(()=>{ if(!gotSensorData) setStatus('Sensors on, but no motion data arrived — this device/browser may not provide it.'); },3000);
+}
+function setStatus(t){ document.getElementById('cstatus').textContent=t; document.getElementById('lstatus').textContent=t; }
+document.getElementById('startBtn').addEventListener('click',startSensors);
+document.getElementById('startBtn2').addEventListener('click',startSensors);
+// Camera mode
+let camStream=null;
+async function startCamera(){
+  const st=document.getElementById('camStatus');
+  await startSensors(); // camera tilt readout is dead without sensors — start them here too, not just on the Level/Compass panels
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ st.textContent='Camera is not available in this browser.'; return; }
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+    document.getElementById('camVideo').srcObject=camStream;
+    st.textContent='Camera on. Line the crosshair up with the thing you are checking and read the slope.';
+  }catch(e){ st.textContent='Camera permission was not granted — camera mode cannot run, but the level and compass still work.'; }
+}
+function stopCamera(){
+  if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; }
+  const v=document.getElementById('camVideo'); if(v) v.srcObject=null;
+}
+document.getElementById('camStartBtn').addEventListener('click',startCamera);
+document.getElementById('camStopBtn').addEventListener('click',()=>{ stopCamera(); document.getElementById('camStatus').textContent='Camera off.'; });
+function drawRuler(unit){
+  const r=document.getElementById('ruler'); r.innerHTML='';
+  const pxPerMm=96/25.4; // CSS reference pixel approximation
+  const stepMm=unit==='cm'?10:25.4;
+  const width=r.clientWidth;
+  const total=Math.floor(width/(stepMm*pxPerMm));
+  for(let i=0;i<=total;i++){
+    const x=i*stepMm*pxPerMm;
+    const t=document.createElement('div'); t.className='tick';
+    t.style.left=x+'px'; t.style.height='26px';
+    t.innerHTML=`<span>${i}</span>`; r.appendChild(t);
+    for(let s=1;s<10;s++){
+      const sx=x+s*stepMm/10*pxPerMm;
+      if(sx>=width) break; // sub-ticks used to draw past the end of the ruler
+      const st=document.createElement('div'); st.className='tick';
+      st.style.left=sx+'px'; st.style.height=s===5?'16px':'9px'; r.appendChild(st);
+    }
+  }
+}
+let unit='cm';
+document.getElementById('cmBtn').addEventListener('click',e=>{unit='cm';setU(e.target);drawRuler(unit);});
+document.getElementById('inBtn').addEventListener('click',e=>{unit='in';setU(e.target);drawRuler(unit);});
+function setU(b){document.getElementById('cmBtn').classList.remove('on');document.getElementById('inBtn').classList.remove('on');b.classList.add('on');}
+window.addEventListener('load',()=>drawRuler('cm'));
+</script>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>D Level</strong> &mdash; part of the Big D system.</p><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>We're not here to f spiders.</p></div>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Home Inventory — free</title>
+<meta name="description" content="List everything in your home room by room with values and serials, ready for insurance, free">
+<style>
+:root{--yellow:#ffea00;--green:#3dff2e;--green-dark:#12b76a;--ink:#101400;--paper:#fdfff2;--muted:#5a633f;--card:#ffffff;--line:#dfe8b0}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);font-size:16px}
+header{background:linear-gradient(100deg,var(--yellow),var(--green));border-bottom:4px solid var(--ink);padding:14px 16px}
+header h1{margin:6px 0 0;font-size:26px}
+.wrap{max-width:980px;margin:0 auto;padding:0 12px}
+.store-link{display:inline-block;background:var(--ink);color:var(--yellow);font-weight:800;font-size:14px;padding:8px 18px;border-radius:999px;text-decoration:none;min-height:44px;line-height:28px}
+.free-badge{background:var(--ink);color:var(--green);font-size:13px;padding:3px 10px;border-radius:999px;vertical-align:middle}
+main{padding:16px 0 8px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px}
+.card h2{margin:0 0 10px;font-size:20px}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;font-size:16px;min-height:44px;background:#fff;color:var(--ink)}
+button{cursor:pointer;border:2px solid var(--ink);border-radius:10px;background:var(--yellow);color:var(--ink);font-weight:800;font-size:15px;padding:12px 16px;min-height:44px}
+button.green{background:var(--green)}
+button.small{padding:6px 12px;min-height:36px;font-size:14px}
+button.danger{background:#fff;border-color:#c0392b;color:#c0392b}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>div{flex:1;min-width:140px}
+.item{border:2px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:#fff}
+.item .meta{color:var(--muted);font-size:14px}
+.msg{min-height:22px;font-weight:700;color:#c0392b;font-size:14px}
+.ok{color:var(--green-dark)}
+.big-total{font-size:24px;font-weight:900}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+#proofPack{white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;background:#fff;border:2px solid var(--line);border-radius:10px;padding:14px;display:none}
+#landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 16px;background:linear-gradient(160deg,var(--yellow) 0%,var(--green) 100%)}
+#landing .d-mark{display:inline-flex;align-items:center;justify-content:center;width:84px;height:84px;background:#fffbe6;color:#ffea00;-webkit-text-stroke:2px #111827;position:relative;border:4px solid #101400;border-radius:18px;font-weight:900;font-size:52px;line-height:1}
+#landing .d-mark span{position:absolute;right:6px;bottom:2px;font-size:18px;line-height:1;color:#111827;-webkit-text-stroke:0}
+#landing h1{margin:18px 0 0;font-size:34px}
+#landing .one-line{margin:10px 0 26px;font-size:clamp(16px,4.5vw,20px);font-weight:600}
+.big-btn{font-size:19px;padding:16px 34px;border-radius:14px}
+body.app-hidden header,body.app-hidden main,body.app-hidden .d-suite-footer{display:none}
+@media print{ header,#landing,.no-print{display:none !important} #proofPack{display:block !important} body{background:#fff} }
+</style>
+</head>
+<body class="app-hidden">
+<section id="landing">
+  <span class="d-mark" aria-hidden="true">D<span>e</span></span>
+  <h1>D Home Inventory</h1>
+  <p class="one-line">Everything you own, room by room, with values — ready if you ever need to claim.</p>
+  <button class="big-btn" id="enterBtn" type="button">Start my inventory</button>
+</section>
+<header>
+  <div class="wrap">
+    <a class="store-link" href="../">&#8592; D Store</a>
+    <h1>D Home Inventory <span class="free-badge">Free</span></h1>
+  </div>
+</header>
+<main class="wrap">
+  <p class="msg" id="msg" role="alert"></p>
+
+  <section class="card">
+    <h2>Replacement-value summary</h2>
+    <div id="summary"></div>
+  </section>
+
+  <section class="card no-print">
+    <h2>Rooms</h2>
+    <div class="row">
+      <div><label for="roomName">New room name *</label><input id="roomName" type="text" placeholder="e.g. Lounge, Kitchen, Shed"></div>
+    </div>
+    <p><button id="addRoomBtn" type="button">Add room</button></p>
+    <div id="roomList"></div>
+  </section>
+
+  <section class="card no-print">
+    <h2>Add an item</h2>
+    <div class="row">
+      <div><label for="itemName">Item name *</label><input id="itemName" type="text" placeholder="e.g. Samsung TV 55in"></div>
+      <div><label for="itemRoom">Room *</label><select id="itemRoom"></select></div>
+    </div>
+    <div class="row">
+      <div><label for="itemValue">Replacement value ($) *</label><input id="itemValue" type="number" step="0.01" min="0"></div>
+      <div><label for="itemDate">Purchase date</label><input id="itemDate" type="date"></div>
+      <div><label for="itemSerial">Serial number</label><input id="itemSerial" type="text"></div>
+    </div>
+    <label for="itemNotes">Notes</label><input id="itemNotes" type="text" placeholder="e.g. bought at Harvey Norman, receipt in drawer">
+    <p><button id="addItemBtn" type="button">Add item</button></p>
+  </section>
+
+  <section class="card no-print">
+    <h2>Search &amp; items</h2>
+    <label for="searchBox">Search by name, serial or room</label>
+    <input id="searchBox" type="text" placeholder="Start typing…">
+    <div id="itemList"></div>
+  </section>
+
+  <section class="card">
+    <h2>Proof pack &amp; export</h2>
+    <p>A printable list of everything, grouped by room with totals — the pack an insurer wants after a fire, flood or break-in.</p>
+    <p class="no-print">
+      <button id="proofBtn" type="button" class="green">Show proof pack</button>
+      <button id="printBtn" type="button">Print proof pack</button>
+      <button id="csvBtn" type="button">Download CSV</button>
+    </p>
+    <div id="proofPack"></div>
+  </section>
+
+  <!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+</main>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>D Home Inventory — part of the Big D system</p><p>We're not here to f spiders</p></div>
+<script>
+// === LOGIC START ===
+function emptyInvState(){ return {rooms:[], items:[], seq:0}; }
+function invNextId(state, prefix){ state.seq += 1; return prefix + state.seq; }
+function isValidInvDate(s){ if(typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; var d = new Date(s + 'T00:00:00Z'); return !isNaN(d.getTime()) && d.toISOString().slice(0,10) === s; }
+function money(n){ return Math.round(Number(n || 0) * 100) / 100; }
+function fmtMoney(n){ return '$' + money(n).toLocaleString('en-AU', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+function addRoom(state, name){
+  var n = String(name || '').trim();
+  if(!n) return {ok:false, error:'Room name is required'};
+  for(var i=0;i<state.rooms.length;i++){ if(state.rooms[i].name.toLowerCase() === n.toLowerCase()) return {ok:false, error:'That room already exists'}; }
+  var room = {id: invNextId(state,'r'), name: n};
+  state.rooms.push(room);
+  return {ok:true, room: room};
+}
+function findRoom(state, roomId){ for(var i=0;i<state.rooms.length;i++){ if(state.rooms[i].id === roomId) return state.rooms[i]; } return null; }
+function addItem(state, input){
+  if(!input || !String(input.name||'').trim()) return {ok:false, error:'Item name is required'};
+  if(!findRoom(state, input.roomId)) return {ok:false, error:'Add and choose a room first'};
+  var v = Number(input.value);
+  if(input.value === '' || input.value === null || input.value === undefined || isNaN(v) || v < 0) return {ok:false, error:'Value must be zero or more'};
+  if(input.purchaseDate && !isValidInvDate(input.purchaseDate)) return {ok:false, error:'Purchase date is not a valid date'};
+  var item = {id: invNextId(state,'i'), name: String(input.name).trim(), roomId: input.roomId, purchaseDate: input.purchaseDate || '', value: money(v), serial: String(input.serial||'').trim(), notes: String(input.notes||'').trim()};
+  state.items.push(item);
+  return {ok:true, item: item};
+}
+function removeInvById(list, id){ for(var i=0;i<list.length;i++){ if(list[i].id === id){ list.splice(i,1); return true; } } return false; }
+function removeRoom(state, roomId){
+  if(!findRoom(state, roomId)) return false;
+  if(state.items.some(function(x){ return x.roomId === roomId; })) return false;
+  return removeInvById(state.rooms, roomId);
+}
+function roomTotals(state){
+  return state.rooms.map(function(r){
+    var items = state.items.filter(function(x){ return x.roomId === r.id; });
+    var total = items.reduce(function(sum,x){ return sum + x.value; }, 0);
+    return {roomId: r.id, room: r.name, count: items.length, total: money(total)};
+  });
+}
+function totalValue(state){ return money(state.items.reduce(function(sum,x){ return sum + x.value; }, 0)); }
+function searchItems(state, query){
+  var q = String(query || '').trim().toLowerCase();
+  if(!q) return state.items.slice();
+  return state.items.filter(function(x){
+    var room = findRoom(state, x.roomId);
+    return x.name.toLowerCase().indexOf(q) >= 0 || x.serial.toLowerCase().indexOf(q) >= 0 || (room && room.name.toLowerCase().indexOf(q) >= 0) || x.notes.toLowerCase().indexOf(q) >= 0;
+  });
+}
+function replacementSummary(state){
+  var totals = roomTotals(state);
+  var top = null;
+  state.items.forEach(function(x){ if(!top || x.value > top.value) top = x; });
+  var biggestRoom = null;
+  totals.forEach(function(t){ if(!biggestRoom || t.total > biggestRoom.total) biggestRoom = t; });
+  return {itemCount: state.items.length, roomCount: state.rooms.length, totalValue: totalValue(state), perRoom: totals, mostValuableItem: top ? {name: top.name, value: top.value} : null, biggestRoom: biggestRoom ? {room: biggestRoom.room, total: biggestRoom.total} : null};
+}
+function csvEscape(s){ s = String(s == null ? '' : s); if(/[",\n]/.test(s)) return '"' + s.replace(/"/g,'""') + '"'; return s; }
+function toCSV(state){
+  var lines = ['Item,Room,Purchase Date,Replacement Value,Serial,Notes'];
+  state.items.forEach(function(x){ var room = findRoom(state, x.roomId); lines.push([csvEscape(x.name), csvEscape(room ? room.name : ''), x.purchaseDate, money(x.value).toFixed(2), csvEscape(x.serial), csvEscape(x.notes)].join(',')); });
+  lines.push('TOTAL,,,' + totalValue(state).toFixed(2) + ',,');
+  return lines.join('\n');
+}
+function proofPackText(state, generatedDate){
+  var lines = ['HOME CONTENTS INVENTORY — PROOF PACK', 'Generated: ' + (generatedDate || ''), ''];
+  var totals = roomTotals(state);
+  totals.forEach(function(t){
+    lines.push('== ' + t.room.toUpperCase() + ' — ' + t.count + ' item(s), ' + fmtMoney(t.total) + ' ==');
+    state.items.filter(function(x){ return x.roomId === t.roomId; }).forEach(function(x){
+      lines.push('- ' + x.name + ' — ' + fmtMoney(x.value) + (x.purchaseDate ? ' — bought ' + x.purchaseDate : '') + (x.serial ? ' — serial ' + x.serial : '') + (x.notes ? ' — ' + x.notes : ''));
+    });
+    lines.push('');
+  });
+  lines.push('TOTAL REPLACEMENT VALUE: ' + fmtMoney(totalValue(state)) + ' across ' + state.items.length + ' item(s) in ' + state.rooms.length + ' room(s)');
+  return lines.join('\n');
+}
+// === LOGIC END ===
+
+var KEY = 'd-home-inventory:state';
+var state = emptyInvState();
+try { var saved = localStorage.getItem(KEY); if(saved){ var parsed = JSON.parse(saved); if(parsed && parsed.rooms) state = parsed; } } catch(e){}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function showMsg(text, ok){ var el = document.getElementById('msg'); el.textContent = text || ''; el.className = 'msg' + (ok ? ' ok' : ''); }
+function render(){
+  var sum = replacementSummary(state);
+  var sh = '<p class="big-total">' + fmtMoney(sum.totalValue) + '</p><p>' + sum.itemCount + ' item(s) in ' + sum.roomCount + ' room(s)';
+  if(sum.mostValuableItem) sh += '<br>Most valuable item: ' + esc(sum.mostValuableItem.name) + ' (' + fmtMoney(sum.mostValuableItem.value) + ')';
+  if(sum.biggestRoom) sh += '<br>Biggest room: ' + esc(sum.biggestRoom.room) + ' (' + fmtMoney(sum.biggestRoom.total) + ')';
+  sh += '</p>';
+  if(sum.perRoom.length){ sh += '<table><tr><th>Room</th><th>Items</th><th>Total</th></tr>' + sum.perRoom.map(function(t){ return '<tr><td>' + esc(t.room) + '</td><td>' + t.count + '</td><td>' + fmtMoney(t.total) + '</td></tr>'; }).join('') + '</table>'; }
+  document.getElementById('summary').innerHTML = sh;
+  var rh = '';
+  sum.perRoom.forEach(function(t){ rh += '<div class="item"><strong>' + esc(t.room) + '</strong> <span class="meta">' + t.count + ' item(s) · ' + fmtMoney(t.total) + '</span> ' + (t.count === 0 ? '<button type="button" class="small danger" data-del-room="' + t.roomId + '">Remove room</button>' : '<span class="meta">(remove its items first to delete)</span>') + '</div>'; });
+  document.getElementById('roomList').innerHTML = rh || '<p>No rooms yet.</p>';
+  var sel = document.getElementById('itemRoom'); var cur = sel.value;
+  sel.innerHTML = state.rooms.map(function(r){ return '<option value="' + r.id + '">' + esc(r.name) + '</option>'; }).join('') || '<option value="">Add a room first</option>';
+  if(cur) sel.value = cur;
+  var q = document.getElementById('searchBox').value;
+  var found = searchItems(state, q);
+  var ih = '';
+  found.forEach(function(x){ var room = findRoom(state, x.roomId); ih += '<div class="item"><strong>' + esc(x.name) + '</strong> — ' + fmtMoney(x.value) + '<br><span class="meta">' + esc(room ? room.name : '?') + (x.purchaseDate ? ' · bought ' + esc(x.purchaseDate) : '') + (x.serial ? ' · serial ' + esc(x.serial) : '') + (x.notes ? ' · ' + esc(x.notes) : '') + '</span> <button type="button" class="small danger" data-del-item="' + x.id + '">Remove</button></div>'; });
+  document.getElementById('itemList').innerHTML = ih || '<p>No items match.</p>';
+}
+document.getElementById('enterBtn').addEventListener('click', function(){ document.body.classList.remove('app-hidden'); });
+document.getElementById('addRoomBtn').addEventListener('click', function(){
+  var r = addRoom(state, document.getElementById('roomName').value);
+  if(!r.ok){ showMsg(r.error); return; }
+  document.getElementById('roomName').value = ''; save(); render(); showMsg('Room added.', true);
+});
+document.getElementById('addItemBtn').addEventListener('click', function(){
+  var r = addItem(state, {name: document.getElementById('itemName').value, roomId: document.getElementById('itemRoom').value, value: document.getElementById('itemValue').value, purchaseDate: document.getElementById('itemDate').value, serial: document.getElementById('itemSerial').value, notes: document.getElementById('itemNotes').value});
+  if(!r.ok){ showMsg(r.error); return; }
+  save(); render(); showMsg('Item added.', true);
+});
+document.getElementById('searchBox').addEventListener('input', render);
+document.getElementById('proofBtn').addEventListener('click', function(){
+  var d = new Date(); var ds = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  var el = document.getElementById('proofPack'); el.textContent = proofPackText(state, ds); el.style.display = 'block';
+});
+document.getElementById('printBtn').addEventListener('click', function(){ document.getElementById('proofBtn').click(); window.print(); });
+document.getElementById('csvBtn').addEventListener('click', function(){
+  var blob = new Blob([toCSV(state)], {type: 'text/csv'});
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'home-inventory.csv'; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+});
+document.addEventListener('click', function(ev){
+  var el = ev.target;
+  if(el.getAttribute('data-del-item')){ removeInvById(state.items, el.getAttribute('data-del-item')); save(); render(); }
+  else if(el.getAttribute('data-del-room')){ if(removeRoom(state, el.getAttribute('data-del-room'))){ save(); render(); } else { showMsg('Only empty rooms can be removed.'); } }
+});
+render();
+</script>
+</body>
+</html>

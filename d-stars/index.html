@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Stars — free</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+  .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+  .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+  h1{font-size:22px;margin:0}
+  .free{color:#ffea00;font-weight:700;font-size:14px}
+  main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+  .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}
+  .card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+  p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+  label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+  input,select{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+  .row{display:flex;gap:8px}.row>*{flex:1}
+  button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+  button.primary{background:#ffea00;color:#111;font-weight:800;width:100%}
+  button.small{font-size:13px;padding:8px}
+  .err{color:#ff9d7a;font-size:14px;min-height:18px}
+  .big{font-size:26px;font-weight:900;color:#ffea00}
+  .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px 2px 2px 0;color:#ffd94d}
+  .sign-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .sign-grid button{font-size:14px;padding:10px 6px}
+  .sign-grid button.sel{background:#ffea00;color:#111;font-weight:800}
+  .moonface{font-size:44px;line-height:1}
+  footer{padding:10px 16px;text-align:center}
+  .banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+  .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}
+  a{color:#ffd94d}
+  .note{font-size:12px;color:#aeb9c2}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">D<sup>e</sup></div>
+  <div><h1>D Stars</h1><div class="free">free — part of the Big D system</div></div>
+</header>
+<main>
+  <div class="card">
+    <h2>For entertainment</h2>
+    <p>D Stars is <strong>for entertainment</strong>. Horoscopes are light-hearted daily reads written by us, generated on your device from your sign and the date. The birth chart below is a <strong>simplified guide</strong>, not precise astronomy: your sun sign comes straight from your birth date, and the moon and rising signs are simplified approximations. Only the moon phase uses real astronomical maths. Nothing here is medical, financial or life advice.</p>
+    <p><strong>Everything is free</strong> — the full chart, every sign profile and the whole compatibility matrix. No psychics, no chat readings, no upsells. Nebula charges $9.99 a week for this stuff; we charge nothing, ever.</p>
+  </div>
+
+  <div class="card">
+    <h2>Your sign</h2>
+    <label for="birthdate">Your birth date</label>
+    <input id="birthdate" type="date">
+    <label for="birthtime">Your birth time (optional — used only for the simplified rising sign)</label>
+    <input id="birthtime" type="time">
+    <div class="err" id="birthErr"></div>
+    <button class="primary" id="chartBtn">Show my chart &amp; today's horoscope</button>
+    <div id="chartOut" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Sign profiles</h2>
+    <p>Tap a sign for its dates, element and our short take on it.</p>
+    <div class="sign-grid" id="signGrid"></div>
+    <div id="signOut" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Daily horoscope</h2>
+    <div class="row">
+      <div><label for="horoSign">Sign</label><select id="horoSign"></select></div>
+      <div><label for="horoDate">Date</label><input id="horoDate" type="date"></div>
+    </div>
+    <div style="height:8px"></div>
+    <button class="primary" id="horoBtn">Read my day</button>
+    <div id="horoOut" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Compatibility</h2>
+    <p>Pick two signs and see how our matrix scores the pairing — every pairing is free.</p>
+    <div class="row">
+      <div><label for="compA">First sign</label><select id="compA"></select></div>
+      <div><label for="compB">Second sign</label><select id="compB"></select></div>
+    </div>
+    <div style="height:8px"></div>
+    <button class="primary" id="compBtn">Check the match</button>
+    <div id="compOut" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Moon phase today</h2>
+    <div id="moonOut"></div>
+    <p class="note">Worked out on your device with the standard synodic-month calculation (a new moon reference plus the Moon's average 29.53-day cycle). Accurate to about a day — good enough for planning a look at the sky.</p>
+  </div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Stars — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+// Zodiac date ranges and elements are standard astrological facts.
+// All profile text below is original D Stars writing.
+const SIGNS = [
+  {name:'Aries',       start:[3,21],  end:[4,19],  element:'Fire',  planet:'Mars',    traits:'First out of the gate. Aries runs on momentum, says the thing everyone else was still wording politely, and would rather fix a mistake than sit in a maybe.'},
+  {name:'Taurus',      start:[4,20],  end:[5,20],  element:'Earth', planet:'Venus',   traits:'Slow to start, impossible to shift. Taurus builds comfort like a craft — good food, solid gear, people who stay — and trusts what can be touched over what is promised.'},
+  {name:'Gemini',      start:[5,21],  end:[6,20],  element:'Air',   planet:'Mercury', traits:'Two tabs open in every conversation. Gemini collects angles the way others collect stamps, and gets bored the moment a topic stops surprising them.'},
+  {name:'Cancer',      start:[6,21],  end:[7,22],  element:'Water', planet:'Moon',    traits:'Remembers the small detail you mentioned once in March. Cancer protects its people fiercely and retreats to recharge, not to sulk — there is a difference.'},
+  {name:'Leo',         start:[7,23],  end:[8,22],  element:'Fire',  planet:'Sun',     traits:'Warm first, proud second. Leo would rather be genuinely appreciated by three people than politely noticed by three hundred, and gives loyalty back at full volume.'},
+  {name:'Virgo',       start:[8,23],  end:[9,22],  element:'Earth', planet:'Mercury', traits:'Spots the one crooked tile in the whole bathroom. Virgo shows care by fixing things — a tightened screw, a clearer plan, a problem quietly made smaller.'},
+  {name:'Libra',       start:[9,23],  end:[10,22], element:'Air',   planet:'Venus',   traits:'Reads the room before the room knows it has a mood. Libra weighs both sides so carefully that choosing lunch can take longer than choosing a house.'},
+  {name:'Scorpio',     start:[10,23], end:[11,21], element:'Water', planet:'Pluto',   traits:'Quiet on the surface, everything happening underneath. Scorpio does not do halfway trust — you are in properly, or you are politely outside the door.'},
+  {name:'Sagittarius', start:[11,22], end:[12,21], element:'Fire',  planet:'Jupiter', traits:'Books the trip first and reads the fine print on the plane. Sagittarius needs a horizon — a plan, a road, a question big enough to chase for a while.'},
+  {name:'Capricorn',   start:[12,22], end:[1,19],  element:'Earth', planet:'Saturn',  traits:'Plays the long game while everyone else wants a shortcut. Capricorn keeps receipts, keeps promises, and quietly ends up running the thing.'},
+  {name:'Aquarius',    start:[1,20],  end:[2,18],  element:'Air',   planet:'Uranus',  traits:'Asks why the rule exists before deciding whether to follow it. Aquarius likes people in general and needs solitude in particular, sometimes in the same hour.'},
+  {name:'Pisces',      start:[2,19],  end:[3,20],  element:'Water', planet:'Neptune', traits:'Feels the weather inside other people. Pisces daydreams with intent — half the ideas sound like nonsense until one of them turns out to be the answer.'}
+];
+const ELEMENTS = ['Fire','Earth','Air','Water'];
+function signIndexByName(name){
+  const i = SIGNS.findIndex(s=>s.name===name);
+  return i<0?null:i;
+}
+// Sun sign from a calendar month/day. Returns the sign object or null on bad input.
+function sunSign(month, day){
+  if(!Number.isInteger(month)||!Number.isInteger(day)||month<1||month>12||day<1||day>31) return null;
+  for(const s of SIGNS){
+    const [sm,sd]=s.start, [em,ed]=s.end;
+    if(sm<=em){ if((month===sm&&day>=sd)||(month===em&&day<=ed)||(month>sm&&month<em)) return s; }
+    else { if((month===sm&&day>=sd)||(month===em&&day<=ed)||month>sm||month<em) return s; }
+  }
+  return null;
+}
+function isValidDateString(s){
+  if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d=new Date(s+'T00:00:00Z'); return !isNaN(d) && d.toISOString().slice(0,10)===s;
+}
+// Deterministic hash + PRNG so a given sign+date always gives the same reading, offline.
+function hashString(str){
+  let h=2166136261;
+  for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); }
+  return h>>>0;
+}
+function mulberry32(seed){
+  let a=seed>>>0;
+  return function(){
+    a=(a+0x6D2B79F5)>>>0;
+    let t=a;
+    t=Math.imul(t^(t>>>15),t|1);
+    t^=t+Math.imul(t^(t>>>7),t|61);
+    return ((t^(t>>>14))>>>0)/4294967296;
+  };
+}
+function pick(rng,arr){ return arr[Math.floor(rng()*arr.length)]; }
+// Original D Stars sentence banks.
+const HORO = {
+  opening:[
+    'The day starts with a small decision that turns out to matter more than the big one you were rehearsing.',
+    'Someone says the quiet part out loud today, and it clears the air faster than a week of hints.',
+    'A plan wobbles early, then lands somewhere better than the original idea.',
+    'You notice a detail everyone else walked past, and it changes how the whole day fits together.',
+    'An old thread — a message, a task, a half-finished job — asks to be picked back up today.',
+    'The pace is uneven: a slow morning, then everything arrives at once after lunch.'
+  ],
+  focus:[
+    'Money: check the small recurring charges before the big purchase; the leak is rarely where the noise is.',
+    'Work: finish the boring task first. It is blocking two better ones and you already know it.',
+    'People: listen for what is not being said. The request underneath the request is the real one.',
+    'Home: one drawer, one shelf, one corner. A small patch of order spreads further than you expect.',
+    'Energy: guard the middle of the day. That is when your focus is worth the most, so do not give it away cheap.',
+    'Words: say it plainly and kindly, in that order. Hinting costs more than asking.'
+  ],
+  mood:[
+    'Mood-wise, expect a practical streak with one surprisingly sentimental moment tucked inside it.',
+    'Your patience is shorter than usual but your aim is better — aim carefully and it balances out.',
+    'A nostalgic note runs through the day; let it visit without letting it move in.',
+    'You are funnier than you feel today. Other people will notice before you do.',
+    'Curiosity beats caution today, as long as the curiosity is about people and not about poking sore spots.',
+    'The evening lands softer than the morning suggested. Leave room for it.'
+  ],
+  advice:[
+    'Best move: send the message instead of drafting a fourth version of it.',
+    'Best move: put the thing back where it belongs the first time, not the fifth.',
+    'Best move: ask the direct question early, while it is still a small question.',
+    'Best move: take the walk. The answer is not at the desk today.',
+    'Best move: say yes to the small invitation and no to the big vague one.',
+    'Best move: write the number down before you argue about it from memory.'
+  ],
+  luckyThing:[
+    'a chipped mug','the long way home','a song from years ago','the second cup of tea',
+    'an unplanned detour','a handwritten note','the early start','a familiar street at a new hour'
+  ]
+};
+function dailyHoroscope(signName, dateStr){
+  const idx=signIndexByName(signName);
+  if(idx===null||!isValidDateString(dateStr)) return null;
+  const rng=mulberry32(hashString(signName+'|'+dateStr));
+  const sign=SIGNS[idx];
+  return {
+    sign:sign.name, date:dateStr,
+    text: pick(rng,HORO.opening)+' '+pick(rng,HORO.focus)+' '+pick(rng,HORO.mood)+' '+pick(rng,HORO.advice),
+    luckyNumber: 1+Math.floor(rng()*99),
+    luckyThing: pick(rng,HORO.luckyThing),
+    luckyColour: pick(rng,['yellow','teal','rust red','sky blue','cream','charcoal','coral','sage green','navy','plum'])
+  };
+}
+// --- Moon phase: real astronomical approximation (standard synodic calculation) ---
+const SYNODIC = 29.530588853;
+// Reference new moon: 6 Jan 2000, 18:14 UTC.
+const NEW_MOON_MS = Date.UTC(2000,0,6,18,14);
+function moonPhase(date){
+  if(!(date instanceof Date)||isNaN(date)) return null;
+  const days=(date.getTime()-NEW_MOON_MS)/86400000;
+  let age=days%SYNODIC; if(age<0) age+=SYNODIC;
+  const illum=Math.round(((1-Math.cos(2*Math.PI*age/SYNODIC))/2)*1000)/10;
+  let name;
+  if(age<1.84566) name='New Moon';
+  else if(age<5.53699) name='Waxing Crescent';
+  else if(age<9.22831) name='First Quarter';
+  else if(age<12.91963) name='Waxing Gibbous';
+  else if(age<16.61096) name='Full Moon';
+  else if(age<20.30228) name='Waning Gibbous';
+  else if(age<23.99361) name='Last Quarter';
+  else if(age<27.68493) name='Waning Crescent';
+  else name='New Moon';
+  return { ageDays:Math.round(age*10)/10, illuminationPct:illum, name:name, cycleDays:SYNODIC };
+}
+// --- Simplified chart approximations (labelled as such in the app) ---
+// Simplified moon sign: the Moon's average ecliptic longitude from a fixed
+// reference, divided into 30-degree sign bands. A guide only, not precise astronomy.
+function moonSignApprox(date){
+  if(!(date instanceof Date)||isNaN(date)) return null;
+  const d=(date.getTime()/86400000)-10957.5; // days since J2000.0 (1 Jan 2000, 12:00 UTC)
+  let lon=(218.316+13.176396*d)%360; if(lon<0) lon+=360;
+  return SIGNS[Math.floor(lon/30)%12];
+}
+// Simplified rising sign: at sunrise (~6am) the rising sign roughly matches the
+// sun sign, then moves on about one sign every two hours. A guide only.
+function risingSignApprox(date, hour){
+  if(!(date instanceof Date)||isNaN(date)) return null;
+  if(typeof hour!=='number'||!isFinite(hour)||hour<0||hour>=24) return null;
+  const sun=sunSign(date.getUTCMonth()+1, date.getUTCDate());
+  if(!sun) return null;
+  const sunIdx=signIndexByName(sun.name);
+  const steps=Math.floor(((hour-6+24)%24)/2);
+  return SIGNS[(sunIdx+steps)%12];
+}
+function birthChart(dateStr, timeStr){
+  if(!isValidDateString(dateStr)) return null;
+  const d=new Date(dateStr+'T12:00:00Z');
+  const sun=sunSign(d.getUTCMonth()+1, d.getUTCDate());
+  const moon=moonSignApprox(d);
+  let rising=null, risingNote='Add a birth time to get a simplified rising sign.';
+  if(typeof timeStr==='string'&&/^\d{2}:\d{2}$/.test(timeStr)){
+    const hour=parseInt(timeStr.slice(0,2),10)+parseInt(timeStr.slice(3,5),10)/60;
+    if(hour>=0&&hour<24){ rising=risingSignApprox(d,hour); risingNote=''; }
+  }
+  if(!sun||!moon) return null;
+  return { sun:sun, moon:moon, rising:rising, risingNote:risingNote, simplified:true };
+}
+// --- Compatibility: element-based scoring with a small seeded variation ---
+const COMPAT_BLURBS = {
+  high:[
+    'You run on the same fuel. The risk is not friction, it is both of you charging at the same wall — take turns holding the ladder.',
+    'An easy rhythm: you finish each other\u2019s practical sentences, not just the romantic ones. Keep the small kindnesses un-automated.',
+    'This pairing has a built-in shorthand. Guard it — shorthand only stays magic while both people still check it means the same thing.'
+  ],
+  mid:[
+    'Different defaults, workable overlap. You will disagree about pace more than about direction, and pace is negotiable.',
+    'One of you plans, the other improvises, and somehow the trip still happens. Name who does which before the trip, not during it.',
+    'A solid pairing with one recurring argument in different costumes. Spot the costume early and the argument gets shorter every time.'
+  ],
+  low:[
+    'You translate each other, and translation is tiring — but the things you learn in the process are real. Worth it if both people keep showing up.',
+    'Your instincts pull in opposite directions: one speeds up, the other digs in. Decide in advance which calls belong to whom.',
+    'Not a natural fit, and that is not a verdict. The pairs that last on this score are the ones who find the mismatch funny instead of insulting.'
+  ]
+};
+function elementScore(ea, eb){
+  if(ea===eb) return 88;
+  const pair=[ea,eb].sort().join('+');
+  if(pair==='Air+Fire'||pair==='Earth+Water') return 82;   // classic complementary pairs
+  if(pair==='Fire+Water'||pair==='Earth+Fire') return 52;
+  if(pair==='Air+Earth') return 58;
+  if(pair==='Air+Water') return 66;
+  if(pair==='Fire+Earth') return 52;
+  return 60;
+}
+function compatibility(nameA, nameB){
+  const ia=signIndexByName(nameA), ib=signIndexByName(nameB);
+  if(ia===null||ib===null) return null;
+  const a=SIGNS[ia], b=SIGNS[ib];
+  let base=elementScore(a.element,b.element);
+  if(ia===ib) base=90;
+  const rng=mulberry32(hashString([nameA,nameB].sort().join('|')));
+  const score=Math.max(25,Math.min(98, base + Math.floor(rng()*11)-5));
+  const tier= score>=75?'high' : score>=60?'mid' : 'low';
+  return { a:a.name, b:b.name, score:score, tier:tier, blurb:pick(rng,COMPAT_BLURBS[tier]) };
+}
+// === LOGIC END ===
+
+function loadJSON(key,fallback){ try{ const v=JSON.parse(localStorage.getItem(key)); return v==null?fallback:v; }catch(e){ return fallback; } }
+function save(){ try{ localStorage.setItem('dstars',JSON.stringify(state)); }catch(e){} }
+let saved=loadJSON('dstars',{});
+let state={ birthdate:typeof saved.birthdate==='string'?saved.birthdate:'', birthtime:typeof saved.birthtime==='string'?saved.birthtime:'', sign:typeof saved.sign==='string'?saved.sign:'' };
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function todayStr(){ const t=new Date(); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); }
+
+const horoSign=document.getElementById('horoSign'), compA=document.getElementById('compA'), compB=document.getElementById('compB');
+SIGNS.forEach(s=>{ [horoSign,compA,compB].forEach(sel=>{ const o=document.createElement('option'); o.value=s.name; o.textContent=s.name; sel.appendChild(o); }); });
+compB.selectedIndex=1;
+document.getElementById('horoDate').value=todayStr();
+if(state.birthdate) document.getElementById('birthdate').value=state.birthdate;
+if(state.birthtime) document.getElementById('birthtime').value=state.birthtime;
+if(state.sign && signIndexByName(state.sign)!==null) horoSign.value=state.sign;
+
+const grid=document.getElementById('signGrid');
+SIGNS.forEach(s=>{
+  const b=document.createElement('button'); b.textContent=s.name; b.dataset.sign=s.name;
+  if(s.name===state.sign) b.className='sel';
+  b.addEventListener('click',()=>showSign(s.name));
+  grid.appendChild(b);
+});
+function fmtRange(s){
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return months[s.start[0]-1]+' '+s.start[1]+' – '+months[s.end[0]-1]+' '+s.end[1];
+}
+function showSign(name){
+  const s=SIGNS[signIndexByName(name)];
+  state.sign=name; save();
+  grid.querySelectorAll('button').forEach(b=>b.className=b.dataset.sign===name?'sel':'');
+  horoSign.value=name;
+  document.getElementById('signOut').innerHTML=
+    '<div class="big">'+esc(s.name)+'</div>'+
+    '<div><span class="tag">'+esc(fmtRange(s))+'</span><span class="tag">'+esc(s.element)+'</span><span class="tag">Ruled by '+esc(s.planet)+'</span></div>'+
+    '<p>'+esc(s.traits)+'</p>';
+}
+document.getElementById('chartBtn').addEventListener('click',()=>{
+  const err=document.getElementById('birthErr'), out=document.getElementById('chartOut');
+  const bd=document.getElementById('birthdate').value, bt=document.getElementById('birthtime').value;
+  const chart=birthChart(bd,bt);
+  if(!chart){ err.textContent='Pick a real birth date first.'; out.innerHTML=''; return; }
+  err.textContent='';
+  state.birthdate=bd; state.birthtime=bt; state.sign=chart.sun.name; save();
+  showSign(chart.sun.name);
+  const h=dailyHoroscope(chart.sun.name, todayStr());
+  out.innerHTML=
+    '<div class="big">'+esc(chart.sun.name)+'</div>'+
+    '<p><strong>Sun sign:</strong> '+esc(chart.sun.name)+' — from your birth date.<br>'+
+    '<strong>Moon sign (simplified):</strong> '+esc(chart.moon.name)+'<br>'+
+    (chart.rising?'<strong>Rising sign (simplified):</strong> '+esc(chart.rising.name)+'<br>':'')+
+    (chart.risingNote?esc(chart.risingNote)+'<br>':'')+
+    '<span class="note">This chart is a simplified guide for entertainment, not precise astronomy.</span></p>'+
+    (h?'<p><strong>Today:</strong> '+esc(h.text)+'</p><p>Lucky number '+h.luckyNumber+' · Lucky colour '+esc(h.luckyColour)+' · Lucky thing: '+esc(h.luckyThing)+'</p>':'');
+});
+document.getElementById('horoBtn').addEventListener('click',()=>{
+  const out=document.getElementById('horoOut');
+  const h=dailyHoroscope(horoSign.value, document.getElementById('horoDate').value);
+  if(!h){ out.innerHTML='<p class="err">Pick a sign and a real date.</p>'; return; }
+  out.innerHTML='<div class="big">'+esc(h.sign)+'</div><p>'+esc(h.text)+'</p>'+
+    '<p>Lucky number '+h.luckyNumber+' · Lucky colour '+esc(h.luckyColour)+' · Lucky thing: '+esc(h.luckyThing)+'</p>';
+});
+document.getElementById('compBtn').addEventListener('click',()=>{
+  const out=document.getElementById('compOut');
+  const c=compatibility(compA.value, compB.value);
+  if(!c){ out.innerHTML='<p class="err">Pick two signs.</p>'; return; }
+  out.innerHTML='<div class="big">'+esc(c.a)+' + '+esc(c.b)+' — '+c.score+'/100</div><p>'+esc(c.blurb)+'</p>';
+});
+(function renderMoon(){
+  const m=moonPhase(new Date());
+  const out=document.getElementById('moonOut');
+  if(!m){ out.innerHTML='<p>Could not work out the moon phase.</p>'; return; }
+  const glyph = m.name==='New Moon'?'●':(m.illuminationPct>90?'○':(m.name.indexOf('Waxing')===0?'◐':'◑'));
+  out.innerHTML='<div style="display:flex;gap:14px;align-items:center"><div class="moonface" aria-hidden="true">'+glyph+'</div>'+
+    '<div><div class="big">'+esc(m.name)+'</div><p>'+m.illuminationPct+'% lit · '+m.ageDays+' days into the '+m.cycleDays+'-day cycle</p></div></div>';
+})();
+if(state.sign) showSign(state.sign);
+</script>
+</body>
+</html>

@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="description" content="D Countdown — free countdowns, live ticking, share cards and milestone alerts. Free for life, no account.">
+<title>D Countdown — Free Countdown App</title>
+<style>
+:root{
+  --yellow:#ffea00; --yellow-dark:#e6bf00; --ink:#141414; --bg:#f7f7f4; --card:#ffffff;
+  --muted:#6b6b66; --line:#e7e7df; --radius:18px; --shadow:0 6px 24px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:16px 16px 40px}
+
+/* ---------- Header / brand ---------- */
+header.top{display:flex;align-items:center;gap:12px;padding:10px 0 6px}
+.logo{position:relative;width:52px;height:52px;flex:0 0 52px;background:var(--yellow);border:2px solid #111;border-radius:10px;box-shadow:3px 3px 0 #111;display:flex;align-items:center;justify-content:center}
+.logo .d{font-size:34px;font-weight:900;line-height:1;letter-spacing:-1px}
+.logo .e{position:absolute;right:4px;bottom:2px;font-size:13px;font-weight:800;line-height:1}
+.brand h1{margin:0;font-size:28px;line-height:1.05}
+.brand p{margin:3px 0 0;color:var(--muted);font-size:14px}
+.free-pill{margin-left:auto;background:#111;color:#fff;border-radius:999px;padding:7px 12px;font-weight:800;font-size:13px;white-space:nowrap}
+.free-pill b{color:var(--yellow)}
+
+/* ---------- Toolbar / form ---------- */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-top:14px}
+.panel h2{margin:0 0 4px;font-size:19px}
+.panel .hint{margin:0 0 12px;color:var(--muted);font-size:13px}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
+input[type=text],input[type=datetime-local],textarea,select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff;color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:3px solid rgba(255,234,0,.55);border-color:#111}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+.swatches,.shapes{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.swatch{width:38px;height:38px;border-radius:50%;border:3px solid transparent;padding:0}
+.swatch[aria-pressed="true"]{border-color:#111;box-shadow:0 0 0 2px #fff inset}
+.shape-btn{width:46px;height:46px;border-radius:12px;border:2px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;padding:0}
+.shape-btn[aria-pressed="true"]{border-color:#111;background:#fffbe6}
+.shape-btn svg{width:24px;height:24px}
+.btn{border:2px solid #111;border-radius:12px;padding:11px 16px;font-weight:800;background:#fff;color:#111}
+.btn.primary{background:var(--yellow);box-shadow:3px 3px 0 #111}
+.btn.primary:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #111}
+.btn.small{padding:7px 11px;font-size:13px;border-width:1.5px;border-radius:10px;box-shadow:none}
+.btn.danger{color:#b00020;border-color:#b00020}
+.btn.ghost{border-color:var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.between{justify-content:space-between}
+.mt{margin-top:14px}.mb{margin-bottom:10px}
+.error{display:none;background:#fff1f1;border:1px solid #f0b4b4;color:#8a0016;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px}
+.error.show{display:block}
+
+/* ---------- Cards ---------- */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.toolbar select{width:auto;min-width:170px}
+.empty{background:var(--card);border:2px dashed #cfcfc4;border-radius:var(--radius);padding:28px 18px;text-align:center;color:var(--muted);margin-top:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:14px}
+@media(max-width:380px){.cards{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-top:8px solid var(--accent,#ffea00);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:10px}
+.card-head{display:flex;gap:11px;align-items:flex-start}
+.card-icon{width:48px;height:48px;flex:0 0 48px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:var(--accent,#ffea00)}
+.card-icon svg{width:27px;height:27px}
+.card h3{margin:0;font-size:20px;line-height:1.15;word-break:break-word}
+.card .when{color:var(--muted);font-size:13px;margin-top:2px}
+.mode{margin-left:auto;flex:0 0 auto;font-size:11px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;background:#111;color:#fff;border-radius:999px;padding:5px 8px}
+.mode.since{background:var(--yellow);color:#111;border:1.5px solid #111}
+.ticks{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;text-align:center}
+.tick{background:#f4f4ee;border-radius:12px;padding:9px 2px}
+.tick b{display:block;font-size:clamp(20px,6vw,27px);line-height:1;font-variant-numeric:tabular-nums}
+.tick span{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.notes{font-size:14px;color:#333;white-space:pre-wrap;word-break:break-word}
+.milestones{border-top:1px solid var(--line);padding-top:10px}
+.milestones h4{margin:0 0 7px;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.ms{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:5px 0;border-bottom:1px dotted var(--line)}
+.ms:last-child{border-bottom:0}
+.ms .st{font-weight:800;white-space:nowrap}
+.ms.done{color:var(--muted)} .ms.today .st{color:#8a6d00}
+.card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+
+/* ---------- Rating ask / banner / footer ---------- */
+.rate{display:none;background:#111;color:#fff;border-radius:var(--radius);padding:16px;margin-top:18px}
+.rate.show{display:block}
+.rate p{margin:0 0 10px;font-weight:700}
+.rate .btn{border-color:#fff}
+.rate .btn.primary{border-color:#111}
+/* The one quiet banner placeholder slot is in the markup below. No fake ads are rendered. */
+.ad-slot{margin-top:22px;border:1.5px dashed #c9c9bf;border-radius:12px;color:#9a9a90;text-align:center;padding:14px 10px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:transparent}
+footer{margin-top:26px;text-align:center;color:var(--muted);font-size:14px}
+footer .feedback{color:var(--ink);font-weight:700;font-size:15px}
+footer p{margin:7px 0}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(80px);background:#111;color:#fff;padding:11px 16px;border-radius:999px;font-weight:700;font-size:14px;transition:transform .25s;z-index:50;max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="logo" aria-hidden="true"><span class="d">D</span><span class="e">e</span></div>
+    <div class="brand">
+      <h1>D Countdown</h1>
+      <p>Count down to the good stuff — and count up from it after.</p>
+    </div>
+    <div class="free-pill"><b>Free</b> for life</div>
+  </header>
+
+  <!-- Create / edit form -->
+  <section class="panel" aria-labelledby="formTitle">
+    <h2 id="formTitle">New countdown</h2>
+    <p class="hint">No account. Nothing leaves this phone. Everything is saved on this device and works offline.</p>
+    <form id="cdForm" novalidate>
+      <input type="hidden" id="editId" value="">
+      <label for="title">Title</label>
+      <input type="text" id="title" maxlength="80" placeholder="e.g. Holiday, Birthday, Launch day" autocomplete="off">
+      <div class="grid2">
+        <div>
+          <label for="when">Date &amp; time</label>
+          <input type="datetime-local" id="when">
+        </div>
+        <div>
+          <label for="repeat">Repeat</label>
+          <select id="repeat">
+            <option value="none">Does not repeat</option>
+            <option value="yearly">Every year (birthdays, anniversaries)</option>
+          </select>
+        </div>
+      </div>
+      <label>Colour</label>
+      <div class="swatches" id="colourRow" role="group" aria-label="Pick a colour"></div>
+      <label>Icon shape</label>
+      <div class="shapes" id="shapeRow" role="group" aria-label="Pick an icon shape"></div>
+      <label for="notes">Notes <span style="color:var(--muted);font-weight:400">(optional)</span></label>
+      <textarea id="notes" maxlength="500" placeholder="Anything you want to remember about this one"></textarea>
+      <div class="error" id="formError" role="alert"></div>
+      <div class="row mt">
+        <button type="submit" class="btn primary" id="saveBtn">Add countdown</button>
+        <button type="button" class="btn ghost" id="cancelEdit" style="display:none">Cancel editing</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Gentle rating ask: only shown after the 2nd countdown is created, dismissible forever -->
+  <div class="rate" id="rateBox" role="complementary" aria-label="Rate D Countdown">
+    <p>Rate us once and we&rsquo;ll never bother you again</p>
+    <div class="row">
+      <button class="btn primary" id="rateYes" type="button">Rate us</button>
+      <button class="btn" id="rateNo" type="button">No thanks</button>
+    </div>
+  </div>
+
+  <!-- List -->
+  <div class="toolbar">
+    <label class="sr" for="sortSel">Sort countdowns</label>
+    <select id="sortSel">
+      <option value="soonest">Soonest first</option>
+      <option value="latest">Latest first</option>
+      <option value="created">Recently added</option>
+      <option value="title">Title A–Z</option>
+    </select>
+    <label class="sr" for="filterSel">Filter countdowns</label>
+    <select id="filterSel">
+      <option value="all">All countdowns</option>
+      <option value="upcoming">Coming up</option>
+      <option value="past">Already happened</option>
+    </select>
+    <span id="countLabel" style="color:var(--muted);font-size:14px"></span>
+  </div>
+
+  <div class="empty" id="emptyState">
+    <p style="margin:0 0 6px;font-size:17px;color:var(--ink);font-weight:800">Nothing counting yet</p>
+    <p style="margin:0">Add your first countdown above — a trip, a birthday, a deadline, anything worth waiting for.</p>
+  </div>
+  <main class="cards" id="cards" aria-live="polite"></main>
+
+  <!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+  <div class="ad-slot" id="adSlot" data-ad-slot="banner-bottom" aria-hidden="true">Ad</div>
+
+  <footer>
+    <div class="d-suite-footer">
+      <p><strong>D Countdown</strong> &mdash; part of the Big D system.</p>
+      <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+      <p class="feedback">Does the paid version do something we don't? Tell us and we'll build it.</p>
+      <p>What app do you want free next?</p>
+      <p>We're not here to f spiders.</p>
+      <p>FAPS, free apps</p>
+    </div>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<canvas id="shareCanvas" width="1080" height="1080" style="display:none"></canvas>
+
+<script>
+"use strict";
+/* ================= D Countdown — vanilla JS, no dependencies, fully offline ================= */
+var STORAGE_KEY = "dcountdown.items.v1";
+var META_KEY = "dcountdown.meta.v1";
+
+var COLOURS = [
+  { id:"yellow", hex:"#ffea00", name:"Yellow" },
+  { id:"orange", hex:"#FF8A00", name:"Orange" },
+  { id:"pink",   hex:"#FF5C8A", name:"Pink" },
+  { id:"purple", hex:"#8B5CF6", name:"Purple" },
+  { id:"blue",   hex:"#2D9CDB", name:"Blue" },
+  { id:"teal",   hex:"#00B8A9", name:"Teal" },
+  { id:"green",  hex:"#3DBB48", name:"Green" },
+  { id:"red",    hex:"#EB3B3B", name:"Red" },
+  { id:"ink",    hex:"#2B2B2B", name:"Black" }
+];
+var SHAPES = ["circle","square","triangle","diamond","star","heart","bolt","flag"];
+
+function shapeSVG(shape, colour){
+  var fill = colour || "#141414";
+  var inner = "";
+  if(shape==="circle") inner = '<circle cx="12" cy="12" r="9" fill="'+fill+'"/>';
+  else if(shape==="square") inner = '<rect x="4" y="4" width="16" height="16" rx="3" fill="'+fill+'"/>';
+  else if(shape==="triangle") inner = '<path d="M12 3 L22 20 L2 20 Z" fill="'+fill+'"/>';
+  else if(shape==="diamond") inner = '<path d="M12 2 L22 12 L12 22 L2 12 Z" fill="'+fill+'"/>';
+  else if(shape==="star") inner = '<path d="M12 2 L14.9 8.6 L22 9.3 L16.7 14 L18.2 21 L12 17.3 L5.8 21 L7.3 14 L2 9.3 L9.1 8.6 Z" fill="'+fill+'"/>';
+  else if(shape==="heart") inner = '<path d="M12 21 C5 15.5 2.5 11.5 2.5 8 C2.5 4.8 5 2.5 8 2.5 C9.8 2.5 11.3 3.4 12 4.6 C12.7 3.4 14.2 2.5 16 2.5 C19 2.5 21.5 4.8 21.5 8 C21.5 11.5 19 15.5 12 21 Z" fill="'+fill+'"/>';
+  else if(shape==="bolt") inner = '<path d="M13 2 L4 14 L10.5 14 L9.5 22 L20 9.5 L13.5 9.5 Z" fill="'+fill+'"/>';
+  else if(shape==="flag") inner = '<path d="M5 22 L5 2 L20 5.5 L5 10 Z" fill="'+fill+'"/><rect x="4" y="2" width="2" height="20" fill="'+fill+'"/>';
+  else inner = '<circle cx="12" cy="12" r="9" fill="'+fill+'"/>';
+  return '<svg viewBox="0 0 24 24" aria-hidden="true">'+inner+'</svg>';
+}
+function colourById(id){
+  for(var i=0;i<COLOURS.length;i++){ if(COLOURS[i].id===id) return COLOURS[i]; }
+  return COLOURS[0];
+}
+function uid(){
+  return "cd-" + Date.now().toString(36) + "-" + Math.floor(Math.random()*1e6).toString(36);
+}
+function loadItems(){
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    var arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  }catch(e){ return []; }
+}
+function saveItems(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); }catch(e){ toast("Could not save on this device"); } }
+function loadMeta(){
+  try{
+    var raw = localStorage.getItem(META_KEY);
+    var m = raw ? JSON.parse(raw) : null;
+    if(m && typeof m==="object") return m;
+  }catch(e){}
+  return { createdTotal:0, rateDismissed:false, sort:"soonest", filter:"all" };
+}
+function saveMeta(){ try{ localStorage.setItem(META_KEY, JSON.stringify(meta)); }catch(e){} }
+
+var items = loadItems();
+var meta = loadMeta();
+var selectedColour = "yellow";
+var selectedShape = "star";
+
+/* ---------- picker UI ---------- */
+var colourRow = document.getElementById("colourRow");
+COLOURS.forEach(function(c){
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "swatch"; b.style.background = c.hex;
+  b.title = c.name; b.setAttribute("aria-label","Colour "+c.name);
+  b.setAttribute("aria-pressed", c.id===selectedColour ? "true":"false");
+  b.addEventListener("click", function(){ selectedColour = c.id; refreshPickers(); });
+  b.dataset.colourId = c.id;
+  colourRow.appendChild(b);
+});
+var shapeRow = document.getElementById("shapeRow");
+SHAPES.forEach(function(s){
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "shape-btn";
+  b.title = s; b.setAttribute("aria-label","Shape "+s);
+  b.setAttribute("aria-pressed", s===selectedShape ? "true":"false");
+  b.innerHTML = shapeSVG(s, "#141414");
+  b.addEventListener("click", function(){ selectedShape = s; refreshPickers(); });
+  b.dataset.shapeId = s;
+  shapeRow.appendChild(b);
+});
+function refreshPickers(){
+  var sw = colourRow.children;
+  for(var i=0;i<sw.length;i++) sw[i].setAttribute("aria-pressed", sw[i].dataset.colourId===selectedColour ? "true":"false");
+  var sh = shapeRow.children;
+  for(var j=0;j<sh.length;j++) sh[j].setAttribute("aria-pressed", sh[j].dataset.shapeId===selectedShape ? "true":"false");
+}
+
+/* ---------- date helpers ---------- */
+function pad(n){ return (n<10?"0":"")+n; }
+function fmtDate(ts){
+  var d = new Date(ts);
+  return d.toLocaleDateString(undefined,{weekday:"short", day:"numeric", month:"short", year:"numeric"})
+       + " · " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+function diffParts(target, now){
+  var diff = target - now;
+  var past = diff < 0;
+  var s = Math.floor(Math.abs(diff)/1000);
+  return {
+    past: past,
+    days: Math.floor(s/86400),
+    hrs: Math.floor((s%86400)/3600),
+    min: Math.floor((s%3600)/60),
+    sec: s%60,
+    totalDays: Math.floor(s/86400)
+  };
+}
+/* Yearly repeat: roll the target forward to its next occurrence once it passes. */
+function effectiveTarget(item, now){
+  var t = item.target;
+  if(item.repeat !== "yearly") return t;
+  var d = new Date(t);
+  while(t <= now){
+    d.setFullYear(d.getFullYear()+1);
+    t = d.getTime();
+  }
+  return t;
+}
+function milestonesFor(item, now){
+  var t = effectiveTarget(item, now);
+  var defs = [
+    { days:100, label:"100 days to go" },
+    { days:30,  label:"30 days to go" },
+    { days:7,   label:"7 days to go" },
+    { days:1,   label:"1 day to go" },
+    { days:0,   label:"The day itself" }
+  ];
+  return defs.map(function(m){
+    var when = t - m.days*86400000;
+    var status, cls;
+    if(m.days===0){
+      status = (now >= t) ? "Done" : (sameDay(now, t) ? "Today" : "Coming up");
+      cls = (now >= t) ? "done" : (sameDay(now, t) ? "today" : "");
+    } else if(now >= t){ status = "Done"; cls = "done"; }
+    else if(now >= when){ status = "Passed"; cls = "done"; }
+    else { status = "Coming up"; cls = ""; }
+    return { label:m.label, when:when, status:status, cls:cls };
+  });
+}
+function sameDay(a, b){
+  var x = new Date(a), y = new Date(b);
+  return x.getFullYear()===y.getFullYear() && x.getMonth()===y.getMonth() && x.getDate()===y.getDate();
+}
+function esc(s){
+  return String(s==null?"":s).replace(/[&<>"']/g, function(ch){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+  });
+}
+
+/* ---------- rendering ---------- */
+var cardsEl = document.getElementById("cards");
+var emptyEl = document.getElementById("emptyState");
+var countLabel = document.getElementById("countLabel");
+var sortSel = document.getElementById("sortSel");
+var filterSel = document.getElementById("filterSel");
+sortSel.value = meta.sort || "soonest";
+filterSel.value = meta.filter || "all";
+sortSel.addEventListener("change", function(){ meta.sort = sortSel.value; saveMeta(); render(); });
+filterSel.addEventListener("change", function(){ meta.filter = filterSel.value; saveMeta(); render(); });
+
+function visibleItems(now){
+  var list = items.slice();
+  var f = filterSel.value;
+  if(f==="upcoming") list = list.filter(function(it){ return effectiveTarget(it, now) > now; });
+  if(f==="past") list = list.filter(function(it){ return effectiveTarget(it, now) <= now; });
+  var s = sortSel.value;
+  list.sort(function(a,b){
+    if(s==="latest") return effectiveTarget(b, now) - effectiveTarget(a, now);
+    if(s==="created") return b.createdAt - a.createdAt;
+    if(s==="title") return a.title.localeCompare(b.title);
+    return Math.abs(effectiveTarget(a, now)-now) - Math.abs(effectiveTarget(b, now)-now); /* soonest */
+  });
+  return list;
+}
+
+function render(){
+  var now = Date.now();
+  var list = visibleItems(now);
+  emptyEl.style.display = list.length ? "none" : "block";
+  countLabel.textContent = items.length ? (items.length + (items.length===1 ? " countdown" : " countdowns")) : "";
+  cardsEl.innerHTML = "";
+  list.forEach(function(it){ cardsEl.appendChild(buildCard(it, now)); });
+  tick(); /* paint numbers immediately */
+}
+function buildCard(it, now){
+  var col = colourById(it.colour);
+  var target = effectiveTarget(it, now);
+  var parts = diffParts(target, now);
+  var card = document.createElement("article");
+  card.className = "card";
+  card.style.setProperty("--accent", col.hex);
+  card.dataset.id = it.id;
+
+  var msHtml = milestonesFor(it, now).map(function(m){
+    return '<div class="ms '+m.cls+'"><span>'+esc(m.label)+' — '+esc(new Date(m.when).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}))+'</span><span class="st">'+esc(m.status)+'</span></div>';
+  }).join("");
+
+  card.innerHTML =
+    '<div class="card-head">' +
+      '<div class="card-icon" style="background:'+col.hex+'">'+shapeSVG(it.shape, "#141414")+'</div>' +
+      '<div style="min-width:0"><h3>'+esc(it.title)+'</h3><div class="when">'+esc(fmtDate(it.target))+(it.repeat==="yearly" ? " · repeats yearly" : "")+'</div></div>' +
+      '<span class="mode '+(parts.past?"since":"")+'">'+(parts.past?"Time since":"Counting down")+'</span>' +
+    '</div>' +
+    '<div class="ticks" data-ticks>' +
+      '<div class="tick"><b data-d>0</b><span>Days</span></div>' +
+      '<div class="tick"><b data-h>0</b><span>Hrs</span></div>' +
+      '<div class="tick"><b data-m>0</b><span>Min</span></div>' +
+      '<div class="tick"><b data-s>0</b><span>Sec</span></div>' +
+    '</div>' +
+    (it.notes ? '<div class="notes">'+esc(it.notes)+'</div>' : '') +
+    '<div class="milestones"><h4>Milestone alerts</h4>'+msHtml+'</div>' +
+    '<div class="card-actions">' +
+      '<button type="button" class="btn small primary" data-act="share">Share card</button>' +
+      '<button type="button" class="btn small" data-act="edit">Edit</button>' +
+      '<button type="button" class="btn small danger" data-act="del">Delete</button>' +
+    '</div>';
+  card.querySelector('[data-act="edit"]').addEventListener("click", function(){ startEdit(it.id); });
+  card.querySelector('[data-act="del"]').addEventListener("click", function(){ removeItem(it.id); });
+  card.querySelector('[data-act="share"]').addEventListener("click", function(){ shareCard(it); });
+  return card;
+}
+
+/* Live ticking: update numbers in place every second without re-rendering the whole list. */
+function tick(){
+  var now = Date.now();
+  var nodes = cardsEl.children;
+  for(var i=0;i<nodes.length;i++){
+    var id = nodes[i].dataset.id;
+    var it = null;
+    for(var j=0;j<items.length;j++){ if(items[j].id===id) it = items[j]; }
+    if(!it) continue;
+    var p = diffParts(effectiveTarget(it, now), now);
+    var box = nodes[i].querySelector("[data-ticks]");
+    if(!box) continue;
+    box.querySelector("[data-d]").textContent = p.days;
+    box.querySelector("[data-h]").textContent = p.hrs;
+    box.querySelector("[data-m]").textContent = p.min;
+    box.querySelector("[data-s]").textContent = p.sec;
+    var mode = nodes[i].querySelector(".mode");
+    if(mode){
+      var isPast = p.past;
+      mode.textContent = isPast ? "Time since" : "Counting down";
+      mode.className = "mode" + (isPast ? " since" : "");
+    }
+  }
+}
+setInterval(tick, 1000);
+/* Re-render once a minute so milestone statuses and past/upcoming flips stay fresh. */
+setInterval(render, 60000);
+
+/* ---------- form: create / edit / delete ---------- */
+var form = document.getElementById("cdForm");
+var titleEl = document.getElementById("title");
+var whenEl = document.getElementById("when");
+var repeatEl = document.getElementById("repeat");
+var notesEl = document.getElementById("notes");
+var editIdEl = document.getElementById("editId");
+var saveBtn = document.getElementById("saveBtn");
+var cancelBtn = document.getElementById("cancelEdit");
+var formTitle = document.getElementById("formTitle");
+var formError = document.getElementById("formError");
+
+function showError(msg){
+  formError.textContent = msg;
+  formError.className = "error show";
+}
+function clearError(){ formError.textContent = ""; formError.className = "error"; }
+function toLocalInputValue(ts){
+  var d = new Date(ts);
+  return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes());
+}
+/* Sensible default: tomorrow at 9:00am local. */
+(function(){
+  var d = new Date(); d.setDate(d.getDate()+1); d.setHours(9,0,0,0);
+  whenEl.value = toLocalInputValue(d.getTime());
+})();
+
+form.addEventListener("submit", function(ev){
+  ev.preventDefault();
+  clearError();
+  var title = titleEl.value.trim();
+  if(!title){ showError("Give your countdown a title first."); titleEl.focus(); return; }
+  if(!whenEl.value){ showError("Pick a date and time."); whenEl.focus(); return; }
+  var target = new Date(whenEl.value).getTime();
+  if(isNaN(target)){ showError("That date does not look right — please pick it again."); return; }
+
+  var editingId = editIdEl.value;
+  if(editingId){
+    for(var i=0;i<items.length;i++){
+      if(items[i].id===editingId){
+        items[i].title = title; items[i].target = target;
+        items[i].repeat = repeatEl.value; items[i].colour = selectedColour;
+        items[i].shape = selectedShape; items[i].notes = notesEl.value.trim();
+      }
+    }
+    toast("Countdown updated");
+  } else {
+    items.push({
+      id: uid(), title: title, target: target, repeat: repeatEl.value,
+      colour: selectedColour, shape: selectedShape, notes: notesEl.value.trim(),
+      createdAt: Date.now()
+    });
+    meta.createdTotal = (meta.createdTotal||0) + 1;
+    saveMeta();
+    toast("Countdown added");
+    maybeShowRateAsk();
+  }
+  saveItems();
+  resetForm();
+  render();
+});
+function resetForm(){
+  form.reset();
+  editIdEl.value = "";
+  saveBtn.textContent = "Add countdown";
+  formTitle.textContent = "New countdown";
+  cancelBtn.style.display = "none";
+  selectedColour = "yellow"; selectedShape = "star"; refreshPickers();
+  var d = new Date(); d.setDate(d.getDate()+1); d.setHours(9,0,0,0);
+  whenEl.value = toLocalInputValue(d.getTime());
+}
+function startEdit(id){
+  var it = null;
+  for(var i=0;i<items.length;i++){ if(items[i].id===id) it = items[i]; }
+  if(!it) return;
+  editIdEl.value = it.id;
+  titleEl.value = it.title;
+  whenEl.value = toLocalInputValue(it.target);
+  repeatEl.value = it.repeat || "none";
+  notesEl.value = it.notes || "";
+  selectedColour = it.colour || "yellow";
+  selectedShape = it.shape || "star";
+  refreshPickers();
+  saveBtn.textContent = "Save changes";
+  formTitle.textContent = "Edit countdown";
+  cancelBtn.style.display = "";
+  window.scrollTo({ top:0, behavior:"smooth" });
+  titleEl.focus();
+}
+cancelBtn.addEventListener("click", function(){ clearError(); resetForm(); });
+function removeItem(id){
+  var it = null;
+  for(var i=0;i<items.length;i++){ if(items[i].id===id) it = items[i]; }
+  if(!it) return;
+  if(!window.confirm('Delete "' + it.title + '"? This cannot be undone.')) return;
+  items = items.filter(function(x){ return x.id !== id; });
+  if(editIdEl.value===id) resetForm();
+  saveItems();
+  render();
+  toast("Countdown deleted");
+}
+
+/* ---------- gentle rating ask (after 2nd countdown, dismissible forever) ---------- */
+var rateBox = document.getElementById("rateBox");
+function maybeShowRateAsk(){
+  if(meta.rateDismissed) return;
+  if((meta.createdTotal||0) >= 2) rateBox.className = "rate show";
+}
+document.getElementById("rateNo").addEventListener("click", function(){
+  meta.rateDismissed = true; saveMeta(); rateBox.className = "rate";
+});
+document.getElementById("rateYes").addEventListener("click", function(){
+  meta.rateDismissed = true; saveMeta(); rateBox.className = "rate";
+  toast("Thanks! Rating opens wherever D Countdown is published.");
+});
+maybeShowRateAsk();
+
+/* ---------- shareable countdown image card (canvas PNG) ---------- */
+function shareCard(it){
+  var now = Date.now();
+  var target = effectiveTarget(it, now);
+  var p = diffParts(target, now);
+  var col = colourById(it.colour);
+  var cv = document.getElementById("shareCanvas");
+  var ctx = cv.getContext("2d");
+  var W = cv.width, H = cv.height;
+
+  ctx.fillStyle = "#111111"; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle = col.hex; ctx.fillRect(0,0,W,26);
+  /* D logo mark */
+  ctx.fillStyle = "#ffea00"; roundRect(ctx, 70, 70, 110, 110, 18); ctx.fill();
+  ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4; roundRect(ctx, 70, 70, 110, 110, 18); ctx.stroke();
+  ctx.fillStyle = "#111111"; ctx.font = "900 74px system-ui, Arial, sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("D", 122, 128);
+  ctx.font = "800 26px system-ui, Arial, sans-serif"; ctx.textAlign = "right";
+  ctx.fillText("e", 168, 162);
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#ffffff"; ctx.font = "800 40px system-ui, Arial, sans-serif";
+  ctx.fillText("D Countdown", 205, 128);
+
+  /* Title (wrapped, max 3 lines) */
+  ctx.fillStyle = "#ffffff"; ctx.font = "900 84px system-ui, Arial, sans-serif";
+  var lines = wrapText(ctx, it.title, W-140, 3);
+  var y = 300;
+  lines.forEach(function(ln){ ctx.fillText(ln, 70, y); y += 96; });
+
+  ctx.fillStyle = "#bbbbbb"; ctx.font = "600 38px system-ui, Arial, sans-serif";
+  ctx.fillText(fmtDate(it.target), 70, y + 6);
+
+  /* Big numbers */
+  var bigY = Math.max(y + 150, 620);
+  var nums = [
+    { v:String(p.days), l:"DAYS" }, { v:pad(p.hrs), l:"HRS" },
+    { v:pad(p.min), l:"MIN" }, { v:pad(p.sec), l:"SEC" }
+  ];
+  var boxW = (W - 140 - 30) / 4;
+  nums.forEach(function(n, i){
+    var x = 70 + i*(boxW+10);
+    ctx.fillStyle = "#222222"; roundRect(ctx, x, bigY, boxW, 190, 20); ctx.fill();
+    ctx.fillStyle = col.hex; ctx.font = "900 84px system-ui, Arial, sans-serif";
+    ctx.textAlign = "center"; ctx.fillText(n.v, x + boxW/2, bigY + 78);
+    ctx.fillStyle = "#aaaaaa"; ctx.font = "800 28px system-ui, Arial, sans-serif";
+    ctx.fillText(n.l, x + boxW/2, bigY + 152);
+    ctx.textAlign = "left";
+  });
+  ctx.fillStyle = "#ffffff"; ctx.font = "800 42px system-ui, Arial, sans-serif";
+  ctx.fillText(p.past ? "ago — and counting up" : "to go", 70, bigY + 268);
+  ctx.fillStyle = "#888888"; ctx.font = "600 30px system-ui, Arial, sans-serif";
+  ctx.fillText("Made with D Countdown — free for life", 70, H - 64);
+
+  var finish = function(blob){
+    if(!blob){ toast("Could not make the image on this device"); return; }
+    var fileName = "d-countdown-" + it.title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40) + ".png";
+    var file = null;
+    try{ file = new File([blob], fileName, { type:"image/png" }); }catch(e){}
+    if(file && navigator.canShare && navigator.canShare({ files:[file] })){
+      navigator.share({ files:[file], title:"D Countdown — " + it.title }).catch(function(){ downloadBlob(blob, fileName); });
+    } else {
+      downloadBlob(blob, fileName);
+    }
+  };
+  if(cv.toBlob){ cv.toBlob(finish, "image/png"); }
+  else {
+    var a = document.createElement("a");
+    a.href = cv.toDataURL("image/png");
+    a.download = "d-countdown.png";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    toast("Share card downloaded");
+  }
+}
+function downloadBlob(blob, name){
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  toast("Share card downloaded");
+}
+function roundRect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r);
+  ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r);
+  ctx.arcTo(x, y, x+w, y, r);
+  ctx.closePath();
+}
+function wrapText(ctx, text, maxWidth, maxLines){
+  var words = String(text).split(/\s+/), lines = [], line = "";
+  for(var i=0;i<words.length;i++){
+    var test = line ? line + " " + words[i] : words[i];
+    if(ctx.measureText(test).width > maxWidth && line){ lines.push(line); line = words[i]; if(lines.length>=maxLines) break; }
+    else line = test;
+  }
+  if(line && lines.length < maxLines) lines.push(line);
+  if(lines.length===maxLines){
+    var last = lines[maxLines-1];
+    while(last.length && ctx.measureText(last+"…").width > maxWidth) last = last.slice(0,-1);
+    lines[maxLines-1] = last + "…";
+  }
+  return lines.length ? lines : [""];
+}
+
+/* ---------- toast ---------- */
+var toastEl = document.getElementById("toast");
+var toastTimer = null;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.className = "toast show";
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toastEl.className = "toast"; }, 2600);
+}
+
+refreshPickers();
+render();
+</script>
+</body>
+</html>

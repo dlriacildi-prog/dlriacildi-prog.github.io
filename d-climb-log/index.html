@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>D Climb Log — free</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#141210;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px}.logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}.logo sup{font-size:13px;position:absolute;top:3px;right:5px}
+h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+.card{background:#221f1a;border:1px solid #3d382e;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#191612;color:#fff;width:100%}
+.row{display:flex;gap:8px}.row>*{flex:1}button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#2b2720;color:#fff;cursor:pointer}button.primary{background:#ffea00;color:#111;font-weight:800;width:100%}button.small{font-size:13px;padding:8px}.err{color:#ff9d7a;font-size:14px;min-height:18px}
+.tag{display:inline-block;background:#38332a;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}.big{font-size:26px;font-weight:900;color:#ffea00}ul{margin:6px 0;padding-left:20px;font-size:14px;color:#d7dee5;line-height:1.5}
+footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}.d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}a{color:#ffd94d}
+.session{border-left:5px solid #ffea00;padding:8px 0 8px 10px;margin:8px 0}.pyr{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:13px}.bar{height:14px;background:#ffea00;border-radius:3px;min-width:2px}
+</style></head>
+<body><header><div class="logo">D<sup>e</sup></div><div><h1>D Climb Log</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+<div class="card"><h2>Log a climb</h2><p>Logbook only — no guidebook or topos content in this app. D Climb Log records your climbs; it does not ship other publishers' route descriptions or topos.</p>
+<label for="fRoute">Route name</label><input id="fRoute" placeholder="e.g. Serpentine">
+<label for="fCrag">Crag / area</label><input id="fCrag" placeholder="e.g. Taipan Wall, Grampians">
+<label for="fDate">Date</label><input id="fDate" type="date">
+<div class="row"><div><label for="fSystem">Grade system</label><select id="fSystem"><option value="ewbank">AU Ewbank</option><option value="french">French</option><option value="yds">YDS</option><option value="vscale">V-scale</option></select></div><div><label for="fGrade">Grade</label><input id="fGrade" placeholder="e.g. 23, 6c, 5.11b or V4"></div></div>
+<p id="convOut"></p>
+<div class="row"><div><label for="fStyle">Style</label><select id="fStyle"><option value="onsight">Onsight</option><option value="flash">Flash</option><option value="redpoint">Redpoint</option><option value="project">Project (not yet sent)</option><option value="attempt">Attempt</option></select></div><div><label for="fAttempts">Attempts</label><input id="fAttempts" type="number" min="1" max="999" value="1"></div></div>
+<label for="fNotes">Notes</label><textarea id="fNotes" rows="2" placeholder="Beta for yourself, conditions, partners"></textarea>
+<div class="err" id="formErr"></div><button class="primary" id="addBtn">Save climb</button></div>
+<div class="card"><h2>Grade converter — built in on every entry</h2><p>Extra feature: AU Ewbank ↔ French ↔ YDS ↔ V-scale conversion, shown on every entry and here. V-scale is bouldering, so sport↔V conversions are approximate community-chart equivalents, labelled as such.</p><div class="row"><div><label for="cFrom">From</label><select id="cFrom"><option value="ewbank">AU Ewbank</option><option value="french">French</option><option value="yds">YDS</option><option value="vscale">V-scale</option></select></div><div><label for="cVal">Grade</label><input id="cVal" placeholder="23"></div><div><label for="cTo">To</label><select id="cTo"><option value="french">French</option><option value="ewbank">AU Ewbank</option><option value="yds">YDS</option><option value="vscale">V-scale</option></select></div></div><button class="primary" id="convBtn">Convert</button><p id="convResult"></p></div>
+<div class="card"><h2>Grade pyramid</h2><div id="pyramid"></div><div id="totals"></div></div>
+<div class="card"><h2>Projects</h2><p>Routes you logged as Project, with attempt tracking. Log the same route again to add attempts; log it as a send style when you top it and it leaves this list.</p><div id="projects"></div></div>
+<div class="card"><h2>Logbook</h2><div id="history"></div><div class="row"><button class="small" id="csvBtn">Export CSV</button><button class="small" id="clearBtn">Clear all climbs</button></div><p id="csvOut"></p></div>
+<div class="card"><h2>Honest limits</h2><p>D Climb Log is a personal logbook only. It contains no guidebook content, no topos and no route descriptions from any publisher — route names, crags and grades here are the ones you entered yourself.</p></div>
+</main>
+<footer><div class="banner-slot"><!-- PENDING ADSENSE REACTIVATION -->Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Climb Log — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+// Sport grades ordered by difficulty. Conversions use the nearest row.
+const SPORT_GRADES=[
+ {ewbank:8,french:'3',yds:'5.4'},{ewbank:10,french:'4a',yds:'5.6'},{ewbank:12,french:'4c',yds:'5.7'},
+ {ewbank:14,french:'5a',yds:'5.8'},{ewbank:16,french:'5b',yds:'5.9'},{ewbank:18,french:'5c',yds:'5.10a'},
+ {ewbank:19,french:'6a',yds:'5.10b'},{ewbank:20,french:'6a+',yds:'5.10c'},{ewbank:21,french:'6b',yds:'5.10d'},
+ {ewbank:22,french:'6b+',yds:'5.11a'},{ewbank:23,french:'6c',yds:'5.11b'},{ewbank:24,french:'6c+',yds:'5.11c'},
+ {ewbank:25,french:'7a',yds:'5.11d'},{ewbank:26,french:'7a+',yds:'5.12a'},{ewbank:27,french:'7b',yds:'5.12b'},
+ {ewbank:28,french:'7b+',yds:'5.12c'},{ewbank:29,french:'7c',yds:'5.12d'},{ewbank:30,french:'7c+',yds:'5.13a'},
+ {ewbank:31,french:'8a',yds:'5.13b'},{ewbank:32,french:'8a+',yds:'5.13c'},{ewbank:33,french:'8b',yds:'5.13d'},
+ {ewbank:35,french:'8c',yds:'5.14b'}
+];
+// Approximate boulder equivalents (community charts) keyed by Ewbank.
+const V_GRADES=[
+ {v:'V0',ewbank:18},{v:'V1',ewbank:19},{v:'V2',ewbank:20},{v:'V3',ewbank:22},{v:'V4',ewbank:23},
+ {v:'V5',ewbank:25},{v:'V6',ewbank:26},{v:'V7',ewbank:28},{v:'V8',ewbank:29},{v:'V9',ewbank:31},
+ {v:'V10',ewbank:32},{v:'V11',ewbank:33},{v:'V12',ewbank:35}
+];
+const SYSTEMS=['ewbank','french','yds','vscale'];
+const STYLES=['onsight','flash','redpoint','project','attempt'];
+const SEND_STYLES=['onsight','flash','redpoint'];
+function normGrade(system,value){
+  const v=String(value||'').trim(); if(!v) return '';
+  if(system==='ewbank') return String(parseInt(v,10));
+  if(system==='vscale') return 'V'+v.replace(/^v/i,'').trim();
+  if(system==='french') return v.toLowerCase();
+  if(system==='yds') return v.toLowerCase().startsWith('5.')?v.toLowerCase():'5.'+v.toLowerCase();
+  return v;
+}
+function gradeToEwbank(system,value){
+  const v=normGrade(system,value); if(!v) return null;
+  if(system==='ewbank'){ const n=parseInt(v,10); return isFinite(n)?n:null; }
+  if(system==='vscale'){ const row=V_GRADES.find(r=>r.v.toLowerCase()===v.toLowerCase()); return row?row.ewbank:null; }
+  const key=system==='french'?'french':'yds';
+  const row=SPORT_GRADES.find(r=>String(r[key]).toLowerCase()===v.toLowerCase()); return row?row.ewbank:null;
+}
+function ewbankToGrade(system,ewbank){
+  if(system==='ewbank') return String(ewbank);
+  if(system==='vscale'){ let best=null; V_GRADES.forEach(r=>{ if(best===null||Math.abs(r.ewbank-ewbank)<Math.abs(best.ewbank-ewbank)) best=r; }); return best?best.v:null; }
+  let best=null; SPORT_GRADES.forEach(r=>{ if(best===null||Math.abs(r.ewbank-ewbank)<Math.abs(best.ewbank-ewbank)) best=r; });
+  if(!best) return null; return system==='french'?best.french:best.yds;
+}
+function convertGrade(value,fromSystem,toSystem){
+  if(SYSTEMS.indexOf(fromSystem)<0||SYSTEMS.indexOf(toSystem)<0) return null;
+  const ew=gradeToEwbank(fromSystem,value); if(ew===null) return null;
+  const out=ewbankToGrade(toSystem,ew); if(out===null) return null;
+  return {grade:out,ewbank:ew,approximate:(fromSystem==='vscale'||toSystem==='vscale'||fromSystem!==toSystem)};
+}
+function isRealDate(s){ if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; const d=new Date(s+'T00:00:00Z'); return !isNaN(d)&&d.toISOString().slice(0,10)===s; }
+function validateClimb(raw){
+  const errors=[];
+  if(!raw||typeof raw!=='object') return {ok:false,errors:['climb is missing'],entry:null};
+  const route=String(raw.route||'').trim(); if(!route) errors.push('a route name is required');
+  const crag=String(raw.crag||'').trim(); if(!crag) errors.push('a crag / area is required');
+  if(!isRealDate(raw.date)) errors.push('a real date is required');
+  if(SYSTEMS.indexOf(raw.system)<0) errors.push('pick a grade system');
+  const grade=normGrade(raw.system,raw.grade);
+  if(!grade||gradeToEwbank(raw.system,grade)===null) errors.push('grade must be a known grade in the chosen system');
+  if(STYLES.indexOf(raw.style)<0) errors.push('pick a style');
+  const attempts=+raw.attempts; if(!isFinite(attempts)||attempts<1||attempts>999||Math.round(attempts)!==attempts) errors.push('attempts must be a whole number 1 to 999');
+  if(errors.length) return {ok:false,errors:errors,entry:null};
+  return {ok:true,errors:[],entry:{route:route,crag:crag,date:raw.date,system:raw.system,grade:grade,ewbank:gradeToEwbank(raw.system,grade),style:raw.style,attempts:Math.round(attempts),notes:String(raw.notes||'').trim()}};
+}
+// Pyramid: sent climbs only (onsight/flash/redpoint), counted by Ewbank grade, hardest first.
+function gradePyramid(climbs){
+  const counts={}; (Array.isArray(climbs)?climbs:[]).forEach(c=>{ if(SEND_STYLES.indexOf(c.style)<0) return; counts[c.ewbank]=(counts[c.ewbank]||0)+1; });
+  return Object.keys(counts).map(k=>({ewbank:+k,count:counts[k]})).sort((a,b)=>b.ewbank-a.ewbank);
+}
+function totalsByGradeSystem(climbs){
+  const bySystem={},byStyle={}; let sends=0,totalAttempts=0;
+  (Array.isArray(climbs)?climbs:[]).forEach(c=>{ bySystem[c.system]=(bySystem[c.system]||0)+1; byStyle[c.style]=(byStyle[c.style]||0)+1; totalAttempts+=+c.attempts||0; if(SEND_STYLES.indexOf(c.style)>=0) sends++; });
+  return {total:(Array.isArray(climbs)?climbs.length:0),sends:sends,totalAttempts:totalAttempts,bySystem:bySystem,byStyle:byStyle,hardestEwbank:gradePyramid(climbs).length?gradePyramid(climbs)[0].ewbank:null};
+}
+// Projects: routes whose latest state is project/attempt and never sent; attempts summed across entries.
+function projectList(climbs){
+  const map={};
+  (Array.isArray(climbs)?climbs:[]).slice().sort((a,b)=>a.date<b.date?-1:1).forEach(c=>{
+    const key=(c.route+'|'+c.crag).toLowerCase();
+    if(SEND_STYLES.indexOf(c.style)>=0){ delete map[key]; return; }
+    map[key]=map[key]||{route:c.route,crag:c.crag,grade:c.grade,system:c.system,ewbank:c.ewbank,attempts:0,lastDate:c.date,entries:0};
+    map[key].attempts+=+c.attempts||0; map[key].entries++; map[key].lastDate=c.date; map[key].grade=c.grade; map[key].system=c.system; map[key].ewbank=c.ewbank;
+  });
+  return Object.keys(map).map(k=>map[k]).sort((a,b)=>b.ewbank-a.ewbank||b.attempts-a.attempts);
+}
+function csvEscape(v){ const s=String(v==null?'':v); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }
+function climbsToCSV(climbs){
+  const head='date,route,crag,grade,system,ewbank,style,attempts,notes';
+  const rows=(Array.isArray(climbs)?climbs:[]).map(c=>[c.date,c.route,c.crag,c.grade,c.system,c.ewbank,c.style,c.attempts,c.notes].map(csvEscape).join(','));
+  return [head].concat(rows).join('\n');
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let state={climbs:loadJSON('dclimb-climbs',[])};
+function save(){ try{ localStorage.setItem('dclimb-climbs',JSON.stringify(state.climbs)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+const today=new Date(); document.getElementById('fDate').value=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+function convText(c){ if(!c) return ''; const parts=SYSTEMS.filter(s=>s!=='vscale').map(s=>ewbankToGrade(s,c.ewbank)).join(' / '); return '≈ Ewbank '+c.ewbank+' · '+parts+' · approx '+ewbankToGrade('vscale',c.ewbank)+' (V approx)'; }
+function showConv(){ const sys=document.getElementById('fSystem').value; const g=document.getElementById('fGrade').value; const ew=gradeToEwbank(sys,g); document.getElementById('convOut').textContent=ew===null?'':convText({ewbank:ew}); }
+document.getElementById('fGrade').addEventListener('input',showConv); document.getElementById('fSystem').addEventListener('change',showConv);
+function render(){
+  const pyr=gradePyramid(state.climbs); const max=pyr.length?Math.max.apply(null,pyr.map(r=>r.count)):1;
+  document.getElementById('pyramid').innerHTML=pyr.length?pyr.map(r=>'<div class="pyr"><span style="width:90px">Ewbank '+r.ewbank+'</span><span class="bar" style="width:'+Math.round(r.count/max*180)+'px"></span><span>'+r.count+' send(s)</span></div>').join(''):'<p>No sends yet — onsight, flash and redpoint climbs build your pyramid.</p>';
+  const t=totalsByGradeSystem(state.climbs);
+  document.getElementById('totals').innerHTML='<p><strong>'+t.total+' logged climb(s)</strong> · '+t.sends+' send(s) · '+t.totalAttempts+' total attempt(s)'+(t.hardestEwbank?' · hardest send Ewbank '+t.hardestEwbank:'')+'</p>'
+    +'<p>By system: '+Object.keys(t.bySystem).map(k=>esc(k)+': '+t.bySystem[k]).join(' · ')+'</p><p>By style: '+Object.keys(t.byStyle).map(k=>esc(k)+': '+t.byStyle[k]).join(' · ')+'</p>';
+  const projs=projectList(state.climbs);
+  document.getElementById('projects').innerHTML=projs.length?projs.map(p=>'<div class="session"><strong>'+esc(p.route)+'</strong> — '+esc(p.crag)+'<p>Grade '+esc(p.grade)+' ('+esc(p.system)+', ≈ Ewbank '+p.ewbank+') · '+p.attempts+' attempt(s) across '+p.entries+' session(s) · last tried '+esc(p.lastDate)+'</p></div>').join(''):'<p>No open projects. Log a climb with style Project to start one.</p>';
+  document.getElementById('history').innerHTML=state.climbs.length?state.climbs.slice().sort((a,b)=>a.date<b.date?1:-1).map(c=>'<div class="session"><strong>'+esc(c.date)+' — '+esc(c.route)+'</strong> <span class="tag">'+esc(c.style)+'</span><p>'+esc(c.crag)+' · '+esc(c.grade)+' ('+esc(c.system)+') · '+c.attempts+' attempt(s)</p><p>'+esc(convText(c))+'</p>'+(c.notes?'<p>'+esc(c.notes)+'</p>':'')+'</div>').join(''):'<p>No climbs yet. Log your first one above.</p>';
+}
+document.getElementById('addBtn').addEventListener('click',()=>{
+  const res=validateClimb({route:document.getElementById('fRoute').value,crag:document.getElementById('fCrag').value,date:document.getElementById('fDate').value,system:document.getElementById('fSystem').value,grade:document.getElementById('fGrade').value,style:document.getElementById('fStyle').value,attempts:document.getElementById('fAttempts').value,notes:document.getElementById('fNotes').value});
+  const err=document.getElementById('formErr'); if(!res.ok){ err.textContent=res.errors.join('; '); return; } err.textContent='';
+  state.climbs.push(res.entry); save(); render();
+});
+document.getElementById('convBtn').addEventListener('click',()=>{
+  const r=convertGrade(document.getElementById('cVal').value,document.getElementById('cFrom').value,document.getElementById('cTo').value);
+  document.getElementById('convResult').textContent=r?('= '+r.grade+(r.approximate?' (approximate — via Ewbank '+r.ewbank+')':'')):'Could not convert that grade — check the grade and system.';
+});
+document.getElementById('csvBtn').addEventListener('click',()=>{
+  const csv=climbsToCSV(state.climbs); const blob=new Blob([csv],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='d-climb-log.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  document.getElementById('csvOut').textContent='CSV exported: '+state.climbs.length+' climb(s).';
+});
+document.getElementById('clearBtn').addEventListener('click',()=>{ if(!state.climbs.length) return; if(!confirm('Clear all climbs?')) return; state.climbs=[]; save(); render(); });
+render();
+</script></body></html>

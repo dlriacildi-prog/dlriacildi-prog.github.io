@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Budget Tracker — free</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:10px;padding:14px 16px}
+  .logo{font-size:42px;font-weight:900;color:#ffea00;line-height:1;position:relative}
+  .logo sup{font-size:14px;color:#ffea00;position:absolute;top:2px;right:-12px}
+  h1{font-size:20px;margin:0} .free{color:#ffea00;font-weight:700}
+  main{flex:1;padding:16px;display:flex;flex-direction:column;gap:12px;max-width:640px;margin:0 auto;width:100%}
+  input,select{font-size:15px;padding:10px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;width:100%}
+  button{font-size:16px;padding:13px;border-radius:12px;border:2px solid #ffea00;background:#ffea00;color:#111;font-weight:800;cursor:pointer;width:100%}
+  button.secondary{background:#222;color:#fff;font-weight:400}
+  button.mini{padding:4px 8px;width:auto;font-size:13px}
+  .bal{font-size:30px;font-weight:800;color:#ffea00;text-align:center}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{padding:6px 4px;border-top:1px solid #333;text-align:left} td.r,th.r{text-align:right}
+  .in{color:#7dd87d}.out{color:#ff9d7d}
+  .note{font-size:13px;color:#999}
+  h2{font-size:16px;margin:8px 0 0;color:#ffea00}
+  .bar{height:10px;background:#333;border-radius:5px;overflow:hidden;margin:4px 0}
+  .bar>div{height:100%;background:#ffea00}
+  .bar>div.over{background:#ff7d5c}
+  .rowflex{display:flex;gap:8px;align-items:center}
+  footer{padding:10px;text-align:center}
+  .adslot{border:1px dashed #555;color:#888;font-size:12px;padding:10px;border-radius:8px;max-width:520px;margin:0 auto}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Budget Tracker</h1><div class="free">free</div></div></header>
+<main>
+  <div class="bal" id="bal">$0.00</div>
+  <div class="rowflex" style="justify-content:center">
+    <button id="prevMonth" class="secondary mini" aria-label="Previous month">◀</button>
+    <p class="note" id="monthLine" style="margin:0"></p>
+    <button id="nextMonth" class="secondary mini" aria-label="Next month">▶</button>
+  </div>
+  <div class="rowflex">
+    <select id="type" style="flex:1"><option value="expense">Expense</option><option value="income">Income</option></select>
+    <input id="amount" type="number" min="0" step="0.01" placeholder="Amount $" style="flex:1">
+  </div>
+  <div class="rowflex">
+    <input id="category" type="text" list="cats" placeholder="Category" style="flex:1">
+    <datalist id="cats"><option>Food</option><option>Fuel</option><option>Rent</option><option>Bills</option><option>Pay</option><option>Savings</option><option>Fun</option><option>Other</option></datalist>
+    <input id="date" type="date" style="flex:1">
+  </div>
+  <input id="note" type="text" placeholder="Note (optional)">
+  <button id="add">Add</button>
+  <button id="cancelEdit" class="secondary" style="display:none">Cancel edit</button>
+  <input id="search" type="search" placeholder="Search entries (category or note)">
+  <table><thead><tr><th>Date</th><th>What</th><th class="r">Amount</th><th class="r">Balance</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+  <p class="note" id="noRows" style="display:none">No entries match.</p>
+  <div id="catSummary"></div>
+  <h2>Category limits</h2>
+  <div id="budgetBox"></div>
+  <label class="note"><input id="rollover" type="checkbox" style="width:auto"> Roll leftover limits into next month</label>
+  <p class="note" id="safeLine"></p>
+  <h2>Recurring bills &amp; pay</h2>
+  <div id="recBox"></div>
+  <div id="upcomingBox"></div>
+  <h2>Savings goals</h2>
+  <div id="goalBox"></div>
+  <h2>Last 6 months</h2>
+  <div id="trendBox"></div>
+  <div class="rowflex">
+    <button id="exportCsv" class="secondary">Export CSV</button>
+    <button id="importCsvBtn" class="secondary">Import CSV</button>
+  </div>
+  <input id="importCsv" type="file" accept=".csv,text/csv" style="display:none">
+  <button id="clear" class="secondary">Clear all data</button>
+  <p class="note">Saved only in this browser on this device (local storage). No account, nothing uploaded, no bank connection — you enter it, it stays here.</p>
+</main>
+<!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+<footer><div class="adslot">Ad</div></footer>
+<script src="logic.js"></script>
+<script>
+const KEY='dbudget.v1', BKEY='dbudget.limits.v1', RKEY='dbudget.recurring.v1', GKEY='dbudget.goals.v1', ROKEY='dbudget.rollover.v1';
+/* Local dates, not UTC: toISOString() showed yesterday / last month on
+   Brisbane mornings, which quietly put entries in the wrong month. */
+function pad(n){ return String(n).padStart(2,'0'); }
+function localYmd(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function localYm(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1); }
+const todayStr=localYmd(new Date());
+let list=DBudget.deserialize(localStorage.getItem(KEY)||'[]');
+let budgets={}; try{ budgets=JSON.parse(localStorage.getItem(BKEY)||'{}'); if(!budgets||typeof budgets!=='object'||Array.isArray(budgets)) budgets={}; }catch(e){}
+let rules=[]; try{ const r=JSON.parse(localStorage.getItem(RKEY)||'[]'); if(Array.isArray(r)) rules=r.filter(x=>x&&DBudget.isValidDate(x.startDate)&&Number.isInteger(x.amountCents)&&x.amountCents>0&&['weekly','fortnightly','monthly'].includes(x.freq)&&(x.type==='income'||x.type==='expense')).map(x=>({id:+x.id||0,type:x.type,amountCents:x.amountCents,category:String(x.category||'Other'),note:String(x.note||''),freq:x.freq,startDate:x.startDate})); }catch(e){}
+let goals=[]; try{ const g=JSON.parse(localStorage.getItem(GKEY)||'[]'); if(Array.isArray(g)) goals=g.filter(x=>x&&x.name).map(x=>({name:String(x.name),targetCents:Math.max(0,Math.round(+x.targetCents||0)),savedCents:Math.max(0,Math.round(+x.savedCents||0))})); }catch(e){}
+let rollover=false; try{ rollover=localStorage.getItem(ROKEY)==='1'; }catch(e){}
+let viewYm=localYm(new Date()), editingId=null, saveWarned=false;
+function store(k,v){ try{ localStorage.setItem(k,v); }catch(e){ if(!saveWarned){ saveWarned=true; alert('Could not save — this browser storage is full or blocked. Export a CSV backup so you do not lose entries.'); } } }
+function save(){ store(KEY, DBudget.serialize(list)); }
+function saveBudgets(){ store(BKEY, JSON.stringify(budgets)); }
+function saveRules(){ store(RKEY, JSON.stringify(rules)); }
+function saveGoals(){ store(GKEY, JSON.stringify(goals)); }
+function esc(s){ return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+/* Post any recurring entries that have come due since last visit. */
+(function(){ const before=list.length; list=DBudget.materializeRecurring(list, rules, todayStr); if(list.length!==before) save(); })();
+function render(){
+  document.getElementById('bal').textContent=DBudget.fmt(DBudget.balanceCents(list));
+  const ms=DBudget.monthSummary(list, viewYm);
+  document.getElementById('monthLine').textContent=viewYm+': in '+DBudget.fmt(ms.incomeCents)+' · out '+DBudget.fmt(ms.expenseCents)+' · net '+DBudget.fmt(ms.incomeCents-ms.expenseCents);
+  const rb={}; DBudget.runningBalances(list).forEach(r=>rb[r.id]=r.balanceCents);
+  const visible=DBudget.searchTx(list, document.getElementById('search').value);
+  const sorted=visible.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.id-a.id);
+  document.getElementById('rows').innerHTML=sorted.map(tx=>
+    '<tr><td>'+esc(tx.date)+'</td><td>'+esc(tx.category)+(tx.note?' — '+esc(tx.note):'')+(tx.recKey?' (recurring)':'')+'</td>'
+    +'<td class="r '+(tx.type==='income'?'in':'out')+'">'+(tx.type==='income'?'+':'-')+DBudget.fmt(tx.amountCents)+'</td>'
+    +'<td class="r">'+DBudget.fmt(rb[tx.id])+'</td>'
+    +'<td style="white-space:nowrap"><button class="secondary mini" data-edit="'+tx.id+'">Edit</button> <button class="secondary mini" data-del="'+tx.id+'">×</button></td></tr>').join('');
+  document.getElementById('noRows').style.display=sorted.length?'none':'';
+  document.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{
+    list=DBudget.removeTx(list, +b.getAttribute('data-del')); if(editingId===+b.getAttribute('data-del')) stopEdit(); save(); render();
+  }));
+  document.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>startEdit(+b.getAttribute('data-edit'))));
+  /* Spending by category for the viewed month, with bars. */
+  const monthTx=list.filter(t=>t.date.startsWith(viewYm));
+  const cats=DBudget.totalsByCategory(monthTx,'expense');
+  const names=Object.keys(cats).sort((a,b)=>cats[b]-cats[a]);
+  const maxCat=names.length?cats[names[0]]:0;
+  document.getElementById('catSummary').innerHTML=names.length
+    ? '<h2>Spending by category — '+esc(viewYm)+'</h2>'+names.map(c=>'<p class="note" style="margin:2px 0">'+esc(c)+' '+DBudget.fmt(cats[c])+'</p><div class="bar"><div style="width:'+(maxCat?Math.round(cats[c]*100/maxCat):0)+'%"></div></div>').join('') : '';
+  renderBudgets(); renderRecurring(); renderGoals(); renderTrend();
+}
+function renderBudgets(){
+  const st=DBudget.budgetStatus(list, budgets, viewYm, {rollover});
+  const cats=Object.keys(budgets);
+  const now=new Date();
+  if(viewYm===localYm(now)){
+    const daysLeft=new Date(now.getFullYear(), now.getMonth()+1, 0).getDate()-now.getDate()+1;
+    document.getElementById('safeLine').textContent='Safe to spend per day for the rest of this month: '+DBudget.fmt(DBudget.safeToSpendPerDayCents(list, daysLeft))+' (balance spread over '+daysLeft+' days — no bank connection, just your entries).';
+  } else document.getElementById('safeLine').textContent='';
+  document.getElementById('budgetBox').innerHTML=
+    cats.map(c=>{const b=st[c];const pct=b.limitCents>0?Math.min(100,Math.round(b.spentCents*100/b.limitCents)):0;return '<p class="note" style="margin:2px 0;'+(b.over?'color:#ff9d7d':'')+'">'+esc(c)+': '+DBudget.fmt(b.spentCents)+' of '+DBudget.fmt(b.limitCents)+(b.rolledCents?' (incl. '+DBudget.fmt(b.rolledCents)+' rolled over)':'')+(b.over?' — OVER by '+DBudget.fmt(-b.remainingCents):' — '+DBudget.fmt(b.remainingCents)+' left')+' <button class="secondary mini" data-unbudget="'+esc(c)+'">×</button></p><div class="bar"><div class="'+(b.over?'over':'')+'" style="width:'+pct+'%"></div></div>';}).join('')
+    +'<div class="rowflex"><input id="bCat" placeholder="Category" style="flex:1"><input id="bLim" type="number" min="0" step="0.01" placeholder="Limit $ / month" style="flex:1"><button id="bAdd" class="secondary" style="flex:1">Set limit</button></div>';
+  document.querySelectorAll('[data-unbudget]').forEach(b=>b.addEventListener('click',()=>{ delete budgets[b.getAttribute('data-unbudget')]; saveBudgets(); render(); }));
+  const add=document.getElementById('bAdd');
+  if(add) add.addEventListener('click',()=>{ const c=document.getElementById('bCat').value.trim(); const v=Math.round((+document.getElementById('bLim').value||0)*100); if(c&&v>0){ budgets[c]=v; saveBudgets(); render(); } else alert('Enter a category and a limit above zero.'); });
+}
+function renderRecurring(){
+  const box=document.getElementById('recBox');
+  box.innerHTML=(rules.length?rules.map(r=>'<p class="note" style="margin:2px 0">'+esc(r.category)+' — '+(r.type==='income'?'+':'-')+DBudget.fmt(r.amountCents)+' '+esc(r.freq)+' from '+esc(r.startDate)+(r.note?' · '+esc(r.note):'')+' <button class="secondary mini" data-unrule="'+r.id+'">×</button></p>').join(''):'<p class="note">No recurring entries yet. Add rent, bills or pay below and they post themselves on the day.</p>')
+    +'<div class="rowflex"><select id="rType" style="flex:1"><option value="expense">Expense</option><option value="income">Income</option></select><input id="rAmt" type="number" min="0" step="0.01" placeholder="Amount $" style="flex:1"></div>'
+    +'<div class="rowflex" style="margin-top:8px"><input id="rCat" placeholder="Category" style="flex:1"><select id="rFreq" style="flex:1"><option value="weekly">Weekly</option><option value="fortnightly">Fortnightly</option><option value="monthly">Monthly</option></select><input id="rDate" type="date" style="flex:1"></div>'
+    +'<div class="rowflex" style="margin-top:8px"><input id="rNote" placeholder="Note (optional)" style="flex:1"><button id="rAdd" class="secondary" style="flex:1">Add recurring</button></div>';
+  document.getElementById('rDate').value=todayStr;
+  document.querySelectorAll('[data-unrule]').forEach(b=>b.addEventListener('click',()=>{ rules=rules.filter(r=>r.id!==+b.getAttribute('data-unrule')); saveRules(); render(); }));
+  document.getElementById('rAdd').addEventListener('click',()=>{
+    try{
+      const rule=DBudget.makeRule(document.getElementById('rType').value, document.getElementById('rAmt').value, document.getElementById('rCat').value, document.getElementById('rNote').value, document.getElementById('rFreq').value, document.getElementById('rDate').value);
+      rules=rules.concat([rule]); saveRules();
+      list=DBudget.materializeRecurring(list, rules, todayStr); save(); render();
+    }catch(e){ alert(e.message); }
+  });
+  const up=DBudget.upcomingRecurring(rules, todayStr, 30);
+  const dueOut=up.filter(u=>u.type==='expense').reduce((a,u)=>a+u.amountCents,0);
+  document.getElementById('upcomingBox').innerHTML=up.length
+    ? '<p class="note">Coming up in the next 30 days'+(dueOut?' — '+DBudget.fmt(dueOut)+' going out':'')+':</p>'+up.map(u=>'<p class="note" style="margin:2px 0">'+esc(u.date)+' · '+esc(u.category)+' '+(u.type==='income'?'+':'-')+DBudget.fmt(u.amountCents)+'</p>').join('') : '';
+}
+function renderGoals(){
+  const st=DBudget.goalStatus(goals);
+  const box=document.getElementById('goalBox');
+  box.innerHTML=goals.map((g,i)=>{const s=st[g.name];return '<p class="note" style="margin:2px 0">'+esc(g.name)+': '+DBudget.fmt(s.savedCents)+' of '+DBudget.fmt(s.targetCents)+' ('+s.pct+'%)'+(s.done?' — done!':'')+' <button class="secondary mini" data-ungoal="'+i+'">×</button></p><div class="bar"><div style="width:'+s.pct+'%"></div></div><div class="rowflex"><input id="gAdd'+i+'" type="number" min="0" step="0.01" placeholder="Add $" style="flex:1"><button class="secondary" data-addgoal="'+i+'" style="flex:1">Add to goal</button></div>';}).join('')
+    +'<div class="rowflex" style="margin-top:8px"><input id="gName" placeholder="Goal name" style="flex:1"><input id="gTarget" type="number" min="0" step="0.01" placeholder="Target $" style="flex:1"><button id="gNew" class="secondary" style="flex:1">New goal</button></div>';
+  document.querySelectorAll('[data-ungoal]').forEach(b=>b.addEventListener('click',()=>{ goals.splice(+b.getAttribute('data-ungoal'),1); saveGoals(); render(); }));
+  document.querySelectorAll('[data-addgoal]').forEach(b=>b.addEventListener('click',()=>{ const i=+b.getAttribute('data-addgoal'); const v=Math.round((+document.getElementById('gAdd'+i).value||0)*100); if(v>0){ goals[i].savedCents+=v; saveGoals(); render(); } }));
+  document.getElementById('gNew').addEventListener('click',()=>{ const name=document.getElementById('gName').value.trim(); const v=Math.round((+document.getElementById('gTarget').value||0)*100); if(name&&v>0){ if(goals.some(g=>g.name.toLowerCase()===name.toLowerCase())){ alert('A goal with that name already exists.'); return; } goals.push({name,targetCents:v,savedCents:0}); saveGoals(); render(); } else alert('Enter a goal name and a target above zero.'); });
+}
+function renderTrend(){
+  const tr=DBudget.monthlyTrend(list, localYm(new Date()), 6);
+  const max=Math.max(1, ...tr.map(x=>Math.max(x.incomeCents, x.expenseCents)));
+  document.getElementById('trendBox').innerHTML=tr.map(x=>'<p class="note" style="margin:2px 0">'+esc(x.ym)+' · in '+DBudget.fmt(x.incomeCents)+' · out '+DBudget.fmt(x.expenseCents)+' · net '+DBudget.fmt(x.netCents)+'</p><div class="bar"><div style="width:'+Math.round(x.expenseCents*100/max)+'%"></div></div>').join('');
+}
+function startEdit(id){
+  const tx=list.find(t=>t.id===id); if(!tx) return;
+  editingId=id;
+  document.getElementById('type').value=tx.type;
+  document.getElementById('amount').value=(tx.amountCents/100).toFixed(2);
+  document.getElementById('category').value=tx.category;
+  document.getElementById('note').value=tx.note;
+  document.getElementById('date').value=tx.date;
+  document.getElementById('add').textContent='Save changes';
+  document.getElementById('cancelEdit').style.display='';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function stopEdit(){ editingId=null; document.getElementById('add').textContent='Add'; document.getElementById('cancelEdit').style.display='none'; }
+document.getElementById('cancelEdit').addEventListener('click',stopEdit);
+document.getElementById('add').addEventListener('click',()=>{
+  const f={ type:document.getElementById('type').value, amountDollars:document.getElementById('amount').value,
+    category:document.getElementById('category').value, note:document.getElementById('note').value, date:document.getElementById('date').value };
+  try{
+    if(editingId!=null){ list=DBudget.updateTx(list, editingId, f); stopEdit(); }
+    else { const tx=DBudget.makeTx(f.type, f.amountDollars, f.category, f.note, f.date); list=DBudget.addTx(list, tx); }
+    save(); render();
+    document.getElementById('amount').value=''; document.getElementById('note').value='';
+  }catch(e){ alert(e.message); }
+});
+document.getElementById('search').addEventListener('input',render);
+document.getElementById('prevMonth').addEventListener('click',()=>{ viewYm=DBudget.shiftMonth(viewYm,-1); render(); });
+document.getElementById('nextMonth').addEventListener('click',()=>{ viewYm=DBudget.shiftMonth(viewYm,1); render(); });
+document.getElementById('rollover').checked=rollover;
+document.getElementById('rollover').addEventListener('change',e=>{ rollover=e.target.checked; try{ localStorage.setItem(ROKEY, rollover?'1':'0'); }catch(err){} render(); });
+document.getElementById('exportCsv').addEventListener('click',()=>{
+  const blob=new Blob([DBudget.toCSV(list)],{type:'text/csv'}); const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='d-budget-export.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+});
+document.getElementById('importCsvBtn').addEventListener('click',()=>document.getElementById('importCsv').click());
+document.getElementById('importCsv').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0]; e.target.value='';
+  if(!f) return;
+  f.text().then(t=>{
+    const add=DBudget.parseCSV(t);
+    if(!add.length){ alert('No valid entries found in that CSV.'); return; }
+    if(!confirm('Import '+add.length+' entries? Importing the same file twice will duplicate them.')) return;
+    list=list.concat(add); save(); render(); alert('Imported '+add.length+' entries from CSV.');
+  }).catch(()=>alert('Could not read that file.'));
+});
+document.getElementById('clear').addEventListener('click',()=>{
+  if(confirm('Delete every entry, category limit, recurring rule and goal on this device? Export a CSV first if you want a backup.')){
+    list=[]; budgets={}; rules=[]; goals=[]; stopEdit(); save(); saveBudgets(); saveRules(); saveGoals(); render();
+  }
+});
+document.getElementById('date').value=todayStr;
+render();
+</script>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>D Budget Tracker</strong> &mdash; part of the Big D system (the D system).</p><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>We're not here to f spiders.</p></div>
+</body>
+</html>

@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D World Clock — free</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+  .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:inset 0 0 0 2px rgba(0,0,0,.15);flex:none}
+  .logo .e{position:absolute;top:3px;right:5px;font-size:12px;font-weight:800;color:#ff8c00}
+  h1{font-size:20px;margin:0}
+  .free{color:#ffea00;font-weight:700;font-size:13px}
+  main{flex:1;padding:8px 16px 16px;max-width:560px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+  .card{background:#1c1c1c;border:1px solid #333;border-radius:12px;padding:14px}
+  .card.local{border:2px solid #ffea00;background:#242205}
+  .city-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .city-name{font-size:17px;font-weight:800;margin:0}
+  .city-sub{font-size:12px;color:#aaa;margin-top:2px}
+  .local-badge{background:#ffea00;color:#111;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;white-space:nowrap}
+  .time{font-size:40px;font-weight:900;color:#ffea00;line-height:1.1;margin-top:6px;font-variant-numeric:tabular-nums}
+  .date{font-size:14px;color:#ddd;margin-top:2px}
+  .offset{font-size:12px;color:#ff8c00;font-weight:700;margin-top:4px}
+  button{font-size:15px;padding:10px 14px;border-radius:10px;border:2px solid #ffea00;background:#222;color:#fff;cursor:pointer}
+  button.primary{background:#ffea00;color:#111;font-weight:800}
+  button.small{font-size:13px;padding:6px 10px;border-color:#555}
+  button.remove{border-color:#555;color:#f88}
+  input{font-size:16px;padding:12px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;width:100%}
+  .row{display:flex;gap:8px;align-items:center}
+  .toggle{display:flex;border:2px solid #ffea00;border-radius:10px;overflow:hidden}
+  .toggle button{border:0;border-radius:0;flex:1}
+  .toggle button.on{background:#ffea00;color:#111;font-weight:800}
+  .results{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .result{display:flex;justify-content:space-between;align-items:center;background:#222;border:1px solid #333;border-radius:8px;padding:9px 12px;font-size:15px;text-align:left;width:100%;color:#fff;cursor:pointer}
+  .result span{color:#aaa;font-size:12px}
+  .note{font-size:13px;color:#bbb;line-height:1.5}
+  footer{padding:10px 16px;text-align:center}
+  .adslot{border:1px dashed #555;color:#888;font-size:12px;padding:10px;border-radius:8px;max-width:520px;margin:0 auto}
+  .empty{color:#aaa;font-size:14px;text-align:center;padding:12px}
+  select{font-size:16px;padding:12px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;width:100%}
+  label.flabel{display:block;font-size:13px;color:#aaa;margin:10px 0 4px}
+  .plan-row{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#222;border:1px solid #333;border-radius:8px;padding:9px 12px;margin-top:6px}
+  .plan-row .pt{font-weight:800;color:#ffea00;white-space:nowrap;text-align:right}
+  .plan-row .pd{font-size:12px;color:#aaa}
+  .rating{font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;white-space:nowrap}
+  .rating.good{background:#1d4d1d;color:#9f9}
+  .rating.edge{background:#5a4300;color:#ffea00}
+  .rating.night{background:#5a1d1d;color:#f99}
+  .dn-badge{background:#333;color:#ddd;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;white-space:nowrap}
+  .dn-badge.day{background:#5a4300;color:#ffea00}
+  input[type=range]{padding:0;accent-color:#ffea00}
+  .analog-wrap{display:flex;align-items:center;gap:14px;margin-top:6px}
+  .analog-time{font-size:22px;font-weight:800;color:#ffea00;font-variant-numeric:tabular-nums}
+  .card-btns{display:flex;gap:8px;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">D<span class="e">e</span></div>
+  <div>
+    <h1>D World Clock</h1>
+    <div class="free">free — part of the Big D system</div>
+  </div>
+</header>
+<main>
+  <div class="card">
+    <div class="row">
+      <div style="flex:1;font-weight:700">Time format</div>
+      <div class="toggle" role="group" aria-label="Time format">
+        <button id="fmt12" type="button">12h</button>
+        <button id="fmt24" type="button">24h</button>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div style="flex:1;font-weight:700">Clock style</div>
+      <div class="toggle" role="group" aria-label="Clock style">
+        <button id="viewDigital" type="button">Digital</button>
+        <button id="viewAnalog" type="button">Analog</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:700">Scrub the time</div>
+    <p class="note" style="margin:4px 0 8px">Slide to see every clock on your list at another moment today — all of them move together. Handy for "what time will it be there when it's 3pm here?"</p>
+    <input id="scrub" type="range" min="-720" max="720" step="15" value="0" aria-label="Scrub the time, in minutes from now">
+    <div class="row" style="margin-top:6px">
+      <div id="scrubLabel" class="note" style="flex:1" role="status" aria-live="polite">Showing the current time</div>
+      <button type="button" class="small" id="scrubNow">Back to now</button>
+    </div>
+  </div>
+
+  <div id="list"></div>
+
+  <div class="card">
+    <h2 style="margin:0 0 4px;font-size:16px">Meeting planner — across your cities</h2>
+    <p class="note" style="margin:0">Pick a date and time in one city and see what that moment is in every other city on your list — handy for calls, flights and arrivals while travelling. Day labels are relative to the city you pick the time in.</p>
+    <label class="flabel" for="planDate">Date</label>
+    <input id="planDate" type="date">
+    <label class="flabel" for="planTime">Time</label>
+    <input id="planTime" type="time">
+    <label class="flabel" for="planFrom">That time is in</label>
+    <select id="planFrom"></select>
+    <div id="planResults"></div>
+    <button type="button" id="copyPlanBtn" style="width:100%;margin-top:10px">Copy this plan as text</button>
+    <div id="copyMsg" class="note" role="status" aria-live="polite"></div>
+    <button type="button" id="bestBtn" style="width:100%;margin-top:10px;background:#ffea00;color:#111;border-color:#ffea00;font-weight:800">Find the best meeting time that day</button>
+    <div id="bestResults"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin:0 0 8px;font-size:16px">Add a city</h2>
+    <input id="search" type="search" placeholder="Search cities — e.g. Tokyo, London, New York" autocomplete="off" aria-label="Search cities">
+    <div class="results" id="results"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin:0 0 4px;font-size:16px">Date calculator</h2>
+    <p class="note" style="margin:0">How many days between two dates, how many of them are business days, and what date falls a set number of days after a start date.</p>
+    <label class="flabel" for="dcFrom">From</label>
+    <input id="dcFrom" type="date">
+    <label class="flabel" for="dcTo">To</label>
+    <input id="dcTo" type="date">
+    <div id="dcResult" class="note" role="status" aria-live="polite" style="margin-top:8px"></div>
+    <label class="flabel" for="dcAddDays">Add this many days to the From date</label>
+    <input id="dcAddDays" type="number" value="30" step="1">
+    <div id="dcAddResult" class="note" role="status" aria-live="polite" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <p class="note" style="margin:0">Honest note: every time here is worked out from <strong>your own device's clock</strong> using its built-in time zone data. Nothing is fetched from the internet and no fake times are shown — if your device clock is wrong, these times will be wrong too. No account, no data taken, no cookies. Your city list is kept only on this device.</p>
+  </div>
+</main>
+<!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+<footer><div class="adslot">Ad</div></footer>
+
+<script>
+/* === CORE LOGIC START === */
+'use strict';
+
+/* Major world cities: name, country, IANA time zone. */
+const CITIES = [
+  { name: 'Sydney', country: 'Australia', zone: 'Australia/Sydney' },
+  { name: 'Melbourne', country: 'Australia', zone: 'Australia/Melbourne' },
+  { name: 'Brisbane', country: 'Australia', zone: 'Australia/Brisbane' },
+  { name: 'Perth', country: 'Australia', zone: 'Australia/Perth' },
+  { name: 'Adelaide', country: 'Australia', zone: 'Australia/Adelaide' },
+  { name: 'Hobart', country: 'Australia', zone: 'Australia/Hobart' },
+  { name: 'Darwin', country: 'Australia', zone: 'Australia/Darwin' },
+  { name: 'Auckland', country: 'New Zealand', zone: 'Pacific/Auckland' },
+  { name: 'Wellington', country: 'New Zealand', zone: 'Pacific/Auckland' },
+  { name: 'Tokyo', country: 'Japan', zone: 'Asia/Tokyo' },
+  { name: 'Seoul', country: 'South Korea', zone: 'Asia/Seoul' },
+  { name: 'Shanghai', country: 'China', zone: 'Asia/Shanghai' },
+  { name: 'Hong Kong', country: 'China', zone: 'Asia/Hong_Kong' },
+  { name: 'Singapore', country: 'Singapore', zone: 'Asia/Singapore' },
+  { name: 'Bangkok', country: 'Thailand', zone: 'Asia/Bangkok' },
+  { name: 'Jakarta', country: 'Indonesia', zone: 'Asia/Jakarta' },
+  { name: 'Mumbai', country: 'India', zone: 'Asia/Kolkata' },
+  { name: 'Dubai', country: 'UAE', zone: 'Asia/Dubai' },
+  { name: 'Moscow', country: 'Russia', zone: 'Europe/Moscow' },
+  { name: 'Istanbul', country: 'Türkiye', zone: 'Europe/Istanbul' },
+  { name: 'Paris', country: 'France', zone: 'Europe/Paris' },
+  { name: 'Berlin', country: 'Germany', zone: 'Europe/Berlin' },
+  { name: 'Rome', country: 'Italy', zone: 'Europe/Rome' },
+  { name: 'Madrid', country: 'Spain', zone: 'Europe/Madrid' },
+  { name: 'Amsterdam', country: 'Netherlands', zone: 'Europe/Amsterdam' },
+  { name: 'London', country: 'United Kingdom', zone: 'Europe/London' },
+  { name: 'Dublin', country: 'Ireland', zone: 'Europe/Dublin' },
+  { name: 'Lisbon', country: 'Portugal', zone: 'Europe/Lisbon' },
+  { name: 'Reykjavik', country: 'Iceland', zone: 'Atlantic/Reykjavik' },
+  { name: 'Cairo', country: 'Egypt', zone: 'Africa/Cairo' },
+  { name: 'Johannesburg', country: 'South Africa', zone: 'Africa/Johannesburg' },
+  { name: 'Lagos', country: 'Nigeria', zone: 'Africa/Lagos' },
+  { name: 'Nairobi', country: 'Kenya', zone: 'Africa/Nairobi' },
+  { name: 'São Paulo', country: 'Brazil', zone: 'America/Sao_Paulo' },
+  { name: 'Buenos Aires', country: 'Argentina', zone: 'America/Argentina/Buenos_Aires' },
+  { name: 'Santiago', country: 'Chile', zone: 'America/Santiago' },
+  { name: 'Lima', country: 'Peru', zone: 'America/Lima' },
+  { name: 'Mexico City', country: 'Mexico', zone: 'America/Mexico_City' },
+  { name: 'New York', country: 'USA', zone: 'America/New_York' },
+  { name: 'Toronto', country: 'Canada', zone: 'America/Toronto' },
+  { name: 'Chicago', country: 'USA', zone: 'America/Chicago' },
+  { name: 'Denver', country: 'USA', zone: 'America/Denver' },
+  { name: 'Los Angeles', country: 'USA', zone: 'America/Los_Angeles' },
+  { name: 'San Francisco', country: 'USA', zone: 'America/Los_Angeles' },
+  { name: 'Vancouver', country: 'Canada', zone: 'America/Vancouver' },
+  { name: 'Anchorage', country: 'USA', zone: 'America/Anchorage' },
+  { name: 'Honolulu', country: 'USA', zone: 'Pacific/Honolulu' },
+  { name: 'Canberra', country: 'Australia', zone: 'Australia/Sydney' },
+  { name: 'Alice Springs', country: 'Australia', zone: 'Australia/Darwin' },
+  { name: 'Christchurch', country: 'New Zealand', zone: 'Pacific/Auckland' },
+  { name: 'Beijing', country: 'China', zone: 'Asia/Shanghai' },
+  { name: 'Taipei', country: 'Taiwan', zone: 'Asia/Taipei' },
+  { name: 'Manila', country: 'Philippines', zone: 'Asia/Manila' },
+  { name: 'Kuala Lumpur', country: 'Malaysia', zone: 'Asia/Kuala_Lumpur' },
+  { name: 'Hanoi', country: 'Vietnam', zone: 'Asia/Ho_Chi_Minh' },
+  { name: 'Delhi', country: 'India', zone: 'Asia/Kolkata' },
+  { name: 'Karachi', country: 'Pakistan', zone: 'Asia/Karachi' },
+  { name: 'Dhaka', country: 'Bangladesh', zone: 'Asia/Dhaka' },
+  { name: 'Kathmandu', country: 'Nepal', zone: 'Asia/Kathmandu' },
+  { name: 'Riyadh', country: 'Saudi Arabia', zone: 'Asia/Riyadh' },
+  { name: 'Doha', country: 'Qatar', zone: 'Asia/Qatar' },
+  { name: 'Tehran', country: 'Iran', zone: 'Asia/Tehran' },
+  { name: 'Jerusalem', country: 'Israel', zone: 'Asia/Jerusalem' },
+  { name: 'Athens', country: 'Greece', zone: 'Europe/Athens' },
+  { name: 'Helsinki', country: 'Finland', zone: 'Europe/Helsinki' },
+  { name: 'Stockholm', country: 'Sweden', zone: 'Europe/Stockholm' },
+  { name: 'Oslo', country: 'Norway', zone: 'Europe/Oslo' },
+  { name: 'Copenhagen', country: 'Denmark', zone: 'Europe/Copenhagen' },
+  { name: 'Warsaw', country: 'Poland', zone: 'Europe/Warsaw' },
+  { name: 'Prague', country: 'Czechia', zone: 'Europe/Prague' },
+  { name: 'Vienna', country: 'Austria', zone: 'Europe/Vienna' },
+  { name: 'Zurich', country: 'Switzerland', zone: 'Europe/Zurich' },
+  { name: 'Brussels', country: 'Belgium', zone: 'Europe/Brussels' },
+  { name: 'Casablanca', country: 'Morocco', zone: 'Africa/Casablanca' },
+  { name: 'Accra', country: 'Ghana', zone: 'Africa/Accra' },
+  { name: 'Addis Ababa', country: 'Ethiopia', zone: 'Africa/Addis_Ababa' },
+  { name: 'Montreal', country: 'Canada', zone: 'America/Toronto' },
+  { name: 'Miami', country: 'USA', zone: 'America/New_York' },
+  { name: 'Atlanta', country: 'USA', zone: 'America/New_York' },
+  { name: 'Dallas', country: 'USA', zone: 'America/Chicago' },
+  { name: 'Houston', country: 'USA', zone: 'America/Chicago' },
+  { name: 'Phoenix', country: 'USA', zone: 'America/Phoenix' },
+  { name: 'Seattle', country: 'USA', zone: 'America/Los_Angeles' },
+  { name: 'Las Vegas', country: 'USA', zone: 'America/Los_Angeles' },
+  { name: 'Edmonton', country: 'Canada', zone: 'America/Edmonton' },
+  { name: 'Winnipeg', country: 'Canada', zone: 'America/Winnipeg' },
+  { name: 'Bogotá', country: 'Colombia', zone: 'America/Bogota' },
+  { name: 'Port Moresby', country: 'Papua New Guinea', zone: 'Pacific/Port_Moresby' },
+  { name: 'Suva', country: 'Fiji', zone: 'Pacific/Fiji' },
+  { name: 'UTC', country: 'Coordinated Universal Time', zone: 'UTC' }
+];
+
+const DEFAULT_ZONES = ['Australia/Sydney', 'Europe/London', 'America/New_York', 'Asia/Tokyo'];
+
+function isValidTimeZone(zone) {
+  if (typeof zone !== 'string' || !zone) return false;
+  try { new Intl.DateTimeFormat('en-US', { timeZone: zone }); return true; }
+  catch (e) { return false; }
+}
+
+function getLocalZone() {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; }
+  catch (e) { return 'UTC'; }
+}
+
+function findCity(zone) {
+  return CITIES.find(c => c.zone === zone) || null;
+}
+
+function cityForZone(zone) {
+  const found = findCity(zone);
+  if (found) return found;
+  const label = String(zone || 'Local').split('/').pop().replace(/_/g, ' ');
+  return { name: label, country: '', zone: zone };
+}
+
+function searchCities(query, cities) {
+  const list = Array.isArray(cities) ? cities : CITIES;
+  const q = String(query == null ? '' : query).trim().toLowerCase();
+  if (!q) return [];
+  return list.filter(c =>
+    c.name.toLowerCase().includes(q) ||
+    c.country.toLowerCase().includes(q) ||
+    c.zone.toLowerCase().replace(/_/g, ' ').includes(q)
+  );
+}
+
+function addCity(list, city) {
+  const out = Array.isArray(list) ? list.slice() : [];
+  if (!city || !isValidTimeZone(city.zone)) return out;
+  if (out.some(c => c.zone === city.zone && c.name === city.name)) return out;
+  const entry = { name: city.name, country: city.country || '', zone: city.zone };
+  if (typeof city.label === 'string' && city.label.trim()) entry.label = city.label.trim();
+  out.push(entry);
+  return out;
+}
+
+function removeCity(list, name, zone) {
+  if (!Array.isArray(list)) return [];
+  return list.filter(c => !(c.name === name && c.zone === zone));
+}
+
+/* Offset of `timeZone` from UTC, in minutes, at instant `date`. Derived
+   purely from Intl formatting of that instant — no network, no tables. */
+function getOffsetMinutes(date, timeZone) {
+  const dtf = new Intl.DateTimeFormat('en-US', {
+    timeZone: timeZone, hourCycle: 'h23',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit'
+  });
+  const parts = {};
+  for (const p of dtf.formatToParts(date)) parts[p.type] = p.value;
+  const asUTC = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute, +parts.second);
+  return Math.round((asUTC - Math.floor(date.getTime() / 1000) * 1000) / 60000);
+}
+
+function offsetLabel(minutes) {
+  const sign = minutes < 0 ? '-' : '+';
+  const abs = Math.abs(minutes);
+  const h = String(Math.floor(abs / 60)).padStart(2, '0');
+  const m = String(abs % 60).padStart(2, '0');
+  return 'UTC' + sign + h + ':' + m;
+}
+
+/* Calendar date (YYYY-MM-DD) of `date` as seen in `timeZone`. */
+function dateKeyInZone(date, timeZone) {
+  const parts = {};
+  const dtf = new Intl.DateTimeFormat('en-CA', {
+    timeZone: timeZone, year: 'numeric', month: '2-digit', day: '2-digit'
+  });
+  for (const p of dtf.formatToParts(date)) parts[p.type] = p.value;
+  return parts.year + '-' + parts.month + '-' + parts.day;
+}
+
+/* -1 = a day behind the local zone, 0 = same day, 1 = a day ahead. */
+function dayDifference(date, timeZone, localZone) {
+  const a = Date.parse(dateKeyInZone(date, timeZone) + 'T00:00:00Z');
+  const b = Date.parse(dateKeyInZone(date, localZone) + 'T00:00:00Z');
+  return Math.round((a - b) / 86400000);
+}
+
+function dayLabel(diff) {
+  if (diff < 0) return 'Yesterday';
+  if (diff > 0) return 'Tomorrow';
+  return 'Today';
+}
+
+function formatInZone(date, timeZone, hour12) {
+  const timeFmt = new Intl.DateTimeFormat('en-AU', {
+    timeZone: timeZone, hour: 'numeric', minute: '2-digit', second: '2-digit',
+    hour12: !!hour12
+  });
+  const dateFmt = new Intl.DateTimeFormat('en-AU', {
+    timeZone: timeZone, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+  });
+  return { time: timeFmt.format(date), date: dateFmt.format(date) };
+}
+
+function buildClockEntry(city, date, opts) {
+  const o = opts || {};
+  const localZone = o.localZone || getLocalZone();
+  const hour12 = o.hour12 !== false;
+  const f = formatInZone(date, city.zone, hour12);
+  const diff = dayDifference(date, city.zone, localZone);
+  const off = getOffsetMinutes(date, city.zone);
+  const localOff = getOffsetMinutes(date, localZone);
+  return {
+    name: city.name,
+    country: city.country || '',
+    zone: city.zone,
+    time: f.time,
+    date: f.date,
+    offsetMinutes: off,
+    offsetLabel: offsetLabel(off),
+    relativeLabel: city.zone === localZone ? 'Your time' : relativeOffsetLabel(off - localOff).replace('source', 'you'),
+    dayDiff: diff,
+    dayLabel: dayLabel(diff),
+    isLocal: city.zone === localZone
+  };
+}
+
+/* --- Meeting / travel planner (TIME / travel category) --- */
+
+/* Hour of day (0-23) of instant `date` as seen in `timeZone`. */
+function hourInZone(date, timeZone) {
+  const parts = {};
+  const dtf = new Intl.DateTimeFormat('en-US', { timeZone: timeZone, hour: '2-digit', hourCycle: 'h23' });
+  for (const p of dtf.formatToParts(date)) parts[p.type] = p.value;
+  return +parts.hour % 24;
+}
+
+/* Plain-language rating of an hour for scheduling a call or meeting. */
+function meetingHourRating(hour) {
+  if (hour >= 9 && hour < 17) return 'Work hours';
+  if ((hour >= 7 && hour < 9) || (hour >= 17 && hour < 22)) return 'Edge of day';
+  return 'Night';
+}
+
+/* How far a city's offset sits from the source city's offset. */
+function relativeOffsetLabel(diffMinutes) {
+  if (diffMinutes === 0) return 'Same time as source';
+  const abs = Math.abs(diffMinutes);
+  const h = Math.floor(abs / 60), m = abs % 60;
+  const span = (h ? h + 'h' : '') + (h && m ? ' ' : '') + (m ? m + 'm' : '');
+  return span + (diffMinutes > 0 ? ' ahead of source' : ' behind source');
+}
+
+/* Convert a wall-clock time in `timeZone` ("9:30am in Tokyo on 15 Jan")
+   into the real instant it refers to. Iterates the Intl-derived offset
+   until it settles; returns null for invalid input or zone. */
+function zonedTimeToUtc(wall, timeZone) {
+  if (!wall || !isValidTimeZone(timeZone)) return null;
+  const y = +wall.year, mo = +wall.month, d = +wall.day, h = +wall.hour, mi = +wall.minute;
+  if (![y, mo, d, h, mi].every(Number.isFinite)) return null;
+  if (mo < 1 || mo > 12 || d < 1 || d > 31 || h < 0 || h > 23 || mi < 0 || mi > 59) return null;
+  const wallAsUTC = Date.UTC(y, mo - 1, d, h, mi, 0);
+  const check = new Date(wallAsUTC);
+  if (check.getUTCFullYear() !== y || check.getUTCMonth() !== mo - 1 || check.getUTCDate() !== d) return null;
+  let guess = wallAsUTC;
+  for (let i = 0; i < 4; i++) {
+    const next = wallAsUTC - getOffsetMinutes(new Date(guess), timeZone) * 60000;
+    if (next === guess) break;
+    guess = next;
+  }
+  /* Round-trip check. In a daylight-saving gap the requested wall time
+     never happens (e.g. 2:30am on spring-forward day) and the iteration
+     above lands on a different wall time an hour early. Shift by the
+     mismatch once so the result is the first real moment after the gap
+     (2:30am -> 3:30am), the way calendar apps resolve it, instead of
+     silently returning the wrong hour. Overlap (fall-back) times already
+     round-trip correctly and are left alone. */
+  const backParts = {};
+  const backDtf = new Intl.DateTimeFormat('en-US', {
+    timeZone: timeZone, hourCycle: 'h23',
+    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+  });
+  for (const p of backDtf.formatToParts(new Date(guess))) backParts[p.type] = p.value;
+  const backAsUTC = Date.UTC(+backParts.year, +backParts.month - 1, +backParts.day, +backParts.hour % 24, +backParts.minute);
+  /* Only shift when the round trip landed BEFORE the requested wall
+     time (pre-gap side). When the offset iteration settles on the
+     post-gap side (common for positive-offset zones like Sydney),
+     the guess already IS the first moment after the gap shifted by
+     the gap size (03:30 for a 2:30 request) and shifting again by the
+     negative mismatch would push it back to the wrong pre-gap hour. */
+  if (backAsUTC < wallAsUTC) guess += (wallAsUTC - backAsUTC);
+  return new Date(guess);
+}
+
+/* Hour/minute/second of `date` as seen in `timeZone` (for analog hands). */
+function timePartsInZone(date, timeZone) {
+  const parts = {};
+  const dtf = new Intl.DateTimeFormat('en-US', {
+    timeZone: timeZone, hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit'
+  });
+  for (const p of dtf.formatToParts(date)) parts[p.type] = p.value;
+  return { hour: +parts.hour % 24, minute: +parts.minute, second: +parts.second };
+}
+
+/* Day or night in a zone at `date` (day = 6am-6pm local, a display
+   guide only). Returns 'Day' or 'Night'. */
+function dayNightLabel(date, timeZone) {
+  const h = hourInZone(date, timeZone);
+  return (h >= 6 && h < 18) ? 'Day' : 'Night';
+}
+
+/* --- Date calculator (pure calendar maths on YYYY-MM-DD keys) --- */
+
+function parseDateKey(key) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key == null ? '' : key));
+  if (!m) return null;
+  const y = +m[1], mo = +m[2], d = +m[3];
+  const t = Date.UTC(y, mo - 1, d);
+  const c = new Date(t);
+  if (c.getUTCFullYear() !== y || c.getUTCMonth() !== mo - 1 || c.getUTCDate() !== d) return null;
+  return t;
+}
+
+function daysBetweenKeys(a, b) {
+  const x = parseDateKey(a), y = parseDateKey(b);
+  if (x == null || y == null) return null;
+  return Math.round((y - x) / 86400000);
+}
+
+/* Business days (Mon-Fri) moving from a to b: start day excluded, end
+   day included; negative when b is before a. Null for invalid keys or
+   spans over ~100 years. */
+function businessDaysBetweenKeys(a, b) {
+  const x = parseDateKey(a), y = parseDateKey(b);
+  if (x == null || y == null) return null;
+  if (Math.abs(y - x) > 36600 * 86400000) return null;
+  if (x === y) return 0;
+  const sign = y > x ? 1 : -1;
+  let count = 0;
+  for (let t = x + sign * 86400000; sign > 0 ? t <= y : t >= y; t += sign * 86400000) {
+    const dow = new Date(t).getUTCDay();
+    if (dow >= 1 && dow <= 5) count++;
+  }
+  return sign * count;
+}
+
+function addDaysToKey(key, n) {
+  const t = parseDateKey(key);
+  if (t == null || !Number.isFinite(+n)) return null;
+  const c = new Date(t + Math.round(+n) * 86400000);
+  const pad = v => String(v).padStart(2, '0');
+  return c.getUTCFullYear() + '-' + pad(c.getUTCMonth() + 1) + '-' + pad(c.getUTCDate());
+}
+
+/* Plan a meeting/travel moment: wall time in `fromZone`, shown in every
+   target city. Day labels are relative to the source city's date. */
+function planMeeting(wall, fromZone, targetCities, opts) {
+  const o = opts || {};
+  const instant = zonedTimeToUtc(wall, fromZone);
+  if (!instant || !Array.isArray(targetCities)) return null;
+  const sourceOffset = getOffsetMinutes(instant, fromZone);
+  const entries = targetCities
+    .filter(c => c && isValidTimeZone(c.zone))
+    .map(c => {
+      const e = buildClockEntry(c, instant, { localZone: fromZone, hour12: o.hour12 });
+      e.rating = meetingHourRating(hourInZone(instant, c.zone));
+      e.relativeLabel = relativeOffsetLabel(e.offsetMinutes - sourceOffset);
+      e.isSource = c.zone === fromZone;
+      return e;
+    });
+  return { instant: instant.toISOString(), fromZone: fromZone, entries: entries };
+}
+
+/* Plain-text summary of a plan, for copying / pasting into a message. */
+function buildPlanText(plan) {
+  if (!plan || !Array.isArray(plan.entries) || !plan.entries.length) return '';
+  return plan.entries.map(function (e) {
+    return e.name + ': ' + e.time + ' — ' + e.date + ' (' + e.dayLabel + ', ' + e.rating + ', ' + e.relativeLabel + ')';
+  }).join('\n');
+}
+
+/* Scan the 24 hours starting at `startInstant` and rank each hour by how
+   many of the given zones are in work hours then (Work=2, Edge=1, Night=0).
+   Returns up to `limit` best {instant, score, ratings} entries, best first. */
+function findBestMeetingTimes(startInstant, targetCities, limit) {
+  const zones = (Array.isArray(targetCities) ? targetCities : []).filter(c => c && isValidTimeZone(c.zone));
+  if (!zones.length || !(startInstant instanceof Date) || isNaN(startInstant)) return [];
+  const out = [];
+  for (let h = 0; h < 24; h++) {
+    const t = new Date(startInstant.getTime() + h * 3600000);
+    let score = 0;
+    const ratings = zones.map(c => {
+      const r = meetingHourRating(hourInZone(t, c.zone));
+      score += r === 'Work hours' ? 2 : (r === 'Edge of day' ? 1 : 0);
+      return r;
+    });
+    out.push({ instant: t.toISOString(), score: score, ratings: ratings });
+  }
+  out.sort((a, b) => b.score - a.score || a.instant.localeCompare(b.instant));
+  return out.slice(0, Math.max(1, limit || 3));
+}
+
+/* How long until a planned instant, in plain language, from the device
+   clock only. Returns '' for invalid input — never a made-up countdown. */
+function timeUntilLabel(instant, now) {
+  const t = instant instanceof Date ? instant.getTime() : new Date(instant).getTime();
+  const n = now instanceof Date ? now.getTime() : new Date(now).getTime();
+  if (!Number.isFinite(t) || !Number.isFinite(n)) return '';
+  const mins = Math.round((t - n) / 60000);
+  if (mins === 0) return 'starting now';
+  const abs = Math.abs(mins);
+  const d = Math.floor(abs / 1440), h = Math.floor((abs % 1440) / 60), m = abs % 60;
+  const span = (d ? d + 'd' : '') + (d && h ? ' ' : '') + (h ? h + 'h' : '') + ((d || h) && m ? ' ' : '') + (m ? m + 'm' : '');
+  return mins > 0 ? 'in ' + span : span + ' ago';
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    CITIES, DEFAULT_ZONES, isValidTimeZone, getLocalZone, findCity, cityForZone,
+    searchCities, addCity, removeCity, getOffsetMinutes, offsetLabel,
+    dateKeyInZone, dayDifference, dayLabel, formatInZone, buildClockEntry,
+    hourInZone, meetingHourRating, relativeOffsetLabel, zonedTimeToUtc, planMeeting,
+    buildPlanText, findBestMeetingTimes, timeUntilLabel,
+    timePartsInZone, dayNightLabel, parseDateKey, daysBetweenKeys,
+    businessDaysBetweenKeys, addDaysToKey
+  };
+}
+/* === CORE LOGIC END === */
+</script>
+
+<script>
+(function () {
+  function loadJSON(key, fallback) {
+    try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; }
+    catch (e) { return fallback; }
+  }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  const localZone = getLocalZone();
+  const localCity = cityForZone(localZone);
+
+  let saved = loadJSON('dworldclock-cities', null);
+  let cities;
+  if (Array.isArray(saved) && saved.length) {
+    cities = [];
+    for (const c of saved) {
+      if (c && isValidTimeZone(c.zone) && typeof c.name === 'string') {
+        cities = addCity(cities, { name: c.name, country: c.country || '', zone: c.zone, label: typeof c.label === 'string' ? c.label : '' });
+      }
+    }
+    if (!cities.length) cities = DEFAULT_ZONES.map(z => cityForZone(z));
+  } else {
+    cities = DEFAULT_ZONES.map(z => cityForZone(z));
+  }
+  /* Local city always present and first. A saved rename of the local
+     clock is carried onto the freshly built local entry. */
+  const savedLocal = cities.find(c => c.zone === localZone);
+  if (savedLocal && savedLocal.label) localCity.label = savedLocal.label;
+  cities = cities.filter(c => c.zone !== localZone);
+  cities.unshift(localCity);
+
+  let hour12 = loadJSON('dworldclock-hour12', true) !== false;
+  let view = loadJSON('dworldclock-view', 'digital') === 'analog' ? 'analog' : 'digital';
+  let scrubMin = 0;
+
+  function save() {
+    try {
+      localStorage.setItem('dworldclock-cities', JSON.stringify(cities));
+      localStorage.setItem('dworldclock-hour12', JSON.stringify(hour12));
+      localStorage.setItem('dworldclock-view', JSON.stringify(view));
+    } catch (e) { /* storage unavailable — list still works for this visit */ }
+  }
+
+  function disp(c) { return (c && c.label) ? c.label : c.name; }
+  function plannerCities() {
+    return cities.map(c => ({ name: disp(c), country: c.country, zone: c.zone }));
+  }
+  function displayInstant() { return new Date(Date.now() + scrubMin * 60000); }
+
+  const listEl = document.getElementById('list');
+  const fmt12 = document.getElementById('fmt12');
+  const fmt24 = document.getElementById('fmt24');
+
+  function renderToggle() {
+    fmt12.className = hour12 ? 'on' : '';
+    fmt24.className = hour12 ? '' : 'on';
+  }
+
+  const viewDigital = document.getElementById('viewDigital');
+  const viewAnalog = document.getElementById('viewAnalog');
+  const scrubEl = document.getElementById('scrub');
+  const scrubLabel = document.getElementById('scrubLabel');
+
+  function renderViewToggle() {
+    viewDigital.className = view === 'digital' ? 'on' : '';
+    viewAnalog.className = view === 'analog' ? 'on' : '';
+  }
+
+  function analogTicks() {
+    let s = '';
+    for (let i = 0; i < 12; i++) {
+      s += '<line x1="50" y1="6" x2="50" y2="' + (i % 3 === 0 ? 13 : 10) + '" stroke="#888" stroke-width="2" transform="rotate(' + (i * 30) + ' 50 50)"/>';
+    }
+    return s;
+  }
+  function analogSVG() {
+    return '<svg viewBox="0 0 100 100" width="104" height="104" aria-hidden="true">' +
+      '<circle cx="50" cy="50" r="47" fill="#222" stroke="#ffea00" stroke-width="3"/>' + analogTicks() +
+      '<line class="hand-h" x1="50" y1="50" x2="50" y2="29" stroke="#fff" stroke-width="5" stroke-linecap="round"/>' +
+      '<line class="hand-m" x1="50" y1="50" x2="50" y2="17" stroke="#ffea00" stroke-width="3" stroke-linecap="round"/>' +
+      '<line class="hand-s" x1="50" y1="54" x2="50" y2="13" stroke="#ff8c00" stroke-width="1.5" stroke-linecap="round"/>' +
+      '<circle cx="50" cy="50" r="3.5" fill="#ff8c00"/></svg>';
+  }
+
+  /* Cards are built once per city-list/view change; the per-second tick
+     then updates text and analog hands in place, so taps are never lost
+     to a rebuild and the page does not flicker. */
+  let cardEls = [];
+  let buildSig = '';
+  function buildCards() {
+    buildSig = view + '|' + cities.map(c => c.name + '|' + c.zone + '|' + (c.label || '')).join(',');
+    listEl.innerHTML = '';
+    cardEls = [];
+    if (!cities.length) {
+      listEl.innerHTML = '<div class="empty">No cities yet — add one below.</div>';
+      return;
+    }
+    cities.forEach((city) => {
+      const card = document.createElement('div');
+      card.className = 'card' + (city.zone === localZone ? ' local' : '');
+      card.innerHTML =
+        '<div class="city-head"><div>' +
+          '<p class="city-name">' + esc(disp(city)) + '</p>' +
+          '<div class="city-sub">' + esc(city.country ? city.country + ' · ' : '') + esc(city.zone) + '</div>' +
+        '</div><div style="display:flex;gap:6px;align-items:flex-start">' +
+          (city.zone === localZone ? '<span class="local-badge">YOUR TIME</span>' : '') +
+          '<span class="dn-badge"></span>' +
+        '</div></div>' +
+        (view === 'analog'
+          ? '<div class="analog-wrap">' + analogSVG() + '<div class="analog-time"></div></div>'
+          : '<div class="time"></div>') +
+        '<div class="date"></div>' +
+        '<div class="offset"></div>' +
+        '<div class="card-btns">' +
+          '<button type="button" class="small" data-rename="' + esc(city.name) + '" data-zone="' + esc(city.zone) + '">Rename</button>' +
+          (city.zone === localZone ? '' : '<button type="button" class="small remove" data-remove="' + esc(city.name) + '" data-zone="' + esc(city.zone) + '">Remove</button>') +
+        '</div>';
+      listEl.appendChild(card);
+      cardEls.push(card);
+    });
+  }
+
+  function tick() {
+    const now = displayInstant();
+    cities.forEach((city, i) => {
+      const card = cardEls[i];
+      if (!card) return;
+      const e = buildClockEntry(city, now, { localZone: localZone, hour12: hour12 });
+      const timeEl = card.querySelector('.time') || card.querySelector('.analog-time');
+      if (timeEl) timeEl.textContent = e.time;
+      const dateEl = card.querySelector('.date');
+      if (dateEl) dateEl.textContent = e.date;
+      const offEl = card.querySelector('.offset');
+      if (offEl) offEl.textContent = e.offsetLabel + ' · ' + e.dayLabel + ' · ' + e.relativeLabel;
+      const dn = card.querySelector('.dn-badge');
+      if (dn) {
+        const label = dayNightLabel(now, city.zone);
+        dn.textContent = label === 'Day' ? '☀ Day' : '☾ Night';
+        dn.className = 'dn-badge' + (label === 'Day' ? ' day' : '');
+      }
+      if (view === 'analog') {
+        const p = timePartsInZone(now, city.zone);
+        const hDeg = (p.hour % 12) * 30 + p.minute * 0.5;
+        const mDeg = p.minute * 6 + p.second * 0.1;
+        const sDeg = p.second * 6;
+        const hh = card.querySelector('.hand-h'), mh = card.querySelector('.hand-m'), sh = card.querySelector('.hand-s');
+        if (hh) hh.setAttribute('transform', 'rotate(' + hDeg + ' 50 50)');
+        if (mh) mh.setAttribute('transform', 'rotate(' + mDeg + ' 50 50)');
+        if (sh) sh.setAttribute('transform', 'rotate(' + sDeg + ' 50 50)');
+      }
+    });
+    if (scrubMin === 0) {
+      if (scrubLabel.textContent !== 'Showing the current time') scrubLabel.textContent = 'Showing the current time';
+    } else {
+      const f = formatInZone(now, localZone, hour12);
+      const ahead = scrubMin > 0;
+      const abs = Math.abs(scrubMin);
+      const span = (Math.floor(abs / 60) ? Math.floor(abs / 60) + 'h ' : '') + (abs % 60 ? (abs % 60) + 'm' : '');
+      scrubLabel.textContent = 'Showing ' + f.time + ' your time — ' + span.trim() + (ahead ? ' from now' : ' ago');
+    }
+  }
+
+  function render() {
+    renderToggle();
+    renderViewToggle();
+    const sig = view + '|' + cities.map(c => c.name + '|' + c.zone + '|' + (c.label || '')).join(',');
+    if (sig !== buildSig) buildCards();
+    tick();
+  }
+
+  listEl.addEventListener('click', function (ev) {
+    const rb = ev.target.closest('button[data-rename]');
+    if (rb) {
+      const city = cities.find(c => c.name === rb.getAttribute('data-rename') && c.zone === rb.getAttribute('data-zone'));
+      if (!city) return;
+      const label = window.prompt('Name for this clock (e.g. a person or team) — leave blank to use the city name:', city.label || '');
+      if (label == null) return;
+      city.label = label.trim() ? label.trim() : undefined;
+      if (!city.label) delete city.label;
+      save(); render();
+      return;
+    }
+    const b = ev.target.closest('button[data-remove]');
+    if (!b) return;
+    cities = removeCity(cities, b.getAttribute('data-remove'), b.getAttribute('data-zone'));
+    save(); render();
+  });
+
+  viewDigital.addEventListener('click', function () { view = 'digital'; save(); render(); });
+  viewAnalog.addEventListener('click', function () { view = 'analog'; save(); render(); });
+  scrubEl.addEventListener('input', function () { scrubMin = +scrubEl.value || 0; tick(); });
+  document.getElementById('scrubNow').addEventListener('click', function () { scrubMin = 0; scrubEl.value = '0'; tick(); });
+
+  fmt12.addEventListener('click', function () { hour12 = true; save(); render(); });
+  fmt24.addEventListener('click', function () { hour12 = false; save(); render(); });
+
+  const searchEl = document.getElementById('search');
+  const resultsEl = document.getElementById('results');
+
+  /* Beyond the built-in catalogue, any IANA zone the device knows can
+     be added (e.g. Pacific/Chatham) — the same trick the big paid
+     clocks use for their "hundreds of cities" lists. */
+  function zoneSearch(q) {
+    if (typeof Intl.supportedValuesOf !== 'function') return [];
+    const needle = String(q || '').trim().toLowerCase().replace(/_/g, ' ');
+    if (!needle) return [];
+    const out = [];
+    for (const zone of Intl.supportedValuesOf('timeZone')) {
+      const label = zone.split('/').pop().replace(/_/g, ' ');
+      if (CITIES.some(c => c.zone === zone && c.name === label)) continue;
+      if (label.toLowerCase().includes(needle) || zone.toLowerCase().replace(/_/g, ' ').includes(needle)) {
+        out.push({ name: label, country: zone.split('/').slice(0, -1).join(' / ').replace(/_/g, ' '), zone: zone });
+        if (out.length >= 4) break;
+      }
+    }
+    return out;
+  }
+
+  function renderResults() {
+    const q = searchEl.value;
+    const matches = searchCities(q).concat(zoneSearch(q)).slice(0, 8);
+    resultsEl.innerHTML = '';
+    if (!q.trim()) return;
+    if (!matches.length) {
+      resultsEl.innerHTML = '<div class="empty">No matching city in the list yet.</div>';
+      return;
+    }
+    matches.forEach(function (c) {
+      const already = cities.some(x => x.zone === c.zone && x.name === c.name);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'result';
+      btn.innerHTML = '<div>' + esc(c.name) + '<br><span>' + esc(c.country) + '</span></div><span>' + (already ? 'Added' : 'Add +') + '</span>';
+      btn.addEventListener('click', function () {
+        if (!already) { cities = addCity(cities, c); save(); }
+        searchEl.value = '';
+        resultsEl.innerHTML = '';
+        render();
+      });
+      resultsEl.appendChild(btn);
+    });
+  }
+  searchEl.addEventListener('input', renderResults);
+
+  /* --- Meeting planner wiring --- */
+  const planDate = document.getElementById('planDate');
+  const planTime = document.getElementById('planTime');
+  const planFrom = document.getElementById('planFrom');
+  const planResults = document.getElementById('planResults');
+
+  (function initPlannerDefaults() {
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    /* Default to the next whole hour; at 11pm that is midnight
+       tomorrow, so roll the date forward too (previously the date
+       stayed on today and the plan silently landed ~23h in the past). */
+    const next = new Date(now.getTime() + 3600000);
+    next.setMinutes(0, 0, 0);
+    planDate.value = next.getFullYear() + '-' + pad(next.getMonth() + 1) + '-' + pad(next.getDate());
+    planTime.value = pad(next.getHours()) + ':00';
+  })();
+
+  function ratingClass(r) { return r === 'Work hours' ? 'good' : (r === 'Edge of day' ? 'edge' : 'night'); }
+
+  let planOptionsSig = '';
+  function renderPlannerOptions() {
+    const sig = cities.map(c => c.name + '|' + c.zone + '|' + (c.label || '')).join(',');
+    if (sig === planOptionsSig && planFrom.options.length) {
+      return;
+    }
+    planOptionsSig = sig;
+    const prev = planFrom.value;
+    planFrom.innerHTML = '';
+    cities.forEach(function (c) {
+      const opt = document.createElement('option');
+      opt.value = c.zone;
+      opt.textContent = disp(c) + (c.country ? ' — ' + c.country : '');
+      planFrom.appendChild(opt);
+    });
+    if (prev && cities.some(c => c.zone === prev)) planFrom.value = prev;
+    else if (cities.some(c => c.zone === localZone)) planFrom.value = localZone;
+  }
+
+  function renderPlanner() {
+    renderPlannerOptions();
+    planResults.innerHTML = '';
+    const dp = planDate.value.split('-').map(Number);
+    const tp = planTime.value.split(':').map(Number);
+    if (dp.length !== 3 || tp.length !== 2 || dp.some(isNaN) || tp.some(isNaN) || !planFrom.value) {
+      planResults.innerHTML = '<div class="empty">Pick a date, a time and a city to plan across your cities.</div>';
+      return;
+    }
+    const plan = planMeeting(
+      { year: dp[0], month: dp[1], day: dp[2], hour: tp[0], minute: tp[1] },
+      planFrom.value, plannerCities(), { hour12: hour12 }
+    );
+    if (!plan) {
+      planResults.innerHTML = '<div class="empty">That date or time could not be worked out.</div>';
+      return;
+    }
+    const until = timeUntilLabel(plan.instant, new Date());
+    if (until) {
+      const note = document.createElement('div');
+      note.className = 'pd';
+      note.style.marginTop = '8px';
+      note.textContent = 'That moment is ' + until + ' (from your device clock).';
+      planResults.appendChild(note);
+    }
+    plan.entries.forEach(function (e) {
+      const row = document.createElement('div');
+      row.className = 'plan-row';
+      row.innerHTML =
+        '<div><div>' + esc(e.name) + (e.isSource ? ' (source)' : '') + '</div>' +
+        '<div class="pd">' + esc(e.date) + ' · ' + esc(e.dayLabel) + ' · ' + esc(e.relativeLabel) + '</div></div>' +
+        '<div class="pt">' + esc(e.time) + '<br><span class="rating ' + ratingClass(e.rating) + '">' + esc(e.rating) + '</span></div>';
+      planResults.appendChild(row);
+    });
+  }
+  [planDate, planTime, planFrom].forEach(function (el) {
+    el.addEventListener('input', renderPlanner);
+    el.addEventListener('change', renderPlanner);
+  });
+  document.getElementById('copyPlanBtn').addEventListener('click', function () {
+    const msg = document.getElementById('copyMsg');
+    const dp = planDate.value.split('-').map(Number);
+    const tp = planTime.value.split(':').map(Number);
+    const plan = (dp.length === 3 && tp.length === 2 && !dp.some(isNaN) && !tp.some(isNaN) && planFrom.value)
+      ? planMeeting({ year: dp[0], month: dp[1], day: dp[2], hour: tp[0], minute: tp[1] }, planFrom.value, plannerCities(), { hour12: hour12 }) : null;
+    const text = plan ? buildPlanText(plan) : '';
+    if (!text) { msg.textContent = 'Pick a date, time and city first.'; return; }
+    function done(ok) { msg.textContent = ok ? 'Plan copied — paste it into any message.' : 'Copy was not available on this device — the plan is shown above.'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+    else done(false);
+  });
+  document.getElementById('bestBtn').addEventListener('click', function () {
+    const bestEl = document.getElementById('bestResults');
+    const dp = planDate.value.split('-').map(Number);
+    if (dp.length !== 3 || dp.some(isNaN) || !planFrom.value) { bestEl.innerHTML = '<div class="empty">Pick a date first.</div>'; return; }
+    const start = zonedTimeToUtc({ year: dp[0], month: dp[1], day: dp[2], hour: 0, minute: 0 }, planFrom.value);
+    if (!start) { bestEl.innerHTML = '<div class="empty">That date could not be worked out.</div>'; return; }
+    const best = findBestMeetingTimes(start, plannerCities(), 3);
+    if (!best.length) { bestEl.innerHTML = '<div class="empty">Add some cities first.</div>'; return; }
+    bestEl.innerHTML = '<div class="pd" style="margin-top:8px">Best hours on that date, scored by how many of your cities are in work hours (9–5) or at the edge of the day:</div>';
+    best.forEach(function (b) {
+      const when = new Date(b.instant);
+      const row = document.createElement('div');
+      row.className = 'plan-row';
+      const perCity = cities.map(function (c, i) { return esc(disp(c)) + ' ' + esc(formatInZone(when, c.zone, hour12).time) + ' (' + esc(b.ratings[i]) + ')'; }).join(' · ');
+      row.innerHTML = '<div><div class="pd">' + perCity + '</div></div><div class="pt">Score ' + b.score + '/' + (cities.length * 2) + '</div>';
+      bestEl.appendChild(row);
+    });
+  });
+  /* --- Date calculator wiring --- */
+  const dcFrom = document.getElementById('dcFrom');
+  const dcTo = document.getElementById('dcTo');
+  const dcAddDays = document.getElementById('dcAddDays');
+  const dcResult = document.getElementById('dcResult');
+  const dcAddResult = document.getElementById('dcAddResult');
+  (function initDateCalcDefaults() {
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const key = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    dcFrom.value = key(now);
+    dcTo.value = addDaysToKey(key(now), 30) || '';
+  })();
+  function renderDateCalc() {
+    const days = daysBetweenKeys(dcFrom.value, dcTo.value);
+    const biz = businessDaysBetweenKeys(dcFrom.value, dcTo.value);
+    if (days == null || biz == null) {
+      dcResult.textContent = 'Pick both dates to see the gap between them.';
+    } else if (days === 0) {
+      dcResult.textContent = 'Those are the same day.';
+    } else {
+      dcResult.textContent = 'That is ' + Math.abs(days) + (Math.abs(days) === 1 ? ' day' : ' days') +
+        (days < 0 ? ' earlier' : ' later') + ', of which ' + Math.abs(biz) + (Math.abs(biz) === 1 ? ' is a business day' : ' are business days') + ' (Mon–Fri).';
+    }
+    const n = Number(dcAddDays.value);
+    const target = addDaysToKey(dcFrom.value, n);
+    if (!target || !Number.isFinite(n) || dcAddDays.value === '') {
+      dcAddResult.textContent = '';
+    } else {
+      const f = formatInZone(new Date(target + 'T12:00:00Z'), 'UTC', hour12);
+      dcAddResult.textContent = 'That lands on ' + f.date + '.';
+    }
+  }
+  [dcFrom, dcTo, dcAddDays].forEach(function (el) {
+    el.addEventListener('input', renderDateCalc);
+    el.addEventListener('change', renderDateCalc);
+  });
+  renderDateCalc();
+
+  /* Keep the planner in step when cities or the 12/24h format change. */
+  const _render = render;
+  render = function () { _render(); renderPlanner(); };
+
+  render();
+  setInterval(render, 1000);
+})();
+</script>
+
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>D World Clock — part of the Big D system</p>
+  <p>We're not here to f spiders</p>
+</div>
+</body>
+</html>

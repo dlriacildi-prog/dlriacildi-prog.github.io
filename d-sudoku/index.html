@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Sudoku — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800;width:100%} button.small{font-size:13px;padding:8px}
+ button.on{background:#ffea00;color:#111;font-weight:800}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}.ok{color:#8fe388;font-size:14px}
+ .grid{display:grid;grid-template-columns:repeat(9,1fr);gap:0;max-width:450px;margin:6px auto;border:3px solid #ffea00;border-radius:6px;overflow:hidden;background:#12181e}
+ .cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer;border-right:1px solid #2e3944;border-bottom:1px solid #2e3944;color:#fff;position:relative;user-select:none}
+ .cell:nth-child(3n){border-right:3px solid #3a4753}.cell:nth-child(9n){border-right:none}
+ .cell.br{border-bottom:3px solid #3a4753}.cell.bb{border-bottom:none}
+ .cell.given{font-weight:800;color:#ffd94d}
+ .cell.sel{background:#3a4753}
+ .cell.peer{background:#1d262f}
+ .cell.same{background:#2c3a2a}
+ .cell.bad{color:#ff7a6b;font-weight:800}
+ .cell .notes{font-size:9px;line-height:1.15;color:#8fa3b3;display:grid;grid-template-columns:repeat(3,1fr);width:100%;text-align:center;padding:1px}
+ .pad{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;max-width:450px;margin:6px auto}
+ .pad button{padding:10px 0;font-size:18px}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Sudoku</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>Real sudoku, generated on your device</h2>
+ <p>Every puzzle here is generated fresh by a real solver built into this page: a full solution is built first, then holes are dug only where the puzzle still has exactly one solution — guaranteed. Four difficulties, pencil notes, optional error highlighting, a timer, a date-seeded daily puzzle and stats.</p>
+ <p><strong>Extra, free:</strong> unlimited hints and all four difficulties, and no ads in the game, ever — the paid rival shows ads through every game and charges a one-off fee to remove them. Your games and stats live on this device only.</p>
+ <div class="row"><div><label for="diffSel">Difficulty</label><select id="diffSel"></select></div>
+ <div><label>&nbsp;</label><button class="primary" id="newBtn" style="width:100%">New puzzle</button></div>
+ <div><label>&nbsp;</label><button id="dailyBtn" style="width:100%">Daily puzzle</button></div></div>
+ <p id="gameInfo"></p>
+ </div>
+
+ <div class="card">
+ <div class="grid" id="grid"></div>
+ <div class="pad" id="pad"></div>
+ <div class="row">
+  <button class="small" id="notesBtn">Notes: off</button>
+  <button class="small" id="eraseBtn">Erase</button>
+  <button class="small" id="hintBtn">Hint (unlimited)</button>
+ </div>
+ <label style="margin-top:10px"><input type="checkbox" id="errToggle" checked style="width:auto"> Highlight errors as I play</label>
+ <p id="gameMsg"></p>
+ </div>
+
+ <div class="card"><h2>Your stats</h2><p id="stats"></p></div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Sudoku — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const DIFFICULTIES = {
+ easy:{ label:'Easy', givens:42 },
+ medium:{ label:'Medium', givens:34 },
+ hard:{ label:'Hard', givens:29 },
+ expert:{ label:'Expert', givens:25 }
+};
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function hashStr(s){ let h=2166136261; s=String(s); for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+function shuffle(arr,rng){ const a=(Array.isArray(arr)?arr:[]).slice(); const r=typeof rng==='function'?rng:Math.random; for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function todayStr(d){ const t=d instanceof Date?d:new Date(); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); }
+function emptyGrid(){ const g=[]; for(let i=0;i<81;i++) g.push(0); return g; }
+function rowOf(i){ return Math.floor(i/9); } function colOf(i){ return i%9; }
+function candidates(grid,i){
+  if(grid[i]!==0) return [];
+  const used={}; const r=rowOf(i), c=colOf(i);
+  for(let k=0;k<9;k++){ used[grid[r*9+k]]=1; used[grid[k*9+c]]=1; }
+  const br=Math.floor(r/3)*3, bc=Math.floor(c/3)*3;
+  for(let dr=0;dr<3;dr++) for(let dc=0;dc<3;dc++) used[grid[(br+dr)*9+(bc+dc)]]=1;
+  const out=[]; for(let n=1;n<=9;n++) if(!used[n]) out.push(n);
+  return out;
+}
+function isValidPlacement(grid,i,n){
+  if(n<1||n>9) return false;
+  const save=grid[i]; grid[i]=0; const ok=candidates(grid,i).includes(n); grid[i]=save; return ok;
+}
+function pickCellMRV(grid){
+  let best=-1, bestC=null;
+  for(let i=0;i<81;i++){ if(grid[i]===0){ const c=candidates(grid,i); if(c.length===0) return {index:i,cands:[]}; if(!bestC||c.length<bestC.length){ best=i; bestC=c; if(c.length===1) break; } } }
+  return best<0? null : {index:best,cands:bestC};
+}
+function givensConsistent(grid){
+  if(!Array.isArray(grid)||grid.length!==81) return false;
+  const g=grid.slice();
+  for(let i=0;i<81;i++){ if(g[i]!==0){ const v=g[i]; g[i]=0; const ok=candidates(g,i).includes(v); g[i]=v; if(!ok) return false; } }
+  return true;
+}
+function solveRec(g,rng){
+  const pick=pickCellMRV(g); if(!pick) return g;
+  if(pick.cands.length===0) return null;
+  const order=shuffle(pick.cands,rng);
+  for(const n of order){ g[pick.index]=n; const s=solveRec(g,rng); if(s) return s; g[pick.index]=0; }
+  return null;
+}
+function solveGrid(grid,rng){
+  if(!givensConsistent(grid)) return null;
+  return solveRec((grid||[]).slice(),rng);
+}
+function countSolutions(grid,limit){
+  if(!givensConsistent(grid)) return 0;
+  const g=(grid||[]).slice(); const cap=limit||2; let count=0;
+  (function bt(){
+    if(count>=cap) return;
+    const pick=pickCellMRV(g); if(!pick){ count++; return; }
+    if(pick.cands.length===0) return;
+    for(const n of pick.cands){ g[pick.index]=n; bt(); g[pick.index]=0; if(count>=cap) return; }
+  })();
+  return count;
+}
+function validSolution(grid){
+  if(!Array.isArray(grid)||grid.length!==81) return false;
+  const check=function(idxs){ const s=new Set(idxs.map(i=>grid[i])); return s.size===9 && !s.has(0); };
+  for(let r=0;r<9;r++){ const idx=[]; for(let c=0;c<9;c++) idx.push(r*9+c); if(!check(idx)) return false; }
+  for(let c=0;c<9;c++){ const idx=[]; for(let r=0;r<9;r++) idx.push(r*9+c); if(!check(idx)) return false; }
+  for(let br=0;br<3;br++) for(let bc=0;bc<3;bc++){ const idx=[]; for(let dr=0;dr<3;dr++) for(let dc=0;dc<3;dc++) idx.push((br*3+dr)*9+(bc*3+dc)); if(!check(idx)) return false; }
+  return true;
+}
+function digHoles(solved,targetGivens,rng){
+  const puzzle=solved.slice(); let givens=81;
+  const order=shuffle(Array.from({length:81},(_,i)=>i),rng);
+  // symmetric pairs first
+  const seen=new Set();
+  for(const i of order){
+    if(givens<=targetGivens) break;
+    if(seen.has(i)||puzzle[i]===0) continue;
+    const j=80-i; seen.add(i); seen.add(j);
+    const a=puzzle[i], b=puzzle[j]; puzzle[i]=0; if(j!==i) puzzle[j]=0;
+    if(countSolutions(puzzle,2)!==1){ puzzle[i]=a; if(j!==i) puzzle[j]=b; }
+    else givens-= (j!==i?2:1);
+  }
+  // singles pass to close in on the target
+  if(givens>targetGivens){
+    for(const i of order){
+      if(givens<=targetGivens) break;
+      if(puzzle[i]===0) continue;
+      const a=puzzle[i]; puzzle[i]=0;
+      if(countSolutions(puzzle,2)!==1) puzzle[i]=a; else givens--;
+    }
+  }
+  return { puzzle:puzzle, givens:givens };
+}
+function generatePuzzle(diffKey,rng){
+  const d=DIFFICULTIES[diffKey]||DIFFICULTIES.medium;
+  const r=typeof rng==='function'?rng:Math.random;
+  let best=null;
+  for(let attempt=0;attempt<12;attempt++){
+    const solution=solveGrid(emptyGrid(),r);
+    const dug=digHoles(solution,d.givens,r);
+    const out={ puzzle:dug.puzzle, solution:solution, givens:dug.givens, difficulty:diffKey };
+    if(!best||out.givens<best.givens) best=out;
+    if(out.givens<=d.givens) break;
+  }
+  return best;
+}
+function generateDaily(dateStr){
+  const rng=mulberry32(hashStr('dsudoku:'+dateStr));
+  const out=generatePuzzle('medium',rng); out.daily=dateStr; return out;
+}
+function getHint(board,solution){
+  if(!Array.isArray(board)||!Array.isArray(solution)) return null;
+  for(let i=0;i<81;i++) if(board[i]!==solution[i]) return { index:i, value:solution[i] };
+  return null;
+}
+function mistakes(board,solution){
+  const out=[]; if(!Array.isArray(board)||!Array.isArray(solution)) return out;
+  for(let i=0;i<81;i++) if(board[i]!==0&&board[i]!==solution[i]) out.push(i);
+  return out;
+}
+function isComplete(board,solution){
+  if(!Array.isArray(board)||!Array.isArray(solution)) return false;
+  for(let i=0;i<81;i++) if(board[i]!==solution[i]) return false;
+  return true;
+}
+function emptyStats(){ return { played:0, won:0, hintsUsed:0, bestTimes:{}, dailyDone:{} }; }
+function recordGameStart(stats){ const s=stats&&typeof stats==='object'?stats:emptyStats(); s.played=(s.played||0)+1; return s; }
+function recordWin(stats,diffKey,seconds,hints,dailyDate){
+  const s=stats&&typeof stats==='object'?stats:emptyStats();
+  if(!s.bestTimes||typeof s.bestTimes!=='object') s.bestTimes={};
+  if(!s.dailyDone||typeof s.dailyDone!=='object') s.dailyDone={};
+  s.won=(s.won||0)+1; s.hintsUsed=(s.hintsUsed||0)+(hints||0);
+  if(seconds>0 && (s.bestTimes[diffKey]==null||seconds<s.bestTimes[diffKey])) s.bestTimes[diffKey]=seconds;
+  if(dailyDate) s.dailyDone[dailyDate]=true;
+  return s;
+}
+function formatTime(sec){ const s=Math.max(0,Math.floor(sec||0)); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let stats=loadJSON('dsudoku-stats', emptyStats()); if(typeof stats.played!=='number') stats=emptyStats();
+let game=loadJSON('dsudoku-game', null);
+let sel=-1, notesMode=false, timer=null;
+function save(){ try{ localStorage.setItem('dsudoku-stats', JSON.stringify(stats)); localStorage.setItem('dsudoku-game', JSON.stringify(game)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+const diffSel=document.getElementById('diffSel');
+diffSel.innerHTML=Object.keys(DIFFICULTIES).map(k=>'<option value="'+k+'">'+DIFFICULTIES[k].label+' ('+DIFFICULTIES[k].givens+' givens)</option>').join('');
+document.getElementById('pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>'<button data-n="'+n+'">'+n+'</button>').join('');
+function newGame(diffKey,daily){
+  const gen= daily? generateDaily(todayStr()) : generatePuzzle(diffKey, Math.random);
+  game={ puzzle:gen.puzzle, solution:gen.solution, board:gen.puzzle.slice(), notes:{}, difficulty:gen.difficulty,
+         daily:gen.daily||null, seconds:0, hints:0, won:false };
+  sel=-1; recordGameStart(stats); save(); startTimer(); renderAll();
+  document.getElementById('gameMsg').innerHTML= daily? 'Daily puzzle for '+esc(gen.daily)+' — same puzzle for everyone today, generated from the date.' : 'New '+DIFFICULTIES[gen.difficulty].label+' puzzle with '+gen.givens+' givens. Good luck.';
+}
+function startTimer(){ if(timer) clearInterval(timer); timer=setInterval(()=>{ if(game&&!game.won){ game.seconds++; save(); renderInfo(); } },1000); }
+function renderInfo(){
+  if(!game){ document.getElementById('gameInfo').textContent='Pick a difficulty and start a puzzle.'; return; }
+  document.getElementById('gameInfo').innerHTML='<span class="tag">'+(game.daily? 'Daily · '+esc(game.daily) : DIFFICULTIES[game.difficulty].label)+'</span><span class="tag">Time '+formatTime(game.seconds)+'</span><span class="tag">Hints used: '+game.hints+'</span>'+(game.won?'<span class="tag">Solved!</span>':'');
+}
+function renderGrid(){
+  const grid=document.getElementById('grid'); if(!game){ grid.innerHTML=''; return; }
+  const bad=document.getElementById('errToggle').checked? new Set(mistakes(game.board,game.solution)) : new Set();
+  const selVal= sel>=0? game.board[sel] : 0;
+  grid.innerHTML=game.board.map((v,i)=>{
+    const r=rowOf(i), c=colOf(i);
+    let cls='cell'+(game.puzzle[i]!==0?' given':'')+((r===2||r===5)?' br':'')+(r===8?' bb':'');
+    if(i===sel) cls+=' sel'; else if(sel>=0&&(r===rowOf(sel)||c===colOf(sel)||(Math.floor(r/3)===Math.floor(rowOf(sel)/3)&&Math.floor(c/3)===Math.floor(colOf(sel)/3)))) cls+=' peer';
+    if(selVal&&v===selVal&&i!==sel) cls+=' same';
+    if(bad.has(i)) cls+=' bad';
+    let inner='';
+    if(v) inner=String(v);
+    else { const ns=game.notes[i]||[]; if(ns.length) inner='<span class="notes">'+[1,2,3,4,5,6,7,8,9].map(n=>'<span>'+(ns.includes(n)?n:'')+'</span>').join('')+'</span>'; }
+    return '<div class="'+cls+'" data-i="'+i+'">'+inner+'</div>';
+  }).join('');
+}
+function renderStats(){
+  const bt=Object.keys(stats.bestTimes||{}).map(k=>'<span class="tag">Best '+DIFFICULTIES[k].label+': '+formatTime(stats.bestTimes[k])+'</span>').join('');
+  document.getElementById('stats').innerHTML='<span class="tag">Started: '+stats.played+'</span><span class="tag">Solved: '+stats.won+'</span><span class="tag">Hints used: '+stats.hintsUsed+'</span><span class="tag">Daily puzzles solved: '+Object.keys(stats.dailyDone||{}).length+'</span>'+bt;
+}
+function renderAll(){ renderInfo(); renderGrid(); renderStats(); }
+function afterMove(){
+  save(); renderAll();
+  if(game&&!game.won&&isComplete(game.board,game.solution)){
+    game.won=true; recordWin(stats,game.difficulty,game.seconds,game.hints,game.daily); save(); renderAll();
+    document.getElementById('gameMsg').innerHTML='<span class="ok">Solved in '+formatTime(game.seconds)+' with '+game.hints+' hint(s). Every puzzle here has exactly one solution — and you found it.</span>';
+  }
+}
+document.getElementById('grid').addEventListener('click',e=>{ const c=e.target.closest('[data-i]'); if(c){ sel=Number(c.dataset.i); renderGrid(); renderInfo(); } });
+document.getElementById('pad').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-n]'); if(!b||!game||game.won||sel<0||game.puzzle[sel]!==0) return;
+  const n=Number(b.dataset.n);
+  if(notesMode){
+    const ns=(game.notes[sel]||[]).slice(); const ix=ns.indexOf(n);
+    if(ix>=0) ns.splice(ix,1); else ns.push(n);
+    game.notes[sel]=ns.sort(); game.board[sel]=0;
+  } else { game.board[sel]=n; game.notes[sel]=[]; }
+  afterMove();
+});
+document.getElementById('notesBtn').addEventListener('click',e=>{ notesMode=!notesMode; e.target.textContent='Notes: '+(notesMode?'on':'off'); e.target.classList.toggle('on',notesMode); });
+document.getElementById('eraseBtn').addEventListener('click',()=>{ if(!game||game.won||sel<0||game.puzzle[sel]!==0) return; game.board[sel]=0; game.notes[sel]=[]; afterMove(); });
+document.getElementById('hintBtn').addEventListener('click',()=>{
+  if(!game||game.won) return;
+  const h=getHint(game.board,game.solution);
+  if(!h){ document.getElementById('gameMsg').textContent='Nothing to hint — the grid already matches the solution.'; return; }
+  game.board[h.index]=h.value; game.notes[h.index]=[]; game.hints++; sel=h.index;
+  document.getElementById('gameMsg').textContent='Hint placed a '+h.value+'. Hints are unlimited and always free.';
+  afterMove();
+});
+document.getElementById('errToggle').addEventListener('change',renderGrid);
+document.getElementById('newBtn').addEventListener('click',()=>newGame(diffSel.value,false));
+document.getElementById('dailyBtn').addEventListener('click',()=>newGame('medium',true));
+if(game&&game.board){ diffSel.value=game.difficulty; startTimer(); renderAll(); }
+else newGame('easy',false);
+</script>
+</body>
+</html>

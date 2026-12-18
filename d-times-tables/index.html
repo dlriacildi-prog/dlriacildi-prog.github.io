@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Times Tables — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800}
+ button.sel{background:#ffea00;color:#111;font-weight:800}
+ .big{font-size:40px;font-weight:900;color:#ffea00;text-align:center;padding:14px 0}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}.ok{color:#8fe388;font-size:14px}
+ .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+ .cell{border:1px solid #2e3944;border-radius:8px;padding:8px 4px;text-align:center;font-size:13px;color:#d7dee5}
+ .cell b{display:block;font-size:16px;color:#fff}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+ #printArea{display:none}
+ @media print{ body>*{display:none!important} #printArea{display:block!important;color:#000;background:#fff;font-family:system-ui,sans-serif;font-size:14pt;line-height:2;padding:24px} #printArea h2{color:#000} }
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Times Tables</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>Every table, every mode — all unlocked</h2>
+ <p>Practice the 1 to 12 times tables (and the matching division facts) with practice mode, mixed mode and a 60-second timed challenge. Earn stars and streaks, watch your mastery map fill in, and print practice sheets built from your weakest tables. This is a drill trainer — quick recall practice, nothing else. Made for kids: no external links, and no data ever leaves this device.</p>
+ <div class="row"><div><label for="profile">Player (up to 3 on this device)</label><select id="profile"></select></div>
+ <div><label for="newName">New player name</label><input id="newName" placeholder="e.g. Sam" maxlength="20"></div></div>
+ <div class="row" style="margin-top:8px"><button id="addProfile">Add player</button></div>
+ <p id="stats"></p></div>
+
+ <div class="card"><h2>Drill</h2>
+ <div class="row">
+  <div><label for="mode">Mode</label><select id="mode"><option value="practice">Practice one table</option><option value="mixed">Mixed tables</option><option value="timed">Timed — 60 seconds</option></select></div>
+  <div><label for="table">Table (practice mode)</label><select id="table"></select></div>
+  <div><label for="kind">Questions</label><select id="kind"><option value="mul">Multiplication</option><option value="div">Division facts</option><option value="both">Both</option></select></div>
+ </div>
+ <div class="big" id="question">Press Start</div>
+ <input id="answer" type="number" inputmode="numeric" placeholder="Your answer">
+ <p id="feedback"></p>
+ <div class="row" style="margin-top:8px"><button class="primary" id="startBtn">Start</button><button id="checkBtn">Check</button><button id="nextBtn">Next</button></div>
+ <p id="sessionInfo"></p></div>
+
+ <div class="card"><h2>Mastery map</h2>
+ <p>Mastery is the share of questions answered correctly for each table (20+ answers). Gold = 90%+, green = 70%+, amber = 40%+, grey = keep practising.</p>
+ <div class="grid" id="map"></div></div>
+
+ <div class="card"><h2>Printable practice sheets — the extra</h2>
+ <p>Print a worksheet generated from the tables this player is weakest on — paper practice, no screen needed.</p>
+ <button class="primary" id="printBtn" style="width:100%">Print weakest-tables worksheet</button></div>
+</main>
+<footer><!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on --><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Times Tables — part of the Big D system</p>
+</div>
+<div id="printArea"></div>
+<script>
+// === LOGIC START ===
+const TABLES = [1,2,3,4,5,6,7,8,9,10,11,12];
+const TIMED_SECONDS = 60;
+function mulberry(seed){ let a=seed>>>0; return function(){ a|=0; a=(a+0x6D2B79F5)|0; let t=Math.imul(a^(a>>>15),1|a); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; }; }
+function pickInt(rng,min,max){ return min+Math.floor(rng()*(max-min+1)); }
+function makeQuestion(rng, table, kind){
+  const r=typeof rng==='function'?rng:Math.random;
+  const t=table||pickInt(r,TABLES[0],TABLES[TABLES.length-1]);
+  const m=pickInt(r,1,12);
+  let k=kind||'mul';
+  if(k==='both') k=r()<0.5?'mul':'div';
+  if(k==='div') return {a:t*m, b:t, op:'÷', answer:m, table:t, text:(t*m)+' ÷ '+t+' = ?'};
+  return {a:t, b:m, op:'×', answer:t*m, table:t, text:t+' × '+m+' = ?'};
+}
+function checkAnswer(q, given){ if(!q) return false; return Number(given)===q.answer; }
+function emptyTableStats(){ const o={}; TABLES.forEach(t=>{ o[t]={asked:0,correct:0}; }); return o; }
+function emptyProfile(name){ return {name:String(name||'Player').slice(0,20)||'Player', tables:emptyTableStats(), streak:0, bestStreak:0, stars:0, totalAsked:0, totalCorrect:0, timedBest:0}; }
+function emptyStore(){ return {profiles:[emptyProfile('Player 1')], active:0}; }
+function addProfile(store, name){
+  const s=store&&Array.isArray(store.profiles)?store:emptyStore();
+  if(s.profiles.length>=3) return s;
+  const n=String(name||'').trim(); if(!n) return s;
+  s.profiles.push(emptyProfile(n)); s.active=s.profiles.length-1; return s;
+}
+function recordAnswer(profile, q, correct){
+  const p=profile&&profile.tables?profile:emptyProfile('Player');
+  const ts=p.tables[q.table]||{asked:0,correct:0};
+  ts.asked++; p.totalAsked++;
+  if(correct){ ts.correct++; p.totalCorrect++; p.streak++; if(p.streak>p.bestStreak) p.bestStreak=p.streak; }
+  else p.streak=0;
+  p.tables[q.table]=ts;
+  p.stars=starsFor(p);
+  return p;
+}
+function starsFor(profile){
+  // 1 star per table at 70%+ mastery (20+ answers counts full; fewer answers still counts at 10+), max 12
+  if(!profile||!profile.tables) return 0;
+  let n=0;
+  TABLES.forEach(t=>{ const ts=profile.tables[t]; if(ts&&ts.asked>=10&&masteryPct(ts)>=70) n++; });
+  return n;
+}
+function masteryPct(ts){ if(!ts||!ts.asked) return 0; return Math.round(ts.correct/ts.asked*100); }
+function masteryLevel(pct, asked){
+  if(!asked) return 'none';
+  if(pct>=90) return 'gold'; if(pct>=70) return 'green'; if(pct>=40) return 'amber'; return 'grey';
+}
+function weakestTables(profile, count){
+  const n=count||3;
+  const rows=TABLES.map(t=>{ const ts=profile&&profile.tables?profile.tables[t]:null; return {table:t, pct:ts?masteryPct(ts):0, asked:ts?ts.asked:0}; });
+  rows.sort((a,b)=> (a.asked-b.asked) || (a.pct-b.pct) || (a.table-b.table));
+  // least practised first, then lowest mastery — those need the worksheet most
+  return rows.slice(0,n).map(r=>r.table);
+}
+function worksheetQuestions(profile, rng, perTable){
+  const r=typeof rng==='function'?rng:mulberry(12345);
+  const per=perTable||8; const out=[];
+  weakestTables(profile,3).forEach(t=>{ for(let i=0;i<per;i++){ const q=makeQuestion(r,t, i%4===3?'div':'mul'); out.push(q.text.replace(' = ?',' = ____')); } });
+  return out;
+}
+function timedScore(correctCount){ return Math.max(0, Math.floor(correctCount)); }
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let store=loadJSON('dtimestables', emptyStore());
+if(!store.profiles||!store.profiles.length) store=emptyStore();
+function save(){ try{ localStorage.setItem('dtimestables', JSON.stringify(store)); }catch(e){} }
+function prof(){ return store.profiles[Math.min(store.active, store.profiles.length-1)]; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+const profileSel=document.getElementById('profile'), tableSel=document.getElementById('table');
+TABLES.forEach(t=>{ const o=document.createElement('option'); o.value=t; o.textContent=t+' times table'; tableSel.appendChild(o); });
+let curQ=null, sessionAsked=0, sessionCorrect=0, timedEnd=0, timedTimer=null, timedActive=false;
+function renderProfiles(){ profileSel.innerHTML=store.profiles.map((p,i)=>'<option value="'+i+'"'+(i===store.active?' selected':'')+'>'+esc(p.name)+'</option>').join(''); }
+function renderStats(){
+  const p=prof();
+  document.getElementById('stats').innerHTML='<span class="tag">⭐ Stars: '+p.stars+' / 12</span><span class="tag">Streak: '+p.streak+'</span><span class="tag">Best streak: '+p.bestStreak+'</span><span class="tag">Answered: '+p.totalCorrect+' / '+p.totalAsked+'</span><span class="tag">Timed best: '+p.timedBest+'</span>';
+}
+function renderMap(){
+  const p=prof(); const colours={gold:'#ffd94d',green:'#8fe388',amber:'#ffb84d',grey:'#66727d',none:'#3a4753'};
+  document.getElementById('map').innerHTML=TABLES.map(t=>{ const ts=p.tables[t]||{asked:0,correct:0}; const pct=masteryPct(ts); const lv=masteryLevel(pct,ts.asked);
+    return '<div class="cell" style="border-color:'+colours[lv]+'"><b>'+t+'×</b>'+(ts.asked?pct+'% · '+ts.asked+' tried':'not started')+'</div>'; }).join('');
+}
+function renderAll(){ renderProfiles(); renderStats(); renderMap(); }
+function newQuestion(){
+  const mode=document.getElementById('mode').value;
+  const table=mode==='practice'?Number(tableSel.value):null;
+  curQ=makeQuestion(Math.random, table, document.getElementById('kind').value);
+  document.getElementById('question').textContent=curQ.text;
+  document.getElementById('answer').value=''; document.getElementById('feedback').textContent='';
+  document.getElementById('answer').focus();
+}
+function sessionLine(){
+  const mode=document.getElementById('mode').value;
+  let s='This round: '+sessionCorrect+' / '+sessionAsked+' correct.';
+  if(mode==='timed'&&timedActive) s+=' Time left: '+Math.max(0,Math.ceil((timedEnd-Date.now())/1000))+'s';
+  document.getElementById('sessionInfo').textContent=s;
+}
+document.getElementById('startBtn').addEventListener('click',()=>{
+  sessionAsked=0; sessionCorrect=0;
+  const mode=document.getElementById('mode').value;
+  if(timedTimer){ clearInterval(timedTimer); timedTimer=null; }
+  timedActive = mode==='timed';
+  if(timedActive){
+    timedEnd=Date.now()+TIMED_SECONDS*1000;
+    timedTimer=setInterval(()=>{ sessionLine(); if(Date.now()>=timedEnd){ clearInterval(timedTimer); timedTimer=null; timedActive=false;
+      const p=prof(); const sc=timedScore(sessionCorrect); if(sc>p.timedBest){ p.timedBest=sc; save(); }
+      document.getElementById('feedback').innerHTML='<span class="ok">Time! You got '+sc+' right in 60 seconds.</span>'; renderStats(); sessionLine(); } },250);
+  }
+  newQuestion(); sessionLine();
+});
+document.getElementById('checkBtn').addEventListener('click',()=>{
+  if(!curQ) return;
+  const ok=checkAnswer(curQ, document.getElementById('answer').value);
+  recordAnswer(prof(), curQ, ok); save();
+  sessionAsked++; if(ok) sessionCorrect++;
+  document.getElementById('feedback').innerHTML=ok?'<span class="ok">Correct! ⭐</span>':'<span class="err">Not quite — '+esc(curQ.text.replace(' = ?',''))+' = '+curQ.answer+'</span>';
+  renderStats(); renderMap(); sessionLine();
+  curQ=null;
+});
+document.getElementById('nextBtn').addEventListener('click',()=>{ if(document.getElementById('mode').value==='timed'&&!timedActive&&sessionAsked>0) return; newQuestion(); });
+document.getElementById('answer').addEventListener('keydown',e=>{ if(e.key==='Enter'){ if(curQ) document.getElementById('checkBtn').click(); else document.getElementById('nextBtn').click(); } });
+profileSel.addEventListener('change',e=>{ store.active=Number(e.target.value); save(); renderAll(); });
+document.getElementById('addProfile').addEventListener('click',()=>{
+  const before=store.profiles.length;
+  addProfile(store, document.getElementById('newName').value); save();
+  document.getElementById('newName').value='';
+  if(store.profiles.length===before&&before>=3) document.getElementById('feedback').innerHTML='<span class="err">Three players max on one device.</span>';
+  renderAll();
+});
+document.getElementById('printBtn').addEventListener('click',()=>{
+  const p=prof(); const qs=worksheetQuestions(p, mulberry(Date.now()%100000), 8);
+  document.getElementById('printArea').innerHTML='<h2>Times Tables Practice — '+esc(p.name)+'</h2><p>Weakest tables worksheet, made by D Times Tables.</p>'+qs.map((q,i)=>(i+1)+'. '+esc(q)).join('<br>');
+  window.print();
+});
+renderAll();
+</script>
+</body>
+</html>

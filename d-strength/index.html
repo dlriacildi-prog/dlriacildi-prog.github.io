@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>D Strength — free</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px}.logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}.logo sup{font-size:13px;position:absolute;top:3px;right:5px}
+h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+.card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}input,select{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+.row{display:flex;gap:8px}.row>*{flex:1}button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}button.primary{background:#ffea00;color:#111;font-weight:800;width:100%}button.small{font-size:13px;padding:8px}.err{color:#ff9d7a;font-size:14px;min-height:18px}
+.tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}.big{font-size:26px;font-weight:900;color:#ffea00}ul{margin:6px 0;padding-left:20px;font-size:14px;color:#d7dee5;line-height:1.5}
+footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}.d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}a{color:#ffd94d}
+.session{border-left:5px solid #ffea00;padding:8px 0 8px 10px;margin:8px 0}.done{opacity:.75}
+</style></head>
+<body><header><div class="logo">D<sup>e</sup></div><div><h1>D Strength</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+<div class="card"><h2>Programs — all fully unlocked, free</h2><p>Every program below is fully unlocked free. LADDER paywalls its plans behind $29.99/mo / $179.99/yr — here all three programs, every week, are open from day one.</p><p><strong>How plans adapt:</strong> log a workout honestly. If you hit every target rep in every set, D Strength tells you to take the program's next progression step next session (the added sets/reps for that week, or a small weight increase on weighted moves). If you miss reps, it tells you to repeat the same step. No guessing.</p><label for="programSel">Choose a program</label><select id="programSel"></select><div id="programView"></div></div>
+<div class="card"><h2>Exercise library</h2><p>Plain-English form cues, written for this app.</p><div id="library"></div></div>
+<div class="card"><h2>Workout player</h2><p>Pick a program week and day above, then start it here. Step through sets, rest with the timer (sound and vibration where your device supports them).</p><div id="player"><p>No workout loaded yet — choose a week and day in the program view.</p></div></div>
+<div class="card"><h2>Log &amp; history</h2><div id="progress"></div><div id="history"></div><div class="row"><button class="small" id="clearBtn">Clear all logs</button></div></div>
+<div class="card"><h2>Honest note</h2><p>General fitness guidance only, not medical advice. Stop if something hurts and check with a health professional if you are unsure.</p></div>
+</main>
+
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Strength — part of the Big D system</p>
+</div>
+
+<script>
+
+// === LOGIC START ===
+const EXERCISES=[
+ {id:'squat',name:'Bodyweight Squat',equipment:'bodyweight',weighted:false,cues:['Feet about shoulder width, toes slightly out.','Sit hips back and down, chest tall.','Drive through your whole foot to stand.']},
+ {id:'pushup',name:'Push-Up',equipment:'bodyweight',weighted:false,cues:['Hands under shoulders, body in one straight line.','Lower with control until elbows are about 45 degrees from your body.','Press the floor away without letting hips sag.']},
+ {id:'glute-bridge',name:'Glute Bridge',equipment:'bodyweight',weighted:false,cues:['Feet flat, knees bent, ribs down.','Push through heels and squeeze glutes at the top.','Lower slowly without arching your back.']},
+ {id:'row',name:'Dumbbell Row',equipment:'dumbbell',weighted:true,cues:['Hinge with a flat back, one hand supported.','Pull the dumbbell to your hip, not your chest.','Lower slowly and keep your torso still.']},
+ {id:'goblet',name:'Goblet Squat',equipment:'dumbbell',weighted:true,cues:['Hold one dumbbell at your chest, elbows tucked.','Sit down between your heels, knees tracking over toes.','Stand tall and brace your core.']},
+ {id:'press',name:'Dumbbell Overhead Press',equipment:'dumbbell',weighted:true,cues:['Stand tall, glutes squeezed, ribs down.','Press straight up until arms are by your ears.','Lower with control to shoulder height.']},
+ {id:'rdl',name:'Dumbbell Romanian Deadlift',equipment:'dumbbell',weighted:true,cues:['Soft knees, push hips back with a flat back.','Slide dumbbells close to your legs.','Stand by squeezing glutes, not by leaning back.']},
+ {id:'lunge',name:'Reverse Lunge',equipment:'bodyweight',weighted:false,cues:['Step back and lower straight down.','Front shin stays fairly vertical.','Push through the front foot to return.']},
+ {id:'plank',name:'Plank',equipment:'bodyweight',weighted:false,cues:['Elbows under shoulders, body in one line.','Squeeze glutes and brace like a cough.','Breathe steadily; stop if your back sags.']},
+ {id:'deadbug',name:'Dead Bug',equipment:'bodyweight',weighted:false,cues:['Lower back gently pressed into the floor.','Reach opposite arm and leg away slowly.','Return and switch sides, ribs down.']}
+];
+function exerciseById(id){ return EXERCISES.find(e=>e.id===id)||null; }
+// Programs: templates are exercise ids in order; base sets/reps progress weekly.
+const PROGRAMS=[
+ {id:'bodyweight-foundation',name:'Bodyweight Foundation',weeks:4,daysPerWeek:3,equipment:'bodyweight',templates:[['squat','pushup','glute-bridge','deadbug'],['lunge','pushup','glute-bridge','plank'],['squat','lunge','pushup','deadbug']],baseSets:2,baseReps:8,repStep:2,maxSets:4},
+ {id:'dumbbell-builder',name:'Dumbbell Builder',weeks:6,daysPerWeek:3,equipment:'dumbbell',templates:[['goblet','press','row'],['rdl','row','lunge'],['goblet','rdl','press']],baseSets:3,baseReps:8,repStep:1,maxSets:5},
+ {id:'home-strength',name:'Home Strength',weeks:8,daysPerWeek:4,equipment:'mixed',templates:[['squat','pushup','row'],['rdl','lunge','glute-bridge'],['goblet','press','deadbug'],['lunge','pushup','plank']],baseSets:3,baseReps:10,repStep:1,maxSets:5}
+];
+function programById(id){ return PROGRAMS.find(p=>p.id===id)||null; }
+function round1(n){ return Math.round(n*10)/10; }
+// Week is 0-based. Sets grow every 2 weeks up to maxSets; reps grow each week.
+function schemeFor(program,weekIdx){
+  if(!program||weekIdx<0||weekIdx>=program.weeks) return null;
+  const sets=Math.min(program.maxSets, program.baseSets+Math.floor(weekIdx/2));
+  const reps=program.baseReps+program.repStep*weekIdx;
+  return {sets:sets,reps:reps};
+}
+function buildProgram(programId){
+  const p=programById(programId); if(!p) return null;
+  const weeks=[];
+  for(let w=0;w<p.weeks;w++){
+    const s=schemeFor(p,w); const workouts=[];
+    for(let d=0;d<p.daysPerWeek;d++){
+      const tmpl=p.templates[d%p.templates.length];
+      workouts.push({day:d+1,exercises:tmpl.map(id=>{ const ex=exerciseById(id); return {exerciseId:id,name:ex?ex.name:id,sets:s.sets,targetReps:ex&&ex.id==='plank'?30+s.reps:s.reps,unit:ex&&ex.id==='plank'?'seconds':'reps',weighted:ex?ex.weighted:false}; })});
+    }
+    weeks.push({week:w+1,workouts:workouts});
+  }
+  return {programId:p.id,name:p.name,weeks:weeks};
+}
+// Adaptation rule (also written plainly in the app): if every set was logged at or above target reps, suggest the next progression step.
+function suggestProgression(log){
+  if(!log||!Array.isArray(log.sets)||!log.sets.length) return 'Log your sets first — no suggestion yet.';
+  const allDone=log.sets.every(s=>+s.reps>=+log.targetReps);
+  if(allDone) return 'You hit every target rep. Next session: use the next progression step in your program (added sets/reps for that week), or add a small amount of weight on weighted moves.';
+  const missed=log.sets.filter(s=>+s.reps<+log.targetReps).length;
+  return 'You missed the target on '+missed+' set(s). Next session: repeat the same step until you hit every target rep.';
+}
+function validateLog(raw){
+  const errors=[];
+  if(!raw||typeof raw!=='object') return {ok:false,errors:['log is missing'],entry:null};
+  if(!programById(raw.programId)) errors.push('pick a program from the list');
+  if(!exerciseById(raw.exerciseId)) errors.push('pick an exercise from the library');
+  const dateOk=typeof raw.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(raw.date)&&!isNaN(new Date(raw.date+'T00:00:00Z'))&&new Date(raw.date+'T00:00:00Z').toISOString().slice(0,10)===raw.date;
+  if(!dateOk) errors.push('a real date is required');
+  if(!Array.isArray(raw.sets)||!raw.sets.length) errors.push('log at least one set');
+  let sets=[];
+  if(Array.isArray(raw.sets)) raw.sets.forEach(s=>{ const reps=+s.reps, weight=+s.weight||0; if(!isFinite(reps)||reps<0||reps>500) errors.push('each set needs reps 0 to 500'); if(!isFinite(weight)||weight<0||weight>1000) errors.push('weight must be 0 to 1000 kg'); sets.push({reps:Math.round(reps),weight:round1(weight)}); });
+  if(errors.length) return {ok:false,errors:errors,entry:null};
+  return {ok:true,errors:[],entry:{date:raw.date,programId:raw.programId,exerciseId:raw.exerciseId,targetReps:+raw.targetReps||0,sets:sets}};
+}
+function totalVolume(logs){
+  let v=0; (Array.isArray(logs)?logs:[]).forEach(l=>{ const ex=exerciseById(l.exerciseId); if(!ex||!ex.weighted) return; (l.sets||[]).forEach(s=>{ v+=(+s.reps||0)*(+s.weight||0); }); });
+  return round1(v);
+}
+function workoutsPerWeek(logs){
+  const byWeek={}; (Array.isArray(logs)?logs:[]).forEach(l=>{ const d=new Date(l.date+'T00:00:00Z'); if(isNaN(d)) return; const monday=new Date(d); const dow=(d.getUTCDay()+6)%7; monday.setUTCDate(d.getUTCDate()-dow); const key=monday.toISOString().slice(0,10); byWeek[key]=(byWeek[key]||new Set()); byWeek[key].add(l.date+'|'+l.programId); });
+  const out={}; Object.keys(byWeek).forEach(k=>{ out[k]=byWeek[k].size; }); return out;
+}
+function restSeconds(stepIndex){ return stepIndex%2===0?60:90; }
+// === LOGIC END ===
+
+
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let state={logs:loadJSON('dstrength-logs',[]),programId:loadJSON('dstrength-program','bodyweight-foundation')};
+if(!programById(state.programId)) state.programId='bodyweight-foundation';
+function save(){ try{ localStorage.setItem('dstrength-logs',JSON.stringify(state.logs)); localStorage.setItem('dstrength-program',JSON.stringify(state.programId)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+const sel=document.getElementById('programSel'); PROGRAMS.forEach(p=>{ const o=document.createElement('option'); o.value=p.id; o.textContent=p.name+' — '+p.weeks+' weeks, '+p.daysPerWeek+' days/week'; sel.appendChild(o); }); sel.value=state.programId;
+let currentWorkout=null, playerStep=0, restTimer=null;
+function renderProgram(){
+  const built=buildProgram(state.programId); const box=document.getElementById('programView'); if(!built){ box.innerHTML=''; return; }
+  box.innerHTML=built.weeks.map((wk,wi)=>'<div class="session"><strong>Week '+wk.week+'</strong>'+wk.workouts.map((wo,di)=>'<p>Day '+wo.day+': '+wo.exercises.map(e=>esc(e.name)+' '+e.sets+'×'+e.targetReps+' '+e.unit).join(' · ')+' <button class="small" data-play="'+wi+'|'+di+'">Start</button></p>').join('')+'</div>').join('');
+}
+function renderLibrary(){ document.getElementById('library').innerHTML=EXERCISES.map(e=>'<div class="session"><strong>'+esc(e.name)+'</strong> <span class="tag">'+esc(e.equipment)+'</span><ul>'+e.cues.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul></div>').join(''); }
+function beep(){ try{ const ctx=new (window.AudioContext||window.webkitAudioContext)(); const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.frequency.value=880; g.gain.value=0.15; o.start(); o.stop(ctx.currentTime+0.4); }catch(e){} if(navigator.vibrate) navigator.vibrate(200); }
+function renderPlayer(){
+  const box=document.getElementById('player'); if(!currentWorkout){ return; }
+  if(playerStep>=currentWorkout.exercises.length){ box.innerHTML='<p><strong>Workout done.</strong> Use Log in the program history: enter your sets below each exercise in the log form.</p>'+logFormHtml(); bindLogForm(); return; }
+  const ex=currentWorkout.exercises[playerStep];
+  box.innerHTML='<div class="big">'+esc(ex.name)+'</div><p>Set target: '+ex.sets+' sets × '+ex.targetReps+' '+ex.unit+(ex.weighted?' (weighted)':'')+'</p><ul>'+(exerciseById(ex.exerciseId)?exerciseById(ex.exerciseId).cues.map(c=>'<li>'+esc(c)+'</li>').join(''):'')+'</ul><div class="row"><button class="primary" id="doneSetBtn">Done — rest</button><button id="nextExBtn">Next exercise</button></div><p id="restMsg"></p>'+logFormHtml(); bindLogForm();
+  document.getElementById('doneSetBtn').addEventListener('click',()=>{ let left=restSeconds(playerStep); const msg=document.getElementById('restMsg'); msg.textContent='Rest: '+left+'s'; clearInterval(restTimer); restTimer=setInterval(()=>{ left--; if(left<=0){ clearInterval(restTimer); msg.textContent='Rest over — go.'; beep(); } else msg.textContent='Rest: '+left+'s'; },1000); });
+  document.getElementById('nextExBtn').addEventListener('click',()=>{ clearInterval(restTimer); playerStep++; renderPlayer(); });
+}
+function logFormHtml(){ if(!currentWorkout) return ''; const ex=currentWorkout.exercises[Math.min(playerStep,currentWorkout.exercises.length-1)]; return '<label>Date</label><input type="date" id="logDate"><label>Exercise</label><select id="logEx">'+currentWorkout.exercises.map(e=>'<option value="'+e.exerciseId+'"'+(e.exerciseId===ex.exerciseId?' selected':'')+'>'+esc(e.name)+'</option>').join('')+'</select><label>Reps per set (comma separated)</label><input id="logReps" placeholder="e.g. 10,10,9"><label>Weight kg per set if weighted (single value, optional)</label><input id="logWeight" type="number" step="0.5" placeholder="e.g. 10"><div class="err" id="logErr"></div><button class="primary" id="logBtn">Save log</button><p id="suggest"></p>'; }
+function bindLogForm(){ const b=document.getElementById('logBtn'); if(!b) return; const d=document.getElementById('logDate'); if(d&&!d.value){ const t=new Date(); d.value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); } b.addEventListener('click',()=>{ const exId=document.getElementById('logEx').value; const ex=currentWorkout.exercises.find(e=>e.exerciseId===exId); const reps=document.getElementById('logReps').value.split(',').map(s=>s.trim()).filter(Boolean).map(Number); const w=+document.getElementById('logWeight').value||0; const sets=reps.map(r=>({reps:r,weight:w})); const res=validateLog({date:d.value,programId:state.programId,exerciseId:exId,targetReps:ex?ex.targetReps:0,sets:sets}); const err=document.getElementById('logErr'); if(!res.ok){ err.textContent=res.errors.join('; '); return; } err.textContent=''; state.logs.push(res.entry); save(); document.getElementById('suggest').textContent=suggestProgression(res.entry); renderProgress(); }); }
+function renderProgress(){ const wpw=workoutsPerWeek(state.logs); const weeks=Object.keys(wpw).sort(); document.getElementById('progress').innerHTML='<p><strong>'+state.logs.length+' logged exercise(s)</strong> · Total volume on weighted moves: '+totalVolume(state.logs)+' kg·reps</p>'+(weeks.length?'<p>Workouts per week: '+weeks.map(k=>k+': '+wpw[k]).join(' · ')+'</p>':'<p>No logs yet.</p>'); document.getElementById('history').innerHTML=state.logs.slice().reverse().map(l=>{ const ex=exerciseById(l.exerciseId); return '<div class="session">'+esc(l.date)+' — '+esc(ex?ex.name:l.exerciseId)+': '+l.sets.map(s=>s.reps+(s.weight?' @ '+s.weight+'kg':'')).join(', ')+'<br>'+esc(suggestProgression(l))+'</div>'; }).join(''); }
+sel.addEventListener('change',()=>{ state.programId=sel.value; save(); renderProgram(); });
+document.getElementById('programView').addEventListener('click',e=>{ const b=e.target.closest('button[data-play]'); if(!b) return; const parts=b.dataset.play.split('|'); const built=buildProgram(state.programId); currentWorkout=built.weeks[+parts[0]].workouts[+parts[1]]; playerStep=0; renderPlayer(); document.getElementById('player').scrollIntoView({behavior:'smooth'}); });
+document.getElementById('clearBtn').addEventListener('click',()=>{ if(!state.logs.length) return; if(!confirm('Clear all logs?')) return; state.logs=[]; save(); renderProgress(); });
+renderProgram(); renderLibrary(); renderProgress();
+
+</script></body></html>

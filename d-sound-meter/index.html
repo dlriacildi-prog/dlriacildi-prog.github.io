@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Sound Meter — free</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:10px;padding:14px 16px}
+  .logo{font-size:42px;font-weight:900;color:#ffea00;line-height:1;position:relative}
+  .logo sup{font-size:14px;color:#ff8c00;position:absolute;top:2px;right:-12px}
+  h1{font-size:20px;margin:0}.free{color:#ffea00;font-weight:700}
+  main{flex:1;padding:16px;max-width:520px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+  .big{font-size:84px;font-weight:900;text-align:center;color:#ffea00;line-height:1}
+  .unit{text-align:center;color:#ccc;margin-top:-8px}
+  #bar{height:22px;background:#222;border-radius:11px;overflow:hidden}
+  #fill{height:100%;width:0%;background:#ffea00;transition:width .1s}
+  .stats{display:flex;gap:8px}.stat{flex:1;background:#1c1c1c;border:1px solid #333;border-radius:10px;padding:10px;text-align:center}
+  .stat b{display:block;font-size:22px;color:#ffea00}
+  button{font-size:17px;padding:14px;border-radius:10px;border:2px solid #ffea00;background:#222;color:#fff;cursor:pointer;width:100%}
+  button.on{background:#ffea00;color:#111;font-weight:800}
+  button:disabled{opacity:.55;cursor:wait}
+  select,input[type=number]{font-size:16px;padding:10px;border-radius:8px;width:100%;background:#222;color:#fff;border:1px solid #444}
+  canvas{width:100%;height:70px;background:#1c1c1c;border-radius:8px}
+  .note{font-size:13px;color:#999}
+  .card{background:#1c1c1c;border:1px solid #333;border-radius:10px;padding:10px}
+  footer{padding:10px;text-align:center}.adslot{border:1px dashed #555;color:#888;font-size:12px;padding:10px;border-radius:8px;max-width:520px;margin:0 auto}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Sound Meter</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+  <div class="big" id="db">—</div>
+  <div class="unit">dB (approx) <span id="heldTag" style="color:#ff8c00;font-weight:700"></span></div>
+  <div id="bar"><div id="fill"></div></div>
+  <div class="stats">
+    <div class="stat">Min<b id="min">—</b></div>
+    <div class="stat">Avg (Leq)<b id="avg">—</b></div>
+    <div class="stat">Max<b id="max">—</b></div>
+  </div>
+  <div class="stats">
+    <div class="stat">Elapsed<b id="elapsed">0:00</b></div>
+    <div class="stat">Main tone<b id="domFreq">—</b></div>
+    <div class="stat">Est. dose<b id="dose">—</b></div>
+  </div>
+  <canvas id="hist" width="480" height="70" aria-label="Level history graph"></canvas>
+  <canvas id="spec" width="480" height="60" style="height:60px" aria-label="Live spectrum graph"></canvas>
+  <button id="toggle">Start measuring</button>
+  <div class="stats">
+    <button id="holdBtn" style="flex:1">Hold reading</button>
+    <button id="reset" style="flex:1">Reset stats</button>
+  </div>
+  <label style="font-size:14px;color:#ccc">Response speed (like a real meter's Fast / Slow switch)
+    <select id="response">
+      <option value="fast" selected>Fast — follows changes quickly</option>
+      <option value="slow">Slow — steadier, easier to read</option>
+    </select>
+  </label>
+  <button id="exportBtn">Download session log (CSV) — D extra</button>
+  <button id="pngBtn">Save graph as image (PNG) — D extra</button>
+  <label style="font-size:14px;color:#ccc">Loud-sound alert — beep, buzz and log when over this dB (0 = off)
+    <input id="threshold" type="number" min="0" max="115" value="85">
+  </label>
+  <div class="card">
+    <b style="color:#ff8c00">Hearing dose guide (estimate only)</b>
+    <div id="doseInfo" style="font-size:13px;color:#ccc">Start measuring to see your estimated dose. Based on the NIOSH guide: 85 dB for 8 hours is a full day's dose, and every 3 dB louder halves the safe time. This is a rough guide from an uncalibrated phone mic — not a safety or medical measurement.</div>
+  </div>
+  <div class="card">
+    <b style="color:#ff8c00">Peak events</b>
+    <div id="peaks" style="font-size:13px;color:#ccc">No peaks logged yet.</div>
+  </div>
+  <div class="card" style="font-size:13px;color:#ccc">
+    <b style="color:#ff8c00">Typical sounds (guide only)</b><br>30 — quiet room · 50 — fridge hum · 60 — normal conversation · 70 — vacuum cleaner · 85 — busy traffic · 100 — motorbike up close · 110+ — concert / power tools
+  </div>
+  <p class="note">Phone microphones aren't certified meters, so readings are approximate and uncalibrated — a good guide, not a professional or legal measurement. Nothing is recorded or sent anywhere.</p>
+</main>
+<footer><!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — insert live AdSense banner snippet here on reactivation; remove this comment when live --><div class="adslot">Ad</div></footer>
+<script>
+let ctx=null, analyser=null, running=false, starting=false, raf=null, stream=null;
+let minV=Infinity, maxV=-Infinity, sumEnergy=0, n=0;
+let dispV=null, held=false, startTime=0, savedElapsed=0;
+const history=[];
+const samples=[], peaks=[]; let lastSampleSec=0, lastPeakAt=0, alertCtx=null;
+const $=id=>document.getElementById(id);
+function ctx2d(id){ try{ const c=$(id).getContext('2d'); return c||null; }catch(e){ return null; } }
+function alertBeep(){
+  try{ alertCtx=alertCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(alertCtx.resume) alertCtx.resume();
+    const o=alertCtx.createOscillator(), g=alertCtx.createGain();
+    o.frequency.value=1200; g.gain.value=0.06; o.connect(g); g.connect(alertCtx.destination); o.start(); o.stop(alertCtx.currentTime+0.12);
+  }catch(e){}
+  try{ if(navigator.vibrate) navigator.vibrate(150); }catch(e){}
+}
+function fmtTime(ms){ const s=Math.floor(ms/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+// NIOSH-style guide: allowable hours at level L = 8 / 2^((L-85)/3)
+function allowedHours(L){ return 8/Math.pow(2,(L-85)/3); }
+async function start(){
+  stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  if(ctx.resume) { try{ await ctx.resume(); }catch(e){} }
+  const src=ctx.createMediaStreamSource(stream);
+  analyser=ctx.createAnalyser(); analyser.fftSize=2048;
+  src.connect(analyser);
+  const data=new Uint8Array(analyser.fftSize);
+  const freqData=(typeof analyser.getByteFrequencyData==='function')?new Uint8Array(analyser.frequencyBinCount||1024):null;
+  if(startTime===0){ startTime=Date.now()-savedElapsed; savedElapsed=0; }
+  function loop(){
+    if(!running) return;
+    analyser.getByteTimeDomainData(data);
+    let sumSq=0; for(let i=0;i<data.length;i++){ const v=(data[i]-128)/128; sumSq+=v*v; }
+    const rms=Math.sqrt(sumSq/data.length);
+    // Indicative only, uncalibrated: map mic RMS level to a rough dB SPL range (~30–115).
+    const rawDb=rms<=0.0005?30:Math.round(90+40*Math.log10(rms));
+    const rawClamped=Math.max(30,Math.min(115,rawDb));
+    // Fast / Slow response: smooth the displayed level like a real meter's time weighting.
+    const alpha=($('response').value==='slow')?0.12:0.55;
+    dispV=(dispV===null)?rawClamped:dispV+alpha*(rawClamped-dispV);
+    const clamped=Math.max(30,Math.min(115,Math.round(dispV)));
+    if(!held){
+      $('db').textContent=clamped;
+      const fill=$('fill');
+      fill.style.width=((clamped-30)/85*100)+'%';
+      fill.style.background=clamped>=100?'#ff4444':clamped>=85?'#ff8c00':clamped>=70?'#ffea00':'#7dff6a';
+    }
+    minV=Math.min(minV,clamped); maxV=Math.max(maxV,clamped); sumEnergy+=Math.pow(10,rawClamped/10); n++;
+    // Leq: true energy average of the levels, not a plain mean of dB numbers.
+    const leq=Math.round(10*Math.log10(sumEnergy/n));
+    $('min').textContent=minV;
+    $('max').textContent=maxV;
+    $('avg').textContent=leq;
+    const elapsedMs=Date.now()-startTime;
+    $('elapsed').textContent=fmtTime(elapsedMs);
+    const tHrs=allowedHours(leq);
+    const dosePct=(elapsedMs/3600000)/tHrs*100;
+    $('dose').textContent=(dosePct<0.1?'<0.1':dosePct.toFixed(1))+'%';
+    $('doseInfo').textContent='At the current average (Leq '+leq+' dB), the NIOSH guide allows about '+(tHrs>=99?'99+ hours':tHrs>=1?tHrs.toFixed(1)+' hours':Math.max(1,Math.round(tHrs*60))+' minutes')+' before a full day\'s dose. So far this session: about '+(dosePct<0.1?'under 0.1':dosePct.toFixed(1))+'% of that dose in '+fmtTime(elapsedMs)+'. Estimate only — not a safety or medical measurement.';
+    history.push(clamped); if(history.length>120)history.shift();
+    const nowMs=Date.now();
+    if(nowMs-lastSampleSec>=1000){ lastSampleSec=nowMs; samples.push({t:new Date(nowMs).toISOString(),db:clamped}); }
+    let thr=parseInt($('threshold').value,10); if(isNaN(thr)||thr<0)thr=0; if(thr>115)thr=115;
+    if(thr>0 && clamped>=thr && nowMs-lastPeakAt>3000){
+      lastPeakAt=nowMs; alertBeep();
+      peaks.push({t:new Date(nowMs).toLocaleTimeString(),db:clamped}); if(peaks.length>20)peaks.shift();
+      $('peaks').innerHTML=peaks.slice().reverse().map(p=>`${p.t} — ${p.db} dB`).join('<br>');
+    }
+    const c=ctx2d('hist');
+    if(c){ c.clearRect(0,0,480,70); c.strokeStyle='#ffea00'; c.beginPath();
+    history.forEach((v,i)=>{ const x=i*(480/120), y=70-((v-30)/85*70); i?c.lineTo(x,y):c.moveTo(x,y); });
+    c.stroke(); }
+    if(freqData){
+      analyser.getByteFrequencyData(freqData);
+      const sc=ctx2d('spec');
+      if(sc){ sc.clearRect(0,0,480,60);
+      const bars=48, binStep=Math.max(1,Math.floor(freqData.length/bars));
+      let peakBin=0, peakVal=0;
+      for(let b=0;b<bars;b++){
+        let m=0; for(let k=0;k<binStep;k++){ const val=freqData[b*binStep+k]||0; if(val>m){ m=val; if(val>peakVal){ peakVal=val; peakBin=b*binStep+k; } } }
+        const h=(m/255)*58;
+        sc.fillStyle=m>200?'#ff8c00':'#ffea00';
+        sc.fillRect(b*10,60-h,8,h);
+      } }
+      if(peakVal>40){
+        const sr=(ctx&&ctx.sampleRate)?ctx.sampleRate:48000;
+        const hz=Math.round(peakBin*sr/analyser.fftSize);
+        $('domFreq').textContent=hz>=1000?(hz/1000).toFixed(1)+' kHz':hz+' Hz';
+      }
+    }
+    raf=requestAnimationFrame(loop);
+  }
+  loop();
+}
+function stopAll(){
+  running=false;
+  if(startTime!==0){ savedElapsed=Date.now()-startTime; startTime=0; }
+  if(raf)cancelAnimationFrame(raf);
+  if(ctx){ const c=ctx; ctx=null; if(c.close)c.close(); }
+  if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
+  analyser=null;
+}
+$('toggle').addEventListener('click',async e=>{
+  if(starting) return;
+  if(!running){
+    starting=true; e.target.disabled=true;
+    running=true; e.target.textContent='Stop'; e.target.classList.add('on');
+    try{ await start(); }
+    catch(err){ stopAll(); e.target.textContent='Start measuring'; e.target.classList.remove('on'); alert('Microphone not available.'); }
+    starting=false; e.target.disabled=false;
+  } else {
+    stopAll(); e.target.textContent='Start measuring'; e.target.classList.remove('on');
+  }
+});
+$('holdBtn').addEventListener('click',e=>{
+  held=!held;
+  e.target.textContent=held?'Release hold':'Hold reading';
+  e.target.classList.toggle('on',held);
+  $('heldTag').textContent=held?'· HELD':'';
+});
+$('reset').addEventListener('click',()=>{ minV=Infinity;maxV=-Infinity;sumEnergy=0;n=0;dispV=null;history.length=0;samples.length=0;peaks.length=0;lastSampleSec=0;lastPeakAt=0;savedElapsed=0;
+  startTime=running?Date.now():0;
+  held=false; $('holdBtn').textContent='Hold reading'; $('holdBtn').classList.remove('on'); $('heldTag').textContent='';
+  $('doseInfo').textContent='Start measuring to see your estimated dose. Based on the NIOSH guide: 85 dB for 8 hours is a full day\'s dose, and every 3 dB louder halves the safe time. This is a rough guide from an uncalibrated phone mic — not a safety or medical measurement.';
+  $('peaks').textContent='No peaks logged yet.';
+  $('db').textContent='—'; $('fill').style.width='0%';
+  $('elapsed').textContent='0:00'; $('dose').textContent='—'; $('domFreq').textContent='—';
+  ['min','avg','max'].forEach(id=>$(id).textContent='—');
+  const hc=ctx2d('hist'); if(hc)hc.clearRect(0,0,480,70);
+  const sc=ctx2d('spec'); if(sc)sc.clearRect(0,0,480,60); });
+$('exportBtn').addEventListener('click',()=>{
+  const csv='time,db_approx_uncalibrated\n'+samples.map(s=>`${s.t},${s.db}`).join('\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='d-sound-meter-session.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),300);
+});
+$('pngBtn').addEventListener('click',()=>{
+  try{ const a=document.createElement('a'); a.href=$('hist').toDataURL('image/png'); a.download='d-sound-meter-graph.png'; a.click(); }
+  catch(e){ alert('Could not save the graph image on this device.'); }
+});
+</script>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>D Sound Meter</strong> &mdash; part of the Big D system.</p><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>We're not here to f spiders.</p></div>
+</body>
+</html>

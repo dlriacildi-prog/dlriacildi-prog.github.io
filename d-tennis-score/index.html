@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Tennis Score — free</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+  .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+  .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+  h1{font-size:22px;margin:0}
+  .free{color:#ffea00;font-weight:700;font-size:14px}
+  main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+  .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}
+  .card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+  p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+  label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+  input,select{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+  input[type=checkbox]{width:auto}
+  .row{display:flex;gap:8px}.row>*{flex:1}
+  button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+  button.primary{background:#ffea00;color:#111;font-weight:800;width:100%}
+  button.small{font-size:13px;padding:8px}
+  button.sel{background:#ffea00;color:#111;font-weight:800}
+  .err{color:#ff9d7a;font-size:14px;min-height:18px}
+  .ok{color:#9fe870;font-size:14px}
+  .scoreboard{background:#12181e;border:1px solid #2e3944;border-radius:10px;padding:12px;font-size:15px}
+  .scoreboard table{width:100%;border-collapse:collapse}
+  .scoreboard td,.scoreboard th{padding:6px 4px;text-align:center;border-bottom:1px solid #2e3944}
+  .scoreboard td.name{text-align:left;font-weight:700}
+  .pts{font-size:30px;font-weight:900;color:#ffea00}
+  .ball{color:#ffea00}
+  .point-btn{font-size:20px;padding:22px 10px;font-weight:800}
+  body.court .point-btn{font-size:26px;padding:38px 10px}
+  body.court .pts{font-size:44px}
+  body.court button.small{font-size:16px;padding:14px}
+  .hist{border-left:5px solid #ffea00;padding:6px 0 6px 10px;margin:10px 0}
+  .hist h3{margin:0 0 2px;font-size:14px}
+  footer{padding:10px 16px;text-align:center}
+  .banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+  .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}
+  a{color:#ffd94d}
+  .note{font-size:12px;color:#aeb9c2}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">D<sup>e</sup></div>
+  <div><h1>D Tennis Score</h1><div class="free">free — part of the Big D system</div></div>
+</header>
+<main>
+  <div class="card">
+    <h2>Keep the score. Just the score — done properly.</h2>
+    <p>Full manual tennis scoring: games, sets, deuce and advantage, tiebreaks at 6–6, best-of-3 or best-of-5, advantage or no-ad scoring, point-by-point undo, a serve tracker, real match stats and a saved match history. The big paid tennis apps charge up to $179.99 a year, mostly for camera tricks; scoring itself should be free.</p>
+    <p class="note">Honest limits: this is a <strong>manual score keeper only</strong>. It does <strong>not</strong> do AI line-calling, ball tracking, shot tracking or video analysis, and it does not score from your camera — a person taps in each point. Final sets here are decided by a standard tiebreak at 6–6, same as every other set. Everything is stored on this device only.</p>
+  </div>
+
+  <div class="card" id="setupCard">
+    <h2>New match</h2>
+    <div class="row">
+      <div><label for="p1Name">Player 1</label><input id="p1Name" type="text" maxlength="24" placeholder="Player 1"></div>
+      <div><label for="p2Name">Player 2</label><input id="p2Name" type="text" maxlength="24" placeholder="Player 2"></div>
+    </div>
+    <div class="row">
+      <div><label for="bestOfSel">Match format</label>
+        <select id="bestOfSel"><option value="3">Best of 3 sets</option><option value="5">Best of 5 sets</option></select></div>
+      <div><label for="scoringSel">Game scoring</label>
+        <select id="scoringSel"><option value="adv">Advantage (deuce plays out)</option><option value="noad">No-ad (deciding point at deuce)</option></select></div>
+    </div>
+    <label for="serverSel">First server</label>
+    <select id="serverSel"><option value="0">Player 1 serves first</option><option value="1">Player 2 serves first</option></select>
+    <p class="note">Works for singles and doubles — for doubles, just use the pair's names (e.g. “Alex &amp; Sam”).</p>
+    <div style="height:8px"></div>
+    <button class="primary" id="startBtn">Start match</button>
+  </div>
+
+  <div class="card" id="matchCard" style="display:none">
+    <h2>Score</h2>
+    <div class="scoreboard" id="scoreOut"></div>
+    <p id="callOut" class="ok" style="text-align:center;font-size:16px"></p>
+    <div class="row">
+      <button class="point-btn" id="point0Btn">Point</button>
+      <button class="point-btn" id="point1Btn">Point</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="small" id="aceBtn">Ace (server)</button>
+      <button class="small" id="dfBtn">Double fault</button>
+      <button class="small" id="undoBtn">Undo point</button>
+    </div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:14px;color:#d7dee5"><input type="checkbox" id="courtToggle"> Watch-the-court mode — giant buttons, plus spoken score announcements so you never have to look down mid-rally</label>
+    <label style="display:flex;gap:8px;align-items:center;font-size:14px;color:#d7dee5"><input type="checkbox" id="speakToggle"> Spoken score announcements (without court mode)</label>
+    <div id="statsOut" style="margin-top:10px"></div>
+    <div class="row" style="margin-top:8px">
+      <button class="small" id="finishBtn">Finish &amp; save match</button>
+      <button class="small" id="abandonBtn">Abandon match</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Match history</h2>
+    <div id="historyOut"></div>
+  </div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Tennis Score — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+// Manual tennis scoring state machine. All functions are pure: pointWon
+// returns a NEW state and never mutates its input, so undo is just a snapshot.
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function newMatch(opts){
+  opts=opts||{};
+  const p1=String(opts.p1||'').trim()||'Player 1';
+  const p2=String(opts.p2||'').trim()||'Player 2';
+  return {
+    names:[p1,p2],
+    bestOf: opts.bestOf===5?5:3,
+    scoring: opts.scoring==='noad'?'noad':'adv',
+    sets:[],            // completed sets: {games:[a,b], tb:[a,b]|null}
+    games:[0,0],        // games in the current set
+    points:[0,0],       // points in the current game (numeric; 0..3 = 0/15/30/40)
+    tiebreak:false,
+    tbPoints:[0,0],
+    server: opts.server===1?1:0,  // server of the current game (or first TB server while in a tiebreak)
+    tbServer:null,      // who served first in the current tiebreak
+    finished:false,
+    winner:null,
+    log:[]              // one entry per point: {winner, server, ace, df, bp, bpc}
+  };
+}
+function setsNeeded(m){ return Math.ceil(m.bestOf/2); }
+function setsWon(m){
+  const s=[0,0];
+  m.sets.forEach(set=>{ s[set.games[0]>set.games[1]?0:1]++; });
+  return s;
+}
+// Would `scorer` win the current game by winning one more point?
+function gameWonBy(points, scorer, scoring){
+  const other=1-scorer;
+  if(scoring==='noad' && points[0]===3 && points[1]===3) return true;
+  const p=points[scorer]+1;
+  return p>=4 && (p-points[other])>=2;
+}
+// A break point is a point the receiver can win the game (and the break) on.
+function isBreakPoint(m){
+  if(m.tiebreak||m.finished) return false;
+  return gameWonBy(m.points, 1-m.server, m.scoring);
+}
+// Who serves the NEXT point?
+function currentServer(m){
+  if(!m.tiebreak) return m.server;
+  const played=m.tbPoints[0]+m.tbPoints[1];
+  if(played===0) return m.tbServer;
+  const block=Math.floor((played-1)/2);
+  return block%2===0 ? 1-m.tbServer : m.tbServer;
+}
+function endSet(s, setScore){
+  s.sets.push(setScore);
+  s.games=[0,0]; s.points=[0,0];
+  s.tiebreak=false; s.tbPoints=[0,0]; s.tbServer=null;
+  const won=setsWon(s);
+  const need=setsNeeded(s);
+  if(won[0]>=need||won[1]>=need){
+    s.finished=true;
+    s.winner= won[0]>won[1]?0:1;
+  }
+}
+function pointWon(m, winner, meta){
+  const s=clone(m);
+  if(s.finished||(winner!==0&&winner!==1)) return s;
+  meta=meta||{};
+  const server=currentServer(s);
+  const bp=isBreakPoint(s);
+  s.log.push({ winner:winner, server:server, ace:!!meta.ace, df:!!meta.df,
+               bp:bp, bpc: bp && winner===(1-server) });
+  if(s.tiebreak){
+    s.tbPoints[winner]++;
+    const a=s.tbPoints[winner], b=s.tbPoints[1-winner];
+    if(a>=7 && (a-b)>=2){
+      const games=[0,0]; games[winner]=7; games[1-winner]=6;
+      const tb=[s.tbPoints[0], s.tbPoints[1]];
+      const nextServer=1-s.tbServer; // the tiebreak counts as the first server's service game
+      endSet(s, {games:games, tb:tb});
+      if(!s.finished) s.server=nextServer;
+    }
+    return s;
+  }
+  if(gameWonBy(s.points, winner, s.scoring)){
+    s.games[winner]++;
+    s.points=[0,0];
+    s.server=1-s.server;
+    const g=s.games, w=winner, l=1-winner;
+    if(g[w]>=6 && (g[w]-g[l])>=2){
+      endSet(s, {games:[g[0],g[1]], tb:null});
+    } else if(g[0]===6 && g[1]===6){
+      s.tiebreak=true; s.tbPoints=[0,0]; s.tbServer=s.server;
+    }
+    return s;
+  }
+  s.points[winner]++;
+  return s;
+}
+const POINT_LABELS=['0','15','30','40'];
+function pointLabels(m){
+  if(m.tiebreak) return [String(m.tbPoints[0]), String(m.tbPoints[1])];
+  const a=m.points[0], b=m.points[1];
+  if(a>=3 && b>=3){
+    if(a===b) return ['40','40'];
+    return a>b ? ['AD','40'] : ['40','AD'];
+  }
+  return [POINT_LABELS[Math.min(a,3)], POINT_LABELS[Math.min(b,3)]];
+}
+function isDeuce(m){
+  return !m.tiebreak && m.points[0]>=3 && m.points[1]>=3 && m.points[0]===m.points[1];
+}
+function scoreLine(m){
+  const parts=m.sets.map(set=> set.games[0]+'-'+set.games[1]+(set.tb?' ('+set.tb[0]+'-'+set.tb[1]+')':''));
+  if(!m.finished) parts.push(m.games[0]+'-'+m.games[1]);
+  return parts.join('  ');
+}
+// Spoken-style announcement, server's score called first (tennis convention).
+function announce(m){
+  if(m.finished) return 'Match to '+m.names[m.winner]+'. Final score: '+scoreLine(m)+'.';
+  const srv=currentServer(m), rcv=1-srv;
+  const setTxt='Set '+(m.sets.length+1)+', games '+m.games[srv]+' to '+m.games[rcv]+'. ';
+  if(m.tiebreak){
+    return setTxt+'Tiebreak: '+m.names[srv]+' to serve. '+m.tbPoints[srv]+' points to '+m.tbPoints[rcv]+'.';
+  }
+  const labels=pointLabels(m);
+  let pts;
+  if(isDeuce(m)) pts='Deuce.';
+  else if(labels[0]==='AD'||labels[1]==='AD') pts='Advantage '+m.names[labels[0]==='AD'?0:1]+'.';
+  else{
+    const words={'0':'love','15':'fifteen','30':'thirty','40':'forty'};
+    pts=words[labels[srv]]+' — '+words[labels[rcv]]+'.';
+  }
+  return setTxt+pts+' '+m.names[srv]+' to serve.';
+}
+function matchStats(m){
+  const st={ pointsWon:[0,0], aces:[0,0], doubleFaults:[0,0],
+             serveWon:[0,0], serveTotal:[0,0],
+             bpFaced:[0,0], bpConverted:[0,0], gamesWon:[0,0] };
+  m.sets.forEach(set=>{ st.gamesWon[0]+=set.games[0]; st.gamesWon[1]+=set.games[1]; });
+  if(!m.finished){ st.gamesWon[0]+=m.games[0]; st.gamesWon[1]+=m.games[1]; }
+  m.log.forEach(e=>{
+    st.pointsWon[e.winner]++;
+    if(e.ace) st.aces[e.winner]++;
+    if(e.df) st.doubleFaults[e.server]++;
+    st.serveTotal[e.server]++;
+    if(e.winner===e.server) st.serveWon[e.server]++;
+    if(e.bp){ st.bpFaced[e.server]++; if(e.bpc) st.bpConverted[1-e.server]++; }
+  });
+  return st;
+}
+// History entries: small, storage-friendly summaries of finished matches.
+function historyEntry(m, dateStr){
+  if(!m.finished) return null;
+  return { date:dateStr, names:[m.names[0],m.names[1]], winner:m.winner,
+           score:scoreLine(m), bestOf:m.bestOf, scoring:m.scoring,
+           points:m.log.length };
+}
+// === LOGIC END ===
+
+function loadJSON(key,fallback){ try{ const v=JSON.parse(localStorage.getItem(key)); return v==null?fallback:v; }catch(e){ return fallback; } }
+function saveAll(){ try{ localStorage.setItem('dtennis',JSON.stringify({history:history, current:match, stack:stack})); }catch(e){} }
+let savedAll=loadJSON('dtennis',{});
+let history=Array.isArray(savedAll.history)?savedAll.history:[];
+let match=savedAll.current||null;
+let stack=Array.isArray(savedAll.stack)?savedAll.stack:[];
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function speak(text){
+  const on=document.getElementById('courtToggle').checked||document.getElementById('speakToggle').checked;
+  if(!on||!('speechSynthesis' in window)) return;
+  try{ window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(text)); }catch(e){}
+}
+function applyPoint(winner, meta){
+  if(!match||match.finished) return;
+  stack.push(JSON.stringify(match));
+  if(stack.length>2000) stack.shift();
+  match=pointWon(match, winner, meta);
+  saveAll(); render();
+  speak(announce(match));
+  if(match.finished) saveToHistory();
+}
+function saveToHistory(){
+  const entry=historyEntry(match, todayStr());
+  if(entry && !history.some(h=>h.date===entry.date&&h.score===entry.score&&h.points===entry.points&&h.names.join()===entry.names.join())){
+    history.unshift(entry); history=history.slice(0,100); saveAll();
+  }
+  renderHistory();
+}
+function render(){
+  const inMatch=!!match;
+  document.getElementById('setupCard').style.display=inMatch?'none':'';
+  document.getElementById('matchCard').style.display=inMatch?'':'none';
+  if(!inMatch) return;
+  const m=match, srv=currentServer(m), labels=pointLabels(m), st=matchStats(m), sw=setsWon(m);
+  let rows='';
+  [0,1].forEach(i=>{
+    const setCells=m.sets.map(set=>'<td>'+set.games[i]+(set.tb?' <sup>'+set.tb[i]+'</sup>':'')+'</td>').join('');
+    rows+='<tr><td class="name">'+(srv===i&&!m.finished?'<span class="ball">●</span> ':'')+esc(m.names[i])+'</td>'+
+      '<td>'+sw[i]+'</td>'+setCells+
+      (m.finished?'':'<td>'+m.games[i]+'</td><td class="pts">'+labels[i]+'</td>')+'</tr>';
+  });
+  document.getElementById('scoreOut').innerHTML=
+    '<table><tr><th></th><th>Sets</th>'+m.sets.map((s,ix)=>'<th>Set '+(ix+1)+'</th>').join('')+
+    (m.finished?'':'<th>Games</th><th>Points</th>')+'</tr>'+rows+'</table>'+
+    (m.tiebreak&&!m.finished?'<p class="note" style="text-align:center">Tiebreak — first to 7, win by 2. ● = serving.</p>':'<p class="note" style="text-align:center">● = serving'+(m.scoring==='noad'?' · no-ad: deciding point at deuce':'')+'</p>');
+  document.getElementById('callOut').textContent= m.finished
+    ? ('🏆 '+m.names[m.winner]+' wins — '+scoreLine(m))
+    : announce(m);
+  document.getElementById('point0Btn').textContent='Point — '+m.names[0];
+  document.getElementById('point1Btn').textContent='Point — '+m.names[1];
+  document.getElementById('point0Btn').disabled=m.finished;
+  document.getElementById('point1Btn').disabled=m.finished;
+  document.getElementById('aceBtn').disabled=m.finished;
+  document.getElementById('dfBtn').disabled=m.finished;
+  document.getElementById('undoBtn').disabled=!stack.length;
+  document.getElementById('aceBtn').textContent='Ace — '+m.names[srv]+' (server)';
+  const pct=(w,t)=> t? Math.round(w/t*100):0;
+  document.getElementById('statsOut').innerHTML=
+    '<h2 style="font-size:15px;color:#ffea00;margin:0 0 6px">Match stats (from the points you entered)</h2>'+
+    '<p>Points won: '+esc(m.names[0])+' '+st.pointsWon[0]+' · '+esc(m.names[1])+' '+st.pointsWon[1]+'<br>'+
+    'Serve points won: '+st.serveWon[0]+'/'+st.serveTotal[0]+' ('+pct(st.serveWon[0],st.serveTotal[0])+'%) · '+st.serveWon[1]+'/'+st.serveTotal[1]+' ('+pct(st.serveWon[1],st.serveTotal[1])+'%)<br>'+
+    'Aces: '+st.aces[0]+' · '+st.aces[1]+' &nbsp; Double faults: '+st.doubleFaults[0]+' · '+st.doubleFaults[1]+'<br>'+
+    'Break points converted: '+esc(m.names[0])+' '+st.bpConverted[0]+' of '+st.bpFaced[1]+' · '+esc(m.names[1])+' '+st.bpConverted[1]+' of '+st.bpFaced[0]+'</p>';
+}
+function renderHistory(){
+  const out=document.getElementById('historyOut');
+  if(!history.length){ out.innerHTML='<p class="note">No finished matches saved yet. Finished matches land here automatically.</p>'; return; }
+  out.innerHTML=history.map((h,ix)=>'<div class="hist"><h3>'+esc(h.names[0])+' vs '+esc(h.names[1])+' — '+esc(h.date)+'</h3>'+
+    '<p>Winner: <strong>'+esc(h.names[h.winner])+'</strong> · '+esc(h.score)+' · best of '+h.bestOf+' · '+h.points+' points '+
+    '<button class="small" data-del="'+ix+'">Delete</button></p></div>').join('');
+  out.querySelectorAll('button[data-del]').forEach(b=>b.addEventListener('click',()=>{
+    history.splice(+b.dataset.del,1); saveAll(); renderHistory();
+  }));
+}
+document.getElementById('startBtn').addEventListener('click',()=>{
+  match=newMatch({ p1:document.getElementById('p1Name').value, p2:document.getElementById('p2Name').value,
+    bestOf:+document.getElementById('bestOfSel').value, scoring:document.getElementById('scoringSel').value,
+    server:+document.getElementById('serverSel').value });
+  stack=[]; saveAll(); render();
+});
+document.getElementById('point0Btn').addEventListener('click',()=>applyPoint(0));
+document.getElementById('point1Btn').addEventListener('click',()=>applyPoint(1));
+document.getElementById('aceBtn').addEventListener('click',()=>{ if(match) applyPoint(currentServer(match), {ace:true}); });
+document.getElementById('dfBtn').addEventListener('click',()=>{ if(match) applyPoint(1-currentServer(match), {df:true}); });
+document.getElementById('undoBtn').addEventListener('click',()=>{
+  if(!stack.length) return;
+  match=JSON.parse(stack.pop()); saveAll(); render();
+});
+document.getElementById('courtToggle').addEventListener('change',e=>{
+  document.body.classList.toggle('court', e.target.checked);
+  if(e.target.checked && match) speak(announce(match));
+});
+document.getElementById('speakToggle').addEventListener('change',()=>{ if(match) speak(announce(match)); });
+document.getElementById('finishBtn').addEventListener('click',()=>{
+  if(match && !match.finished){
+    // Manual finish: record what stands as an unfinished note is not a result —
+    // only completed matches go to history; confirm abandon instead.
+    document.getElementById('callOut').textContent='Only a completed match can be saved as a result. Play it out, or use Abandon match to discard it.';
+    return;
+  }
+  if(match && match.finished){ saveToHistory(); match=null; stack=[]; saveAll(); render(); }
+});
+document.getElementById('abandonBtn').addEventListener('click',()=>{
+  match=null; stack=[]; saveAll(); render();
+});
+render();
+renderHistory();
+</script>
+</body>
+</html>

@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Storage Saver — Shrink Photo &amp; Video — free</title>
+<style>
+  :root{
+    --yellow:#ffea00; --yellow2:#ffd500; --green:#22c55e; --green-dark:#15803d;
+    --ink:#111827; --muted:#4b5563; --card:#ffffff; --line:#e5e7eb;
+    --soft:#fefce8; --danger:#dc2626;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; background:#f7fee7; color:var(--ink);}
+  header{background:linear-gradient(135deg,var(--yellow) 0%,var(--yellow2) 55%,var(--green) 130%); padding:22px 18px 18px; border-bottom:4px solid var(--ink);}
+  header .brand{font-weight:900; letter-spacing:.04em; font-size:.78rem; text-transform:uppercase;}
+  header h1{margin:4px 0 4px; font-size:2rem; line-height:1.05; font-weight:900;}
+  header p{margin:0; font-weight:600; max-width:640px;}
+  .free-badge{display:inline-block; background:var(--ink); color:var(--yellow); font-weight:900; padding:4px 12px; border-radius:999px; font-size:.85rem; margin-top:10px; letter-spacing:.03em;}
+  main{max-width:860px; margin:0 auto; padding:16px 14px 48px;}
+  .card{background:var(--card); border:2px solid var(--ink); border-radius:16px; padding:16px; margin:16px 0; box-shadow:4px 4px 0 rgba(17,24,39,.9);}
+  .card h2{margin:0 0 6px; font-size:1.25rem; font-weight:900;}
+  .card h3{margin:14px 0 6px; font-size:1.02rem; font-weight:800;}
+  .note{background:var(--soft); border:1.5px dashed var(--green-dark); border-radius:12px; padding:10px 12px; font-size:.92rem; font-weight:600;}
+  .drop{border:3px dashed var(--green-dark); background:#f0fdf4; border-radius:14px; padding:26px 14px; text-align:center; cursor:pointer;}
+  .drop.drag{background:#dcfce7; border-color:var(--ink);}
+  .drop strong{display:block; font-size:1.1rem; margin-bottom:4px;}
+  .btn{display:inline-block; border:2px solid var(--ink); border-radius:999px; padding:11px 20px; font-weight:900; font-size:1rem; cursor:pointer; background:var(--yellow); color:var(--ink); box-shadow:3px 3px 0 rgba(17,24,39,.9); text-decoration:none; text-align:center;}
+  .btn:active{transform:translate(2px,2px); box-shadow:1px 1px 0 rgba(17,24,39,.9);}
+  .btn.green{background:var(--green); color:#fff;}
+  .btn.ghost{background:#fff; box-shadow:none;}
+  .btn:disabled{opacity:.45; cursor:not-allowed; transform:none;}
+  .btn.small{padding:7px 14px; font-size:.88rem;}
+  .stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-top:12px;}
+  .stat{background:var(--soft); border:1.5px solid var(--line); border-radius:12px; padding:10px; text-align:center;}
+  .stat b{display:block; font-size:1.25rem;}
+  .stat span{font-size:.8rem; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.03em;}
+  table{width:100%; border-collapse:collapse; font-size:.88rem; margin-top:8px;}
+  th,td{text-align:left; padding:7px 6px; border-bottom:1px solid var(--line); vertical-align:top; word-break:break-word;}
+  th{font-size:.75rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted);}
+  .thumb{width:52px; height:52px; object-fit:cover; border-radius:8px; border:1px solid var(--line); background:#000;}
+  .group{border:2px solid var(--yellow2); background:#fffbeb; border-radius:12px; padding:12px; margin:12px 0;}
+  .group.exact{border-color:var(--green); background:#f0fdf4;}
+  .badge{display:inline-block; font-size:.72rem; font-weight:900; padding:2px 8px; border-radius:999px; background:var(--ink); color:#fff; margin-right:6px;}
+  .badge.green{background:var(--green-dark);}
+  .badge.yellow{background:var(--yellow); color:var(--ink); border:1px solid var(--ink);}
+  .sizes{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0;}
+  .size-btn{border:2px solid var(--ink); background:#fff; border-radius:999px; padding:9px 16px; font-weight:900; cursor:pointer; font-size:.95rem;}
+  .size-btn.selected{background:var(--green); color:#fff;}
+  select,input[type=number]{width:100%; padding:11px; border:2px solid var(--ink); border-radius:10px; font-size:1rem; font-weight:600; background:#fff;}
+  label.lbl{display:block; font-weight:800; font-size:.9rem; margin:12px 0 5px;}
+  .barwrap{background:#e5e7eb; border-radius:999px; height:22px; overflow:hidden; border:1.5px solid var(--ink);}
+  .bar{height:100%; width:0%; background:linear-gradient(90deg,var(--yellow),var(--green)); transition:width .3s;}
+  .compare{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;}
+  .compare .box{border:1.5px solid var(--line); border-radius:12px; padding:12px; text-align:center;}
+  .compare .box b{display:block; font-size:1.3rem;}
+  .compare .box.after{background:#f0fdf4; border-color:var(--green);}
+  .hidden{display:none !important;}
+  .small{font-size:.86rem; color:var(--muted); font-weight:600;}
+  .err{color:var(--danger); font-weight:700;}
+  .confirm{display:flex; gap:10px; align-items:flex-start; background:var(--soft); border:1.5px solid var(--yellow2); border-radius:12px; padding:12px; margin:12px 0; font-weight:600; font-size:.93rem;}
+  .confirm input{width:22px; height:22px; margin-top:2px; flex:none;}
+  footer{max-width:860px; margin:0 auto; padding:0 14px 30px; font-size:.85rem; color:var(--muted); font-weight:600;}
+  video.preview{width:100%; max-height:260px; background:#000; border-radius:12px; margin-top:10px;}
+  /* Simple banner slot: banners only. Collapsed and invisible while empty,
+     capped in height when filled, and never overlays or blocks any control. */
+  .ad-banner{max-width:860px; margin:0 auto; overflow:hidden; max-height:0; transition:max-height .3s;}
+  .ad-banner.filled{max-height:110px; margin:10px auto 0; text-align:center;}
+  .ad-banner.filled .ad-label{display:block; font-size:.65rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:700; padding:2px 0;}
+  img,video{max-width:100%;}
+  @media (max-width:480px){
+    header h1{font-size:1.55rem;}
+    .card{padding:12px;}
+    .thumb{width:40px; height:40px;}
+    th,td{padding:6px 4px;}
+    .btn{padding:10px 16px;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Big D</div>
+  <h1><span style="display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;background:#fffbe6;color:#ffea00;-webkit-text-stroke:1.5px #111827;position:relative;border:3px solid #111827;border-radius:10px;font-weight:900;vertical-align:middle;margin-right:8px">D<span style="position:absolute;right:3px;bottom:0;font-size:10px;line-height:1;color:#111827;-webkit-text-stroke:0" aria-hidden="true">e</span></span>💾 Storage Saver</h1>
+  <p>Find duplicate photos &amp; videos, and shrink big videos instead of deleting them — keep the memory, lose the megabytes.</p>
+  <span class="free-badge">FREE</span>
+</header>
+
+<main>
+  <div class="card" id="deviceCard">
+    <h2 style="margin-top:0;">Your device storage — quick check</h2>
+    <p class="small" style="margin-top:0;">Your browser gives an <i>estimate</i> of the storage pool available to websites in this browser, and how much of that pool websites have used. That's all the Storage API reports — it is <b>not</b> your device's total storage, not the space used by your apps or photos, and it can't tell us <i>which</i> apps or files use space (no web app can see that). For the files themselves, use the duplicate finder and shrinkers below.</p>
+    <div style="margin-top:10px;"><button class="btn" id="storageCheckBtn">Check my storage</button></div>
+    <div id="storageResult" class="hidden" style="margin-top:12px;">
+      <div class="barwrap"><div class="bar" id="storageBar"></div></div>
+      <div class="stats">
+        <div class="stat"><b id="stUsed">—</b><span>Used</span></div>
+        <div class="stat"><b id="stFree">—</b><span>Free</span></div>
+        <div class="stat"><b id="stQuota">—</b><span>Total reported</span></div>
+        <div class="stat"><b id="stPct">—</b><span>Full</span></div>
+      </div>
+      <p class="small" id="storageNote"></p>
+    </div>
+    <p class="small err hidden" id="storageUnsupported">This browser doesn't expose the Storage API, so a device storage check isn't available here. The duplicate finder and shrinkers below still work.</p>
+  </div>
+  <div class="card" id="photoCard">
+    <h2 style="margin-top:0;">Shrink a photo to a target size</h2>
+    <p class="small" style="margin-top:0;">The paid photo-compressor apps charge for this (Compress Photos &amp; Pictures Pro: US$4.99/mo or US$5.99/yr on the App Store). Here it is free: pick a photo, pick a target, and download a smaller new copy — your original is never changed.</p>
+    <label class="lbl" for="photoInput">Photo to shrink</label>
+    <input type="file" id="photoInput" accept="image/*">
+    <label class="lbl" for="photoTargetKb">Target size (KB)</label>
+    <input type="number" id="photoTargetKb" min="20" max="5000" step="10" value="300">
+    <div style="margin-top:12px;"><button class="btn green" id="photoShrinkBtn" disabled>Shrink this photo</button></div>
+    <p class="small" id="photoShrinkStatus"></p>
+    <a class="btn hidden" id="photoDownloadBtn">Download shrunken photo</a>
+  </div>
+  <div class="card">
+    <h2>1 · Pick your files</h2>
+    <div class="note">Honest scope: this web app can only see the files <u>you pick here</u>. It cannot scan your whole photo gallery in the background — no web app can. Nothing is uploaded: everything is checked and shrunk on this device, in your browser. Nothing is ever deleted by this app.</div>
+    <div class="drop" id="drop" style="margin-top:12px;" tabindex="0" role="button" aria-label="Pick photos and videos">
+      <strong>Tap to pick photos &amp; videos</strong>
+      <span class="small">…or drag &amp; drop files here</span>
+      <input type="file" id="picker" accept="image/*,video/*" multiple class="hidden">
+    </div>
+    <div style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+      <button class="btn ghost small hidden" id="clearBtn">Clear list &amp; start again</button>
+      <span class="small">Files below are listed biggest first — the biggest files are where the space is.</span>
+    </div>
+    <div class="stats hidden" id="stats">
+      <div class="stat"><b id="stCount">0</b><span>Files picked</span></div>
+      <div class="stat"><b id="stSize">0 MB</b><span>Total size</span></div>
+      <div class="stat"><b id="stGroups">0</b><span>Duplicate groups</span></div>
+      <div class="stat"><b id="stSave">0 MB</b><span>You could reclaim*</span></div>
+    </div>
+    <p class="small hidden" id="saveNote">*If you keep one copy from each group and remove the rest yourself. This app never deletes anything — it only shows you what's duplicated.</p>
+    <div id="fileList"></div>
+    <p id="analyseStatus" class="small"></p>
+  </div>
+
+  <div class="card hidden" id="dupCard">
+    <h2>2 · Duplicate finder</h2>
+    <p class="small" style="margin-top:0;">Two real checks run on the files you picked: an exact fingerprint (SHA-256) of each file, and a perceptual fingerprint of each photo — or of a frame from each video — so near-identical shots group together too. Matching is done on this device only.</p>
+    <div id="groups"></div>
+    <p id="noGroups" class="small hidden">No duplicates found among the files you picked. 🎉</p>
+  </div>
+
+  <div class="card">
+    <h2>3 · Shrink a video — don't delete it</h2>
+    <p class="small" style="margin-top:0;">Pick one of your videos, choose a target size, and Storage Saver re-encodes it at the best quality that size allows. The full length is kept — it is <b>never trimmed</b> — and we aim a couple of points under your target so the finished file fits. Shrinking runs in real time (a 2-minute video takes about 2 minutes) because it plays and re-records the video on your device.</p>
+
+    <label class="lbl" for="videoSelect">Video to shrink</label>
+    <select id="videoSelect"><option value="">— pick files above first —</option></select>
+    <div id="videoInfo" class="small"></div>
+    <video id="shrinkPreview" class="preview hidden" controls playsinline></video>
+
+    <label class="lbl">Target size</label>
+    <div class="sizes" id="sizeBtns">
+      <button class="size-btn" data-mb="5">5 MB</button>
+      <button class="size-btn" data-mb="10">10 MB</button>
+      <button class="size-btn selected" data-mb="15">15 MB</button>
+      <button class="size-btn" data-mb="20">20 MB</button>
+      <button class="size-btn" data-mb="25">25 MB</button>
+      <button class="size-btn" data-mb="50">50 MB</button>
+    </div>
+    <label class="lbl" for="customMb">…or your own target (MB)</label>
+    <input type="number" id="customMb" min="1" max="500" step="1" placeholder="Leave blank to use a button above">
+
+    <div id="shrinkUnsupported" class="err hidden" style="margin-top:10px;">Sorry — this browser doesn't support in-browser video re-encoding (MediaRecorder), so shrinking isn't available here. Try Chrome on Android or desktop.</div>
+
+    <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn green" id="shrinkBtn" disabled>Shrink this video</button>
+      <button class="btn ghost hidden" id="cancelBtn">Cancel</button>
+    </div>
+
+    <div id="progressWrap" class="hidden" style="margin-top:14px;">
+      <div class="barwrap"><div class="bar" id="progressBar"></div></div>
+      <p class="small" id="progressText">Shrinking…</p>
+    </div>
+
+    <div id="resultWrap" class="hidden">
+      <h3>Before / after</h3>
+      <div class="compare">
+        <div class="box"><span class="small">BEFORE</span><b id="beforeSize">—</b><span class="small" id="beforeMeta"></span></div>
+        <div class="box after"><span class="small">AFTER</span><b id="afterSize">—</b><span class="small" id="afterMeta"></span></div>
+      </div>
+      <p id="savedLine" style="font-weight:800;"></p>
+      <video id="resultPreview" class="preview" controls playsinline></video>
+      <div class="confirm">
+        <input type="checkbox" id="confirmBox">
+        <label for="confirmBox">I understand: downloading gives me a <u>new, smaller file</u>. My original video is <u>not</u> changed or deleted by this app — replacing it is my choice, done by me, afterwards.</label>
+      </div>
+      <a class="btn" id="downloadBtn" aria-disabled="true" style="opacity:.45; pointer-events:none;">Download shrunken video</a>
+      <p class="small">Tip: the shrunken file may be a WebM file (that's the format your browser records in). It plays in Chrome, Android and most modern players and can be shared like any video.</p>
+    </div>
+  </div>
+</main>
+
+
+<footer>
+  D Storage Saver · part of the Big D system · Files are processed locally on your device and never uploaded. This app never deletes, moves or changes your original files.
+  <!-- PENDING ADSENSE REACTIVATION -->
+  <div class="ad-banner" id="adFooter" aria-hidden="true"></div>
+</footer>
+
+<script>
+"use strict";
+/* ============ helpers ============ */
+const $ = id => document.getElementById(id);
+const fmtMB = bytes => {
+  if (bytes >= 1024*1024*1024) return (bytes/(1024*1024*1024)).toFixed(2)+" GB";
+  if (bytes >= 1024*1024) return (bytes/(1024*1024)).toFixed(1)+" MB";
+  if (bytes >= 1024) return (bytes/1024).toFixed(0)+" KB";
+  return bytes+" B";
+};
+const fmtDur = s => { if(!isFinite(s)) return "—"; const t=Math.round(s), m=Math.floor(t/60), ss=t%60; return m+":"+(ss<10?"0":"")+ss; };
+
+/* Perceptual hash (dHash, 64-bit) from any drawable source drawn at 9x8. */
+function dHashFromSource(src, w, h){
+  const c = document.createElement("canvas"); c.width = 9; c.height = 8;
+  const ctx = c.getContext("2d", {willReadFrequently:true});
+  ctx.drawImage(src, 0, 0, w, h, 0, 0, 9, 8);
+  const d = ctx.getImageData(0,0,9,8).data;
+  const gray = [];
+  for (let y=0; y<8; y++) for (let x=0; x<9; x++){
+    const i = (y*9+x)*4;
+    gray.push(0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2]);
+  }
+  let bits = "";
+  for (let y=0; y<8; y++) for (let x=0; x<8; x++){
+    bits += (gray[y*9+x] > gray[y*9+x+1]) ? "1" : "0";
+  }
+  return bits; // 64 chars
+}
+function hamming(a, b){
+  if (!a || !b || a.length !== b.length) return 999;
+  let n = 0; for (let i=0;i<a.length;i++) if (a[i]!==b[i]) n++;
+  return n;
+}
+
+/* Shrink bitrate budget (pure — unit-tested in tests/run-tests.js).
+   Aim ~4% under the target, reserve a fixed audio budget, and floor the
+   video bitrate: below the floor the picture falls apart, so the result
+   may overshoot the target — and the result UI says so honestly. */
+const AUDIO_BPS = 96_000, VIDEO_BPS_FLOOR = 80_000;
+function calcVideoBps(targetBytes, durationSec){
+  if (!(targetBytes > 0) || !(durationSec > 0) || !isFinite(durationSec)) return 0;
+  const aimBytes = targetBytes * 0.96;
+  let v = Math.floor((aimBytes * 8) / durationSec) - AUDIO_BPS;
+  return v < VIDEO_BPS_FLOOR ? VIDEO_BPS_FLOOR : v;
+}
+
+/* ============ file model ============ */
+const items = []; // {id, file, kind, size, sha, phash, width, height, duration, thumbUrl, hashNote}
+let nextId = 1;
+
+const SHA_MAX_BYTES = 100*1024*1024; // low-memory cap, see sha256()
+/* Photo shrink plan — pure, unit-tested: starting quality/scale for a target
+   size, refined in the browser by actually re-encoding and measuring. */
+function photoShrinkPlan(origBytes, targetBytes){
+  if (!(origBytes > 0) || !(targetBytes > 0)) return { quality: 0.82, scale: 1 };
+  if (targetBytes >= origBytes) return { quality: 0.92, scale: 1 };
+  var ratio = targetBytes / origBytes;
+  var quality = Math.min(0.92, Math.max(0.35, 0.35 + ratio * 0.6));
+  var scale = ratio < 0.25 ? 0.7 : 1;
+  return { quality: Math.round(quality * 100) / 100, scale: scale };
+}
+async function sha256(file){
+  // arrayBuffer() copies the WHOLE file into memory at once. The old
+  // 500 MB cap meant a ~500 MB buffer on top of everything else — a real
+  // OOM risk on a 4 GB phone. 100 MB keeps exact fingerprinting for the
+  // files people actually duplicate; bigger files still get near-match
+  // checks, and the UI says so.
+  if (file.size > SHA_MAX_BYTES) return null;
+  const buf = await file.arrayBuffer();
+  const digest = await crypto.subtle.digest("SHA-256", buf);
+  return [...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+
+function analyseImage(item){
+  return new Promise(resolve => {
+    const url = URL.createObjectURL(item.file);
+    const img = new Image();
+    let done = false;
+    const finish = () => { if (!done){ done = true; resolve(); } };
+    img.onload = () => {
+      item.width = img.naturalWidth; item.height = img.naturalHeight;
+      try { item.phash = dHashFromSource(img, img.naturalWidth, img.naturalHeight); }
+      catch(e){ item.hashNote = "preview fingerprint unavailable"; }
+      item.thumbUrl = url;
+      finish();
+    };
+    img.onerror = () => { item.hashNote = "couldn't read this image"; URL.revokeObjectURL(url); finish(); };
+    img.src = url;
+    // mirror analyseVideo's guard: never hang the whole analysis on one file
+    setTimeout(() => { if (!done){ item.hashNote = "couldn't read this image"; URL.revokeObjectURL(url); finish(); } }, 10000);
+  });
+}
+
+function analyseVideo(item){
+  return new Promise(resolve => {
+    const url = URL.createObjectURL(item.file);
+    const v = document.createElement("video");
+    v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = url;
+    let done = false;
+    const finish = () => { if (!done){ done = true; resolve(); } };
+    v.addEventListener("loadedmetadata", () => {
+      item.width = v.videoWidth; item.height = v.videoHeight; item.duration = v.duration;
+      item.thumbUrl = url; // used as a playable thumb source
+      const t = Math.min(1, (v.duration || 2) / 2);
+      try { v.currentTime = t; } catch(e){ item.hashNote = "frame fingerprint unavailable"; finish(); }
+    });
+    v.addEventListener("seeked", () => {
+      try { if (v.videoWidth) item.phash = dHashFromSource(v, v.videoWidth, v.videoHeight); }
+      catch(e){ item.hashNote = "frame fingerprint unavailable"; }
+      finish();
+    });
+    v.addEventListener("error", () => { item.hashNote = "couldn't read this video in the browser"; finish(); });
+    setTimeout(() => { if (!done && !item.phash && !item.hashNote) item.hashNote = "frame fingerprint unavailable (browser couldn't decode a frame in time) — exact fingerprint and size/duration checks still apply"; finish(); }, 8000); // never hang the analysis
+  });
+}
+
+async function addFiles(fileList){
+  const files = [...fileList].filter(f => f.type.startsWith("image/") || f.type.startsWith("video/") ||
+    // Some pickers / file managers hand over an empty MIME type — fall
+    // back to the extension instead of silently dropping a real photo.
+    (!f.type && /\.(jpe?g|png|webp|gif|bmp|avif|mp4|mov|webm|mkv)$/i.test(f.name)));
+  if (!files.length){ $("analyseStatus").textContent = "No photo or video files in that pick — try again with images or videos."; return; }
+  $("analyseStatus").textContent = "Checking "+files.length+" file(s) — fingerprints are computed on this device…";
+  for (const file of files){
+    const item = { id: nextId++, file, kind: (file.type.startsWith("image/") || (!file.type && /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(file.name))) ? "image" : "video", size: file.size };
+    items.push(item);
+    try { item.sha = await sha256(file); if (!item.sha) item.hashNote = "too large for exact fingerprint (over 100 MB, to protect memory on modest phones) — near-match checks still apply"; }
+    catch(e){ item.hashNote = "exact fingerprint failed"; }
+    if (item.kind === "image") await analyseImage(item); else await analyseVideo(item);
+    renderFiles(); findDuplicates(); refreshVideoSelect();
+  }
+  $("analyseStatus").textContent = "Done — "+items.length+" file(s) checked.";
+}
+
+/* ============ rendering: file list ============ */
+function renderFiles(){
+  const total = items.reduce((a,i)=>a+i.size,0);
+  $("stats").classList.toggle("hidden", items.length===0);
+  $("stCount").textContent = items.length;
+  $("stSize").textContent = fmtMB(total);
+  if (!items.length){ $("fileList").innerHTML = ""; $("clearBtn").classList.add("hidden"); return; }
+  $("clearBtn").classList.remove("hidden");
+  // Biggest first: the largest files are where the reclaimable space is.
+  const sorted = [...items].sort((a,b) => b.size - a.size);
+  let rows = sorted.map(i =>
+    "<tr><td>"+(i.thumbUrl
+        ? (i.kind==="image"
+            ? '<img class="thumb" src="'+i.thumbUrl+'" alt="">'
+            : '<video class="thumb" src="'+i.thumbUrl+'" muted playsinline preload="metadata"></video>')
+        : "—")+"</td>"+
+    "<td><b>"+escapeHtml(i.file.name)+"</b><br><span class='small'>"+(i.kind==="image"?"Photo":"Video")+
+      (i.width ? " · "+i.width+"×"+i.height : "")+
+      (i.kind==="video" && i.duration ? " · "+fmtDur(i.duration) : "")+
+      (i.hashNote ? "<br>"+escapeHtml(i.hashNote) : "")+"</span></td>"+
+    "<td><b>"+fmtMB(i.size)+"</b></td></tr>").join("");
+  $("fileList").innerHTML = "<table><tr><th></th><th>File</th><th>Size</th></tr>"+rows+"</table>";
+}
+function escapeHtml(s){ return s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+/* ============ duplicate finder ============ */
+function findDuplicates(){
+  // union-find over items
+  const parent = items.map((_,idx)=>idx);
+  const find = x => parent[x]===x ? x : (parent[x]=find(parent[x]));
+  const union = (a,b) => { a=find(a); b=find(b); if (a!==b) parent[a]=b; };
+  const reasons = new Map(); // "i-j" -> reason
+  for (let a=0; a<items.length; a++) for (let b=a+1; b<items.length; b++){
+    const A = items[a], B = items[b];
+    if (A.sha && B.sha && A.sha === B.sha){
+      union(a,b); reasons.set(a+"-"+b, "exact");
+    } else if (A.kind === B.kind && A.phash && B.phash){
+      const dist = hamming(A.phash, B.phash);
+      if (A.kind === "image"){
+        const sameDims = A.width===B.width && A.height===B.height;
+        if (dist <= 6 || (dist <= 10 && sameDims)){ union(a,b); reasons.set(a+"-"+b, "near"); }
+      } else {
+        const durClose = A.duration && B.duration && Math.abs(A.duration-B.duration) <= Math.max(1, A.duration*0.02);
+        const sameDims = A.width===B.width && A.height===B.height;
+        if (dist <= 8 && durClose && sameDims){ union(a,b); reasons.set(a+"-"+b, "near"); }
+      }
+    }
+  }
+  const byRoot = new Map();
+  items.forEach((item, idx) => {
+    const r = find(idx);
+    if (!byRoot.has(r)) byRoot.set(r, []);
+    byRoot.get(r).push(idx);
+  });
+  const groups = [...byRoot.values()].filter(g => g.length > 1);
+
+  // classify each group: exact if every pair shares a sha
+  let reclaim = 0;
+  const groupHtml = groups.map(g => {
+    const members = g.map(idx => items[idx]);
+    const allSameSha = members.every(m => m.sha) && new Set(members.map(m=>m.sha)).size === 1;
+    const biggest = Math.max(...members.map(m=>m.size));
+    const groupReclaim = members.reduce((a,m)=>a+m.size,0) - biggest;
+    reclaim += groupReclaim;
+    const rows = members.map(m =>
+      "<tr><td>"+(m.thumbUrl
+          ? (m.kind==="image" ? '<img class="thumb" src="'+m.thumbUrl+'" alt="">' : '<video class="thumb" src="'+m.thumbUrl+'" muted playsinline preload="metadata"></video>')
+          : "—")+"</td>"+
+      "<td><b>"+escapeHtml(m.file.name)+"</b><br><span class='small'>"+
+        (m.width ? m.width+"×"+m.height : "")+(m.kind==="video" && m.duration ? " · "+fmtDur(m.duration) : "")+
+      "</span></td><td><b>"+fmtMB(m.size)+"</b></td></tr>").join("");
+    return "<div class='group"+(allSameSha?" exact":"")+"'>"+
+      (allSameSha
+        ? "<span class='badge green'>IDENTICAL</span><span class='small'>Same exact file fingerprint (SHA-256) — these are byte-for-byte copies.</span>"
+        : "<span class='badge yellow'>NEAR-IDENTICAL</span><span class='small'>Perceptual fingerprint match — these look the same (e.g. re-saved, re-compressed or burst shots). Check before removing any.</span>")+
+      "<table>"+rows+"</table>"+
+      "<p class='small' style='margin:6px 0 0;'>Keeping just one copy of this group would free <b>"+fmtMB(groupReclaim)+"</b> — if you remove the others yourself. Tip: shrink a big video copy below instead of deleting it.</p></div>";
+  }).join("");
+
+  $("dupCard").classList.toggle("hidden", items.length===0);
+  $("groups").innerHTML = groupHtml;
+  $("noGroups").classList.toggle("hidden", groups.length>0 || items.length===0);
+  $("stGroups").textContent = groups.length;
+  $("stSave").textContent = fmtMB(reclaim);
+  $("saveNote").classList.toggle("hidden", reclaim===0);
+}
+
+/* ============ picker wiring ============ */
+const drop = $("drop"), picker = $("picker");
+drop.addEventListener("click", () => picker.click());
+drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); picker.click(); } });
+$("clearBtn").addEventListener("click", () => {
+  items.forEach(i => { if (i.thumbUrl) URL.revokeObjectURL(i.thumbUrl); });
+  items.length = 0;
+  $("clearBtn").classList.add("hidden");
+  $("analyseStatus").textContent = "";
+  renderFiles(); findDuplicates(); refreshVideoSelect();
+});
+
+/* ============ device storage check (Storage API) ============ */
+$("storageCheckBtn").addEventListener("click", async () => {
+  if (!navigator.storage || !navigator.storage.estimate){
+    $("storageUnsupported").classList.remove("hidden");
+    $("storageResult").classList.add("hidden");
+    return;
+  }
+  try {
+    const est = await navigator.storage.estimate();
+    const quota = est.quota || 0, usage = est.usage || 0;
+    if (!(quota > 0)){ $("storageUnsupported").classList.remove("hidden"); return; }
+    const pct = Math.min(100, Math.round((usage / quota) * 100));
+    $("stUsed").textContent = fmtMB(usage);
+    $("stFree").textContent = fmtMB(Math.max(0, quota - usage));
+    $("stQuota").textContent = fmtMB(quota);
+    $("stPct").textContent = pct + "%";
+    $("storageBar").style.width = pct + "%";
+    $("storageNote").textContent = pct >= 90
+      ? "The browser storage pool is nearly full — duplicate groups and big videos below are the fastest honest wins for files you pick: shrink a big video instead of deleting the memory."
+      : "This app itself stores nothing on your device — no files, no data, no cookies. Everything you pick is only read in this tab.";
+    $("storageUnsupported").classList.add("hidden");
+    $("storageResult").classList.remove("hidden");
+  } catch(e){
+    $("storageUnsupported").classList.remove("hidden");
+  }
+});
+picker.addEventListener("change", () => { addFiles(picker.files); picker.value = ""; });
+["dragover","dragenter"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("drag"); }));
+["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("drag"); }));
+drop.addEventListener("drop", e => addFiles(e.dataTransfer.files));
+
+/* ============ video shrink ============ */
+let targetMb = 15;
+document.querySelectorAll(".size-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".size-btn").forEach(b=>b.classList.remove("selected"));
+    btn.classList.add("selected");
+    targetMb = parseFloat(btn.dataset.mb);
+    $("customMb").value = "";
+    updateShrinkBtn();
+  });
+});
+$("customMb").addEventListener("input", () => {
+  const v = parseFloat($("customMb").value);
+  // Clamp to the field's stated 1–500 MB range — an unclamped huge typed
+  // value previously flowed straight into the bitrate budget.
+  if (v > 0){ document.querySelectorAll(".size-btn").forEach(b=>b.classList.remove("selected")); targetMb = Math.min(500, Math.max(1, v)); }
+  else if (!(v > 0)){
+    // Field cleared (or an invalid value like 0): fall back to the 15 MB
+    // preset instead of silently shrinking to a stale custom target no
+    // button shows as selected.
+    document.querySelectorAll(".size-btn").forEach(b=>b.classList.toggle("selected", b.dataset.mb === "15"));
+    targetMb = 15;
+  }
+  updateShrinkBtn();
+});
+
+function refreshVideoSelect(){
+  const sel = $("videoSelect");
+  const current = sel.value;
+  const vids = items.filter(i => i.kind === "video");
+  sel.innerHTML = vids.length
+    ? vids.map(i => "<option value='"+i.id+"'>"+escapeHtml(i.file.name)+" ("+fmtMB(i.size)+")</option>").join("")
+    : "<option value=''>— pick files above first —</option>";
+  if (vids.some(i => String(i.id) === current)) sel.value = current;
+  onVideoChosen();
+}
+$("videoSelect").addEventListener("change", onVideoChosen);
+
+function chosenItem(){
+  const id = parseInt($("videoSelect").value, 10);
+  return items.find(i => i.id === id) || null;
+}
+function onVideoChosen(){
+  const item = chosenItem();
+  const prev = $("shrinkPreview");
+  if (!item){ $("videoInfo").textContent = ""; prev.classList.add("hidden"); prev.removeAttribute("src"); updateShrinkBtn(); return; }
+  $("videoInfo").innerHTML = "Original: <b>"+fmtMB(item.size)+"</b>"+
+    (item.duration ? " · length "+fmtDur(item.duration) : "")+
+    (item.width ? " · "+item.width+"×"+item.height : "");
+  if (!item.thumbUrl) item.thumbUrl = URL.createObjectURL(item.file); // cache it — a fresh object URL was leaked on every refresh before
+  prev.src = item.thumbUrl;
+  prev.classList.remove("hidden");
+  $("resultWrap").classList.add("hidden");
+  updateShrinkBtn();
+}
+function recorderSupported(){
+  return typeof MediaRecorder !== "undefined" &&
+    (MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus") ||
+     MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus") ||
+     MediaRecorder.isTypeSupported("video/webm") ||
+     MediaRecorder.isTypeSupported("video/mp4"));
+}
+function pickMime(){
+  const candidates = ["video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+  return candidates.find(c => { try { return MediaRecorder.isTypeSupported(c); } catch(e){ return false; } }) || "";
+}
+function updateShrinkBtn(){
+  const ok = recorderSupported();
+  $("shrinkUnsupported").classList.toggle("hidden", ok);
+  $("shrinkBtn").disabled = !(ok && chosenItem() && targetMb > 0);
+}
+updateShrinkBtn();
+
+let activeJob = null; // {cancelled, cleanup}
+let lastResultUrl = null; // previous shrink result blob URL, revoked when replaced
+$("cancelBtn").addEventListener("click", () => { if (activeJob) activeJob.cancel(); });
+
+$("shrinkBtn").addEventListener("click", async () => {
+  const item = chosenItem();
+  if (!item) return;
+  const targetBytes = targetMb * 1024 * 1024;
+  $("shrinkBtn").disabled = true;
+  $("cancelBtn").classList.remove("hidden");
+  if (lastResultUrl){ URL.revokeObjectURL(lastResultUrl); lastResultUrl = null; }
+  $("resultWrap").classList.add("hidden");
+  $("progressWrap").classList.remove("hidden");
+  $("progressBar").style.width = "0%";
+  $("progressText").textContent = "Preparing…";
+
+  const srcUrl = URL.createObjectURL(item.file);
+  const v = document.createElement("video");
+  v.src = srcUrl; v.playsInline = true; v.crossOrigin = "anonymous";
+  try {
+    await new Promise((res, rej) => { v.addEventListener("loadedmetadata", res, {once:true}); v.addEventListener("error", rej, {once:true}); });
+  } catch(e){
+    $("progressText").innerHTML = "<span class='err'>This browser couldn't decode that video, so it can't be shrunk here.</span>";
+    URL.revokeObjectURL(srcUrl);
+    cleanupJob(); return;
+  }
+  const duration = v.duration;
+  if (!isFinite(duration) || duration <= 0){
+    $("progressText").innerHTML = "<span class='err'>Couldn't read this video's length, so a target size can't be calculated for it.</span>";
+    URL.revokeObjectURL(srcUrl);
+    cleanupJob(); return;
+  }
+
+  /* FitGif approach: aim a couple of points under the target, keep the whole
+     length, spend the whole bit budget on quality. */
+  const audioBps = AUDIO_BPS;
+  const videoBps = calcVideoBps(targetBytes, duration);
+
+  const canvas = document.createElement("canvas");
+  // PERF (low-end audit): cap the long side at 1920, mirroring D Vid Tools'
+  // computeOutputSize cap — a 4K source canvas is ~33 MB of RGBA plus a
+  // 30 fps captureStream, which is brutal on a 4 GB phone. This app's job
+  // is shrinking files, so 1920 is well above what the output needs.
+  (function () {
+    var w = v.videoWidth || 640, h = v.videoHeight || 360;
+    var long = Math.max(w, h);
+    if (long > 1920) { var k = 1920 / long; w = Math.round(w * k); h = Math.round(h * k); }
+    canvas.width = w; canvas.height = h;
+  })();
+  const ctx = canvas.getContext("2d");
+  let canvasStream;
+  try {
+    canvasStream = canvas.captureStream(30);
+  } catch(e){
+    $("progressText").innerHTML = "<span class='err'>This browser couldn't prepare the video for shrinking, so nothing was recorded. Your original is untouched.</span>";
+    URL.revokeObjectURL(srcUrl);
+    cleanupJob(); return;
+  }
+
+  let audioCtx = null, streams = [canvasStream];
+  try {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const srcNode = audioCtx.createMediaElementSource(v);
+    const dest = audioCtx.createMediaStreamDestination();
+    // Route ONLY into the recording stream — not to the speakers.
+    // (Previously also connected to audioCtx.destination, so the video's
+    // audio blasted aloud for the whole real-time shrink.)
+    srcNode.connect(dest);
+    streams = [canvasStream, dest.stream];
+  } catch(e){ /* silent video or audio routing unsupported — video-only shrink */ }
+
+  const combined = new MediaStream();
+  streams.forEach(s => s.getTracks().forEach(t => combined.addTrack(t)));
+
+  const mime = pickMime();
+  let rec;
+  try {
+    rec = new MediaRecorder(combined, { mimeType: mime || undefined, videoBitsPerSecond: videoBps, audioBitsPerSecond: audioBps });
+  } catch(e){
+    if (audioCtx) { try { await audioCtx.close(); } catch(e2){} }
+    $("progressText").innerHTML = "<span class='err'>This browser couldn't start the recorder, so shrinking stopped. Your original is untouched.</span>";
+    URL.revokeObjectURL(srcUrl);
+    cleanupJob(); return;
+  }
+  const chunks = [];
+  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+
+  let raf = 0, cancelled = false;
+  const draw = () => { ctx.drawImage(v, 0, 0, canvas.width, canvas.height); raf = requestAnimationFrame(draw); };
+  const tick = () => {
+    if (cancelled) return;
+    const pct = Math.min(100, (v.currentTime / duration) * 100);
+    $("progressBar").style.width = pct.toFixed(1)+"%";
+    $("progressText").textContent = "Shrinking… "+fmtDur(v.currentTime)+" of "+fmtDur(duration)+" ("+pct.toFixed(0)+"%) — full length kept, nothing trimmed.";
+    if (!v.ended) requestAnimationFrame(tick);
+  };
+
+  const job = {
+    cancel(){ cancelled = true; try { v.pause(); } catch(e){} try { if (rec.state !== "inactive") rec.stop(); } catch(e){}
+      $("progressText").textContent = "Cancelled — no file was produced and your original is untouched."; cleanupJob(); }
+  };
+  activeJob = job;
+
+  await new Promise(resolve => {
+    rec.onstop = resolve;
+    v.addEventListener("ended", () => { try { if (rec.state !== "inactive") rec.stop(); } catch(e){} }, {once:true});
+    try {
+      rec.start(500);
+    } catch(e){
+      $("progressText").innerHTML = "<span class='err'>This browser couldn't start the recorder, so shrinking stopped. Your original is untouched.</span>";
+      cancelled = true;
+      cleanupJob();
+      resolve();
+      return;
+    }
+    draw(); tick();
+    v.currentTime = 0;
+    v.play().catch(() => { $("progressText").innerHTML = "<span class='err'>Playback was blocked, so shrinking couldn't start. Tap the preview play button once, then try again.</span>"; job.cancel(); });
+  });
+  cancelAnimationFrame(raf);
+  if (audioCtx) { try { await audioCtx.close(); } catch(e){} }
+  URL.revokeObjectURL(srcUrl);
+  if (cancelled){ activeJob = null; return; }
+
+  const outType = mime ? mime.split(";")[0] : "video/webm";
+  const blob = new Blob(chunks, { type: outType });
+  const ext = outType.includes("mp4") ? "mp4" : "webm";
+  const baseName = item.file.name.replace(/\.[^.]+$/, "");
+  const outName = baseName + "-shrunken-" + targetMb + "MB." + ext;
+
+  $("beforeSize").textContent = fmtMB(item.size);
+  $("beforeMeta").textContent = fmtDur(duration) + (item.width ? " · "+item.width+"×"+item.height : "");
+  $("afterSize").textContent = fmtMB(blob.size);
+  $("afterMeta").textContent = fmtDur(duration) + " · full length kept";
+  const saved = item.size - blob.size;
+  $("savedLine").textContent = saved > 0
+    ? "You save "+fmtMB(saved)+" ("+(100 - (blob.size/item.size)*100).toFixed(0)+"% smaller)"+(blob.size > targetBytes ? " — note: still over the "+targetMb+" MB target; very high-motion video can resist a target this small." : " — inside your "+targetMb+" MB target. 🎉")
+    : "Heads up: the shrunken file came out the same size or bigger than the original (the original was already tightly compressed). Your original is the better copy — keep it.";
+  const rUrl = URL.createObjectURL(blob);
+  lastResultUrl = rUrl;
+  $("resultPreview").src = rUrl;
+
+  const dl = $("downloadBtn");
+  dl.href = rUrl; dl.download = outName; dl.textContent = "Download shrunken video ("+fmtMB(blob.size)+")";
+  $("confirmBox").checked = false;
+  dl.style.opacity = ".45"; dl.style.pointerEvents = "none";
+  $("resultWrap").classList.remove("hidden");
+  $("progressWrap").classList.add("hidden");
+  cleanupJob();
+
+  function cleanupJob(){
+    $("cancelBtn").classList.add("hidden");
+    $("shrinkBtn").disabled = false;
+    activeJob = null;
+  }
+});
+$("confirmBox").addEventListener("change", () => {
+  const dl = $("downloadBtn");
+  const on = $("confirmBox").checked;
+  dl.style.opacity = on ? "1" : ".45";
+  dl.style.pointerEvents = on ? "auto" : "none";
+});
+
+/* ============ photo shrink ============ */
+(function(){
+  var file=null, url=null;
+  var input=$("photoInput"), btn=$("photoShrinkBtn"), status=$("photoShrinkStatus"), dl=$("photoDownloadBtn");
+  if(!input) return;
+  input.addEventListener("change", function(){ file=(input.files||[])[0]||null; btn.disabled=!file; dl.classList.add("hidden"); dl.removeAttribute("href"); status.textContent=file?("Picked "+file.name+" — "+fmtMB(file.size)):""; });
+  btn.addEventListener("click", function(){
+    if(!file) return;
+    var targetKb=Math.min(5000, Math.max(20, Number($("photoTargetKb").value)||300));
+    var targetBytes=targetKb*1024;
+    var plan=photoShrinkPlan(file.size, targetBytes);
+    status.textContent="Shrinking…";
+    var img=new Image();
+    img.onload=function(){
+      var scale=plan.scale, quality=plan.quality, tries=0;
+      var cv=document.createElement("canvas");
+      function attempt(){
+        tries++;
+        cv.width=Math.max(1,Math.round(img.naturalWidth*scale)); cv.height=Math.max(1,Math.round(img.naturalHeight*scale));
+        cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+        cv.toBlob(function(blob){
+          if(!blob){ status.textContent="That photo could not be re-encoded in this browser."; return; }
+          if(blob.size<=targetBytes || tries>=6 || (quality<=0.3 && scale<=0.4)){
+            if(url) URL.revokeObjectURL(url);
+            if(blob.size>=file.size){
+              // Honesty: a re-encode can come out BIGGER than a tightly
+              // compressed original (e.g. a small PNG screenshot). Never
+              // claim a saving that isn't there — say keep the original.
+              dl.classList.add("hidden"); dl.removeAttribute("href");
+              status.textContent="The re-encoded copy came out at "+fmtMB(blob.size)+" — no smaller than your original ("+fmtMB(file.size)+"). Your original is the better copy — keep it. No download offered, because there is no saving to download.";
+              return;
+            }
+            url=URL.createObjectURL(blob); dl.href=url; dl.download=file.name.replace(/\.[^.]+$/,"")+"-shrunken-"+targetKb+"KB.jpg";
+            dl.classList.remove("hidden");
+            status.textContent="Done: "+fmtMB(file.size)+" → "+fmtMB(blob.size)+(blob.size<=targetBytes?" — target hit.":" — smallest this browser managed, and still smaller than the original.")+" Your original is untouched.";
+            return;
+          }
+          if(quality>0.32) quality=Math.max(0.3, quality-0.15); else scale=Math.max(0.35, scale*0.8);
+          attempt();
+        }, "image/jpeg", quality);
+      }
+      attempt();
+    };
+    img.onerror=function(){ URL.revokeObjectURL(img.src); status.textContent="That photo could not be opened in this browser."; };
+    img.src=URL.createObjectURL(file);
+    img.addEventListener("load", function(){ URL.revokeObjectURL(img.src); }, { once:true });
+  });
+})();
+
+/* Ad slot: staged only — PENDING ADSENSE REACTIVATION.
+   This build contains NO live ad code and no ad-network tokens.
+   On switch-on, the real ad unit is dropped into the single footer
+   banner slot (#adFooter) and nothing else in the app changes. */
+</script>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p><a href="mailto:dicegamblingtechnologies@gmail.com?subject=What%20app%20do%20you%20want%20free%20next%3F">What app do you want free next?</a></p><p>D Storage Saver — part of the Big D system</p><p>We're not here to f spiders</p></div>
+</body>
+</html>

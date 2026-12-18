@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Read — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:680px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ textarea{min-height:130px;resize:vertical}
+ input[type=range]{padding:0}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800} button.small{font-size:13px;padding:8px}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}.ok{color:#8fe388;font-size:14px}
+ #stage{font-size:17px;line-height:1.7;color:#d7dee5;max-height:300px;overflow:auto}
+ #stage .w.hl{background:#ffea00;color:#111;border-radius:3px}
+ #stage .s.hl{background:#3a3410;border-radius:3px}
+ .libitem{border-bottom:1px solid #2e3944;padding:8px 0;font-size:14px;color:#d7dee5}.libitem:last-child{border-bottom:none}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Read</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>Unlimited listening and a full library — free</h2>
+ <p>Paste or type any text, or load a plain-text (.txt) file, and D Read reads it aloud with word-by-word highlighting, speed and pitch controls, a sleep timer and a saved-text library — with no listening limits and no word caps. Everything stays on this device.</p>
+ <p><strong>Plain truth about the voices:</strong> D Read uses <strong>your own device's built-in speech voices</strong> (the ones your phone or computer already has). They are <strong>not</strong> AI studio voices, and how natural they sound depends entirely on your device. Rival reading apps charge about $139 a year for their cloud AI voices — if you want those voices specifically, that is the one thing this free app does not copy.</p>
+ <p id="voiceInfo"></p></div>
+
+ <div class="card"><h2>Your text</h2>
+ <label for="title">Title (for the library)</label><input id="title" placeholder="e.g. Chapter 1 notes">
+ <label for="text">Text to read aloud</label><textarea id="text" placeholder="Paste or type text here…"></textarea>
+ <div class="row" style="margin-top:8px"><button id="sampleBtn">Load sample text</button><button id="saveBtn">Save to library</button></div>
+ <label for="file" style="margin-top:10px">…or load a .txt file from this device</label><input type="file" id="file" accept=".txt,text/plain">
+ <p id="textStats"></p><p id="saveMsg"></p></div>
+
+ <div class="card"><h2>Listen</h2>
+ <div id="stage"><p style="color:#aeb9c2">Your text will appear here with highlighting while it is read.</p></div>
+ <div class="row" style="margin-top:8px"><button class="primary" id="playBtn">Play</button><button id="pauseBtn">Pause</button><button id="resumeBtn">Resume</button><button id="stopBtn">Stop</button></div>
+ <div class="row">
+  <div><label for="voice">Voice (from your device)</label><select id="voice"></select></div>
+  <div><label for="rate">Speed: <span id="rateVal">1.0</span>×</label><input type="range" id="rate" min="0.5" max="2.5" step="0.1" value="1"></div>
+  <div><label for="pitch">Pitch: <span id="pitchVal">1.0</span></label><input type="range" id="pitch" min="0.5" max="1.5" step="0.1" value="1"></div>
+ </div>
+ <div class="row">
+  <div><label for="sleep">Sleep timer</label><select id="sleep"><option value="0">Off</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option></select></div>
+  <div><label>Status</label><p id="playState" style="margin:2px 0">Stopped.</p></div>
+ </div></div>
+
+ <div class="card"><h2>Library</h2>
+ <p>Texts you save live here, on this device only. Load one back into the reader any time.</p>
+ <div id="library"></div></div>
+
+ <div class="card"><h2>Honest limits</h2>
+ <p>Voices come from your device, so the list and quality vary — some devices have one plain voice, others have many. Highlighting follows each spoken word where the device reports word boundaries; on devices that do not, D Read highlights the current sentence instead. Only plain-text files load — not PDFs, ebooks or web pages — and long texts are read sentence by sentence, which most devices handle better anyway.</p></div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Read — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+function splitSentences(text){
+ var t=String(text==null?'':text).replace(/\s+/g,' ').trim();
+ if(!t) return [];
+ var parts=t.match(/[^.!?…]+[.!?…]+["')\]]*|[^.!?…]+$/g)||[];
+ return parts.map(function(s){ return s.trim(); }).filter(function(s){ return s.length>0; });
+}
+// Tokenise into words with character offsets into the ORIGINAL text.
+function tokenize(text){
+ var t=String(text==null?'':text); var out=[]; var re=/\S+/g; var m;
+ while((m=re.exec(t))!==null){ out.push({word:m[0],start:m.index,end:m.index+m[0].length}); }
+ return out;
+}
+function wordCount(text){ return tokenize(text).length; }
+// Which word contains (or follows) a character index — used by speech boundary events.
+function wordIndexAtChar(tokens,charIndex){
+ if(!tokens||!tokens.length) return -1;
+ for(var i=0;i<tokens.length;i++){ if(charIndex<tokens[i].end) return i; }
+ return tokens.length-1;
+}
+// Sentence spans (start/end char) built from token positions + punctuation ends.
+function sentenceSpans(text){
+ var toks=tokenize(text); if(!toks.length) return [];
+ var spans=[]; var start=0;
+ for(var i=0;i<toks.length;i++){
+  var w=toks[i].word;
+  if(/[.!?…]["')\]]*$/.test(w)||i===toks.length-1){ spans.push({start:toks[start].start,end:toks[i].end,firstWord:start,lastWord:i}); start=i+1; }
+ }
+ return spans;
+}
+function sentenceIndexForWord(spans,wordIdx){
+ if(!spans) return -1;
+ for(var i=0;i<spans.length;i++){ if(wordIdx>=spans[i].firstWord&&wordIdx<=spans[i].lastWord) return i; }
+ return -1;
+}
+// Reading time: average adult speech ~150 wpm at 1.0x.
+function estimateSeconds(words,rate){
+ var r=Math.max(0.25,Math.min(4,rate||1));
+ if(!words||words<=0) return 0;
+ return Math.round(words/(150*r)*60);
+}
+function formatDuration(sec){
+ sec=Math.max(0,Math.round(sec||0));
+ if(sec<60) return sec+' sec';
+ var m=Math.floor(sec/60), s=sec%60;
+ if(m<60) return m+' min'+(s?' '+s+' sec':'');
+ var h=Math.floor(m/60); return h+' hr '+(m%60)+' min';
+}
+var SLEEP_OPTIONS=[0,5,10,15,30,60];
+function validSleep(mins){ return SLEEP_OPTIONS.indexOf(+mins)>=0? +mins : 0; }
+function makeTitle(text){
+ var t=String(text||'').replace(/\s+/g,' ').trim();
+ if(!t) return 'Untitled';
+ return t.length>48? t.slice(0,48)+'…' : t;
+}
+function emptyLibrary(){ return []; }
+function addToLibrary(lib,item,nowMs){
+ var L=Array.isArray(lib)?lib.slice():[];
+ var text=String(item&&item.text||'');
+ if(!text.trim()) return L;
+ L.unshift({id:'t'+(nowMs||0)+'-'+L.length,title:(item&&item.title&&String(item.title).trim())||makeTitle(text),text:text,words:wordCount(text),added:nowMs||0});
+ return L.slice(0,50);
+}
+function removeFromLibrary(lib,id){ return (Array.isArray(lib)?lib:[]).filter(function(x){ return x.id!==id; }); }
+function clampRate(r){ return Math.max(0.5,Math.min(2.5,Math.round((+r||1)*10)/10)); }
+function clampPitch(p){ return Math.max(0.5,Math.min(1.5,Math.round((+p||1)*10)/10)); }
+// === LOGIC END ===
+function loadJSON(k,f){ try{ var v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+var library=loadJSON('dread-library',emptyLibrary()); if(!Array.isArray(library)) library=emptyLibrary();
+function saveLib(){ try{ localStorage.setItem('dread-library',JSON.stringify(library)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+var SAMPLE='Reading aloud turns any text into something you can follow with your ears. Paste an article, your study notes, or a chapter draft, press play, and listen while the words light up as they are spoken. Everything happens on this device.';
+var voices=[], curTokens=[], curSpans=[], speaking=false, curSentence=0, sleepTimer=null, utteranceSeq=0;
+function currentText(){ return document.getElementById('text').value; }
+function renderTextStats(){
+ var n=wordCount(currentText()); var rate=clampRate(document.getElementById('rate').value);
+ document.getElementById('textStats').innerHTML='<span class="tag">'+n+' words</span><span class="tag">About '+formatDuration(estimateSeconds(n,rate))+' at '+rate.toFixed(1)+'×</span>';
+}
+function renderStage(activeWord,activeSentence){
+ var stage=document.getElementById('stage');
+ if(!curTokens.length){ stage.innerHTML='<p style="color:#aeb9c2">Your text will appear here with highlighting while it is read.</p>'; return; }
+ var html='';
+ curSpans.forEach(function(sp,si){
+  html+='<span class="s'+(si===activeSentence?' hl':'')+'">';
+  for(var wi=sp.firstWord;wi<=sp.lastWord;wi++){ html+='<span class="w'+(wi===activeWord?' hl':'')+'" data-w="'+wi+'">'+esc(curTokens[wi].word)+'</span> '; }
+  html+='</span> ';
+ });
+ stage.innerHTML=html;
+ var hl=stage.querySelector('.w.hl')||stage.querySelector('.s.hl');
+ if(hl&&hl.scrollIntoView) hl.scrollIntoView({block:'nearest'});
+}
+function loadVoices(){
+ var sel=document.getElementById('voice'); var prev=sel.value;
+ try{ voices=('speechSynthesis' in window)? speechSynthesis.getVoices() : []; }catch(e){ voices=[]; }
+ sel.innerHTML=voices.map(function(v,i){ return '<option value="'+i+'">'+esc(v.name)+' ('+esc(v.lang)+')</option>'; }).join('');
+ if(prev!==''&&voices[+prev]) sel.value=prev;
+ document.getElementById('voiceInfo').textContent=voices.length? 'Your device offers '+voices.length+' voice(s). Pick any of them below — the list is exactly what your device provides.' : 'No speech voices were found on this device yet — some devices load them a moment after the page opens; if none appear, this device cannot speak text aloud.';
+}
+function setState(t){ document.getElementById('playState').textContent=t; }
+function stopAll(cancel){
+ utteranceSeq++;
+ if(cancel&&'speechSynthesis' in window){ try{ speechSynthesis.cancel(); }catch(e){} }
+ speaking=false; if(sleepTimer){ clearTimeout(sleepTimer); sleepTimer=null; }
+}
+function speakFrom(sentenceIdx){
+ if(!('speechSynthesis' in window)){ setState('This device has no speech synthesis, so D Read cannot speak here.'); return; }
+ var text=currentText();
+ curTokens=tokenize(text); curSpans=sentenceSpans(text);
+ if(!curSpans.length){ setState('Add some text first.'); return; }
+ stopAll(true); speaking=true; curSentence=Math.max(0,Math.min(sentenceIdx||0,curSpans.length-1));
+ var seq=utteranceSeq;
+ var rate=clampRate(document.getElementById('rate').value), pitch=clampPitch(document.getElementById('pitch').value);
+ var vi=+document.getElementById('voice').value;
+ function speakSentence(){
+  if(seq!==utteranceSeq||!speaking) return;
+  if(curSentence>=curSpans.length){ speaking=false; setState('Finished.'); renderStage(-1,-1); return; }
+  var sp=curSpans[curSentence];
+  var sentenceText=curTokens.slice(sp.firstWord,sp.lastWord+1).map(function(t){ return t.word; }).join(' ');
+  var u=new SpeechSynthesisUtterance(sentenceText);
+  u.rate=rate; u.pitch=pitch;
+  if(voices[vi]) u.voice=voices[vi];
+  var mySentence=curSentence;
+  renderStage(-1,mySentence);
+  u.onboundary=function(ev){
+   if(seq!==utteranceSeq) return;
+   if(typeof ev.charIndex==='number'){
+    // charIndex is relative to this sentence utterance; map to a global word index
+    var local=tokenize(sentenceText); var lw=wordIndexAtChar(local,ev.charIndex);
+    if(lw>=0) renderStage(sp.firstWord+lw,mySentence);
+   }
+  };
+  u.onend=function(){ if(seq!==utteranceSeq) return; curSentence++; speakSentence(); };
+  u.onerror=function(){ if(seq!==utteranceSeq) return; curSentence++; speakSentence(); };
+  setState('Reading sentence '+(mySentence+1)+' of '+curSpans.length+'…');
+  try{ speechSynthesis.speak(u); }catch(e){ speaking=false; setState('Speech failed to start on this device.'); }
+ }
+ speakSentence();
+ armSleepTimer();
+}
+function armSleepTimer(){
+ if(sleepTimer){ clearTimeout(sleepTimer); sleepTimer=null; }
+ var mins=validSleep(document.getElementById('sleep').value);
+ if(mins>0){ sleepTimer=setTimeout(function(){ stopAll(true); setState('Sleep timer stopped the reading.'); renderStage(-1,-1); },mins*60000); }
+}
+document.getElementById('playBtn').addEventListener('click',function(){ speakFrom(0); });
+document.getElementById('pauseBtn').addEventListener('click',function(){ if('speechSynthesis' in window){ try{ speechSynthesis.pause(); setState('Paused.'); }catch(e){} } });
+document.getElementById('resumeBtn').addEventListener('click',function(){ if('speechSynthesis' in window){ try{ speechSynthesis.resume(); setState('Reading…'); }catch(e){} } });
+document.getElementById('stopBtn').addEventListener('click',function(){ stopAll(true); setState('Stopped.'); renderStage(-1,-1); });
+document.getElementById('sleep').addEventListener('change',function(){ if(speaking) armSleepTimer(); });
+document.getElementById('rate').addEventListener('input',function(e){ document.getElementById('rateVal').textContent=clampRate(e.target.value).toFixed(1); renderTextStats(); });
+document.getElementById('pitch').addEventListener('input',function(e){ document.getElementById('pitchVal').textContent=clampPitch(e.target.value).toFixed(1); });
+document.getElementById('text').addEventListener('input',renderTextStats);
+document.getElementById('sampleBtn').addEventListener('click',function(){ document.getElementById('text').value=SAMPLE; if(!document.getElementById('title').value) document.getElementById('title').value='Sample'; renderTextStats(); });
+document.getElementById('file').addEventListener('change',function(e){
+ var f=e.target.files&&e.target.files[0]; if(!f) return;
+ var r=new FileReader();
+ r.onload=function(){ document.getElementById('text').value=String(r.result||''); if(!document.getElementById('title').value) document.getElementById('title').value=f.name.replace(/\.txt$/i,''); renderTextStats(); };
+ r.readAsText(f);
+});
+document.getElementById('saveBtn').addEventListener('click',function(){
+ var before=library.length;
+ library=addToLibrary(library,{title:document.getElementById('title').value,text:currentText()},Date.now());
+ if(library.length===before){ document.getElementById('saveMsg').innerHTML='<span class="err">Nothing to save — the text box is empty (or the library is full at 50).</span>'; return; }
+ saveLib(); renderLibrary(); document.getElementById('saveMsg').innerHTML='<span class="ok">Saved to your library.</span>';
+});
+function renderLibrary(){
+ var el=document.getElementById('library');
+ if(!library.length){ el.innerHTML='<p style="color:#aeb9c2">Nothing saved yet.</p>'; return; }
+ el.innerHTML=library.map(function(it){
+  return '<div class="libitem"><strong>'+esc(it.title)+'</strong> · '+it.words+' words · about '+formatDuration(estimateSeconds(it.words,1))+'<br><button class="small" data-load="'+it.id+'">Load</button> <button class="small" data-del="'+it.id+'">Delete</button></div>';
+ }).join('');
+}
+document.getElementById('library').addEventListener('click',function(e){
+ var lb=e.target.closest('button[data-load]'), db=e.target.closest('button[data-del]');
+ if(lb){ var it=library.filter(function(x){ return x.id===lb.dataset.load; })[0]; if(it){ document.getElementById('text').value=it.text; document.getElementById('title').value=it.title; renderTextStats(); setState('Loaded "'+it.title+'" — press Play.'); } }
+ if(db){ library=removeFromLibrary(library,db.dataset.del); saveLib(); renderLibrary(); }
+});
+if('speechSynthesis' in window){ loadVoices(); try{ speechSynthesis.onvoiceschanged=loadVoices; }catch(e){} } else { loadVoices(); }
+renderTextStats(); renderLibrary();
+</script>
+</body>
+</html>

@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Calculator — free</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:10px;padding:14px 16px}
+  .logo{font-size:42px;font-weight:900;color:#ffea00;line-height:1;position:relative}
+  .logo sup{font-size:14px;position:absolute;top:2px;right:-12px}
+  h1{font-size:20px;margin:0}.free{color:#ffea00;font-weight:700}
+  main{flex:1;padding:16px;max-width:520px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+  button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222;color:#fff;cursor:pointer}
+  button.on{background:#ffea00;color:#111;font-weight:800}
+  #disp{background:#1c1c1c;border:1px solid #333;border-radius:10px;padding:14px 16px;text-align:right;min-height:96px}
+  #expr{font-size:26px;font-weight:700;word-break:break-all;min-height:34px}
+  #sub{font-size:15px;color:#999;min-height:20px;word-break:break-all}
+  #disp.error #expr{color:#ff6b6b}
+  .row{display:flex;gap:8px}.row>*{flex:1}
+  .memrow{display:flex;gap:8px}.memrow button{flex:1;font-size:14px;padding:8px;border-color:#555}
+  .memrow button:disabled{opacity:.35;cursor:default}
+  #memInd{color:#ffea00;font-size:13px;min-height:16px;text-align:right}
+  .keys{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .keys button{font-size:21px;font-weight:700;padding:16px 4px;min-height:60px}
+  .keys button.num{background:#2a2a2a}
+  .keys button.op{background:#333}
+  .keys button.eq{background:#ffea00;color:#111;font-weight:900;border-color:#ffea00}
+  .keys button.danger{color:#ff9d9d;border-color:#a33}
+  #sciKeys{display:none}
+  #sciKeys.show{display:grid}
+  #sciKeys button{font-size:16px;padding:12px 2px;min-height:48px;background:#262626}
+  .card{background:#1c1c1c;border:1px solid #333;border-radius:12px;padding:14px}
+  .card h2{margin:0 0 8px;font-size:16px}
+  #tape{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto}
+  .tape-item{text-align:left;border:1px solid #333;background:#222;padding:10px;border-radius:8px;font-size:16px;width:100%}
+  .tape-item .te{color:#999;font-size:14px}
+  .tape-item .tr{color:#ffea00;font-weight:800;font-size:19px}
+  .tape-empty{color:#888;font-size:14px}
+  .small{font-size:13px;padding:8px}
+  input,select{background:#222;color:#fff;border:1px solid #555;border-radius:8px;padding:10px;font-size:15px;min-width:0;font-family:inherit}
+  input:focus,select:focus{outline:2px solid #ffea00;border-color:#ffea00}
+  canvas{width:100%;height:auto;background:#161616;border:1px solid #333;border-radius:8px}
+  .out{font-weight:700;min-height:20px}
+  .lbl{font-size:13px;color:#999;display:block;margin-top:10px}
+  footer{padding:10px;text-align:center}.adslot{border:1px dashed #555;color:#888;font-size:12px;padding:10px;border-radius:8px;max-width:520px;margin:0 auto}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Calculator</h1><div class="free">free</div></div></header>
+<main>
+  <div id="disp">
+    <div id="sub"></div>
+    <div id="expr">0</div>
+    <div id="frac" style="font-size:14px;color:#ffea00;min-height:18px"></div>
+    <div id="memInd"></div>
+  </div>
+
+  <div class="row">
+    <button id="sciToggle">Scientific</button>
+    <button id="angleToggle">DEG</button>
+  </div>
+
+  <div class="keys" id="sciKeys"></div>
+
+  <div class="memrow">
+    <button id="mcBtn">MC</button>
+    <button id="mrBtn">MR</button>
+    <button id="mPlusBtn">M+</button>
+    <button id="mMinusBtn">M−</button>
+    <button id="msBtn">MS</button>
+  </div>
+
+  <div class="keys" id="keys"></div>
+
+  <div class="card">
+    <h2>History</h2>
+    <div id="tape"><div class="tape-empty">Nothing calculated yet. Tap a result to use it again.</div></div>
+    <div style="height:8px"></div>
+    <div class="row">
+      <button class="small" id="exportTapeBtn">Export tape</button>
+      <button class="small" id="clearTapeBtn">Clear history</button>
+    </div>
+  </div>
+
+  <div class="card" style="border-color:#ffea00">
+    <h2 style="color:#ffea00">Quick % tools</h2>
+    <p style="color:#999;font-size:13px;margin:4px 0 10px">One-tap answers the big paid calculators make you type out longhand.</p>
+    <label style="font-size:13px;color:#999">Discount — price, then % off</label>
+    <div style="display:flex;gap:8px;margin:4px 0">
+      <input id="qtPrice" type="number" inputmode="decimal" placeholder="Price" style="flex:1">
+      <input id="qtOff" type="number" inputmode="decimal" placeholder="% off" style="flex:1">
+    </div>
+    <div id="qtDiscOut" style="font-weight:700;min-height:20px"></div>
+    <label style="font-size:13px;color:#999">Percentage change — from, then to</label>
+    <div style="display:flex;gap:8px;margin:4px 0">
+      <input id="qtFrom" type="number" inputmode="decimal" placeholder="From" style="flex:1">
+      <input id="qtTo" type="number" inputmode="decimal" placeholder="To" style="flex:1">
+    </div>
+    <div id="qtChangeOut" style="font-weight:700;min-height:20px"></div>
+    <label style="font-size:13px;color:#999">Tax — amount, then tax % (e.g. GST)</label>
+    <div style="display:flex;gap:8px;margin:4px 0">
+      <input id="qtAmt" type="number" inputmode="decimal" placeholder="Amount" style="flex:1">
+      <input id="qtTax" type="number" inputmode="decimal" placeholder="Tax %" style="flex:1">
+    </div>
+    <div id="qtTaxOut" style="font-weight:700;min-height:20px"></div>
+    <label style="font-size:13px;color:#999">Tip &amp; split — bill, tip %, people</label>
+    <div style="display:flex;gap:8px;margin:4px 0">
+      <input id="qtBill" type="number" inputmode="decimal" placeholder="Bill" style="flex:1">
+      <input id="qtTip" type="number" inputmode="decimal" placeholder="Tip %" style="flex:1">
+      <input id="qtPeople" type="number" inputmode="numeric" placeholder="People" style="flex:1">
+    </div>
+    <div id="qtTipOut" style="font-weight:700;min-height:20px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Unit converter</h2>
+    <div style="display:flex;gap:8px">
+      <select id="ucCat" style="flex:1"></select>
+      <button class="small" id="ucSwap" style="flex:0 0 auto">Swap ⇅</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <input id="ucVal" type="number" inputmode="decimal" placeholder="Value" style="flex:1">
+      <select id="ucFrom" style="flex:1"></select>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px;align-items:center">
+      <div class="out" id="ucOut" style="flex:1"></div>
+      <select id="ucTo" style="flex:1"></select>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Days between dates</h2>
+    <div style="display:flex;gap:8px">
+      <input id="ddFrom" type="date" style="flex:1">
+      <input id="ddTo" type="date" style="flex:1">
+    </div>
+    <div class="out" id="ddOut" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Programmer</h2>
+    <label class="lbl" style="margin-top:0">Integer (decimal)</label>
+    <input id="pgA" type="text" inputmode="text" placeholder="e.g. 255" style="width:100%">
+    <div class="out" id="pgBases" style="margin-top:8px;font-size:14px;line-height:1.7"></div>
+    <label class="lbl">Bitwise with a second integer</label>
+    <div style="display:flex;gap:8px">
+      <input id="pgB" type="text" inputmode="text" placeholder="e.g. 15" style="flex:1">
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="small" data-pg="and">AND</button>
+      <button class="small" data-pg="or">OR</button>
+      <button class="small" data-pg="xor">XOR</button>
+      <button class="small" data-pg="not">NOT A</button>
+      <button class="small" data-pg="shl">A ≪ 1</button>
+      <button class="small" data-pg="shr">A ≫ 1</button>
+    </div>
+    <div class="out" id="pgOut" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Graph</h2>
+    <label class="lbl" style="margin-top:0">Function of x — uses the same maths engine (DEG/RAD as set above)</label>
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <input id="gxExpr" type="text" value="sin(x)" style="flex:1">
+      <button class="small" id="gxPlot" style="flex:0 0 auto">Plot</button>
+    </div>
+    <div style="height:8px"></div>
+    <canvas id="gxCanvas" width="460" height="280"></canvas>
+    <div class="out" id="gxMsg" style="font-size:13px;color:#999"></div>
+  </div>
+
+  <div class="card">
+    <h2>Constants — tap to insert</h2>
+    <div class="row" style="flex-wrap:wrap">
+      <button class="small" data-const="299792458">c — light</button>
+      <button class="small" data-const="9.80665">g — gravity</button>
+      <button class="small" data-const="6.674e-11">G — gravitation</button>
+      <button class="small" data-const="6.62607015e-34">h — Planck</button>
+    </div>
+    <div class="row" style="flex-wrap:wrap;margin-top:8px">
+      <button class="small" data-const="6.02214076e23">Nₐ — Avogadro</button>
+      <button class="small" data-const="1.602176634e-19">e — charge</button>
+      <button class="small" data-const="1.380649e-23">k — Boltzmann</button>
+      <button class="small" data-const="8.8541878128e-12">ε₀ — permittivity</button>
+    </div>
+  </div>
+</main>
+<!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+<footer><div class="adslot">Ad</div></footer>
+
+<script>
+/* CALC CORE START — pure maths engine: no DOM, no eval. Extracted by tests. */
+function CalcError(msg){ this.message = msg || 'Error'; }
+CalcError.prototype = Object.create(Error.prototype);
+
+function gamma(z){
+  // Lanczos approximation; reflection for z < 0.5
+  var p=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  if(z<0.5) return Math.PI/(Math.sin(Math.PI*z)*gamma(1-z));
+  z-=1;
+  var x=p[0], i, t=z+7.5;
+  for(i=1;i<p.length;i++) x+=p[i]/(z+i);
+  return Math.sqrt(2*Math.PI)*Math.pow(t,z+0.5)*Math.exp(-t)*x;
+}
+function fact(x){
+  if(x<0 && Math.round(x)===x) throw new CalcError('Factorial of a negative integer');
+  if(Math.round(x)===x){
+    if(x>170) throw new CalcError('Overflow');
+    var r=1; for(var i=2;i<=x;i++) r*=i; return r;
+  }
+  return gamma(x+1);
+}
+
+var CALC_FUNCS=['sin','cos','tan','asin','acos','atan','sinh','cosh','tanh','ln','log','log2','sqrt','cbrt','abs','exp'];
+function tokenize(src){
+  var toks=[], i=0, n=src.length;
+  while(i<n){
+    var c=src[i];
+    if(c===' '||c==='\t'){ i++; continue; }
+    if((c>='0'&&c<='9')||c==='.'){
+      var m=/^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/.exec(src.slice(i));
+      if(!m) throw new CalcError('Bad number');
+      toks.push({t:'num', v:parseFloat(m[0])});
+      i+=m[0].length;
+      if(src[i]==='.') throw new CalcError('Bad number'); // ".5.5" / "5..5" is not a number
+      continue;
+    }
+    if((c>='a'&&c<='z')||(c>='A'&&c<='Z')){
+      var w=/^[A-Za-z]+[0-9]*/.exec(src.slice(i))[0];
+      var lw=w.toLowerCase();
+      if(lw==='pi') toks.push({t:'const', v:Math.PI, name:'pi'});
+      else if(lw==='e') toks.push({t:'const', v:Math.E, name:'e'});
+      else if(lw==='ans') toks.push({t:'ans'});
+      else if(lw==='x') toks.push({t:'var'});
+      else if(CALC_FUNCS.indexOf(lw)>=0) toks.push({t:'func', name:lw});
+      else throw new CalcError('Unknown name: '+w);
+      i+=w.length; continue;
+    }
+    if('+-*/^%!()'.indexOf(c)>=0){ toks.push({t:c}); i++; continue; }
+    throw new CalcError('Bad character: '+c);
+  }
+  return toks;
+}
+
+function applyFunc(name, x, deg){
+  var a = deg ? x*Math.PI/180 : x;
+  switch(name){
+    case 'sin': return Math.sin(a);
+    case 'cos': return Math.cos(a);
+    case 'tan':
+      if(deg && ((x%180)+180)%180===90) throw new CalcError('tan undefined');
+      if(!deg && Math.abs(Math.cos(a))<1e-12) throw new CalcError('tan undefined');
+      return Math.tan(a);
+    case 'asin': if(x<-1||x>1) throw new CalcError('asin out of range'); return deg?Math.asin(x)*180/Math.PI:Math.asin(x);
+    case 'acos': if(x<-1||x>1) throw new CalcError('acos out of range'); return deg?Math.acos(x)*180/Math.PI:Math.acos(x);
+    case 'atan': return deg?Math.atan(x)*180/Math.PI:Math.atan(x);
+    case 'sinh': return Math.sinh(x);
+    case 'cosh': return Math.cosh(x);
+    case 'tanh': return Math.tanh(x);
+    case 'ln': if(x<=0) throw new CalcError('ln of non-positive'); return Math.log(x);
+    case 'log': if(x<=0) throw new CalcError('log of non-positive'); return Math.log10(x);
+    case 'log2': if(x<=0) throw new CalcError('log2 of non-positive'); return Math.log2(x);
+    case 'sqrt': if(x<0) throw new CalcError('sqrt of negative'); return Math.sqrt(x);
+    case 'cbrt': return Math.cbrt(x);
+    case 'abs': return Math.abs(x);
+    case 'exp': return Math.exp(x);
+  }
+  throw new CalcError('Unknown function: '+name);
+}
+
+/* Recursive-descent parser. Each parse level returns {v, pct} where pct is
+   the fraction (e.g. 0.1 for "10%") when the whole sub-expression is one
+   lone percent value, else null — that is what lets 200+10% mean 220 while
+   200*10% means 20. */
+function evaluateExpression(src, opts){
+  opts = opts || {};
+  var deg = opts.angleMode !== 'rad';
+  var ans = (typeof opts.ans === 'number' && isFinite(opts.ans)) ? opts.ans : 0;
+  var toks = tokenize(src);
+  if(!toks.length) throw new CalcError('Empty expression');
+  var pos = 0;
+  function peek(){ return toks[pos]; }
+  function next(){ return toks[pos++]; }
+  function expect(t){
+    var tk=next();
+    if(!tk||tk.t!==t) throw new CalcError('Expected '+t);
+  }
+  function parseExpr(){
+    var left = parseTerm();
+    while(peek() && (peek().t==='+'||peek().t==='-')){
+      var op = next().t;
+      var term = parseTerm();
+      if(term.pct!==null){
+        var delta = left.v * term.pct;
+        left = { v: op==='+' ? left.v+delta : left.v-delta, pct:null };
+      } else {
+        left = { v: op==='+' ? left.v+term.v : left.v-term.v, pct:null };
+      }
+    }
+    return left;
+  }
+  function startsPrimary(tk){
+    return tk && (tk.t==='num'||tk.t==='const'||tk.t==='ans'||tk.t==='var'||tk.t==='func'||tk.t==='(');
+  }
+  function parseTerm(){
+    var first = parseFactor();
+    var v = first.v, combined = false;
+    while(peek() && (peek().t==='*'||peek().t==='/'||startsPrimary(peek()))){
+      var op;
+      if(peek().t==='*'||peek().t==='/') op = next().t; else op = '*'; // implicit multiplication
+      var f = parseFactor();
+      if(op==='*') v = v*f.v;
+      else { if(f.v===0) throw new CalcError('Divide by zero'); v = v/f.v; }
+      combined = true;
+    }
+    return { v:v, pct: combined?null:first.pct };
+  }
+  function parseFactor(){
+    var tk = peek();
+    if(tk && (tk.t==='-'||tk.t==='+')){
+      next();
+      var inner = parseFactor();
+      // A signed lone percent keeps its add-on meaning: 200+(-10%) is 180,
+      // so the percent flag survives a unary sign (negated with the value).
+      return { v: tk.t==='-' ? -inner.v : inner.v, pct: inner.pct===null ? null : (tk.t==='-' ? -inner.pct : inner.pct) };
+    }
+    return parsePower();
+  }
+  function parsePower(){
+    var base = parsePostfix();
+    if(peek() && peek().t==='^'){
+      next();
+      var exp = parseFactor(); // right-associative; exponent may be signed / carry postfix
+      if(base.v===0 && exp.v<0) throw new CalcError('0 to a negative power');
+      if(base.v<0 && Math.round(exp.v)!==exp.v) throw new CalcError('Negative base, fractional power');
+      return { v: Math.pow(base.v, exp.v), pct:null };
+    }
+    return base;
+  }
+  function parsePostfix(){
+    var pp = parsePrimary();
+    var v = pp.v, pct = pp.pct;
+    while(peek() && (peek().t==='%'||peek().t==='!')){
+      var op = next().t;
+      if(op==='%'){ v = v/100; pct = v; }
+      else { v = fact(v); pct = null; }
+    }
+    return { v:v, pct:pct };
+  }
+  /* Returns {v, pct}: pct is carried out of parentheses so that a lone
+     percent term in brackets keeps real-calculator add-on semantics —
+     200+(10%) is 220, exactly like 200+10%. */
+  function parsePrimary(){
+    var tk = next();
+    if(!tk) throw new CalcError('Unexpected end of expression');
+    if(tk.t==='num'||tk.t==='const') return { v:tk.v, pct:null };
+    if(tk.t==='ans') return { v:ans, pct:null };
+    if(tk.t==='var') return { v:(typeof opts.x==='number'&&isFinite(opts.x))?opts.x:0, pct:null };
+    if(tk.t==='func'){
+      expect('(');
+      var arg = parseExpr();
+      expect(')');
+      return { v:applyFunc(tk.name, arg.v, deg), pct:null };
+    }
+    if(tk.t==='('){
+      var inner = parseExpr();
+      expect(')');
+      return { v:inner.v, pct:inner.pct };
+    }
+    throw new CalcError('Unexpected token');
+  }
+  var out = parseExpr();
+  if(pos<toks.length) throw new CalcError('Trailing characters');
+  if(typeof out.v!=='number'||isNaN(out.v)) throw new CalcError('No result');
+  if(!isFinite(out.v)) throw new CalcError('Overflow');
+  return out.v;
+}
+
+function formatResult(n){
+  if(typeof n!=='number'||isNaN(n)) return 'Error';
+  if(!isFinite(n)) return 'Error';
+  if(n===0) return '0';
+  var r = parseFloat(n.toPrecision(12));
+  var a = Math.abs(r);
+  if(a>=1e15||a<1e-9) return r.toExponential(9).replace(/\.?0+e/,'e');
+  return String(r);
+}
+/* CALC CORE END */
+</script>
+
+<script>
+/* ---- App state & UI ---- */
+function loadJSON(key,fallback){ try{ var v=JSON.parse(localStorage.getItem(key)); return v==null?fallback:v; }catch(e){ return fallback; } }
+var expr='', justEvaled=false, lastAns=0, angleMode='deg', sciOn=false;
+var memory = loadJSON('dcalcpro-mem', null);
+if(memory!==null && (typeof memory!=='number'||!isFinite(memory))) memory=null;
+var tape = loadJSON('dcalcpro-tape', []);
+if(!Array.isArray(tape)) tape=[];
+tape = tape.filter(function(h){ return h && typeof h.expr==='string' && typeof h.result==='string'; }).slice(0,50);
+
+var exprEl=document.getElementById('expr'), subEl=document.getElementById('sub'),
+    dispEl=document.getElementById('disp'), memInd=document.getElementById('memInd'),
+    tapeEl=document.getElementById('tape');
+
+function pretty(s){
+  s = s.replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−')
+       .replace(/pi/g,'π').replace(/cbrt/g,'∛').replace(/sqrt/g,'√');
+  // Group thousands in the entry display too (display only — expr stays plain).
+  return s.replace(/\d[\d.]*/g,function(m){
+    var dot=m.indexOf('.'); if(dot===0) return m;
+    var ip=dot<0?m:m.slice(0,dot);
+    if(ip.length<=3) return m;
+    return ip.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(dot<0?'':m.slice(dot));
+  });
+}
+function currentValue(){
+  // The value memory keys act on: the result if just evaluated, else the live expression value.
+  if(!expr) return null;
+  try{ return evaluateExpression(expr,{angleMode:angleMode, ans:lastAns}); }
+  catch(e){ return justEvaled?lastAns:null; }
+}
+function commas(s){
+  // Display-only thousands separators; the stored expression/result strings
+  // stay plain so they can be re-evaluated (the tokenizer rejects commas).
+  if(!/^-?\d+(\.\d+)?$/.test(s)) return s;
+  var neg=s.charAt(0)==='-', body=neg?s.slice(1):s, dot=body.indexOf('.');
+  var ip=dot<0?body:body.slice(0,dot), fp=dot<0?'':body.slice(dot);
+  ip=ip.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  return (neg?'-':'')+ip+fp;
+}
+function toFraction(v){
+  // Continued-fraction approximation, denominator up to 1000. Returns "a/b"
+  // (or "n a/b") when it reproduces v to 1e-9, else null.
+  if(!isFinite(v)||v===Math.round(v)||Math.abs(v)>=1e15) return null;
+  var sign=v<0?'-':'', x=Math.abs(v);
+  var h0=0,h1=1,k0=1,k1=0,b=x;
+  for(var i=0;i<24;i++){
+    var a=Math.floor(b);
+    var h2=a*h1+h0, k2=a*k1+k0;
+    if(k2>1000) return null;
+    h0=h1;h1=h2;k0=k1;k1=k2;
+    var frac=b-a;
+    if(frac<1e-12) break;
+    b=1/frac;
+  }
+  if(k1===1||Math.abs(h1/k1-x)>1e-9) return null;
+  var whole=Math.floor(h1/k1), rem=h1-whole*k1;
+  if(rem===0) return null;
+  return sign+(whole?whole+' ':'')+rem+'/'+k1;
+}
+function render(){
+  exprEl.textContent = expr?pretty(expr):'0';
+  dispEl.classList.toggle('error', expr==='Error');
+  var fracEl=document.getElementById('frac');
+  if(expr && expr!=='Error'){
+    try{
+      var v=evaluateExpression(expr,{angleMode:angleMode, ans:lastAns});
+      subEl.textContent='= '+commas(formatResult(v));
+      var fr=toFraction(v);
+      fracEl.textContent = fr ? ('≈ '+fr+' as a fraction') : '';
+    }catch(e){ subEl.textContent=''; fracEl.textContent=''; }
+  } else { subEl.textContent=''; fracEl.textContent=''; }
+  memInd.textContent = memory!==null ? ('M = '+commas(formatResult(memory))) : '';
+  document.getElementById('mcBtn').disabled = memory===null;
+  document.getElementById('mrBtn').disabled = memory===null;
+  renderTape();
+}
+function renderTape(){
+  var exBtn=document.getElementById('exportTapeBtn');
+  if(exBtn) exBtn.disabled = !tape.length;
+  tapeEl.innerHTML='';
+  if(!tape.length){
+    var d=document.createElement('div'); d.className='tape-empty';
+    d.textContent='Nothing calculated yet. Tap a result to use it again.';
+    tapeEl.appendChild(d); return;
+  }
+  tape.forEach(function(h){
+    var b=document.createElement('button'); b.className='tape-item';
+    var e=document.createElement('div'); e.className='te'; e.textContent=pretty(h.expr);
+    var r=document.createElement('div'); r.className='tr'; r.textContent='= '+commas(h.result);
+    b.appendChild(e); b.appendChild(r);
+    b.addEventListener('click',function(){
+      expr=h.result; justEvaled=true; render();
+    });
+    tapeEl.appendChild(b);
+  });
+}
+function save(){
+  try{
+    if(memory===null) localStorage.removeItem('dcalcpro-mem');
+    else localStorage.setItem('dcalcpro-mem', JSON.stringify(memory));
+    localStorage.setItem('dcalcpro-tape', JSON.stringify(tape));
+  }catch(e){}
+}
+function press(k){
+  if(expr==='Error') expr='';
+  if(k==='C'){ expr=''; justEvaled=false; render(); return; }
+  if(k==='back'){
+    // Delete a whole function/constant token at a time, not one character —
+    // backspacing "sin(" used to strand a broken "sin" on the display.
+    var toks=['asin(','acos(','atan(','sinh(','cosh(','tanh(','sqrt(','cbrt(','log2(','sin(','cos(','tan(','ln(','log(','exp(','abs(','ans','pi'];
+    var cut=1;
+    for(var ti=0;ti<toks.length;ti++){ if(expr.slice(-toks[ti].length)===toks[ti]){ cut=toks[ti].length; break; } }
+    expr=expr.slice(0,expr.length-cut); justEvaled=false; render(); return;
+  }
+  if(k==='='){
+    if(!expr) return;
+    try{
+      var v=evaluateExpression(expr,{angleMode:angleMode, ans:lastAns});
+      var rs=formatResult(v);
+      tape.unshift({expr:expr, result:rs});
+      tape=tape.slice(0,50);
+      lastAns=v; expr=rs; justEvaled=true; save();
+    }catch(e){ expr='Error'; justEvaled=false; }
+    render(); return;
+  }
+  if(justEvaled){
+    // A digit, dot, bracket, constant or function starts a fresh entry;
+    // an operator, %, !, ^ or Ans carries on from the result.
+    if(/^[0-9.]$/.test(k)||k==='('||k==='pi'||k==='e'||/^[a-z0-9]+\($/.test(k)) expr='';
+    justEvaled=false;
+  }
+  expr+=k;
+  render();
+}
+
+var MAIN_KEYS=[
+  {k:'C',label:'C',cls:'danger'},{k:'(',label:'('},{k:')',label:')'},{k:'%',label:'%'},{k:'back',label:'⌫',cls:'danger'},
+  {k:'7',label:'7',cls:'num'},{k:'8',label:'8',cls:'num'},{k:'9',label:'9',cls:'num'},{k:'/',label:'÷',cls:'op'},{k:'ans',label:'Ans',cls:'op'},
+  {k:'4',label:'4',cls:'num'},{k:'5',label:'5',cls:'num'},{k:'6',label:'6',cls:'num'},{k:'*',label:'×',cls:'op'},{k:'^2',label:'x²',cls:'op'},
+  {k:'1',label:'1',cls:'num'},{k:'2',label:'2',cls:'num'},{k:'3',label:'3',cls:'num'},{k:'-',label:'−',cls:'op'},{k:'sqrt(',label:'√',cls:'op'},
+  {k:'neg',label:'±',cls:'op'},{k:'0',label:'0',cls:'num'},{k:'.',label:'.',cls:'num'},{k:'+',label:'+',cls:'op'},{k:'=',label:'=',cls:'eq'}
+];
+var SCI_KEYS=[
+  {k:'sin(',label:'sin'},{k:'cos(',label:'cos'},{k:'tan(',label:'tan'},{k:'pi',label:'π'},{k:'e',label:'e'},
+  {k:'asin(',label:'sin⁻¹'},{k:'acos(',label:'cos⁻¹'},{k:'atan(',label:'tan⁻¹'},{k:'ln(',label:'ln'},{k:'log(',label:'log'},
+  {k:'^',label:'xʸ'},{k:'^3',label:'x³'},{k:'cbrt(',label:'∛'},{k:'exp(',label:'eˣ'},{k:'10^',label:'10ˣ'},
+  {k:'log2(',label:'log₂'},{k:'abs(',label:'|x|'},{k:'!',label:'n!'},{k:'1/',label:'1/x'},{k:'ans',label:'Ans'}
+];
+
+function buildKeys(el, defs){
+  defs.forEach(function(d){
+    var b=document.createElement('button');
+    b.textContent=d.label;
+    if(d.cls) b.className=d.cls;
+    b.setAttribute('data-k', d.k);
+    b.addEventListener('click',function(){
+      if(d.k==='neg'){
+        // Toggle the sign of the trailing number, or wrap/unwrap the whole expression.
+        if(expr==='Error') expr='';
+        if((expr.indexOf('-(')===0||expr.indexOf('(-')===0) && expr.charAt(expr.length-1)===')'){ expr=expr.slice(2,-1); }
+        else if(/\(-(\d+\.?\d*|\.\d+)\)$/.test(expr)){
+          // Undo an earlier wrap of the trailing number: "5-(-3)" back to "5-3".
+          expr=expr.replace(/\(-(\d+\.?\d*|\.\d+)\)$/, '$1');
+        }
+        else {
+          var m=/(\d+\.?\d*|\.\d+)$/.exec(expr);
+          if(m){
+            var start=expr.length-m[0].length;
+            if(start>=1 && expr[start-1]==='-' && (start-1===0||'+-*/(^'.indexOf(expr[start-2])>=0)){
+              expr=expr.slice(0,start-1)+m[0]; // already negative: remove the minus
+            } else {
+              expr=expr.slice(0,start)+'(-'+m[0]+')';
+            }
+          } else if(expr){ expr='-('+expr+')'; }
+        }
+        justEvaled=false; render(); return;
+      }
+      press(d.k);
+    });
+    el.appendChild(b);
+  });
+}
+buildKeys(document.getElementById('keys'), MAIN_KEYS);
+buildKeys(document.getElementById('sciKeys'), SCI_KEYS);
+
+document.getElementById('sciToggle').addEventListener('click',function(){
+  sciOn=!sciOn;
+  document.getElementById('sciKeys').classList.toggle('show',sciOn);
+  this.classList.toggle('on',sciOn);
+  try{ localStorage.setItem('dcalcpro-sci', sciOn?'1':'0'); }catch(e){}
+});
+document.getElementById('angleToggle').addEventListener('click',function(){
+  angleMode = angleMode==='deg' ? 'rad' : 'deg';
+  this.textContent = angleMode.toUpperCase();
+  try{ localStorage.setItem('dcalcpro-angle', angleMode); }catch(e){}
+  render();
+});
+// Restore the DEG/RAD and Scientific choices from last time.
+(function(){
+  try{
+    if(localStorage.getItem('dcalcpro-angle')==='rad'){
+      angleMode='rad'; document.getElementById('angleToggle').textContent='RAD';
+    }
+    if(localStorage.getItem('dcalcpro-sci')==='1'){
+      sciOn=true;
+      document.getElementById('sciKeys').classList.add('show');
+      document.getElementById('sciToggle').classList.add('on');
+    }
+  }catch(e){}
+})();
+document.getElementById('mcBtn').addEventListener('click',function(){ memory=null; save(); render(); });
+document.getElementById('mrBtn').addEventListener('click',function(){
+  if(memory===null) return;
+  if(expr==='Error') expr='';
+  if(justEvaled) expr='';
+  expr+=formatResult(memory); justEvaled=false; render();
+});
+document.getElementById('msBtn').addEventListener('click',function(){
+  var v=currentValue(); if(v===null) return;
+  memory=v; save(); render();
+});
+document.getElementById('mPlusBtn').addEventListener('click',function(){
+  var v=currentValue(); if(v===null) return;
+  memory=(memory===null?0:memory)+v; save(); render();
+});
+document.getElementById('mMinusBtn').addEventListener('click',function(){
+  var v=currentValue(); if(v===null) return;
+  memory=(memory===null?0:memory)-v; save(); render();
+});
+document.getElementById('clearTapeBtn').addEventListener('click',function(){ tape=[]; save(); render(); });
+document.getElementById('exportTapeBtn').addEventListener('click',function(){
+  if(!tape.length) return;
+  try{
+    var lines=tape.map(function(h){ return pretty(h.expr)+' = '+h.result; });
+    var blob=new Blob([lines.join('\n')+'\n'],{type:'text/plain'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');
+    a.href=url; a.download='d-calculator-tape.txt';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); },500);
+  }catch(e){}
+});
+
+document.addEventListener('keydown',function(ev){
+  var k=ev.key;
+  if(/^[0-9.]$/.test(k)) press(k);
+  else if(k==='+'||k==='-'||k==='*'||k==='/'||k==='%'||k==='^'||k==='('||k===')'||k==='!') press(k);
+  else if(k==='Enter'||k==='='){ ev.preventDefault(); press('='); }
+  else if(k==='Backspace') press('back');
+  else if(k==='Escape') press('C');
+  else if(k==='p') press('pi');
+  else return;
+  ev.preventDefault();
+});
+render();
+</script>
+<script>
+(function(){
+  function num(id){ var v=parseFloat(document.getElementById(id).value); return isFinite(v)?v:null; }
+  function fmt(n){ return parseFloat(n.toFixed(2)).toString(); }
+  function upd(){
+    var p=num('qtPrice'), off=num('qtOff'), dOut=document.getElementById('qtDiscOut');
+    if(p!==null&&off!==null){ var fin=p*(1-off/100); dOut.textContent='You pay '+fmt(fin)+' — you save '+fmt(p-fin); } else dOut.textContent='';
+    var f=num('qtFrom'), t=num('qtTo'), cOut=document.getElementById('qtChangeOut');
+    if(f!==null&&t!==null&&f!==0){ var pc=(t-f)/Math.abs(f)*100; cOut.textContent=(pc>=0?'+':'')+fmt(pc)+'% ('+fmt(f)+' → '+fmt(t)+')'; } else cOut.textContent='';
+    var amt=num('qtAmt'), tax=num('qtTax'), tOut=document.getElementById('qtTaxOut');
+    if(amt!==null&&tax!==null){ var tx=amt*tax/100; tOut.textContent='Tax '+fmt(tx)+' — total with tax '+fmt(amt+tx); } else tOut.textContent='';
+    var bill=num('qtBill'), tip=num('qtTip'), ppl=num('qtPeople'), pOut=document.getElementById('qtTipOut');
+    if(bill!==null&&tip!==null){ var tipAmt=bill*tip/100, tot=bill+tipAmt, n=(ppl&&ppl>0)?Math.floor(ppl):1;
+      pOut.textContent='Tip '+fmt(tipAmt)+' — total '+fmt(tot)+(n>1?(' — '+fmt(tot/n)+' each for '+n):''); } else pOut.textContent='';
+  }
+  ['qtPrice','qtOff','qtFrom','qtTo','qtAmt','qtTax','qtBill','qtTip','qtPeople'].forEach(function(id){
+    var el=document.getElementById(id);
+    el.addEventListener('input',upd);
+    el.addEventListener('keydown',function(ev){ ev.stopPropagation(); });
+  });
+  upd();
+})();
+</script>
+<script>
+(function(){
+  function $(id){ return document.getElementById(id); }
+  function stopKeys(el){ el.addEventListener('keydown',function(ev){ ev.stopPropagation(); }); }
+
+  /* ---- Unit converter: factors to a base unit per category ---- */
+  var CATS={
+    'Length':{base:'metre',units:{'millimetre':0.001,'centimetre':0.01,'metre':1,'kilometre':1000,'inch':0.0254,'foot':0.3048,'yard':0.9144,'mile':1609.344,'nautical mile':1852}},
+    'Mass':{base:'kilogram',units:{'gram':0.001,'kilogram':1,'tonne':1000,'ounce':0.028349523125,'pound':0.45359237,'stone':6.35029318}},
+    'Volume':{base:'litre',units:{'millilitre':0.001,'litre':1,'cubic metre':1000,'teaspoon (US)':0.00492892159375,'tablespoon (US)':0.01478676478125,'fluid ounce (US)':0.0295735295625,'cup (US)':0.2365882365,'gallon (US)':3.785411784,'gallon (UK)':4.54609}},
+    'Area':{base:'square metre',units:{'square centimetre':0.0001,'square metre':1,'hectare':10000,'square kilometre':1000000,'square inch':0.00064516,'square foot':0.09290304,'acre':4046.8564224}},
+    'Speed':{base:'m/s',units:{'metres/second':1,'kilometres/hour':1/3.6,'miles/hour':0.44704,'knots':0.514444444}},
+    'Time':{base:'second',units:{'second':1,'minute':60,'hour':3600,'day':86400,'week':604800,'year (365d)':31536000}},
+    'Data':{base:'byte',units:{'byte':1,'kilobyte':1000,'megabyte':1e6,'gigabyte':1e9,'terabyte':1e12,'kibibyte':1024,'mebibyte':1048576,'gibibyte':1073741824}},
+    'Temperature':{base:'celsius',units:{'Celsius':1,'Fahrenheit':1,'Kelvin':1},temp:true}
+  };
+  var catSel=$('ucCat'), fromSel=$('ucFrom'), toSel=$('ucTo');
+  Object.keys(CATS).forEach(function(c){ var o=document.createElement('option'); o.textContent=c; catSel.appendChild(o); });
+  function fillUnits(){
+    var units=Object.keys(CATS[catSel.value].units);
+    [fromSel,toSel].forEach(function(sel,idx){
+      sel.innerHTML='';
+      units.forEach(function(u){ var o=document.createElement('option'); o.textContent=u; sel.appendChild(o); });
+      sel.selectedIndex = idx===0?0:Math.min(2,units.length-1);
+    });
+    ucUpd();
+  }
+  function toC(v,u){ return u==='Celsius'?v : u==='Fahrenheit'?(v-32)*5/9 : v-273.15; }
+  function fromC(v,u){ return u==='Celsius'?v : u==='Fahrenheit'?v*9/5+32 : v+273.15; }
+  function fmtN(n){
+    if(!isFinite(n)) return 'Error';
+    var r=parseFloat(n.toPrecision(10));
+    return String(r);
+  }
+  function ucUpd(){
+    var v=parseFloat($('ucVal').value), out=$('ucOut'), cat=CATS[catSel.value];
+    if(!isFinite(v)){ out.textContent=''; return; }
+    var res = cat.temp ? fromC(toC(v,fromSel.value),toSel.value)
+                       : v*cat.units[fromSel.value]/cat.units[toSel.value];
+    out.textContent='= '+fmtN(res)+' '+toSel.value;
+  }
+  catSel.addEventListener('change',fillUnits);
+  fromSel.addEventListener('change',ucUpd);
+  toSel.addEventListener('change',ucUpd);
+  $('ucVal').addEventListener('input',ucUpd);
+  $('ucSwap').addEventListener('click',function(){
+    var i=fromSel.selectedIndex; fromSel.selectedIndex=toSel.selectedIndex; toSel.selectedIndex=i; ucUpd();
+  });
+  [catSel,fromSel,toSel,$('ucVal')].forEach(stopKeys);
+  fillUnits();
+
+  /* ---- Days between dates ---- */
+  function ddUpd(){
+    var a=$('ddFrom').value, b=$('ddTo').value, out=$('ddOut');
+    if(!a||!b){ out.textContent=''; return; }
+    var ms=new Date(b+'T00:00:00')-new Date(a+'T00:00:00');
+    if(isNaN(ms)){ out.textContent=''; return; }
+    var days=Math.round(ms/86400000), ad=Math.abs(days);
+    out.textContent=ad+' day'+(ad===1?'':'s')+(days<0?' earlier':'')+' — '+Math.floor(ad/7)+' week'+(Math.floor(ad/7)===1?'':'s')+' and '+(ad%7)+' day'+((ad%7)===1?'':'s');
+  }
+  $('ddFrom').addEventListener('change',ddUpd);
+  $('ddTo').addEventListener('change',ddUpd);
+  [$('ddFrom'),$('ddTo')].forEach(stopKeys);
+
+  /* ---- Programmer: bases + bitwise ---- */
+  function pgInt(id){
+    var s=$(id).value.trim(); if(!s) return null;
+    var v=parseInt(s,10);
+    return (String(v)===s.replace(/^\+/,'')||/^-?\d+$/.test(s)) && isFinite(v) ? v : null;
+  }
+  function pgShow(){
+    var a=pgInt('pgA'), out=$('pgBases');
+    if(a===null){ out.textContent=''; return; }
+    var u=a<0?(a+Math.pow(2,32)):a; // two's-complement 32-bit view for negatives
+    out.innerHTML='';
+    out.textContent='BIN '+u.toString(2)+' · OCT '+u.toString(8)+' · DEC '+a+' · HEX '+u.toString(16).toUpperCase();
+  }
+  $('pgA').addEventListener('input',pgShow);
+  $('pgB').addEventListener('input',function(){ $('pgOut').textContent=''; });
+  document.querySelectorAll('button[data-pg]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var a=pgInt('pgA'), b=pgInt('pgB'), op=btn.getAttribute('data-pg'), out=$('pgOut');
+      if(a===null){ out.textContent=''; return; }
+      var r;
+      if(op==='and'){ if(b===null){out.textContent='';return;} r=a&b; }
+      else if(op==='or'){ if(b===null){out.textContent='';return;} r=a|b; }
+      else if(op==='xor'){ if(b===null){out.textContent='';return;} r=a^b; }
+      else if(op==='not'){ r=~a; }
+      else if(op==='shl'){ r=a<<1; }
+      else { r=a>>1; }
+      out.textContent='= '+r+' (hex '+(r<0?(r+Math.pow(2,32)):r).toString(16).toUpperCase()+', bin '+(r<0?(r+Math.pow(2,32)):r).toString(2)+')';
+    });
+  });
+  [$('pgA'),$('pgB')].forEach(stopKeys);
+
+  /* ---- Graph: plot f(x) with the calculator's own engine ---- */
+  function plot(){
+    var src=$('gxExpr').value.trim(), cv=$('gxCanvas'), msg=$('gxMsg');
+    var ctx=cv.getContext?cv.getContext('2d'):null, W=cv.width, H=cv.height;
+    if(!ctx){ msg.textContent='Graph needs a canvas-capable browser.'; return; }
+    ctx.clearRect(0,0,W,H);
+    var min=-10, max=10;
+    function X(x){ return (x-min)/(max-min)*W; }
+    function Y(y){ return H-(y-min)/(max-min)*H; }
+    ctx.strokeStyle='#333'; ctx.lineWidth=1;
+    for(var g=-10;g<=10;g+=2){
+      ctx.beginPath(); ctx.moveTo(X(g),0); ctx.lineTo(X(g),H); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0,Y(g)); ctx.lineTo(W,Y(g)); ctx.stroke();
+    }
+    ctx.strokeStyle='#777';
+    ctx.beginPath(); ctx.moveTo(X(0),0); ctx.lineTo(X(0),H); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,Y(0)); ctx.lineTo(W,Y(0)); ctx.stroke();
+    ctx.strokeStyle='#ffea00'; ctx.lineWidth=2; ctx.beginPath();
+    var started=false, drawn=0, prevY=null;
+    for(var px=0;px<=W;px+=2){
+      var x=min+(max-min)*px/W, y;
+      try{ y=evaluateExpression(src,{angleMode:angleMode, ans:0, x:x}); }
+      catch(e){ started=false; prevY=null; continue; }
+      if(!isFinite(y)||y<min-5||y>max+5){ started=false; prevY=null; continue; }
+      if(started && prevY!==null && Math.abs(y-prevY)>(max-min)*0.9){ started=false; } // jump = asymptote, lift the pen
+      if(!started){ ctx.moveTo(X(x),Y(y)); started=true; } else ctx.lineTo(X(x),Y(y));
+      prevY=y; drawn++;
+    }
+    ctx.stroke();
+    msg.textContent = drawn ? ('Plotted f(x) = '+src+'  ·  x and y from −10 to 10') : 'Nothing to plot — check the function.';
+  }
+  $('gxPlot').addEventListener('click',plot);
+  $('gxExpr').addEventListener('keydown',function(ev){ ev.stopPropagation(); if(ev.key==='Enter') plot(); });
+  plot();
+
+  /* ---- Constants: tap to insert into the expression ---- */
+  document.querySelectorAll('button[data-const]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var val=btn.getAttribute('data-const');
+      if(expr==='Error') expr='';
+      if(justEvaled) expr='';
+      justEvaled=false;
+      expr+=val;
+      render();
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+  });
+})();
+</script>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>D Calculator</strong> &mdash; part of the Big D system.</p><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>We're not here to f spiders</p></div>
+</body>
+</html>

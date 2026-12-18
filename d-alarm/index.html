@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Alarm — free</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:10px;padding:14px 16px}
+  .logo{font-size:42px;font-weight:900;color:#ffea00;line-height:1;position:relative}
+  .logo sup{font-size:14px;position:absolute;top:2px;right:-12px}
+  h1{font-size:20px;margin:0}.free{color:#ffea00;font-weight:700}
+  main{flex:1;padding:16px;max-width:520px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+  .card{background:#1c1c1c;border:1px solid #333;border-radius:12px;padding:14px}
+  .card h2{margin:0 0 6px;font-size:16px}
+  .clock{font-size:64px;font-weight:900;text-align:center;color:#ffea00;font-variant-numeric:tabular-nums;line-height:1.05}
+  .dateline{text-align:center;color:#ccc;font-size:15px}
+  .nextline{text-align:center;color:#fff;font-size:14px;margin-top:6px}
+  .row{display:flex;gap:8px}.row button{flex:1}
+  button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222;color:#fff;cursor:pointer}
+  button.big{font-size:20px;padding:16px;background:#ffea00;color:#111;font-weight:800}
+  button.small{font-size:13px;padding:8px}
+  input,select{font-size:16px;padding:10px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;width:100%}
+  label.flabel{display:block;font-size:13px;color:#bbb;margin:10px 0 4px}
+  .days{display:flex;gap:6px;flex-wrap:wrap}
+  .days button{flex:1;min-width:38px;padding:9px 4px;font-size:14px;border-color:#555}
+  .days button.on{background:#ffea00;color:#111;font-weight:800;border-color:#ffea00}
+  .alarm{display:flex;align-items:center;gap:10px}
+  .alarm .time{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+  .alarm .meta{flex:1;min-width:0}
+  .alarm .lbl{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .alarm .sub{font-size:12px;color:#aaa}
+  .switch{position:relative;width:52px;height:30px;flex:none}
+  .switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer}
+  .switch .track{position:absolute;inset:0;background:#444;border-radius:999px;pointer-events:none}
+  .switch .track:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+  .switch input:checked + .track{background:#ffea00}
+  .switch input:checked + .track:after{left:25px;background:#111}
+  #ringing{position:fixed;inset:0;background:#111;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+  #ringing.show{display:flex}
+  #ringing .rtime{font-size:72px;font-weight:900;color:#ffea00;font-variant-numeric:tabular-nums}
+  #ringing .rlabel{font-size:22px}
+  #ringing button{width:100%;max-width:320px}
+  footer{padding:10px;text-align:center}.adslot{border:1px dashed #555;color:#888;font-size:12px;padding:10px;border-radius:8px;max-width:520px;margin:0 auto}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Alarm</h1><div class="free">free</div></div></header>
+<main>
+  <div class="card">
+    <div class="clock" id="clock">--:--:--</div>
+    <div class="dateline" id="dateline"></div>
+    <div class="nextline" id="nextline"></div>
+    <div class="nextline" id="sleepline" style="color:#ffea00"></div>
+    <label style="display:block;margin-top:10px;font-size:14px;color:#ccc"><input type="checkbox" id="missionToggle"> Maths mission — to stop a ringing alarm, solve a quick sum first (heavy-sleeper mode)</label>
+    <label style="display:block;margin-top:10px;font-size:14px;color:#ccc"><input type="checkbox" id="wakelockToggle"> Keep screen on while an alarm is set (helps alarms ring on time)</label>
+    <div class="row" style="margin-top:10px"><button class="small" id="notifyBtn">Turn on backup alerts</button></div>
+    <div id="notifyMsg" style="font-size:13px;color:#aaa;margin-top:6px"></div>
+  </div>
+
+  <div id="list"></div>
+
+  <div class="card">
+    <h2>New alarm</h2>
+    <label class="flabel" for="newTime">Time</label>
+    <input type="time" id="newTime" value="07:00">
+    <label class="flabel" for="newLabel">Label (optional)</label>
+    <input id="newLabel" placeholder="e.g. Wake up, Take tablets, Oven">
+    <label class="flabel" for="newDate">Date (optional — one specific day)</label>
+    <input type="date" id="newDate">
+    <label class="flabel">Repeat (none = once)</label>
+    <div class="row" style="margin-bottom:6px">
+      <button class="small" type="button" data-preset="weekdays">Weekdays</button>
+      <button class="small" type="button" data-preset="weekends">Weekends</button>
+      <button class="small" type="button" data-preset="everyday">Every day</button>
+      <button class="small" type="button" data-preset="clear">Clear</button>
+    </div>
+    <div class="days" id="newDays"></div>
+    <label class="flabel" for="newTone">Sound</label>
+    <div class="row">
+      <select id="newTone" style="flex:2"></select>
+      <button class="small" id="testToneBtn" style="flex:1">Test sound</button>
+    </div>
+    <label style="display:block;margin-top:10px;font-size:14px;color:#ccc"><input type="checkbox" id="newGentle"> Gentle wake — start quiet and get louder over 30 seconds</label>
+    <label class="flabel" for="newSnooze">Snooze length</label>
+    <select id="newSnooze">
+      <option value="1">1 minute</option>
+      <option value="3">3 minutes</option>
+      <option value="5">5 minutes</option>
+      <option value="10" selected>10 minutes</option>
+      <option value="15">15 minutes</option>
+      <option value="20">20 minutes</option>
+      <option value="30">30 minutes</option>
+    </select>
+    <label class="flabel" for="newMaxSnoozes">Max snoozes per alarm</label>
+    <select id="newMaxSnoozes">
+      <option value="0" selected>No limit</option>
+      <option value="1">1 snooze</option>
+      <option value="3">3 snoozes</option>
+      <option value="5">5 snoozes</option>
+    </select>
+    <div id="formMsg" style="color:#ff8c00;font-size:14px;min-height:18px;margin-top:8px"></div>
+    <div style="height:6px"></div>
+    <button class="big" id="addBtn" style="width:100%">Add alarm</button>
+    <div style="height:8px"></div>
+    <button id="cancelEditBtn" style="width:100%;display:none">Cancel edit</button>
+  </div>
+
+  <div class="card">
+    <h2>Timer</h2>
+    <div class="clock" id="timerDisp" style="font-size:44px">00:00</div>
+    <div class="row" style="margin-top:8px">
+      <input type="number" id="timerMin" min="0" max="999" placeholder="Min" style="flex:1">
+      <input type="number" id="timerSec" min="0" max="59" placeholder="Sec" style="flex:1">
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button id="timerStartBtn">Start</button>
+      <button id="timerResetBtn">Reset</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Stopwatch</h2>
+    <div class="clock" id="swDisp" style="font-size:44px">00:00.00</div>
+    <div class="row" style="margin-top:8px">
+      <button id="swStartBtn">Start</button>
+      <button id="swLapBtn">Lap</button>
+      <button id="swResetBtn">Reset</button>
+    </div>
+    <ol id="swLaps" style="margin:10px 0 0;padding-left:22px;color:#ccc;font-size:14px"></ol>
+  </div>
+</main>
+<!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+<footer><div class="adslot">Ad</div></footer>
+
+<div id="ringing">
+  <div class="rtime" id="ringTime">07:00</div>
+  <div class="rlabel" id="ringLabel">Alarm</div>
+  <button class="big" id="snoozeBtn">Snooze</button>
+  <div id="ringNote" style="color:#ff8c00;font-size:14px;min-height:18px"></div>
+  <div id="missionBox" style="display:none;width:100%;max-width:320px">
+    <div id="missionQ" style="font-size:28px;font-weight:800;color:#ffea00"></div>
+    <input id="missionA" type="number" inputmode="numeric" placeholder="Your answer" style="width:100%;margin:8px 0">
+    <button class="big" id="missionBtn" style="width:100%">Answer &amp; stop</button>
+    <div id="missionMsg" style="color:#ff8c00;font-size:14px;min-height:18px"></div>
+  </div>
+  <button id="stopBtn">Stop</button>
+</div>
+
+<script>
+/* CORE START — pure logic, exercised by tests/run-tests.js */
+var TONES = ['beep', 'chime', 'pulse', 'gentle', 'buzz'];
+var SNOOZE_OPTIONS = [1, 3, 5, 10, 15, 20, 30];
+var MISSED_GRACE_MS = 15 * 60000; /* a due alarm that was missed (throttled/frozen tab) still rings if it was due within this window */
+var DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+function sanitizeAlarm(a) {
+  if (!a || typeof a !== 'object') return null;
+  var hour = Math.floor(+a.hour), minute = Math.floor(+a.minute);
+  if (!(hour >= 0 && hour <= 23) || !(minute >= 0 && minute <= 59)) return null;
+  var days = [];
+  if (Array.isArray(a.days)) {
+    a.days.forEach(function (d) { d = Math.floor(+d); if (d >= 0 && d <= 6 && days.indexOf(d) < 0) days.push(d); });
+    days.sort();
+  }
+  var snooze = SNOOZE_OPTIONS.indexOf(+a.snoozeMinutes) >= 0 ? +a.snoozeMinutes : 10;
+  var date = '';
+  if (typeof a.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(a.date)) {
+    var dp = a.date.split('-'), dv = new Date(+dp[0], +dp[1] - 1, +dp[2]);
+    if (dv.getFullYear() === +dp[0] && dv.getMonth() === +dp[1] - 1 && dv.getDate() === +dp[2]) date = a.date;
+  }
+  return {
+    id: typeof a.id === 'string' && a.id ? a.id : 'a' + Math.random().toString(36).slice(2, 9),
+    hour: hour, minute: minute,
+    label: typeof a.label === 'string' ? a.label.slice(0, 60) : '',
+    days: days,
+    tone: TONES.indexOf(a.tone) >= 0 ? a.tone : 'beep',
+    snoozeMinutes: snooze,
+    gentle: a.gentle === true,
+    maxSnoozes: [0, 1, 3, 5].indexOf(+a.maxSnoozes) >= 0 ? +a.maxSnoozes : 0,
+    snoozeCount: Math.floor(+a.snoozeCount) >= 0 ? Math.floor(+a.snoozeCount) : 0,
+    date: date,
+    createdAtMs: +a.createdAtMs > 0 ? +a.createdAtMs : 0,
+    enabled: a.enabled !== false,
+    lastFiredKey: typeof a.lastFiredKey === 'string' ? a.lastFiredKey : '',
+    snoozedUntil: +a.snoozedUntil > 0 ? +a.snoozedUntil : 0
+  };
+}
+
+function minuteKey(d) {
+  return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate() + ' ' + d.getHours() + ':' + d.getMinutes();
+}
+
+function dateKeyOf(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function dateAlarmMs(alarm) {
+  var dp = alarm.date.split('-');
+  return new Date(+dp[0], +dp[1] - 1, +dp[2], alarm.hour, alarm.minute, 0, 0).getTime();
+}
+
+function repeatsOn(alarm, date) {
+  if (alarm.date) return dateKeyOf(date) === alarm.date;
+  if (!alarm.days.length) return true; /* one-off: any day */
+  return alarm.days.indexOf(date.getDay()) >= 0;
+}
+
+/* Next time (ms epoch) this alarm should ring, strictly after nowMs.
+   Returns null if the alarm is disabled. A pending snooze wins. */
+function nextTriggerMs(alarm, nowMs) {
+  if (!alarm.enabled) return null;
+  if (alarm.snoozedUntil > nowMs) return alarm.snoozedUntil;
+  if (alarm.date) { var dt = dateAlarmMs(alarm); return dt > nowMs ? dt : null; }
+  var now = new Date(nowMs);
+  for (var add = 0; add <= 7; add++) {
+    var cand = new Date(now.getFullYear(), now.getMonth(), now.getDate() + add, alarm.hour, alarm.minute, 0, 0);
+    if (cand.getTime() <= nowMs) continue;
+    if (!alarm.days.length) return cand.getTime(); /* one-off: today if ahead, else tomorrow */
+    if (alarm.days.indexOf(cand.getDay()) >= 0) return cand.getTime();
+  }
+  return null;
+}
+
+/* Most recent scheduled ring time at or before nowMs, or null. */
+function lastScheduledMs(alarm, nowMs) {
+  if (!alarm.enabled) return null;
+  if (alarm.date) { var dt = dateAlarmMs(alarm); return dt <= nowMs ? dt : null; }
+  var now = new Date(nowMs);
+  for (var sub = 0; sub <= 7; sub++) {
+    var cand = new Date(now.getFullYear(), now.getMonth(), now.getDate() - sub, alarm.hour, alarm.minute, 0, 0);
+    if (cand.getTime() > nowMs) continue;
+    if (!alarm.days.length) return cand.getTime();
+    if (alarm.days.indexOf(cand.getDay()) >= 0) return cand.getTime();
+  }
+  return null;
+}
+
+/* True when the alarm was due a short while ago but never rang — e.g. the
+   browser throttled or froze this tab's timers through its minute, or the
+   tab was reopened just after the time. Rings late rather than never. */
+function isMissedDue(alarm, nowMs) {
+  if (!alarm.enabled) return false;
+  if (alarm.snoozedUntil > 0) return false; /* snooze path is handled by isDue */
+  var last = lastScheduledMs(alarm, nowMs);
+  if (last == null) return false;
+  if (nowMs - last > MISSED_GRACE_MS) return false;
+  if (alarm.createdAtMs && last < alarm.createdAtMs) return false; /* set after that time had passed */
+  if (alarm.lastFiredKey === minuteKey(new Date(last))) return false;
+  return true;
+}
+
+/* Should this alarm ring at the given moment? Checks the wall-clock minute,
+   the repeat days, a pending snooze, and that it hasn't already rung this minute. */
+function isDue(alarm, nowMs) {
+  if (!alarm.enabled) return false;
+  if (alarm.snoozedUntil > 0) return nowMs >= alarm.snoozedUntil;
+  var now = new Date(nowMs);
+  if (now.getHours() !== alarm.hour || now.getMinutes() !== alarm.minute) return false;
+  if (!repeatsOn(alarm, now)) return false;
+  if (alarm.lastFiredKey === minuteKey(now)) return false;
+  return true;
+}
+
+function snoozeUntilMs(nowMs, minutes) {
+  var m = SNOOZE_OPTIONS.indexOf(+minutes) >= 0 ? +minutes : 10;
+  return nowMs + m * 60000;
+}
+
+function formatCountdown(ms) {
+  if (ms == null || ms < 0) return '';
+  var totalMin = Math.ceil(ms / 60000);
+  if (totalMin < 60) return 'in ' + totalMin + ' min';
+  var h = Math.floor(totalMin / 60), m = totalMin % 60;
+  if (h < 24) return 'in ' + h + ' hr' + (m ? ' ' + m + ' min' : '');
+  var d = Math.floor(h / 24); h = h % 24;
+  return 'in ' + d + ' day' + (d > 1 ? 's' : '') + (h ? ' ' + h + ' hr' : '');
+}
+
+function repeatText(alarm) {
+  if (alarm.date) return alarm.date;
+  if (!alarm.days.length) return 'Once';
+  if (alarm.days.length === 7) return 'Every day';
+  return alarm.days.map(function (d) { return DAY_NAMES[d]; }).join(' ');
+}
+
+function timeText(alarm) {
+  var h = alarm.hour, ap = h >= 12 ? 'PM' : 'AM', h12 = h % 12 === 0 ? 12 : h % 12;
+  return h12 + ':' + String(alarm.minute).padStart(2, '0') + ' ' + ap;
+}
+/* CORE END */
+
+function loadJSON(key, fallback) { try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; } }
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+var alarms = loadJSON('dalarm', []);
+if (!Array.isArray(alarms)) alarms = [];
+alarms = alarms.map(sanitizeAlarm).filter(Boolean);
+
+var selectedDays = [];
+var audioCtx = null, ringTimer = null, ringingId = null, missionAnswer = null;
+var ringGain = null, vibTimer = null, ringTimeout = null, editingId = null;
+
+function save() { try { localStorage.setItem('dalarm', JSON.stringify(alarms)); } catch (e) {} }
+
+function ensureAudio() {
+  if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; } }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+/* One pattern burst for a tone, scheduled on the given context. All sounds are
+   synthesised with Web Audio — no external files. */
+function playToneBurst(tone, ctx, t0, dest) {
+  function note(freq, start, dur, type, gain) {
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.exponentialRampToValueAtTime(gain, start + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    o.connect(g); g.connect(dest || ctx.destination);
+    o.start(start); o.stop(start + dur + 0.05);
+  }
+  if (tone === 'chime') { [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { note(f, t0 + i * 0.16, 0.35, 'sine', 0.25); }); }
+  else if (tone === 'pulse') { for (var i = 0; i < 4; i++) note(660, t0 + i * 0.22, 0.14, 'square', 0.15); }
+  else if (tone === 'gentle') { note(392, t0, 0.6, 'triangle', 0.25); note(523.25, t0 + 0.3, 0.6, 'triangle', 0.2); }
+  else if (tone === 'buzz') { note(180, t0, 0.5, 'sawtooth', 0.2); note(160, t0 + 0.25, 0.5, 'sawtooth', 0.2); }
+  else { note(880, t0, 0.35, 'square', 0.18); note(880, t0 + 0.45, 0.35, 'square', 0.18); } /* beep */
+}
+
+function startRinging(alarm) {
+  /* Re-entry guard (e.g. the timer finishes while an alarm is ringing):
+     clear the previous ring's timers/gain first so nothing is orphaned
+     and keeps sounding after Stop. */
+  if (ringTimer) { clearInterval(ringTimer); ringTimer = null; }
+  if (vibTimer) { clearInterval(vibTimer); vibTimer = null; }
+  if (ringTimeout) { clearTimeout(ringTimeout); ringTimeout = null; }
+  if (ringGain) { try { ringGain.disconnect(); } catch (e) {} ringGain = null; }
+  if (navigator.vibrate) navigator.vibrate(0);
+  ringingId = alarm.id;
+  document.getElementById('ringTime').textContent = timeText(alarm);
+  document.getElementById('ringLabel').textContent = alarm.label || 'Alarm';
+  document.getElementById('snoozeBtn').textContent = 'Snooze ' + alarm.snoozeMinutes + ' min';
+  var missionOn = false;
+  try { missionOn = localStorage.getItem('dalarm-mission') === '1'; } catch (e) {}
+  if (missionOn) {
+    var a = 3 + Math.floor(Math.random() * 9), b = 2 + Math.floor(Math.random() * 9);
+    missionAnswer = a * b;
+    document.getElementById('missionQ').textContent = 'Mission: what is ' + a + ' × ' + b + '?';
+    document.getElementById('missionA').value = '';
+    document.getElementById('missionMsg').textContent = '';
+    document.getElementById('missionBox').style.display = 'block';
+    document.getElementById('stopBtn').style.display = 'none';
+  } else {
+    document.getElementById('missionBox').style.display = 'none';
+    document.getElementById('stopBtn').style.display = '';
+  }
+  var capped = alarm.maxSnoozes > 0 && alarm.snoozeCount >= alarm.maxSnoozes;
+  var snoozeBtnEl = document.getElementById('snoozeBtn');
+  snoozeBtnEl.style.display = (alarm.id === '__timer' || capped) ? 'none' : '';
+  document.getElementById('ringNote').textContent = capped ? 'No snoozes left for this alarm.' : '';
+  document.getElementById('ringing').classList.add('show');
+  var ctx = ensureAudio();
+  if (ctx) {
+    var dest = ctx.destination;
+    try {
+      ringGain = ctx.createGain();
+      if (alarm.gentle) {
+        ringGain.gain.setValueAtTime(0.05, ctx.currentTime);
+        ringGain.gain.linearRampToValueAtTime(1.0, ctx.currentTime + 30);
+      } else { ringGain.gain.value = 1; }
+      ringGain.connect(ctx.destination); dest = ringGain;
+    } catch (e) { ringGain = null; dest = ctx.destination; }
+    playToneBurst(alarm.tone, ctx, ctx.currentTime, dest);
+    ringTimer = setInterval(function () { playToneBurst(alarm.tone, ctx, ctx.currentTime, dest); }, 1600);
+  }
+  if (navigator.vibrate) {
+    navigator.vibrate([400, 200, 400, 200, 400]);
+    vibTimer = setInterval(function () { navigator.vibrate([400, 200, 400]); }, 1600);
+  }
+  ringTimeout = setTimeout(stopRinging, 10 * 60000); /* never ring forever */
+  if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+    try { new Notification(alarm.label || 'Alarm', { body: timeText(alarm), tag: 'dalarm-ring' }); } catch (e) {}
+  }
+}
+
+function stopRinging() {
+  if (ringTimer) { clearInterval(ringTimer); ringTimer = null; }
+  if (vibTimer) { clearInterval(vibTimer); vibTimer = null; }
+  if (ringTimeout) { clearTimeout(ringTimeout); ringTimeout = null; }
+  if (ringGain) { try { ringGain.disconnect(); } catch (e) {} ringGain = null; }
+  ringingId = null;
+  document.getElementById('ringing').classList.remove('show');
+  if (navigator.vibrate) navigator.vibrate(0);
+}
+
+function fireAlarm(alarm, nowMs, scheduledMs) {
+  var wasSnooze = alarm.snoozedUntil > 0;
+  alarm.lastFiredKey = minuteKey(new Date(scheduledMs != null ? scheduledMs : nowMs));
+  if (!wasSnooze) alarm.snoozeCount = 0;
+  alarm.snoozedUntil = 0;
+  if (!alarm.days.length) alarm.enabled = false; /* one-off alarms switch off after ringing */
+  save(); render();
+  startRinging(alarm);
+}
+
+function tick() {
+  var now = new Date(), nowMs = now.getTime();
+  document.getElementById('clock').textContent =
+    String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ':' + String(now.getSeconds()).padStart(2, '0');
+  document.getElementById('dateline').textContent =
+    DAY_NAMES[now.getDay()] + ' ' + now.getDate() + '/' + (now.getMonth() + 1) + '/' + now.getFullYear();
+  var best = null, bestMs = null;
+  alarms.forEach(function (a) { var t = nextTriggerMs(a, nowMs); if (t != null && (bestMs == null || t < bestMs)) { bestMs = t; best = a; } });
+  document.getElementById('nextline').textContent = best
+    ? 'Next alarm: ' + timeText(best) + (best.label ? ' — ' + best.label : '') + ' (' + formatCountdown(bestMs - nowMs) + ')'
+    : 'No alarms on';
+  document.getElementById('sleepline').textContent = best
+    ? 'Sleep preview: if you sleep now, that\u2019s ' + formatCountdown(bestMs - nowMs).replace('in ', '') + ' of sleep before it rings.'
+    : '';
+  if (!ringingId) {
+    for (var i = 0; i < alarms.length; i++) {
+      if (isDue(alarms[i], nowMs)) { fireAlarm(alarms[i], nowMs); break; }
+      if (isMissedDue(alarms[i], nowMs)) { fireAlarm(alarms[i], nowMs, lastScheduledMs(alarms[i], nowMs)); break; }
+    }
+  }
+}
+
+function render() {
+  var list = document.getElementById('list'); list.innerHTML = '';
+  if (!alarms.length) {
+    var empty = document.createElement('div'); empty.className = 'card';
+    empty.innerHTML = '<h2>No alarms yet</h2><div style="color:#aaa;font-size:14px">Add one below.</div>';
+    list.appendChild(empty); return;
+  }
+  var sorted = alarms.slice().sort(function (a, b) { return (a.hour * 60 + a.minute) - (b.hour * 60 + b.minute); });
+  sorted.forEach(function (a) {
+    var card = document.createElement('div'); card.className = 'card';
+    card.innerHTML =
+      '<div class="alarm"><div class="time">' + esc(timeText(a)) + '</div>' +
+      '<div class="meta"><div class="lbl">' + esc(a.label || 'Alarm') + '</div>' +
+      '<div class="sub">' + esc(repeatText(a)) + ' · ' + esc(a.tone) + (a.gentle ? ' · gentle wake' : '') + ' · snooze ' + a.snoozeMinutes + ' min' + (a.maxSnoozes ? ' · max ' + a.maxSnoozes + ' snoozes' : '') + '</div></div>' +
+      '<label class="switch"><input type="checkbox" data-a="toggle" data-id="' + a.id + '"' + (a.enabled ? ' checked' : '') + '><span class="track"></span></label></div>' +
+      '<div style="height:8px"></div><div class="row"><button class="small" data-a="edit" data-id="' + a.id + '">Edit</button><button class="small" data-a="del" data-id="' + a.id + '">Delete</button></div>';
+    list.appendChild(card);
+  });
+}
+
+/* --- new-alarm form --- */
+var daysBox = document.getElementById('newDays');
+var dayBtns = {};
+function refreshDayChips() { Object.keys(dayBtns).forEach(function (k) { dayBtns[k].classList.toggle('on', selectedDays.indexOf(+k) >= 0); }); }
+[1, 2, 3, 4, 5, 6, 0].forEach(function (d) {
+  var b = document.createElement('button'); b.type = 'button'; b.textContent = DAY_NAMES[d]; b.dataset.day = d;
+  b.addEventListener('click', function () {
+    var i = selectedDays.indexOf(d);
+    if (i >= 0) selectedDays.splice(i, 1); else selectedDays.push(d);
+    refreshDayChips();
+  });
+  dayBtns[d] = b;
+  daysBox.appendChild(b);
+});
+document.querySelectorAll('button[data-preset]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var p = b.dataset.preset;
+    if (p === 'weekdays') selectedDays = [1, 2, 3, 4, 5];
+    else if (p === 'weekends') selectedDays = [0, 6];
+    else if (p === 'everyday') selectedDays = [0, 1, 2, 3, 4, 5, 6];
+    else selectedDays = [];
+    refreshDayChips();
+  });
+});
+var toneSel = document.getElementById('newTone');
+TONES.forEach(function (t) { var o = document.createElement('option'); o.value = t; o.textContent = t[0].toUpperCase() + t.slice(1); toneSel.appendChild(o); });
+
+document.getElementById('testToneBtn').addEventListener('click', function () {
+  var ctx = ensureAudio(); if (ctx) playToneBurst(toneSel.value, ctx, ctx.currentTime);
+});
+
+function endEdit() {
+  editingId = null;
+  document.getElementById('addBtn').textContent = 'Add alarm';
+  document.getElementById('cancelEditBtn').style.display = 'none';
+}
+function startEdit(a) {
+  editingId = a.id;
+  document.getElementById('newTime').value = String(a.hour).padStart(2, '0') + ':' + String(a.minute).padStart(2, '0');
+  document.getElementById('newLabel').value = a.label;
+  document.getElementById('newDate').value = a.date || '';
+  selectedDays = (a.days || []).slice();
+  refreshDayChips();
+  toneSel.value = a.tone;
+  document.getElementById('newGentle').checked = !!a.gentle;
+  document.getElementById('newSnooze').value = String(a.snoozeMinutes);
+  document.getElementById('newMaxSnoozes').value = String(a.maxSnoozes);
+  document.getElementById('formMsg').textContent = '';
+  document.getElementById('addBtn').textContent = 'Save changes';
+  document.getElementById('cancelEditBtn').style.display = '';
+  try { document.getElementById('addBtn').scrollIntoView({ block: 'center' }); } catch (e) {}
+}
+document.getElementById('cancelEditBtn').addEventListener('click', endEdit);
+document.getElementById('addBtn').addEventListener('click', function () {
+  ensureAudio(); /* unlock audio on this user gesture so the alarm can sound later */
+  var tv = document.getElementById('newTime').value || '07:00';
+  var parts = tv.split(':');
+  var existing = editingId ? alarms.filter(function (x) { return x.id === editingId; })[0] : null;
+  var a = sanitizeAlarm({
+    id: existing ? existing.id : undefined,
+    hour: +parts[0], minute: +parts[1],
+    label: document.getElementById('newLabel').value.trim(),
+    date: document.getElementById('newDate').value,
+    days: selectedDays.slice(),
+    tone: toneSel.value,
+    gentle: document.getElementById('newGentle').checked,
+    snoozeMinutes: +document.getElementById('newSnooze').value,
+    maxSnoozes: +document.getElementById('newMaxSnoozes').value,
+    snoozeCount: existing ? existing.snoozeCount : 0,
+    snoozedUntil: existing ? existing.snoozedUntil : 0,
+    lastFiredKey: existing ? existing.lastFiredKey : '',
+    createdAtMs: existing ? existing.createdAtMs : Date.now(),
+    enabled: existing ? existing.enabled : true
+  });
+  if (!a) { document.getElementById('formMsg').textContent = 'Please pick a valid time.'; return; }
+  document.getElementById('formMsg').textContent = '';
+  if (existing) { alarms = alarms.map(function (x) { return x.id === a.id ? a : x; }); endEdit(); }
+  else alarms.push(a);
+  save(); render(); tick();
+  document.getElementById('newLabel').value = '';
+  document.getElementById('newDate').value = '';
+});
+
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('button[data-a]'); if (!b) return;
+  var a = alarms.filter(function (x) { return x.id === b.dataset.id; })[0]; if (!a) return;
+  if (b.dataset.a === 'del') { if (editingId === a.id) endEdit(); alarms = alarms.filter(function (x) { return x.id !== a.id; }); save(); render(); tick(); }
+  if (b.dataset.a === 'edit') { startEdit(a); }
+});
+document.addEventListener('change', function (e) {
+  var inp = e.target.closest('input[data-a="toggle"]'); if (!inp) return;
+  ensureAudio();
+  var a = alarms.filter(function (x) { return x.id === inp.dataset.id; })[0]; if (!a) return;
+  a.enabled = inp.checked; if (!a.enabled) a.snoozedUntil = 0;
+  save(); tick();
+});
+
+document.getElementById('snoozeBtn').addEventListener('click', function () {
+  var a = alarms.filter(function (x) { return x.id === ringingId; })[0];
+  stopRinging();
+  if (a) {
+    a.snoozeCount = (a.snoozeCount || 0) + 1;
+    if (!a.days.length) a.enabled = true; /* one-off: snooze re-arms it until the snooze rings */
+    a.snoozedUntil = snoozeUntilMs(Date.now(), a.snoozeMinutes);
+    a.lastFiredKey = '';
+    save(); render(); tick();
+  }
+});
+document.getElementById('stopBtn').addEventListener('click', stopRinging);
+var missionToggleEl = document.getElementById('missionToggle');
+try { missionToggleEl.checked = localStorage.getItem('dalarm-mission') === '1'; } catch (e) {}
+missionToggleEl.addEventListener('change', function () {
+  try { localStorage.setItem('dalarm-mission', missionToggleEl.checked ? '1' : '0'); } catch (e) {}
+});
+document.getElementById('missionBtn').addEventListener('click', function () {
+  var v = parseInt(document.getElementById('missionA').value, 10);
+  if (v === missionAnswer) { stopRinging(); }
+  else { document.getElementById('missionMsg').textContent = 'Not quite — try again. The alarm keeps ringing until you get it.'; }
+});
+
+/* --- keep-screen-on (Wake Lock) --- */
+var wakeLockObj = null, wakeLockWanted = false;
+try { wakeLockWanted = localStorage.getItem('dalarm-wakelock') === '1'; } catch (e) {}
+var wlToggle = document.getElementById('wakelockToggle');
+wlToggle.checked = wakeLockWanted;
+function applyWakeLock() {
+  if (!('wakeLock' in navigator)) { wlToggle.disabled = true; return; }
+  if (wakeLockWanted && document.visibilityState === 'visible') {
+    navigator.wakeLock.request('screen').then(function (wl) {
+      wakeLockObj = wl;
+      wl.addEventListener('release', function () { wakeLockObj = null; });
+    }).catch(function () {});
+  } else if (!wakeLockWanted && wakeLockObj) { wakeLockObj.release(); wakeLockObj = null; }
+}
+wlToggle.addEventListener('change', function () {
+  wakeLockWanted = wlToggle.checked;
+  try { localStorage.setItem('dalarm-wakelock', wakeLockWanted ? '1' : '0'); } catch (e) {}
+  applyWakeLock();
+});
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') applyWakeLock(); });
+applyWakeLock();
+
+/* --- backup alerts (Notification, best effort while the browser is running) --- */
+var notifyBtn = document.getElementById('notifyBtn'), notifyMsg = document.getElementById('notifyMsg');
+function refreshNotifyMsg() {
+  if (!('Notification' in window)) { notifyBtn.disabled = true; notifyMsg.textContent = 'Backup alerts are not supported in this browser.'; return; }
+  if (Notification.permission === 'granted') { notifyMsg.textContent = 'Backup alerts are on: if an alarm rings while another tab is in front, you will also get a notification.'; notifyBtn.textContent = 'Backup alerts on'; notifyBtn.disabled = true; }
+  else if (Notification.permission === 'denied') { notifyMsg.textContent = 'Backup alerts are blocked in the browser settings.'; }
+}
+notifyBtn.addEventListener('click', function () {
+  if (!('Notification' in window)) return;
+  Notification.requestPermission().then(refreshNotifyMsg).catch(function () {});
+});
+refreshNotifyMsg();
+
+/* --- countdown timer --- */
+var timerEndAt = 0, timerLeftMs = 0, timerInt = null;
+function fmtClock(ms) {
+  ms = Math.max(0, Math.ceil(ms / 1000));
+  var m = Math.floor(ms / 60), ss = ms % 60;
+  return String(m).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
+}
+function timerShow() { document.getElementById('timerDisp').textContent = fmtClock(timerRunning() ? timerEndAt - Date.now() : timerLeftMs); }
+function timerRunning() { return timerInt != null; }
+function timerFinish() {
+  clearInterval(timerInt); timerInt = null; timerLeftMs = 0; timerShow();
+  document.getElementById('timerStartBtn').textContent = 'Start';
+  var n = new Date();
+  startRinging({ id: '__timer', hour: n.getHours(), minute: n.getMinutes(), label: 'Timer done', tone: 'beep', days: [], gentle: false, maxSnoozes: 0, snoozeCount: 0, snoozeMinutes: 5 });
+}
+document.getElementById('timerStartBtn').addEventListener('click', function () {
+  ensureAudio();
+  if (timerRunning()) {
+    timerLeftMs = Math.max(0, timerEndAt - Date.now());
+    clearInterval(timerInt); timerInt = null;
+    this.textContent = 'Resume'; timerShow(); return;
+  }
+  if (timerLeftMs <= 0) {
+    var mins = Math.max(0, parseInt(document.getElementById('timerMin').value, 10) || 0);
+    var secs = Math.max(0, Math.min(59, parseInt(document.getElementById('timerSec').value, 10) || 0));
+    timerLeftMs = (mins * 60 + secs) * 1000;
+  }
+  if (timerLeftMs <= 0) return;
+  timerEndAt = Date.now() + timerLeftMs;
+  this.textContent = 'Pause';
+  timerInt = setInterval(function () { if (Date.now() >= timerEndAt) timerFinish(); else timerShow(); }, 200);
+  timerShow();
+});
+document.getElementById('timerResetBtn').addEventListener('click', function () {
+  clearInterval(timerInt); timerInt = null; timerLeftMs = 0;
+  document.getElementById('timerStartBtn').textContent = 'Start'; timerShow();
+});
+
+/* --- stopwatch --- */
+var swInt = null, swStartAt = 0, swElapsed = 0;
+function fmtSw(ms) {
+  var cs = Math.floor(ms / 10) % 100, ss = Math.floor(ms / 1000) % 60, m = Math.floor(ms / 60000);
+  return String(m).padStart(2, '0') + ':' + String(ss).padStart(2, '0') + '.' + String(cs).padStart(2, '0');
+}
+function swNow() { return swElapsed + (swInt ? Date.now() - swStartAt : 0); }
+function swShow() { document.getElementById('swDisp').textContent = fmtSw(swNow()); }
+document.getElementById('swStartBtn').addEventListener('click', function () {
+  if (swInt) { swElapsed = swNow(); clearInterval(swInt); swInt = null; this.textContent = 'Resume'; }
+  else { swStartAt = Date.now(); swInt = setInterval(swShow, 31); this.textContent = 'Pause'; }
+  swShow();
+});
+document.getElementById('swLapBtn').addEventListener('click', function () {
+  if (!swInt && swElapsed === 0) return;
+  var li = document.createElement('li'); li.textContent = fmtSw(swNow());
+  document.getElementById('swLaps').appendChild(li);
+});
+document.getElementById('swResetBtn').addEventListener('click', function () {
+  clearInterval(swInt); swInt = null; swElapsed = 0;
+  document.getElementById('swStartBtn').textContent = 'Start';
+  document.getElementById('swLaps').innerHTML = ''; swShow();
+});
+
+render(); tick();
+setInterval(tick, 500);
+</script>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>D Alarm</strong> &mdash; part of the Big D system (the D system).</p><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>We're not here to f spiders</p></div>
+</body>
+</html>

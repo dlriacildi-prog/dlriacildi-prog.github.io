@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Expiry — free</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px}.logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}.logo sup{font-size:13px;position:absolute;top:3px;right:5px}
+h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+.card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+.row{display:flex;gap:8px}.row>*{flex:1}button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+button.primary{background:#ffea00;color:#111;font-weight:800;width:100%}button.small{font-size:13px;padding:8px}
+.err{color:#ff9d7a;font-size:14px;min-height:18px}
+.item{border:1px solid #2e3944;border-radius:10px;padding:10px;margin-top:8px;background:#12181e}
+.badge{display:inline-block;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;font-weight:700}
+.b-over{background:#5a1f1f;color:#ff9d7a}.b-soon{background:#5a4a1f;color:#ffd94d}.b-ok{background:#1f4a2a;color:#8fe6a8}.b-done{background:#2a343f;color:#aeb9c2}
+footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+.d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}a{color:#ffd94d}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Expiry</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+<div class="card"><h2>At a glance</h2><div id="stats">Nothing tracked yet.</div></div>
+
+<div class="card"><h2>Add a document or renewal</h2>
+<p>Track passports, licences, rego, insurance, cards, memberships, warranties — or add your own type. Use a short label only (for example “Passport — Dean”). <strong>Please do not type full document, card or ID numbers into this app</strong> — a label is all you need, and your notes stay on this device.</p>
+<label for="fLabel">Label</label><input id="fLabel" type="text" maxlength="80" placeholder="e.g. Car rego — ute">
+<label for="fType">Type</label><select id="fType"></select>
+<label for="fCustomType">Custom type (only if you picked “Custom”)</label><input id="fCustomType" type="text" maxlength="40" placeholder="e.g. Boat licence">
+<label for="fPerson">Person (optional)</label><input id="fPerson" type="text" maxlength="40" placeholder="e.g. Dean">
+<label for="fDate">Expiry / renewal date</label><input id="fDate" type="date">
+<label for="fLead">Remind me this many days before</label><select id="fLead"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="60">60 days</option><option value="90">90 days</option></select>
+<label for="fCost">Renewal cost note (optional, $)</label><input id="fCost" type="number" min="0" step="0.01" placeholder="e.g. 185.50">
+<label for="fNotes">Notes (optional — no full ID numbers)</label><textarea id="fNotes" rows="2" maxlength="300"></textarea>
+<div class="err" id="addErr"></div>
+<button class="primary" id="addBtn">Add to tracker</button></div>
+
+<div class="card"><h2>Your tracker</h2>
+<label for="viewSel">View</label><select id="viewSel"><option value="all">All items</option><option value="overdue">Overdue</option><option value="soon">Due soon (within lead time)</option><option value="upcoming">Upcoming</option></select>
+<div id="listBox">Nothing tracked yet.</div></div>
+
+<div class="card"><h2>Reminders — how they actually work</h2>
+<p><strong>Honest limit:</strong> D Expiry is a web app that runs on this device only. It cannot send push notifications, emails or texts while it is closed, and it does not claim to. Reminders work two ways: (1) the overdue and due-soon views above whenever you open the app, and (2) the calendar export below — it creates a calendar file (.ics) with an alarm for every item at its lead time, so the reminder lives in your own phone calendar and works even if you never open D Expiry again.</p>
+<button class="primary" id="icsBtn">Export all reminders to calendar (.ics)</button>
+<div class="err" id="icsMsg"></div></div>
+
+<div class="card"><h2>Renewal history</h2><div id="historyBox">No renewals recorded yet.</div></div>
+<p style="font-size:12px;color:#aeb9c2">Everything is stored on this device only. No account, no cloud, nothing sent anywhere. Dates are counted in whole calendar days.</p>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+<p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+<p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+<p>What app do you want free next?</p>
+<p>We're not here to f spiders</p>
+<p>D Expiry — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const DOC_TYPES=['Passport','Driver licence','Vehicle registration','Insurance','Bank card','Membership','Warranty','Custom'];
+const LEAD_OPTIONS=[7,30,60,90];
+function isValidDateStr(s){ if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; const d=new Date(s+'T00:00:00'); if(isNaN(d)) return false; const p=s.split('-'); return d.getFullYear()===+p[0]&&d.getMonth()+1===+p[1]&&d.getDate()===+p[2]; }
+function parseDay(s){ const p=s.split('-'); return Date.UTC(+p[0],+p[1]-1,+p[2]); }
+function daysUntil(expiryStr,todayStr){ if(!isValidDateStr(expiryStr)||!isValidDateStr(todayStr)) return null; return Math.round((parseDay(expiryStr)-parseDay(todayStr))/86400000); }
+function statusFor(days,lead){ if(days===null||days===undefined) return 'unknown'; if(days<0) return 'overdue'; if(days<=lead) return 'soon'; return 'upcoming'; }
+function reminderDateStr(expiryStr,lead){ if(!isValidDateStr(expiryStr)) return null; const d=new Date(parseDay(expiryStr)-lead*86400000); return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0'); }
+function validateItem(e){
+ if(!e||typeof e!=='object') return {ok:false,errors:['item missing'],item:null};
+ const errs=[];
+ const label=typeof e.label==='string'?e.label.trim():'';
+ if(!label) errs.push('label is required');
+ let type=typeof e.type==='string'?e.type.trim():'';
+ if(type==='Custom'){ type=typeof e.customType==='string'?e.customType.trim():''; if(!type) errs.push('custom type name is required'); }
+ else if(!DOC_TYPES.includes(type)) errs.push('pick a document type');
+ if(!isValidDateStr(e.expiry)) errs.push('expiry date must be a real date');
+ const lead=+e.lead; if(!LEAD_OPTIONS.includes(lead)) errs.push('lead time must be 7, 30, 60 or 90 days');
+ let cost=null; if(e.cost!==null&&e.cost!==undefined&&e.cost!==''){ cost=+e.cost; if(!isFinite(cost)||cost<0) errs.push('renewal cost must be 0 or more'); else cost=Math.round(cost*100)/100; }
+ return errs.length?{ok:false,errors:errs,item:null}:{ok:true,errors:[],item:{label:label.slice(0,80),type:type,person:typeof e.person==='string'?e.person.trim().slice(0,40):'',expiry:e.expiry,lead:lead,cost:cost,notes:typeof e.notes==='string'?e.notes.slice(0,300):''}};
+}
+function sortItems(items,todayStr){ return (Array.isArray(items)?items.slice():[]).sort((a,b)=>{ const da=daysUntil(a.expiry,todayStr), db=daysUntil(b.expiry,todayStr); if(da===null&&db===null) return 0; if(da===null) return 1; if(db===null) return -1; return da-db; }); }
+function filterView(items,view,todayStr){ const all=sortItems(items,todayStr); if(view==='all') return all; return all.filter(it=>statusFor(daysUntil(it.expiry,todayStr),it.lead)===view); }
+function summarise(items,todayStr){ const out={total:0,overdue:0,soon:0,upcoming:0,knownCostTotal:0}; (Array.isArray(items)?items:[]).forEach(it=>{ out.total++; const st=statusFor(daysUntil(it.expiry,todayStr),it.lead); if(st==='overdue') out.overdue++; else if(st==='soon') out.soon++; else if(st==='upcoming') out.upcoming++; if(typeof it.cost==='number'&&isFinite(it.cost)) out.knownCostTotal+=it.cost; }); out.knownCostTotal=Math.round(out.knownCostTotal*100)/100; return out; }
+function icsEscape(s){ return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n'); }
+function icsDate(s){ return s.replace(/-/g,''); }
+function buildICS(items){
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Big D//D Expiry//EN','CALSCALE:GREGORIAN'];
+ (Array.isArray(items)?items:[]).forEach((it,i)=>{ if(!isValidDateStr(it.expiry)) return; const rem=reminderDateStr(it.expiry,it.lead); if(!rem) return;
+  lines.push('BEGIN:VEVENT','UID:dexpiry-'+i+'-'+icsDate(it.expiry)+'@bigd.local','DTSTAMP:20260101T000000Z','DTSTART;VALUE=DATE:'+icsDate(rem),'DTEND;VALUE=DATE:'+icsDate(rem),'SUMMARY:'+icsEscape('Renewal reminder: '+it.label+' ('+it.type+') expires '+it.expiry),'DESCRIPTION:'+icsEscape(it.label+' — '+it.type+' — expires '+it.expiry+'. Reminder set '+it.lead+' days before.'),'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT9H','DESCRIPTION:'+icsEscape('Renewal reminder: '+it.label),'END:VALARM','END:VEVENT'); });
+ lines.push('END:VCALENDAR'); return lines.join('\r\n')+'\r\n';
+}
+function validateHistoryEntry(e){
+ if(!e||typeof e!=='object') return {ok:false,errors:['entry missing'],entry:null};
+ const errs=[];
+ if(typeof e.label!=='string'||!e.label.trim()) errs.push('label is required');
+ if(!isValidDateStr(e.renewedOn)) errs.push('renewal date must be a real date');
+ if(!isValidDateStr(e.newExpiry)) errs.push('new expiry must be a real date');
+ let cost=null; if(e.cost!==null&&e.cost!==undefined&&e.cost!==''){ cost=+e.cost; if(!isFinite(cost)||cost<0) errs.push('cost must be 0 or more'); else cost=Math.round(cost*100)/100; }
+ return errs.length?{ok:false,errors:errs,entry:null}:{ok:true,errors:[],entry:{label:e.label.trim().slice(0,80),renewedOn:e.renewedOn,newExpiry:e.newExpiry,cost:cost}};
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let state=loadJSON('dexpiry',{items:[],history:[]});
+if(!Array.isArray(state.items)) state.items=[]; if(!Array.isArray(state.history)) state.history=[];
+let uidCounter=Date.now();
+function save(){ try{ localStorage.setItem('dexpiry',JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function dateKey(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function todayStr(){ return dateKey(new Date()); }
+const typeSel=document.getElementById('fType'); DOC_TYPES.forEach(t=>{ const o=document.createElement('option'); o.value=t; o.textContent=t; typeSel.appendChild(o); });
+function statusBadge(st,days){ if(st==='overdue') return '<span class="badge b-over">Overdue by '+Math.abs(days)+'d</span>'; if(st==='soon') return '<span class="badge b-soon">'+days+' day'+(days===1?'':'s')+' left</span>'; if(st==='upcoming') return '<span class="badge b-ok">'+days+' days left</span>'; return '<span class="badge b-done">Check date</span>'; }
+function render(){
+ const t=todayStr(); const sum=summarise(state.items,t);
+ document.getElementById('stats').innerHTML= state.items.length? '<p><strong>'+sum.total+' tracked</strong> &middot; '+sum.overdue+' overdue &middot; '+sum.soon+' due soon &middot; '+sum.upcoming+' upcoming'+(sum.knownCostTotal>0?' &middot; known renewal costs $'+sum.knownCostTotal.toFixed(2):'')+'</p>' : 'Nothing tracked yet.';
+ const view=document.getElementById('viewSel').value; const list=filterView(state.items,view,t); const box=document.getElementById('listBox');
+ if(!state.items.length){ box.textContent='Nothing tracked yet.'; }
+ else if(!list.length){ box.innerHTML='<p>Nothing in this view.</p>'; }
+ else box.innerHTML=list.map(it=>{ const d=daysUntil(it.expiry,t); const st=statusFor(d,it.lead); const idx=state.items.indexOf(it);
+   return '<div class="item"><strong>'+esc(it.label)+'</strong> '+statusBadge(st,d)+'<br><span style="color:#aeb9c2;font-size:13px">'+esc(it.type)+(it.person?' &middot; '+esc(it.person):'')+' &middot; expires '+esc(it.expiry)+' &middot; remind '+it.lead+'d before'+(typeof it.cost==='number'?' &middot; renewal ~$'+it.cost.toFixed(2):'')+'</span>'+(it.notes?'<br><span style="font-size:13px">'+esc(it.notes)+'</span>':'')+'<div class="row" style="margin-top:8px"><button class="small" data-renew="'+idx+'">Mark renewed</button><button class="small" data-del="'+idx+'">Delete</button></div></div>'; }).join('');
+ const hb=document.getElementById('historyBox');
+ hb.innerHTML= state.history.length? state.history.slice().reverse().map(h=>'<p>'+esc(h.renewedOn)+' — '+esc(h.label)+' renewed, new expiry '+esc(h.newExpiry)+(typeof h.cost==='number'?' ($'+h.cost.toFixed(2)+')':'')+'</p>').join('') : 'No renewals recorded yet.';
+}
+document.getElementById('addBtn').addEventListener('click',()=>{ const err=document.getElementById('addErr');
+ const v=validateItem({label:document.getElementById('fLabel').value,type:typeSel.value,customType:document.getElementById('fCustomType').value,person:document.getElementById('fPerson').value,expiry:document.getElementById('fDate').value,lead:+document.getElementById('fLead').value,cost:document.getElementById('fCost').value,notes:document.getElementById('fNotes').value});
+ if(!v.ok){ err.textContent=v.errors.join('; '); return; } err.textContent=''; v.item.id='it'+(++uidCounter); state.items.push(v.item); save(); render(); });
+document.getElementById('viewSel').addEventListener('change',render);
+document.getElementById('listBox').addEventListener('click',e=>{ const rb=e.target.closest('button[data-renew]'), db=e.target.closest('button[data-del]'); if(!rb&&!db) return; const idx=+(rb?rb.dataset.renew:db.dataset.del); const it=state.items[idx]; if(!it) return;
+ if(db){ state.items.splice(idx,1); save(); render(); return; }
+ const yrs=prompt('Renewed — new expiry date (YYYY-MM-DD):',it.expiry); if(!yrs) return;
+ const hv=validateHistoryEntry({label:it.label,renewedOn:todayStr(),newExpiry:yrs.trim(),cost:it.cost});
+ if(!hv.ok){ alert(hv.errors.join('; ')); return; }
+ state.history.push(hv.entry); it.expiry=hv.entry.newExpiry; save(); render(); });
+document.getElementById('icsBtn').addEventListener('click',()=>{ const msg=document.getElementById('icsMsg'); if(!state.items.length){ msg.textContent='Add at least one item first.'; return; }
+ const blob=new Blob([buildICS(state.items)],{type:'text/calendar'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='d-expiry-reminders.ics'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },400); msg.textContent='Calendar file downloaded — open it to add the reminders to your calendar.'; });
+render();
+</script>
+</body>
+</html>

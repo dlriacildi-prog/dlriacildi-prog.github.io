@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Languages — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800;width:100%} button.small{font-size:13px;padding:8px}
+ .big{font-size:28px;font-weight:900;color:#ffea00;text-align:center;padding:16px 0}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}.ok{color:#8fe388;font-size:14px}
+ .word{border-bottom:1px solid #2e3944;padding:8px 0;font-size:14px;color:#d7dee5}.word:last-child{border-bottom:none}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Languages</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>Everything unlocked — no hearts, no energy, no locks</h2>
+ <p>Every language, every pack and every mode is open from your first tap. Learn Spanish, French and German with flashcards, multiple-choice quizzes, type-the-answer practice and a matching game. Missed words come back for review until they stick. Your progress and streak live on this device only.</p>
+ <div class="row"><div><label for="lang">Language</label><select id="lang"></select></div>
+ <div><label for="pack">Pack</label><select id="pack"></select></div></div>
+ <p id="stats"></p></div>
+
+ <div class="card"><h2>Word list</h2><div id="wordList"></div></div>
+
+ <div class="card"><h2>Flashcards</h2><div class="big" id="flashFront"></div><p id="flashBack" style="text-align:center"></p>
+ <div class="row"><button id="flashFlip">Flip card</button><button id="flashSpeak">Hear it</button><button id="flashNext" class="primary" style="width:auto">Next card</button></div>
+ <div class="row" style="margin-top:8px"><button class="small" id="flashKnow">I know this</button><button class="small" id="flashMiss">Still learning</button></div></div>
+
+ <div class="card"><h2>Multiple-choice quiz</h2><p id="quizQ"></p><div id="quizOpts"></div><p id="quizMsg"></p><button class="primary" id="quizNext">Next question</button></div>
+
+ <div class="card"><h2>Type the answer</h2><p id="typeQ"></p><input id="typeInput" placeholder="Type the translation"><p id="typeMsg"></p>
+ <div class="row"><button class="primary" id="typeCheck" style="width:auto">Check</button><button id="typeNext">Next</button></div></div>
+
+ <div class="card"><h2>Matching pairs</h2><p>Tap a word, then its matching translation.</p><div id="matchBoard"></div><p id="matchMsg"></p><button class="primary" id="matchNew">New game</button></div>
+
+ <div class="card"><h2>Review due</h2><p id="reviewInfo"></p><div id="reviewList"></div></div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Languages — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const DATA = {"packs": [{"id": "greetings", "name": "Greetings"}, {"id": "numbers", "name": "Numbers"}, {"id": "food", "name": "Food & drink"}, {"id": "travel", "name": "Travel"}, {"id": "family", "name": "Family"}, {"id": "emergencies", "name": "Emergencies"}], "langs": {"es": {"name": "Spanish", "speech": "es-ES", "words": [{"pack": "greetings", "en": "Hello", "target": "Hola", "exEn": "Hello, how are you today?", "exTarget": "Hola, ¿cómo estás hoy?"}, {"pack": "greetings", "en": "Good morning", "target": "Buenos días", "exEn": "Good morning, did you sleep well?", "exTarget": "Buenos días, ¿dormiste bien?"}, {"pack": "greetings", "en": "Goodbye", "target": "Adiós", "exEn": "Goodbye, see you tomorrow.", "exTarget": "Adiós, hasta mañana."}, {"pack": "greetings", "en": "Please", "target": "Por favor", "exEn": "Water, please.", "exTarget": "Agua, por favor."}, {"pack": "greetings", "en": "Thank you", "target": "Gracias", "exEn": "Thank you for your help.", "exTarget": "Gracias por tu ayuda."}, {"pack": "greetings", "en": "Excuse me", "target": "Perdón", "exEn": "Excuse me, where is the station?", "exTarget": "Perdón, ¿dónde está la estación?"}, {"pack": "numbers", "en": "One", "target": "Uno", "exEn": "One coffee, please.", "exTarget": "Un café, por favor."}, {"pack": "numbers", "en": "Two", "target": "Dos", "exEn": "Two tickets, please.", "exTarget": "Dos billetes, por favor."}, {"pack": "numbers", "en": "Three", "target": "Tres", "exEn": "Three people are coming.", "exTarget": "Vienen tres personas."}, {"pack": "numbers", "en": "Four", "target": "Cuatro", "exEn": "The shop opens at four.", "exTarget": "La tienda abre a las cuatro."}, {"pack": "numbers", "en": "Five", "target": "Cinco", "exEn": "I have five books.", "exTarget": "Tengo cinco libros."}, {"pack": "numbers", "en": "Ten", "target": "Diez", "exEn": "It costs ten euros.", "exTarget": "Cuesta diez euros."}, {"pack": "food", "en": "Water", "target": "Agua", "exEn": "I drink water every day.", "exTarget": "Bebo agua todos los días."}, {"pack": "food", "en": "Bread", "target": "Pan", "exEn": "The bread is fresh.", "exTarget": "El pan es fresco."}, {"pack": "food", "en": "Coffee", "target": "Café", "exEn": "Coffee with milk, please.", "exTarget": "Café con leche, por favor."}, {"pack": "food", "en": "Chicken", "target": "Pollo", "exEn": "Chicken with rice is tasty.", "exTarget": "El pollo con arroz es rico."}, {"pack": "food", "en": "Rice", "target": "Arroz", "exEn": "I cook rice at home.", "exTarget": "Cocino arroz en casa."}, {"pack": "food", "en": "Apple", "target": "Manzana", "exEn": "An apple a day is good.", "exTarget": "Una manzana al día es buena."}, {"pack": "travel", "en": "Where is...?", "target": "¿Dónde está...?", "exEn": "Where is the hotel?", "exTarget": "¿Dónde está el hotel?"}, {"pack": "travel", "en": "Ticket", "target": "Billete", "exEn": "I need a ticket to Madrid.", "exTarget": "Necesito un billete a Madrid."}, {"pack": "travel", "en": "Hotel", "target": "Hotel", "exEn": "The hotel is near the beach.", "exTarget": "El hotel está cerca de la playa."}, {"pack": "travel", "en": "Left", "target": "Izquierda", "exEn": "Turn left at the corner.", "exTarget": "Gira a la izquierda en la esquina."}, {"pack": "travel", "en": "Right", "target": "Derecha", "exEn": "The bank is on the right.", "exTarget": "El banco está a la derecha."}, {"pack": "travel", "en": "How much does it cost?", "target": "¿Cuánto cuesta?", "exEn": "How much does this shirt cost?", "exTarget": "¿Cuánto cuesta esta camisa?"}, {"pack": "family", "en": "Mother", "target": "Madre", "exEn": "My mother lives in Brisbane.", "exTarget": "Mi madre vive en Brisbane."}, {"pack": "family", "en": "Father", "target": "Padre", "exEn": "My father likes fishing.", "exTarget": "A mi padre le gusta pescar."}, {"pack": "family", "en": "Sister", "target": "Hermana", "exEn": "My sister is a teacher.", "exTarget": "Mi hermana es profesora."}, {"pack": "family", "en": "Brother", "target": "Hermano", "exEn": "My brother plays football.", "exTarget": "Mi hermano juega al fútbol."}, {"pack": "family", "en": "Child", "target": "Niño", "exEn": "The child is happy.", "exTarget": "El niño está feliz."}, {"pack": "family", "en": "Friend", "target": "Amigo", "exEn": "He is my best friend.", "exTarget": "Él es mi mejor amigo."}, {"pack": "emergencies", "en": "Help!", "target": "¡Ayuda!", "exEn": "Help! I need a doctor.", "exTarget": "¡Ayuda! Necesito un médico."}, {"pack": "emergencies", "en": "Doctor", "target": "Médico", "exEn": "Call a doctor, please.", "exTarget": "Llame a un médico, por favor."}, {"pack": "emergencies", "en": "Hospital", "target": "Hospital", "exEn": "Take me to the hospital.", "exTarget": "Lléveme al hospital."}, {"pack": "emergencies", "en": "Police", "target": "Policía", "exEn": "Call the police.", "exTarget": "Llame a la policía."}, {"pack": "emergencies", "en": "I am lost", "target": "Estoy perdido", "exEn": "I am lost, can you help me?", "exTarget": "Estoy perdido, ¿puede ayudarme?"}, {"pack": "emergencies", "en": "Call an ambulance", "target": "Llame a una ambulancia", "exEn": "Call an ambulance, quickly!", "exTarget": "¡Llame a una ambulancia, rápido!"}]}, "fr": {"name": "French", "speech": "fr-FR", "words": [{"pack": "greetings", "en": "Hello", "target": "Bonjour", "exEn": "Hello, how are you today?", "exTarget": "Bonjour, comment allez-vous aujourd'hui ?"}, {"pack": "greetings", "en": "Good morning", "target": "Bonjour", "exEn": "Good morning, did you sleep well?", "exTarget": "Bonjour, avez-vous bien dormi ?"}, {"pack": "greetings", "en": "Goodbye", "target": "Au revoir", "exEn": "Goodbye, see you tomorrow.", "exTarget": "Au revoir, à demain."}, {"pack": "greetings", "en": "Please", "target": "S'il vous plaît", "exEn": "Water, please.", "exTarget": "De l'eau, s'il vous plaît."}, {"pack": "greetings", "en": "Thank you", "target": "Merci", "exEn": "Thank you for your help.", "exTarget": "Merci pour votre aide."}, {"pack": "greetings", "en": "Excuse me", "target": "Excusez-moi", "exEn": "Excuse me, where is the station?", "exTarget": "Excusez-moi, où est la gare ?"}, {"pack": "numbers", "en": "One", "target": "Un", "exEn": "One coffee, please.", "exTarget": "Un café, s'il vous plaît."}, {"pack": "numbers", "en": "Two", "target": "Deux", "exEn": "Two tickets, please.", "exTarget": "Deux billets, s'il vous plaît."}, {"pack": "numbers", "en": "Three", "target": "Trois", "exEn": "Three people are coming.", "exTarget": "Trois personnes viennent."}, {"pack": "numbers", "en": "Four", "target": "Quatre", "exEn": "The shop opens at four.", "exTarget": "Le magasin ouvre à quatre heures."}, {"pack": "numbers", "en": "Five", "target": "Cinq", "exEn": "I have five books.", "exTarget": "J'ai cinq livres."}, {"pack": "numbers", "en": "Ten", "target": "Dix", "exEn": "It costs ten euros.", "exTarget": "Ça coûte dix euros."}, {"pack": "food", "en": "Water", "target": "Eau", "exEn": "I drink water every day.", "exTarget": "Je bois de l'eau tous les jours."}, {"pack": "food", "en": "Bread", "target": "Pain", "exEn": "The bread is fresh.", "exTarget": "Le pain est frais."}, {"pack": "food", "en": "Coffee", "target": "Café", "exEn": "Coffee with milk, please.", "exTarget": "Un café au lait, s'il vous plaît."}, {"pack": "food", "en": "Chicken", "target": "Poulet", "exEn": "Chicken with rice is tasty.", "exTarget": "Le poulet au riz est délicieux."}, {"pack": "food", "en": "Rice", "target": "Riz", "exEn": "I cook rice at home.", "exTarget": "Je cuisine du riz à la maison."}, {"pack": "food", "en": "Apple", "target": "Pomme", "exEn": "An apple a day is good.", "exTarget": "Une pomme par jour, c'est bon."}, {"pack": "travel", "en": "Where is...?", "target": "Où est... ?", "exEn": "Where is the hotel?", "exTarget": "Où est l'hôtel ?"}, {"pack": "travel", "en": "Ticket", "target": "Billet", "exEn": "I need a ticket to Paris.", "exTarget": "J'ai besoin d'un billet pour Paris."}, {"pack": "travel", "en": "Hotel", "target": "Hôtel", "exEn": "The hotel is near the beach.", "exTarget": "L'hôtel est près de la plage."}, {"pack": "travel", "en": "Left", "target": "Gauche", "exEn": "Turn left at the corner.", "exTarget": "Tournez à gauche au coin."}, {"pack": "travel", "en": "Right", "target": "Droite", "exEn": "The bank is on the right.", "exTarget": "La banque est à droite."}, {"pack": "travel", "en": "How much does it cost?", "target": "Combien ça coûte ?", "exEn": "How much does this shirt cost?", "exTarget": "Combien coûte cette chemise ?"}, {"pack": "family", "en": "Mother", "target": "Mère", "exEn": "My mother lives in Brisbane.", "exTarget": "Ma mère habite à Brisbane."}, {"pack": "family", "en": "Father", "target": "Père", "exEn": "My father likes fishing.", "exTarget": "Mon père aime la pêche."}, {"pack": "family", "en": "Sister", "target": "Sœur", "exEn": "My sister is a teacher.", "exTarget": "Ma sœur est enseignante."}, {"pack": "family", "en": "Brother", "target": "Frère", "exEn": "My brother plays football.", "exTarget": "Mon frère joue au football."}, {"pack": "family", "en": "Child", "target": "Enfant", "exEn": "The child is happy.", "exTarget": "L'enfant est heureux."}, {"pack": "family", "en": "Friend", "target": "Ami", "exEn": "He is my best friend.", "exTarget": "C'est mon meilleur ami."}, {"pack": "emergencies", "en": "Help!", "target": "Au secours !", "exEn": "Help! I need a doctor.", "exTarget": "Au secours ! J'ai besoin d'un médecin."}, {"pack": "emergencies", "en": "Doctor", "target": "Médecin", "exEn": "Call a doctor, please.", "exTarget": "Appelez un médecin, s'il vous plaît."}, {"pack": "emergencies", "en": "Hospital", "target": "Hôpital", "exEn": "Take me to the hospital.", "exTarget": "Emmenez-moi à l'hôpital."}, {"pack": "emergencies", "en": "Police", "target": "Police", "exEn": "Call the police.", "exTarget": "Appelez la police."}, {"pack": "emergencies", "en": "I am lost", "target": "Je suis perdu", "exEn": "I am lost, can you help me?", "exTarget": "Je suis perdu, pouvez-vous m'aider ?"}, {"pack": "emergencies", "en": "Call an ambulance", "target": "Appelez une ambulance", "exEn": "Call an ambulance, quickly!", "exTarget": "Appelez une ambulance, vite !"}]}, "de": {"name": "German", "speech": "de-DE", "words": [{"pack": "greetings", "en": "Hello", "target": "Hallo", "exEn": "Hello, how are you today?", "exTarget": "Hallo, wie geht es dir heute?"}, {"pack": "greetings", "en": "Good morning", "target": "Guten Morgen", "exEn": "Good morning, did you sleep well?", "exTarget": "Guten Morgen, hast du gut geschlafen?"}, {"pack": "greetings", "en": "Goodbye", "target": "Auf Wiedersehen", "exEn": "Goodbye, see you tomorrow.", "exTarget": "Auf Wiedersehen, bis morgen."}, {"pack": "greetings", "en": "Please", "target": "Bitte", "exEn": "Water, please.", "exTarget": "Wasser, bitte."}, {"pack": "greetings", "en": "Thank you", "target": "Danke", "exEn": "Thank you for your help.", "exTarget": "Danke für deine Hilfe."}, {"pack": "greetings", "en": "Excuse me", "target": "Entschuldigung", "exEn": "Excuse me, where is the station?", "exTarget": "Entschuldigung, wo ist der Bahnhof?"}, {"pack": "numbers", "en": "One", "target": "Eins", "exEn": "One coffee, please.", "exTarget": "Einen Kaffee, bitte."}, {"pack": "numbers", "en": "Two", "target": "Zwei", "exEn": "Two tickets, please.", "exTarget": "Zwei Karten, bitte."}, {"pack": "numbers", "en": "Three", "target": "Drei", "exEn": "Three people are coming.", "exTarget": "Drei Leute kommen."}, {"pack": "numbers", "en": "Four", "target": "Vier", "exEn": "The shop opens at four.", "exTarget": "Der Laden öffnet um vier."}, {"pack": "numbers", "en": "Five", "target": "Fünf", "exEn": "I have five books.", "exTarget": "Ich habe fünf Bücher."}, {"pack": "numbers", "en": "Ten", "target": "Zehn", "exEn": "It costs ten euros.", "exTarget": "Es kostet zehn Euro."}, {"pack": "food", "en": "Water", "target": "Wasser", "exEn": "I drink water every day.", "exTarget": "Ich trinke jeden Tag Wasser."}, {"pack": "food", "en": "Bread", "target": "Brot", "exEn": "The bread is fresh.", "exTarget": "Das Brot ist frisch."}, {"pack": "food", "en": "Coffee", "target": "Kaffee", "exEn": "Coffee with milk, please.", "exTarget": "Kaffee mit Milch, bitte."}, {"pack": "food", "en": "Chicken", "target": "Hähnchen", "exEn": "Chicken with rice is tasty.", "exTarget": "Hähnchen mit Reis ist lecker."}, {"pack": "food", "en": "Rice", "target": "Reis", "exEn": "I cook rice at home.", "exTarget": "Ich koche Reis zu Hause."}, {"pack": "food", "en": "Apple", "target": "Apfel", "exEn": "An apple a day is good.", "exTarget": "Ein Apfel am Tag ist gut."}, {"pack": "travel", "en": "Where is...?", "target": "Wo ist...?", "exEn": "Where is the hotel?", "exTarget": "Wo ist das Hotel?"}, {"pack": "travel", "en": "Ticket", "target": "Fahrkarte", "exEn": "I need a ticket to Berlin.", "exTarget": "Ich brauche eine Fahrkarte nach Berlin."}, {"pack": "travel", "en": "Hotel", "target": "Hotel", "exEn": "The hotel is near the beach.", "exTarget": "Das Hotel ist nahe am Strand."}, {"pack": "travel", "en": "Left", "target": "Links", "exEn": "Turn left at the corner.", "exTarget": "Biegen Sie links an der Ecke ab."}, {"pack": "travel", "en": "Right", "target": "Rechts", "exEn": "The bank is on the right.", "exTarget": "Die Bank ist rechts."}, {"pack": "travel", "en": "How much does it cost?", "target": "Wie viel kostet es?", "exEn": "How much does this shirt cost?", "exTarget": "Wie viel kostet dieses Hemd?"}, {"pack": "family", "en": "Mother", "target": "Mutter", "exEn": "My mother lives in Brisbane.", "exTarget": "Meine Mutter wohnt in Brisbane."}, {"pack": "family", "en": "Father", "target": "Vater", "exEn": "My father likes fishing.", "exTarget": "Mein Vater angelt gern."}, {"pack": "family", "en": "Sister", "target": "Schwester", "exEn": "My sister is a teacher.", "exTarget": "Meine Schwester ist Lehrerin."}, {"pack": "family", "en": "Brother", "target": "Bruder", "exEn": "My brother plays football.", "exTarget": "Mein Bruder spielt Fußball."}, {"pack": "family", "en": "Child", "target": "Kind", "exEn": "The child is happy.", "exTarget": "Das Kind ist glücklich."}, {"pack": "family", "en": "Friend", "target": "Freund", "exEn": "He is my best friend.", "exTarget": "Er ist mein bester Freund."}, {"pack": "emergencies", "en": "Help!", "target": "Hilfe!", "exEn": "Help! I need a doctor.", "exTarget": "Hilfe! Ich brauche einen Arzt."}, {"pack": "emergencies", "en": "Doctor", "target": "Arzt", "exEn": "Call a doctor, please.", "exTarget": "Rufen Sie bitte einen Arzt."}, {"pack": "emergencies", "en": "Hospital", "target": "Krankenhaus", "exEn": "Take me to the hospital.", "exTarget": "Bringen Sie mich ins Krankenhaus."}, {"pack": "emergencies", "en": "Police", "target": "Polizei", "exEn": "Call the police.", "exTarget": "Rufen Sie die Polizei."}, {"pack": "emergencies", "en": "I am lost", "target": "Ich habe mich verirrt", "exEn": "I am lost, can you help me?", "exTarget": "Ich habe mich verirrt, können Sie mir helfen?"}, {"pack": "emergencies", "en": "Call an ambulance", "target": "Rufen Sie einen Krankenwagen", "exEn": "Call an ambulance, quickly!", "exTarget": "Rufen Sie schnell einen Krankenwagen!"}]}}};
+const LANG_CODES = Object.keys(DATA.langs);
+const BOX_INTERVALS_DAYS = [0,1,2,4,7,14];
+function getLang(code){ return DATA.langs[code]||null; }
+function getWords(code,packId){
+  const L=getLang(code); if(!L) return [];
+  return packId? L.words.filter(w=>w.pack===packId) : L.words.slice();
+}
+function wordKey(code,w){ return code+':'+w.pack+':'+w.en; }
+function normalizeAnswer(s){
+  return String(s==null?'':s).trim().toLowerCase().replace(/[¿?¡!.,;:()"']/g,'').replace(/\s+/g,' ')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+}
+function checkTyped(input,word){ if(!word) return false; return normalizeAnswer(input)===normalizeAnswer(word.target); }
+function shuffle(arr,rng){
+  const a=(Array.isArray(arr)?arr:[]).slice(); const r=typeof rng==='function'?rng:Math.random;
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; } return a;
+}
+function buildQuiz(code,packId,rng){
+  const pool=getWords(code,packId); if(pool.length<2) return null;
+  const ordered=shuffle(pool,rng); const q=ordered[0];
+  const distract=shuffle(pool.filter(w=>w.en!==q.en),rng).slice(0,3);
+  const options=shuffle([q].concat(distract),rng).map(w=>w.target);
+  return {word:q, options:options, answer:q.target};
+}
+function buildMatchSet(code,packId,rng,count){
+  const pool=shuffle(getWords(code,packId),rng); return pool.slice(0, Math.min(count||4, pool.length));
+}
+function isMatch(word,pickedTarget){ return !!word && word.target===pickedTarget; }
+function todayStr(d){ const t=d instanceof Date?d:new Date(); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); }
+function addDaysStr(iso,days){ const d=new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+days); return d.toISOString().slice(0,10); }
+function emptyProgress(){ return {words:{}, streak:0, lastDay:'', totalCorrect:0, totalAnswered:0}; }
+function recordResult(progress,key,correct,nowIso){
+  const p=progress&&typeof progress==='object'?progress:emptyProgress();
+  if(!p.words||typeof p.words!=='object') p.words={};
+  const today=nowIso||todayStr();
+  const cur=p.words[key]||{box:0,seen:0,correct:0,wrong:0,due:today};
+  cur.seen++; if(correct){ cur.correct++; cur.box=Math.min(cur.box+1,BOX_INTERVALS_DAYS.length-1); } else { cur.wrong++; cur.box=0; }
+  cur.due=addDaysStr(today, BOX_INTERVALS_DAYS[cur.box]);
+  p.words[key]=cur; p.totalAnswered=(p.totalAnswered||0)+1; if(correct) p.totalCorrect=(p.totalCorrect||0)+1;
+  // streak: same day keeps it, yesterday extends it, older resets to 1
+  if(p.lastDay!==today){ p.streak = p.lastDay && addDaysStr(p.lastDay,1)===today ? (p.streak||0)+1 : 1; p.lastDay=today; }
+  return p;
+}
+function dueWords(progress,code,nowIso){
+  if(!progress||!progress.words) return [];
+  const today=nowIso||todayStr(); const L=getLang(code); if(!L) return [];
+  return L.words.filter(w=>{ const r=progress.words[wordKey(code,w)]; return r && r.due<=today && (r.wrong>0||r.box<BOX_INTERVALS_DAYS.length-1) && r.seen>0; })
+    .sort((a,b)=>{ const ra=progress.words[wordKey(code,a)], rb=progress.words[wordKey(code,b)]; return ra.due<rb.due?-1:ra.due>rb.due?1:rb.wrong-ra.wrong; });
+}
+function mastery(progress,code){
+  const L=getLang(code); if(!L) return {seen:0,known:0,total:0};
+  let seen=0,known=0;
+  L.words.forEach(w=>{ const r=progress&&progress.words?progress.words[wordKey(code,w)]:null; if(r&&r.seen>0) seen++; if(r&&r.box>=3) known++; });
+  return {seen:seen,known:known,total:L.words.length};
+}
+function speechCode(code){ const L=getLang(code); return L?L.speech:'en-US'; }
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let progress=loadJSON('dlanguages', emptyProgress());
+if(!progress.words) progress=emptyProgress();
+function save(){ try{ localStorage.setItem('dlanguages', JSON.stringify(progress)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+let curLang='es', curPack='greetings', flashIdx=0, flashFlipped=false, quiz=null, typeWord=null, matchSel=null, matchDone={};
+const langSel=document.getElementById('lang'), packSel=document.getElementById('pack');
+LANG_CODES.forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=DATA.langs[c].name; langSel.appendChild(o); });
+DATA.packs.forEach(p=>{ const o=document.createElement('option'); o.value=p.id; o.textContent=p.name; packSel.appendChild(o); });
+function speak(text){ try{ if(!('speechSynthesis' in window)) return; const u=new SpeechSynthesisUtterance(text); u.lang=speechCode(curLang); speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} }
+function pool(){ return getWords(curLang,curPack); }
+function renderStats(){ const m=mastery(progress,curLang); document.getElementById('stats').innerHTML='<span class="tag">Streak: '+progress.streak+' day'+(progress.streak===1?'':'s')+'</span><span class="tag">Seen '+m.seen+'/'+m.total+'</span><span class="tag">Solid '+m.known+'</span><span class="tag">Score '+progress.totalCorrect+'/'+progress.totalAnswered+'</span><span class="tag">Review due: '+dueWords(progress,curLang).length+'</span>'; }
+function renderList(){ document.getElementById('wordList').innerHTML=pool().map(w=>'<div class="word"><strong>'+esc(w.en)+'</strong> — '+esc(w.target)+'<br><span style="color:#aeb9c2">'+esc(w.exEn)+' / '+esc(w.exTarget)+'</span> <button class="small" data-speak="'+esc(w.target)+'">Hear it</button></div>').join(''); }
+function renderFlash(){ const w=pool()[flashIdx%pool().length]; if(!w) return; document.getElementById('flashFront').textContent=flashFlipped?w.target:w.en; document.getElementById('flashBack').textContent=flashFlipped?w.exTarget:''; }
+function newQuiz(){ quiz=buildQuiz(curLang,curPack); if(!quiz) return; document.getElementById('quizQ').innerHTML='What is <strong>'+esc(quiz.word.en)+'</strong> in '+esc(DATA.langs[curLang].name)+'?'; document.getElementById('quizMsg').textContent=''; document.getElementById('quizOpts').innerHTML=quiz.options.map(o=>'<button style="display:block;width:100%;margin:4px 0" data-opt="'+esc(o)+'">'+esc(o)+'</button>').join(''); }
+function newType(){ const ws=pool(); typeWord=ws[Math.floor(Math.random()*ws.length)]; document.getElementById('typeQ').innerHTML='Type <strong>'+esc(typeWord.en)+'</strong> in '+esc(DATA.langs[curLang].name)+':'; document.getElementById('typeMsg').textContent=''; document.getElementById('typeInput').value=''; }
+function newMatch(){ const set=buildMatchSet(curLang,curPack,null,4); matchSel=null; matchDone={}; document.getElementById('matchMsg').textContent=''; const left=shuffle(set), right=shuffle(set.map(w=>w.target)); document.getElementById('matchBoard').innerHTML=left.map(w=>'<button style="margin:4px" data-mw="'+esc(w.en)+'">'+esc(w.en)+'</button>').join('')+'<hr style="border-color:#2e3944">'+right.map(t=>'<button style="margin:4px" data-mt="'+esc(t)+'">'+esc(t)+'</button>').join(''); matchBoardWords=set; }
+let matchBoardWords=[];
+function renderReview(){ const due=dueWords(progress,curLang); document.getElementById('reviewInfo').textContent=due.length? due.length+' word(s) are due for review — missed words resurface here until they stick.':'Nothing due. Miss a word in any mode and it will resurface here.'; document.getElementById('reviewList').innerHTML=due.map(w=>'<div class="word"><strong>'+esc(w.en)+'</strong> — '+esc(w.target)+'</div>').join(''); }
+function renderAll(){ renderStats(); renderList(); flashIdx=0; flashFlipped=false; renderFlash(); newQuiz(); newType(); newMatch(); renderReview(); }
+langSel.addEventListener('change',e=>{ curLang=e.target.value; renderAll(); });
+packSel.addEventListener('change',e=>{ curPack=e.target.value; renderAll(); });
+document.getElementById('wordList').addEventListener('click',e=>{ const b=e.target.closest('button[data-speak]'); if(b) speak(b.dataset.speak); });
+document.getElementById('flashFlip').addEventListener('click',()=>{ flashFlipped=!flashFlipped; renderFlash(); });
+document.getElementById('flashSpeak').addEventListener('click',()=>{ const w=pool()[flashIdx%pool().length]; if(w) speak(w.target); });
+document.getElementById('flashNext').addEventListener('click',()=>{ flashIdx++; flashFlipped=false; renderFlash(); });
+document.getElementById('flashKnow').addEventListener('click',()=>{ const w=pool()[flashIdx%pool().length]; if(w){ recordResult(progress,wordKey(curLang,w),true); save(); } flashIdx++; flashFlipped=false; renderFlash(); renderStats(); renderReview(); });
+document.getElementById('flashMiss').addEventListener('click',()=>{ const w=pool()[flashIdx%pool().length]; if(w){ recordResult(progress,wordKey(curLang,w),false); save(); } flashIdx++; flashFlipped=false; renderFlash(); renderStats(); renderReview(); });
+document.getElementById('quizOpts').addEventListener('click',e=>{ const b=e.target.closest('button[data-opt]'); if(!b||!quiz) return; const ok=b.dataset.opt===quiz.answer; recordResult(progress,wordKey(curLang,quiz.word),ok); save(); document.getElementById('quizMsg').innerHTML=ok?'<span class="ok">Correct!</span>':'<span class="err">Not quite — answer: '+esc(quiz.answer)+'</span>'; renderStats(); renderReview(); });
+document.getElementById('quizNext').addEventListener('click',newQuiz);
+document.getElementById('typeCheck').addEventListener('click',()=>{ if(!typeWord) return; const ok=checkTyped(document.getElementById('typeInput').value,typeWord); recordResult(progress,wordKey(curLang,typeWord),ok); save(); document.getElementById('typeMsg').innerHTML=ok?'<span class="ok">Correct!</span>':'<span class="err">Answer: '+esc(typeWord.target)+'</span>'; renderStats(); renderReview(); });
+document.getElementById('typeNext').addEventListener('click',newType);
+document.getElementById('matchNew').addEventListener('click',newMatch);
+document.getElementById('matchBoard').addEventListener('click',e=>{
+ const wb=e.target.closest('button[data-mw]'), tb=e.target.closest('button[data-mt]');
+ if(wb){ matchSel=matchBoardWords.find(w=>w.en===wb.dataset.mw)||null; document.getElementById('matchMsg').textContent='Picked: '+wb.dataset.mw; return; }
+ if(tb&&matchSel){ const ok=isMatch(matchSel,tb.dataset.mt); recordResult(progress,wordKey(curLang,matchSel),ok); save(); if(ok){ matchDone[matchSel.en]=true; wb2Hide(matchSel.en,tb.dataset.mt); document.getElementById('matchMsg').innerHTML='<span class="ok">Matched!</span>'; } else document.getElementById('matchMsg').innerHTML='<span class="err">Not a pair — try again.</span>'; matchSel=null; renderStats(); renderReview(); }
+});
+function wb2Hide(en,target){ document.querySelectorAll('#matchBoard button').forEach(b=>{ if(b.dataset.mw===en||b.dataset.mt===target){ b.disabled=true; b.style.opacity='0.35'; } }); }
+renderAll();
+</script>
+</body>
+</html>

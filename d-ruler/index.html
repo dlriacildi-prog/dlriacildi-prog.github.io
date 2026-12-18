@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Ruler — free</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px}.logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}.logo sup{font-size:13px;position:absolute;top:3px;right:5px}
+h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+main{flex:1;padding:8px 16px 16px;max-width:720px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+.card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+input[type=range]{padding:0}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+button.primary{background:#ffea00;color:#111;font-weight:800}button.small{font-size:13px;padding:8px}
+.err{color:#ff9d7a;font-size:14px;min-height:18px}.big{font-size:32px;font-weight:900;color:#ffea00;text-align:center}
+#calBox{height:54px;background:#ffea00;border-radius:6px;margin:10px 0;min-width:40px;max-width:100%}
+#rulerTrack{position:relative;height:74px;background:#202830;border:1px solid #3a4753;border-radius:8px;overflow:hidden;touch-action:none}
+.tick{position:absolute;bottom:0;width:1px;background:#8fa0af}.ticklab{position:absolute;top:2px;font-size:10px;color:#aeb9c2;transform:translateX(2px)}
+.jaw{position:absolute;top:0;bottom:0;width:6px;background:#ffea00;cursor:ew-resize;border-radius:3px;touch-action:none}
+#caliperTrack{position:relative;height:90px;background:#202830;border:1px solid #3a4753;border-radius:8px;touch-action:none;margin-top:8px}
+.tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+.d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}a{color:#ffd94d}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Ruler</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+<div class="card"><h2>Honest limits — read first</h2>
+<p><strong>Calibration comes first.</strong> Screen pixels are not a fixed physical size, so this ruler is only as accurate as your calibration. It measures <strong>on-screen only, up to the size of your screen</strong>. It is <strong>not</strong> an AR or camera tape measure, and its readings are careful estimates, not certified measurements.</p></div>
+
+<div class="card"><h2>1. Calibrate</h2>
+<p>Pick a real object of known size, lay it on the screen, and drag the slider until the yellow bar exactly matches its length. A standard bank or ID card is 85.60&nbsp;mm along its long edge.</p>
+<label for="refSel">Reference object</label><select id="refSel"></select>
+<label for="calRange">Match the yellow bar to your object</label><input id="calRange" type="range" min="40" max="1200" value="300">
+<div id="calBox"></div>
+<div class="row"><button class="primary" id="calSave">Save calibration</button></div>
+<div id="calStatus"></div><div class="err" id="calErr"></div></div>
+
+<div class="card"><h2>2. On-screen ruler</h2>
+<p>The ruler runs along this track. Drag the two yellow markers to span the object on your screen, or read straight off the ticks.</p>
+<div id="rulerTrack"></div>
+<div class="big" id="measureOut">—</div>
+<label for="unitSel">Units</label><select id="unitSel"><option value="mm">Millimetres / centimetres</option><option value="in">Inches</option></select>
+<label for="labelIn">Label for this measurement</label><input id="labelIn" type="text" maxlength="60" placeholder="e.g. Screw length">
+<div class="row"><button class="primary" id="saveMeas">Save measurement</button></div>
+<div class="err" id="measErr"></div></div>
+
+<div class="card"><h2>3. Digital caliper mode</h2>
+<p>Drag the two jaws so they sit either side of a small object resting on the screen. The gap between the jaws is your reading — the calibration check is built into first use, because the caliper will not open until you have calibrated.</p>
+<div id="caliperTrack"></div>
+<div class="big" id="caliperOut">—</div></div>
+
+<div class="card"><h2>4. Angle readout</h2>
+<p>Where your device offers orientation sensors, this shows the tilt of the device itself. It reads the device, not a separate object, and some browsers need you to tap the button and allow motion access first.</p>
+<div class="big" id="angleOut">—</div>
+<div class="row"><button class="primary" id="angleBtn">Start angle readout</button><button id="angleStop">Stop</button></div>
+<div class="err" id="angleErr"></div></div>
+
+<div class="card"><h2>Saved measurements</h2><div id="savedList">None saved yet.</div>
+<div class="row" style="margin-top:8px"><button class="small" id="wipeBtn">Delete all saved measurements</button></div></div>
+
+<p style="font-size:12px;color:#aeb9c2">Accuracy depends on calibration. Re-calibrate if you change device, browser zoom or display scaling. Everything is stored on this device only.</p>
+</main>
+<footer><!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on --><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+<p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+<p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+<p>What app do you want free next?</p>
+<p>We're not here to f spiders</p>
+<p>D Ruler — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const REFERENCE_OBJECTS=[
+ {id:'card',name:'Bank / ID card — long edge',mm:85.60},
+ {id:'card-short',name:'Bank / ID card — short edge',mm:53.98},
+ {id:'coin-au-20c',name:'Australian 20c coin — diameter',mm:28.65},
+ {id:'coin-au-2',name:'Australian $2 coin — diameter',mm:20.50},
+ {id:'coin-us-quarter',name:'US quarter — diameter',mm:24.26},
+ {id:'a4-width',name:'A4 paper — short edge',mm:210},
+ {id:'a4-length',name:'A4 paper — long edge',mm:297}
+];
+function calibratePxPerMm(barWidthPx,knownMm){
+ const w=+barWidthPx,k=+knownMm;
+ if(!isFinite(w)||!isFinite(k)||w<10||k<=0) return null;
+ const ppm=w/k;
+ if(ppm<0.5||ppm>50) return null;
+ return Math.round(ppm*10000)/10000;
+}
+function mmFromPx(px,pxPerMm){
+ const p=+px,ppm=+pxPerMm; if(!isFinite(p)||!isFinite(ppm)||ppm<=0||p<0) return null;
+ return Math.round(p/ppm*100)/100;
+}
+function pxFromMm(mm,pxPerMm){
+ const m=+mm,ppm=+pxPerMm; if(!isFinite(m)||!isFinite(ppm)||ppm<=0||m<0) return null;
+ return Math.round(m*ppm*100)/100;
+}
+function mmToInches(mm){ const m=+mm; if(!isFinite(m)||m<0) return null; return Math.round(m/25.4*1000)/1000; }
+function inchesToMm(inches){ const v=+inches; if(!isFinite(v)||v<0) return null; return Math.round(v*25.4*100)/100; }
+function formatMeasure(mm,unit){
+ const m=+mm; if(!isFinite(m)||m<0) return '—';
+ if(unit==='in'){ const i=mmToInches(m); return i+' in ('+m+' mm)'; }
+ if(m>=100) return (Math.round(m/10*100)/100)+' cm ('+m+' mm)';
+ return m+' mm';
+}
+function rulerTicks(trackWidthPx,pxPerMm,unit){
+ const totalMm=mmFromPx(trackWidthPx,pxPerMm); if(totalMm==null) return [];
+ const step=unit==='in'?25.4:10; const ticks=[]; const count=Math.floor(totalMm/step);
+ for(let i=0;i<=count;i++){ const mmVal=Math.round(i*step*100)/100; ticks.push({mm:mmVal,px:pxFromMm(mmVal,pxPerMm),label:unit==='in'?i:Math.round(mmVal/10)}); }
+ return ticks;
+}
+function maxMeasurableMm(trackWidthPx,pxPerMm){ return mmFromPx(trackWidthPx,pxPerMm); }
+function validateMeasurement(m){
+ if(!m||typeof m!=='object') return {ok:false,errors:['measurement missing'],measurement:null};
+ const errs=[]; const mm=+m.mm;
+ if(!isFinite(mm)||mm<=0) errs.push('measurement must be more than zero');
+ if(mm>2000) errs.push('measurement is larger than any screen this ruler can span');
+ if(typeof m.label!=='string'||!m.label.trim()) errs.push('give the measurement a label');
+ if(!isFinite(+m.pxPerMm)||+m.pxPerMm<=0) errs.push('calibrate before saving a measurement');
+ return errs.length?{ok:false,errors:errs,measurement:null}:{ok:true,errors:[],measurement:{mm:Math.round(mm*100)/100,label:m.label.trim().slice(0,60),pxPerMm:+m.pxPerMm,date:typeof m.date==='string'?m.date:''}};
+}
+function normalizeAngleDeg(deg){
+ const d=+deg; if(!isFinite(d)) return null;
+ let a=d%360; if(a<0) a+=360; return Math.round(a*10)/10;
+}
+function tiltFromOrientation(beta,gamma){
+ // beta: front-back tilt (-180..180), gamma: left-right tilt (-90..90) as reported by deviceorientation
+ const b=+beta,g=+gamma; if(!isFinite(b)||!isFinite(g)) return null;
+ const tilt=Math.round(Math.sqrt(Math.min(180,Math.abs(b))**2+Math.abs(g)**2)*10)/10;
+ return {beta:Math.round(b*10)/10,gamma:Math.round(g*10)/10,tiltFromLevel:tilt>180?180:tilt};
+}
+function caliperReading(jawApx,jawBpx,pxPerMm){
+ const gap=Math.abs((+jawBpx)-(+jawApx)); if(!isFinite(gap)) return null;
+ return mmFromPx(gap,pxPerMm);
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let state=loadJSON('druler',{pxPerMm:null,saved:[]}); if(!Array.isArray(state.saved)) state.saved=[];
+function save(){ try{ localStorage.setItem('druler',JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+const refSel=document.getElementById('refSel');
+REFERENCE_OBJECTS.forEach(r=>{ const o=document.createElement('option'); o.value=r.id; o.textContent=r.name+' ('+r.mm+' mm)'; refSel.appendChild(o); });
+const calRange=document.getElementById('calRange'), calBox=document.getElementById('calBox');
+function syncCalBox(){ calBox.style.width=calRange.value+'px'; }
+calRange.addEventListener('input',syncCalBox);
+if(state.pxPerMm){ const card=REFERENCE_OBJECTS[0]; calRange.value=Math.min(1200,Math.round(pxFromMm(card.mm,state.pxPerMm)||300)); }
+syncCalBox();
+function calStatus(){ document.getElementById('calStatus').innerHTML=state.pxPerMm?'<p>Calibrated: <strong>'+state.pxPerMm+' px per mm</strong>. The ruler, caliper and saved measurements use this calibration.</p>':'<p><strong>Not calibrated yet.</strong> The ruler and caliper below show a rough uncalibrated scale until you save a calibration.</p>'; }
+document.getElementById('calSave').addEventListener('click',()=>{
+ const ref=REFERENCE_OBJECTS.find(r=>r.id===refSel.value)||REFERENCE_OBJECTS[0];
+ const ppm=calibratePxPerMm(+calRange.value,ref.mm); const err=document.getElementById('calErr');
+ if(!ppm){ err.textContent='That bar size does not give a believable calibration. Try again.'; return; }
+ err.textContent=''; state.pxPerMm=ppm; save(); calStatus(); buildRuler(); updateMeasure(); updateCaliper();
+});
+function effectivePpm(){ return state.pxPerMm||3.78; } // ~96 CSS dpi fallback, labelled uncalibrated in the status line
+// Ruler with two draggable markers
+const track=document.getElementById('rulerTrack');
+let markA=20, markB=180;
+function buildRuler(){
+ const ppm=effectivePpm(); const unit=document.getElementById('unitSel').value;
+ track.innerHTML='';
+ rulerTicks(track.clientWidth||340,ppm,unit).forEach(t=>{ const d=document.createElement('div'); d.className='tick'; d.style.left=t.px+'px'; d.style.height=(t.mm% (unit==='in'?25.4:50)===0?'26px':'14px'); track.appendChild(d); const l=document.createElement('div'); l.className='ticklab'; l.style.left=t.px+'px'; l.textContent=t.label; track.appendChild(l); });
+ [['A',markA],['B',markB]].forEach(pair=>{ const j=document.createElement('div'); j.className='jaw'; j.dataset.mark=pair[0]; j.style.left=pair[1]+'px'; track.appendChild(j); });
+}
+function updateMeasure(){ const mm=mmFromPx(Math.abs(markB-markA),effectivePpm()); document.getElementById('measureOut').textContent=formatMeasure(mm,document.getElementById('unitSel').value)+(state.pxPerMm?'':' (uncalibrated)'); return mm; }
+function dragify(el,getPos,setPos){
+ let active=false;
+ function pos(e){ const r=el.getBoundingClientRect(); const x=(e.touches?e.touches[0].clientX:e.clientX)-r.left; return Math.max(0,Math.min(r.width,x)); }
+ el.addEventListener('pointerdown',e=>{ const j=e.target.closest('.jaw'); if(!j) return; active=j.dataset.mark||j.dataset.jaw; el.setPointerCapture&&e.target.setPointerCapture&&e.target.setPointerCapture(e.pointerId); });
+ el.addEventListener('pointermove',e=>{ if(!active) return; setPos(active,pos(e)); });
+ el.addEventListener('pointerup',()=>{ active=false; }); el.addEventListener('pointercancel',()=>{ active=false; });
+}
+dragify(track,null,(which,x)=>{ if(which==='A') markA=x; else markB=x; buildRuler(); updateMeasure(); });
+// Caliper
+const cTrack=document.getElementById('caliperTrack'); let jawA=30,jawB=150;
+function buildCaliper(){ cTrack.innerHTML=''; [['A',jawA],['B',jawB]].forEach(pair=>{ const j=document.createElement('div'); j.className='jaw'; j.dataset.jaw=pair[0]; j.style.left=pair[1]+'px'; cTrack.appendChild(j); }); }
+function updateCaliper(){ const mm=caliperReading(jawA,jawB,effectivePpm()); document.getElementById('caliperOut').textContent=state.pxPerMm?formatMeasure(mm,document.getElementById('unitSel').value):'Calibrate first — the caliper unlocks once calibration is saved.'; return mm; }
+cTrack.addEventListener('pointerdown',e=>{ if(!state.pxPerMm){ document.getElementById('caliperOut').textContent='Calibrate first — the caliper unlocks once calibration is saved.'; } });
+dragify(cTrack,null,(which,x)=>{ if(!state.pxPerMm) return; if(which==='A') jawA=x; else jawB=x; buildCaliper(); updateCaliper(); });
+document.getElementById('unitSel').addEventListener('change',()=>{ buildRuler(); updateMeasure(); updateCaliper(); });
+document.getElementById('saveMeas').addEventListener('click',()=>{
+ const mm=updateMeasure();
+ const v=validateMeasurement({mm:mm,label:document.getElementById('labelIn').value,pxPerMm:state.pxPerMm,date:new Date().toISOString().slice(0,10)});
+ const err=document.getElementById('measErr'); if(!v.ok){ err.textContent=v.errors.join('; '); return; } err.textContent='';
+ state.saved.push(v.measurement); save(); renderSaved();
+});
+function renderSaved(){ const box=document.getElementById('savedList'); if(!state.saved.length){ box.textContent='None saved yet.'; return; } box.innerHTML=state.saved.slice().reverse().map(m=>'<p>'+esc(m.date)+' — <strong>'+esc(m.label)+'</strong>: '+formatMeasure(m.mm,'mm')+' / '+formatMeasure(m.mm,'in')+'</p>').join(''); }
+document.getElementById('wipeBtn').addEventListener('click',()=>{ if(confirm('Delete all saved measurements?')){ state.saved=[]; save(); renderSaved(); } });
+// Angle readout
+let angleOn=false;
+function onOrient(e){ if(!angleOn) return; const t=tiltFromOrientation(e.beta,e.gamma); document.getElementById('angleOut').textContent=t?('Tilt from level: '+t.tiltFromLevel+'° (front–back '+t.beta+'°, side–side '+t.gamma+'°)'):'No orientation data from this device.'; }
+document.getElementById('angleBtn').addEventListener('click',async()=>{
+ const err=document.getElementById('angleErr'); err.textContent='';
+ try{
+   if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){ const r=await DeviceOrientationEvent.requestPermission(); if(r!=='granted'){ err.textContent='Motion access was not allowed, so no angle readout is available.'; return; } }
+   if(!('DeviceOrientationEvent' in window)){ err.textContent='This device or browser does not offer orientation sensors.'; return; }
+   angleOn=true; window.addEventListener('deviceorientation',onOrient);
+ }catch(e){ err.textContent='Angle readout is not available on this device or browser.'; }
+});
+document.getElementById('angleStop').addEventListener('click',()=>{ angleOn=false; window.removeEventListener('deviceorientation',onOrient); document.getElementById('angleOut').textContent='—'; });
+window.addEventListener('resize',()=>{ buildRuler(); updateMeasure(); });
+calStatus(); buildRuler(); updateMeasure(); buildCaliper(); updateCaliper(); renderSaved();
+</script>
+</body>
+</html>

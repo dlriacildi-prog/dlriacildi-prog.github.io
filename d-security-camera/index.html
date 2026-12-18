@@ -1,0 +1,1849 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>D Security Camera</title>
+    <style>
+      :root{
+        --bg:#f4f4f2;
+        --surface:#ffffff;
+        --surface-2:#ececea;
+        --tile:#e9e9e6;
+        --ink:#16181a;
+        --ink-soft:#4c5157;
+        --line:#d8d8d2;
+        --yellow:#ffea00;
+        --yellow-ink:#16181a;
+        --green:#0e9f4e;
+        --green-bright:#17c964;
+        --red:#e5484d;
+        --chip:rgba(10,10,10,.72);
+        --shadow:0 10px 30px rgba(20,22,24,.14);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#0f1110;
+          --surface:#181a19;
+          --surface-2:#212422;
+          --tile:#242624;
+          --ink:#f2f3f1;
+          --ink-soft:#a9aea9;
+          --line:#2e322f;
+          --green:#2ee06f;
+          --green-bright:#2ee06f;
+          --shadow:0 10px 30px rgba(0,0,0,.5);
+        }
+      }
+      *{box-sizing:border-box}
+      [hidden]{display:none !important}
+      html,body{margin:0;padding:0}
+      body{
+        background:var(--bg);
+        color:var(--ink);
+        font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+        -webkit-font-smoothing:antialiased;
+        line-height:1.45;
+      }
+      button,[role="button"],select,input{font-family:inherit}
+      button{min-height:44px;cursor:pointer}
+      .wrap{max-width:960px;margin:0 auto;padding:0 16px 40px}
+
+      /* ---------- header ---------- */
+      header{
+        display:flex;align-items:center;gap:12px;
+        padding:16px 0 12px;
+      }
+      .logo-tile{
+        width:48px;height:48px;flex:none;position:relative;
+        background:var(--tile);border:1px solid var(--line);border-radius:9px;
+        display:grid;place-items:center;
+      }
+      .logo-d{font-weight:900;font-size:31px;line-height:1;color:var(--yellow);text-shadow:0 1px 0 rgba(0,0,0,.18)}
+      .logo-e{position:absolute;right:5px;bottom:3px;font-size:11px;font-weight:800;line-height:1;color:var(--yellow)}
+      .brand h1{font-size:21px;font-weight:900;letter-spacing:-.02em;margin:0;line-height:1.1}
+      .brand p{margin:2px 0 0;font-size:13px;color:var(--ink-soft);font-weight:600}
+      .free-pill{
+        margin-left:auto;flex:none;
+        background:var(--yellow);color:var(--yellow-ink);
+        font-weight:900;font-size:13px;letter-spacing:.04em;
+        padding:7px 12px;border-radius:999px;
+      }
+
+      .honest-note{
+        background:var(--surface);border:1px solid var(--line);border-radius:12px;
+        padding:12px 14px;font-size:14px;color:var(--ink-soft);margin:4px 0 14px;
+      }
+      .honest-note strong{color:var(--ink)}
+
+      /* ---------- camera ---------- */
+      .cam-wrap{
+        position:relative;background:#000;border-radius:14px;overflow:hidden;
+        aspect-ratio:16/9;width:100%;
+        border:1px solid var(--line);
+      }
+      .cam-wrap.motion-hit{outline:3px solid var(--green-bright);outline-offset:-3px}
+      .cam-wrap video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+      .cam-overlay-msg{
+        position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+        gap:12px;text-align:center;padding:20px;color:#e8e8e8;background:#101211;
+      }
+      .cam-overlay-msg .big{font-size:17px;font-weight:800;color:#fff;max-width:420px}
+      .cam-overlay-msg .small{font-size:13px;color:#b9bdb9;max-width:420px}
+      .cam-overlay-msg[hidden]{display:none}
+      .chip{
+        position:absolute;background:var(--chip);color:#fff;border-radius:8px;
+        font-size:12px;font-weight:700;padding:6px 10px;letter-spacing:.02em;
+        backdrop-filter:blur(2px);
+      }
+      .chip-status{top:10px;left:10px;display:flex;align-items:center;gap:7px}
+      .dot{width:9px;height:9px;border-radius:50%;background:#8a8f8a;flex:none}
+      .dot.live{background:var(--green-bright)}
+      .chip-rec{top:10px;right:10px;background:rgba(160,10,14,.85);display:none;align-items:center;gap:7px;font-variant-numeric:tabular-nums}
+      .chip-rec.on{display:flex}
+      .rec-dot{width:9px;height:9px;border-radius:50%;background:#fff;animation:blink 1s steps(2,start) infinite}
+      @keyframes blink{50%{opacity:.15}}
+      .chip-clock{bottom:10px;left:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:600}
+      .chip-motion{bottom:10px;right:10px;display:none}
+      .chip-motion.on{display:block;background:rgba(8,110,52,.88)}
+      @media (prefers-reduced-motion: reduce){
+        .rec-dot{animation:none}
+      }
+
+      .cam-actions{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 0}
+      .btn{
+        border-radius:10px;border:1px solid var(--line);
+        background:var(--surface);color:var(--ink);
+        font-size:15px;font-weight:800;padding:10px 16px;
+        display:inline-flex;align-items:center;gap:8px;justify-content:center;
+      }
+      .btn:disabled{opacity:.45;cursor:not-allowed}
+      .btn-primary{background:var(--yellow);border-color:var(--yellow);color:var(--yellow-ink);flex:1 1 180px}
+      .btn-danger-ghost{color:var(--red)}
+      .btn-small{min-height:38px;padding:7px 12px;font-size:13px;border-radius:8px}
+
+      /* ---------- controls ---------- */
+      .panel{
+        background:var(--surface);border:1px solid var(--line);border-radius:14px;
+        padding:16px;margin-top:16px;
+      }
+      .panel h2{font-size:16px;font-weight:900;margin:0 0 4px;letter-spacing:-.01em}
+      .panel .sub{font-size:13px;color:var(--ink-soft);margin:0 0 14px}
+      .ctl-row{margin:0 0 18px}
+      .ctl-row:last-child{margin-bottom:0}
+      .ctl-label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;font-weight:800;margin-bottom:8px}
+      .ctl-label .val{color:var(--ink-soft);font-weight:700;font-size:13px;text-align:right}
+      input[type="range"]{width:100%;min-height:36px;accent-color:var(--yellow);margin:0}
+      .meter{
+        position:relative;height:14px;border-radius:7px;background:var(--surface-2);
+        border:1px solid var(--line);overflow:visible;margin-top:6px;
+      }
+      .meter-fill{height:100%;width:0%;border-radius:7px;background:var(--green);transition:width .15s linear}
+      .meter-mark{
+        position:absolute;top:-4px;bottom:-4px;width:3px;border-radius:2px;background:var(--yellow);
+        box-shadow:0 0 0 1px rgba(0,0,0,.25);
+      }
+      .meter-caption{font-size:12px;color:var(--ink-soft);margin-top:7px}
+      .seg{display:flex;gap:8px;flex-wrap:wrap}
+      .seg .btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+      .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+      .toggle-row .t-text{font-size:14px;font-weight:800}
+      .toggle-row .t-sub{font-size:12px;color:var(--ink-soft);font-weight:600}
+      .status-line{font-size:13px;color:var(--ink-soft);font-weight:600;margin-top:12px;min-height:19px}
+      .status-line:empty{display:none}
+
+      /* ---------- player ---------- */
+      .player-wrap{margin-top:16px;background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+      .player-wrap[hidden]{display:none}
+      .player-wrap video{width:100%;max-height:60vh;display:block;background:#000}
+      .player-bar{display:flex;align-items:center;gap:10px;background:var(--surface);padding:10px 12px;flex-wrap:wrap}
+      .player-bar .meta{font-size:13px;font-weight:700;color:var(--ink-soft);flex:1 1 160px}
+
+      /* ---------- events ---------- */
+      .events-head{display:flex;align-items:center;gap:10px;margin:26px 0 6px;flex-wrap:wrap}
+      .events-head h2{font-size:19px;font-weight:900;margin:0;letter-spacing:-.01em}
+      .events-head .spacer{flex:1}
+      .events-note{font-size:13px;color:var(--ink-soft);margin:0 0 14px}
+      .storage-warn{
+        background:var(--surface);border:1px solid var(--red);border-radius:12px;
+        padding:12px 14px;font-size:14px;font-weight:600;margin:0 0 14px;
+      }
+      .events-empty{
+        border:1.5px dashed var(--line);border-radius:14px;padding:28px 18px;text-align:center;
+        color:var(--ink-soft);font-size:14px;font-weight:600;background:var(--surface);
+      }
+      .events-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+      .event-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+      .event-card .thumb{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#000}
+      .event-card .thumb-none{width:100%;aspect-ratio:16/9;display:grid;place-items:center;background:#17181a;color:#9a9e9a;font-size:13px;font-weight:700}
+      .event-body{padding:12px 14px 14px}
+      .event-time{font-size:15px;font-weight:900}
+      .event-meta{font-size:12.5px;color:var(--ink-soft);font-weight:600;margin-top:2px}
+      .event-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+      .event-actions .btn{flex:1 1 auto}
+
+      /* ---------- rating card ---------- */
+      .rate-card{
+        position:fixed;left:16px;right:16px;bottom:16px;z-index:60;
+        max-width:520px;margin:0 auto;
+        background:var(--surface);border:1px solid var(--line);border-radius:14px;
+        box-shadow:var(--shadow);padding:16px;
+      }
+      .rate-card[hidden]{display:none}
+      .rate-card p{margin:0 0 4px;font-size:15px;font-weight:800}
+      .rate-card .r-sub{font-size:13px;color:var(--ink-soft);font-weight:600;margin:0 0 12px}
+      .rate-card .stars{color:var(--yellow);font-size:19px;letter-spacing:3px;text-shadow:0 1px 0 rgba(0,0,0,.2)}
+      .rate-actions{display:flex;gap:10px}
+      .rate-actions .btn{flex:1}
+
+      /* ---------- footer ---------- */
+      .ad-slot{height:0;overflow:hidden}
+      footer{margin-top:36px;border-top:1px solid var(--line);padding-top:20px}
+      .guarantee{
+        background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;
+      }
+      .guarantee h2{font-size:16px;font-weight:900;margin:0 0 8px;display:flex;align-items:center;gap:10px}
+      .guarantee h2 .mini-d{
+        background:var(--tile);border:1px solid var(--line);border-radius:6px;color:var(--yellow);
+        font-weight:900;width:30px;height:30px;display:grid;place-items:center;font-size:19px;position:relative;flex:none;
+      }
+      .guarantee h2 .mini-d i{position:absolute;right:3px;bottom:1px;font-size:8px;font-style:normal}
+      .guarantee p{font-size:14px;color:var(--ink-soft);margin:0 0 10px}
+      .guarantee p strong{color:var(--ink)}
+      .guarantee .ask{font-size:15px;font-weight:800;color:var(--ink)}
+      .foot-small{font-size:12px;color:var(--ink-soft);text-align:center;margin:16px 0 0}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <header>
+        <div class="logo-tile" aria-hidden="true"><span class="logo-d">D</span><span class="logo-e">e</span></div>
+        <div class="brand">
+          <h1>D Security Camera</h1>
+          <p>Turn this phone into a home security camera</p>
+        </div>
+        <span class="free-pill">FREE</span>
+      </header>
+
+      <p class="honest-note">
+        <strong>Straight up:</strong> this version watches and records <strong>on this device only</strong>.
+        There is no remote viewing and no cloud — nothing is uploaded anywhere. Clips stay in this
+        browser on this phone until you delete them, and the camera only runs while this page is open.
+      </p>
+
+      <section aria-label="Live camera">
+        <div class="cam-wrap" id="camWrap">
+          <video id="cam" autoplay playsinline muted></video>
+          <div class="cam-overlay-msg" id="camMsg">
+            <div class="big">Camera is off</div>
+            <div class="small">Tap Start watching and allow camera access. Point the phone at a door, driveway or room and, with motion detection on, it records a short clip automatically when enough movement is seen.</div>
+            <button class="btn btn-primary" id="btnStartOverlay" type="button" style="flex:none">Start watching</button>
+          </div>
+          <div class="chip chip-status"><span class="dot" id="statusDot"></span><span id="statusText">Camera off</span></div>
+          <div class="chip chip-rec" id="recBadge"><span class="rec-dot"></span><span id="recText">REC 0:00</span></div>
+          <div class="chip chip-clock" id="clockChip" hidden></div>
+          <div class="chip chip-motion" id="motionChip">MOTION — recording</div>
+        </div>
+
+        <div class="cam-actions">
+          <button class="btn btn-primary" id="btnStart" type="button">Start watching</button>
+          <button class="btn" id="btnFlip" type="button" disabled>Flip camera</button>
+          <button class="btn" id="btnRecordNow" type="button" disabled>● Record now</button>
+          <button class="btn" id="btnSnapshot" type="button" disabled>Take snapshot</button>
+          <button class="btn" id="btnTorch" type="button" disabled>Torch</button>
+        </div>
+        <div class="cam-actions" style="align-items:center">
+          <div class="seg" role="group" aria-label="Preview zoom" id="zoomSeg">
+            <button class="btn btn-small" type="button" data-zoom="1" aria-pressed="true">1×</button>
+            <button class="btn btn-small" type="button" data-zoom="2" aria-pressed="false">2×</button>
+            <button class="btn btn-small" type="button" data-zoom="4" aria-pressed="false">4×</button>
+          </div>
+          <button class="btn btn-small" id="btnNight" type="button" aria-pressed="false">Low-light boost</button>
+          <span style="font-size:12px;color:var(--ink-soft);font-weight:600">Zoom and low-light boost change the preview on this screen; recordings are saved as the camera sees them.</span>
+        </div>
+        <p class="status-line" id="camNote" role="status"></p>
+      </section>
+
+      <section class="panel" aria-label="Motion detection settings">
+        <h2>Motion detection</h2>
+        <p class="sub">The app builds a picture of the still scene and compares each frame against it. When enough of the picture changes in one place, it records a clip automatically.</p>
+
+        <div class="ctl-row">
+          <div class="toggle-row">
+            <div>
+              <div class="t-text">Motion detection</div>
+              <div class="t-sub">Auto-record a clip when movement is seen</div>
+            </div>
+            <button class="btn btn-small" id="btnDetectToggle" type="button" aria-pressed="true">On</button>
+          </div>
+        </div>
+
+        <div class="ctl-row">
+          <div class="ctl-label">
+            <label for="sensRange">Sensitivity</label>
+            <span class="val" id="sensVal">Medium-high</span>
+          </div>
+          <input type="range" id="sensRange" min="1" max="100" value="60" step="1" />
+          <div class="meter" aria-hidden="true">
+            <div class="meter-fill" id="meterFill"></div>
+            <div class="meter-mark" id="meterMark"></div>
+          </div>
+          <p class="meter-caption">Live movement meter — the yellow line is your trigger point. Movement past the line starts a recording. Higher sensitivity triggers on smaller movements.</p>
+        </div>
+
+        <div class="ctl-row">
+          <div class="ctl-label"><span>Clip length</span><span class="val">per motion event</span></div>
+          <div class="seg" role="group" aria-label="Clip length">
+            <button class="btn btn-small" type="button" data-len="5" aria-pressed="false">5 sec</button>
+            <button class="btn btn-small" type="button" data-len="10" aria-pressed="true">10 sec</button>
+            <button class="btn btn-small" type="button" data-len="15" aria-pressed="false">15 sec</button>
+            <button class="btn btn-small" type="button" data-len="30" aria-pressed="false">30 sec</button>
+            <button class="btn btn-small" type="button" data-len="60" aria-pressed="false">60 sec</button>
+            <button class="btn btn-small" type="button" data-len="120" aria-pressed="false">120 sec</button>
+          </div>
+        </div>
+
+        <div class="ctl-row">
+          <div class="ctl-label"><span>Detection zone</span><span class="val">only watch part of the picture</span></div>
+          <div class="seg" role="group" aria-label="Detection zone" id="zoneSeg">
+            <button class="btn btn-small" type="button" data-zone="full" aria-pressed="true">Full picture</button>
+            <button class="btn btn-small" type="button" data-zone="top" aria-pressed="false">Top half</button>
+            <button class="btn btn-small" type="button" data-zone="bottom" aria-pressed="false">Bottom half</button>
+            <button class="btn btn-small" type="button" data-zone="left" aria-pressed="false">Left half</button>
+            <button class="btn btn-small" type="button" data-zone="right" aria-pressed="false">Right half</button>
+            <button class="btn btn-small" type="button" data-zone="centre" aria-pressed="false">Centre</button>
+          </div>
+          <p class="meter-caption">Point the camera, then pick a zone — say the bottom half for a doorway — and movement outside the zone is ignored.</p>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Sound, siren, schedule and continuous recording">
+        <h2>Sound, siren &amp; schedule</h2>
+        <p class="sub">More ways to catch what happens. Everything runs on this device — sound detection only measures how loud the room is; no audio is ever recorded or stored.</p>
+
+        <div class="ctl-row">
+          <div class="toggle-row">
+            <div>
+              <div class="t-text">Sound detection</div>
+              <div class="t-sub">Record a clip when a loud sound is heard (mic permission needed)</div>
+            </div>
+            <button class="btn btn-small" id="btnSoundToggle" type="button" aria-pressed="false">Off</button>
+          </div>
+          <div class="meter" aria-hidden="true" id="soundMeterWrap" hidden>
+            <div class="meter-fill" id="soundMeterFill"></div>
+            <div class="meter-mark" style="left:62%"></div>
+          </div>
+          <p class="meter-caption" id="soundCaption" hidden>Live loudness meter — sound past the yellow line starts a recording.</p>
+        </div>
+
+        <div class="ctl-row">
+          <div class="toggle-row">
+            <div>
+              <div class="t-text">Siren on motion</div>
+              <div class="t-sub">Play a loud siren from this phone when motion starts a recording</div>
+            </div>
+            <button class="btn btn-small" id="btnSirenToggle" type="button" aria-pressed="false">Off</button>
+          </div>
+        </div>
+
+        <div class="ctl-row">
+          <div class="toggle-row">
+            <div>
+              <div class="t-text">Detection schedule</div>
+              <div class="t-sub">Only auto-record between these times (live view still runs)</div>
+            </div>
+            <button class="btn btn-small" id="btnSchedToggle" type="button" aria-pressed="false">Off</button>
+          </div>
+          <div id="schedTimes" hidden style="margin-top:10px;display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+            <label style="font-size:14px;font-weight:700">From <input type="time" id="schedFrom" value="22:00" style="min-height:44px;font-size:15px" /></label>
+            <label style="font-size:14px;font-weight:700">To <input type="time" id="schedTo" value="06:00" style="min-height:44px;font-size:15px" /></label>
+          </div>
+        </div>
+
+        <div class="ctl-row">
+          <div class="toggle-row">
+            <div>
+              <div class="t-text">Continuous recording</div>
+              <div class="t-sub">Record clip after clip while watching, not just on motion. Fills storage faster — delete old clips to make room.</div>
+            </div>
+            <button class="btn btn-small" id="btnContToggle" type="button" aria-pressed="false">Off</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="player-wrap" id="playerWrap" hidden aria-label="Clip playback">
+        <video id="playerVideo" controls playsinline></video>
+        <div class="player-bar">
+          <span class="meta" id="playerMeta"></span>
+          <button class="btn btn-small" id="btnClosePlayer" type="button">Close player</button>
+        </div>
+      </section>
+
+      <section aria-label="Recorded events">
+        <div class="events-head">
+          <h2>Events</h2>
+          <span class="chip" style="position:static" id="eventCount">0 clips</span>
+          <span class="spacer"></span>
+          <button class="btn btn-small btn-danger-ghost" id="btnClearAll" type="button" hidden>Delete all</button>
+          <button class="btn btn-small" id="btnExportLog" type="button" hidden>Export event log</button>
+        </div>
+        <p class="events-note" id="eventSummary">No events yet.</p>
+        <p class="events-note">Clips are stored only in this browser on this device — never uploaded. Use Save on a clip to keep a copy in your files or gallery. Deleting a clip here removes it from this device.</p>
+        <p class="storage-warn" id="storageWarn" role="alert" hidden>Storage unavailable in this browser — clips last for this session only. Use Save on a clip to keep a copy.</p>
+        <div class="events-empty" id="eventsEmpty">No clips yet. When motion is detected, the recording will appear here with its time and a thumbnail.</div>
+        <div class="events-grid" id="eventsGrid"></div>
+      </section>
+
+      
+
+      <footer>
+        <!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+        <div class="ad-slot" aria-hidden="true"></div>
+        <div class="guarantee">
+          <h2><span class="mini-d" aria-hidden="true">D<i>e</i></span> The Big D Guarantee</h2>
+          <p><strong>Free apps for life, pro from day one</strong> — as good as or better than the original paid app.
+          No subscriptions, no purchases ever, no free trials, no videos to watch to unlock anything,
+          no account needed, no data taken, no cookies, no hidden costs, agendas or terms.
+          Only a few minimal, non-invasive banner ads to keep the lights on.</p>
+          <p class="ask">Does the paid version do something we don't? Tell us and we'll build it.</p>
+          <p class="ask">What app do you want free next?</p>
+        </div>
+        <p class="foot-small">D Security Camera — part of the Big D system. Free. Clips are video only — no audio is recorded or stored (sound detection only measures loudness). Clips live in this browser on this device only.</p>
+        <p class="foot-small">We're not here to f spiders.</p>
+      </footer>
+    </div>
+
+    <div class="rate-card" id="rateCard" hidden role="dialog" aria-label="Rate this app">
+      <p id="rateTitle">Enjoying D Security Camera?</p>
+      <p class="r-sub" id="rateSub">A quick rating helps other people find free apps like this one. Totally up to you — the app keeps working either way.</p>
+      <div class="rate-actions">
+        <button class="btn btn-primary" id="btnRateYes" type="button" style="flex:1"><span class="stars" aria-hidden="true">★★★★★</span>&nbsp;Rate it</button>
+        <button class="btn" id="btnRateNo" type="button" style="flex:1">Not now</button>
+      </div>
+    </div>
+
+    <canvas id="workCanvas" width="96" height="72" hidden></canvas>
+
+    <script>
+    (function(){
+      "use strict";
+
+      /* ---------------- elements ---------------- */
+      var video = document.getElementById('cam');
+      var camWrap = document.getElementById('camWrap');
+      var camMsg = document.getElementById('camMsg');
+      var statusDot = document.getElementById('statusDot');
+      var statusText = document.getElementById('statusText');
+      var recBadge = document.getElementById('recBadge');
+      var recText = document.getElementById('recText');
+      var clockChip = document.getElementById('clockChip');
+      var motionChip = document.getElementById('motionChip');
+      var camNote = document.getElementById('camNote');
+      var btnStart = document.getElementById('btnStart');
+      var btnStartOverlay = document.getElementById('btnStartOverlay');
+      var btnFlip = document.getElementById('btnFlip');
+      var btnRecordNow = document.getElementById('btnRecordNow');
+      var btnDetectToggle = document.getElementById('btnDetectToggle');
+      var sensRange = document.getElementById('sensRange');
+      var sensVal = document.getElementById('sensVal');
+      var meterFill = document.getElementById('meterFill');
+      var meterMark = document.getElementById('meterMark');
+      var workCanvas = document.getElementById('workCanvas');
+      var workCtx = workCanvas.getContext('2d', { willReadFrequently: true });
+      var playerWrap = document.getElementById('playerWrap');
+      var playerVideo = document.getElementById('playerVideo');
+      var playerMeta = document.getElementById('playerMeta');
+      var btnClosePlayer = document.getElementById('btnClosePlayer');
+      var eventsGrid = document.getElementById('eventsGrid');
+      var eventsEmpty = document.getElementById('eventsEmpty');
+      var eventCount = document.getElementById('eventCount');
+      var btnClearAll = document.getElementById('btnClearAll');
+      var storageWarn = document.getElementById('storageWarn');
+      var rateCard = document.getElementById('rateCard');
+      var rateTitle = document.getElementById('rateTitle');
+      var rateSub = document.getElementById('rateSub');
+      var btnRateYes = document.getElementById('btnRateYes');
+      var btnRateNo = document.getElementById('btnRateNo');
+      var btnSnapshot = document.getElementById('btnSnapshot');
+      var btnTorch = document.getElementById('btnTorch');
+      var btnNight = document.getElementById('btnNight');
+      var btnSoundToggle = document.getElementById('btnSoundToggle');
+      var btnSirenToggle = document.getElementById('btnSirenToggle');
+      var btnSchedToggle = document.getElementById('btnSchedToggle');
+      var btnContToggle = document.getElementById('btnContToggle');
+      var schedTimes = document.getElementById('schedTimes');
+      var schedFrom = document.getElementById('schedFrom');
+      var schedTo = document.getElementById('schedTo');
+      var soundMeterWrap = document.getElementById('soundMeterWrap');
+      var soundMeterFill = document.getElementById('soundMeterFill');
+      var soundCaption = document.getElementById('soundCaption');
+
+      /* ---------------- state ---------------- */
+      var S = {
+        stream: null,
+        live: false,
+        facing: 'environment',
+        detectOn: true,
+        clipLen: 10,
+        recording: false,
+        recorder: null,
+        chunks: [],
+        recStartedAt: 0,
+        recTimer: null,
+        recTick: null,
+        pendingThumb: '',
+        sampleTimer: null,
+        clockTimer: null,
+        smoothScore: 0,
+        events: [],
+        playingId: null,
+        wakeLock: null,
+        rateStage: 0,       // 0 = none shown, 1 = first shown/done, 2 = second shown/done
+        totalClipsSession: 0,
+        zone: 'full',
+        soundOn: false,
+        micStream: null,
+        audioCtx: null,
+        analyser: null,
+        soundTimer: null,
+        soundHits: 0,
+        lastSoundTrigger: 0,
+        sirenOn: false,
+        schedOn: false,
+        armedNow: true,
+        continuous: false,
+        contPhotoFails: 0,
+        contPhotoTimer: null,
+        pendingKind: 'video',
+        torchOn: false,
+        nightOn: false,
+        zoom: 1
+      };
+
+      /* ---------------- settings (on-device only) ---------------- */
+      var SETTINGS_KEY = 'd-security-camera-settings';
+      function saveSettings(){
+        try {
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+            sens: currentSens(), clipLen: S.clipLen, detectOn: S.detectOn,
+            zone: S.zone, soundOn: S.soundOn, sirenOn: S.sirenOn,
+            schedOn: S.schedOn, schedFrom: schedFrom.value, schedTo: schedTo.value,
+            continuous: S.continuous, rateStage: S.rateStage
+          }));
+        } catch(e){}
+      }
+      function loadSettings(){
+        try {
+          var raw = localStorage.getItem(SETTINGS_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch(e){ return null; }
+      }
+
+      var METER_MAX = 25;   // motion meter full scale, in % of frame pixels changed
+      // FRAME_N / BLOCK_N come from the transplanted motion module below.
+
+      /* ---------------- helpers ---------------- */
+      function fmtTime(ts){
+        var d = new Date(ts);
+        return d.toLocaleDateString(undefined, { weekday:'short', day:'numeric', month:'short' }) + ', ' +
+               d.toLocaleTimeString(undefined, { hour:'numeric', minute:'2-digit', second:'2-digit' });
+      }
+      function fmtSize(bytes){
+        if (!bytes && bytes !== 0) return '';
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024*1024) return (bytes/1024).toFixed(0) + ' KB';
+        return (bytes/(1024*1024)).toFixed(1) + ' MB';
+      }
+      function fmtDur(ms){
+        return Math.max(1, Math.round(ms/1000)) + ' sec clip';
+      }
+      function currentSens(){
+        var s = parseInt(sensRange.value, 10) || 60;
+        if (s < 1) s = 1;
+        if (s > 100) s = 100;
+        return s;
+      }
+      // The sensitivity -> trigger-threshold mapping itself (log-interpolated:
+      // sensitivity 1 -> 15% of pixels changed, 60 -> ~1.5%, 100 -> ~0.3%)
+      // lives in the transplanted motion module: DSCMotion.thresholdPct(sens).
+      function sensLabel(){
+        var s = parseInt(sensRange.value, 10) || 60;
+        if (s >= 85) return 'Very high';
+        if (s >= 65) return 'High';
+        if (s >= 40) return 'Medium-high';
+        if (s >= 20) return 'Medium';
+        return 'Low';
+      }
+      function setStatus(mode, text){
+        statusText.textContent = text;
+        statusDot.className = 'dot' + (mode === 'live' || mode === 'rec' ? ' live' : '');
+      }
+      function note(msg){ camNote.textContent = msg || ''; }
+
+      /* If IndexedDB is unavailable, clips live in memory only — say so, persistently. */
+      var storageWarnShown = false;
+      function showStorageWarning(){
+        if (storageWarnShown) return;
+        storageWarnShown = true;
+        if (storageWarn) storageWarn.hidden = false;
+      }
+
+      /* ---------------- IndexedDB (on-device clip store) ---------------- */
+      var dbPromise = null;
+      function openDB(){
+        if (!('indexedDB' in window)) return Promise.resolve(null);
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise(function(resolve){
+          var req;
+          try { req = indexedDB.open('d-security-camera', 1); }
+          catch(e){ resolve(null); return; }
+          req.onupgradeneeded = function(){
+            if (!req.result.objectStoreNames.contains('clips')) {
+              req.result.createObjectStore('clips', { keyPath:'id', autoIncrement:true });
+            }
+          };
+          req.onsuccess = function(){ resolve(req.result); };
+          req.onerror = function(){ resolve(null); };
+        });
+        return dbPromise;
+      }
+      function idbAdd(ev){
+        return openDB().then(function(db){
+          if (!db) return null;
+          return new Promise(function(resolve){
+            try {
+              var tx = db.transaction('clips', 'readwrite');
+              var r = tx.objectStore('clips').add({ time: ev.time, durationMs: ev.durationMs, thumb: ev.thumb, blob: ev.blob || null, kind: ev.kind || null });
+              r.onsuccess = function(){ resolve(r.result); };
+              r.onerror = function(){ resolve(null); };
+            } catch(e){ resolve(null); }
+          });
+        });
+      }
+      function idbAll(){
+        return openDB().then(function(db){
+          if (!db) return [];
+          return new Promise(function(resolve){
+            try {
+              var tx = db.transaction('clips', 'readonly');
+              var r = tx.objectStore('clips').getAll();
+              r.onsuccess = function(){ resolve(r.result || []); };
+              r.onerror = function(){ resolve([]); };
+            } catch(e){ resolve([]); }
+          });
+        });
+      }
+      function idbDelete(id){
+        return openDB().then(function(db){
+          if (!db || id == null) return;
+          try { db.transaction('clips', 'readwrite').objectStore('clips').delete(id); } catch(e){}
+        });
+      }
+      function idbClear(){
+        return openDB().then(function(db){
+          if (!db) return;
+          try { db.transaction('clips', 'readwrite').objectStore('clips').clear(); } catch(e){}
+        });
+      }
+
+      /* ---------------- events ---------------- */
+      // Group-5 extra: one-tap plain-text event log (time, kind, duration, size) - free, on-device.
+      function buildEventLog(events){
+        var lines = ['D Security Camera - event log', 'Exported ' + new Date().toLocaleString()];
+        (events || []).forEach(function(ev){
+          var label;
+          if (ev.kind === 'snapshot') label = 'snapshot photo';
+          else if (ev.blob) label = (ev.kind === 'sound' ? 'sound-triggered clip' : 'video clip') + ' - ' + fmtDur(ev.durationMs) + ' - ' + fmtSize(ev.blob.size);
+          else label = 'motion photo';
+          lines.push(fmtTime(ev.time) + ' - ' + label);
+        });
+        lines.push((events || []).length + ' event(s) total');
+        return lines.join('\n');
+      }
+      window.DSC = window.DSC || {}; window.DSC.buildEventLog = buildEventLog;
+
+      /* Event summary line — wired from the tested security-camera-fix/event-summary.js
+         module (summarizeEvents / summaryLine / formatDuration, 15/15 tests there). */
+      function summarizeEvents(events){
+        var list = Array.isArray(events) ? events : [];
+        var out = { count: 0, clips: 0, photos: 0, totalDurationMs: 0, latest: null, oldest: null, byDay: [] };
+        var days = {};
+        list.forEach(function(ev){
+          if (!ev || typeof ev.time !== 'number') return;
+          out.count++;
+          var photo = !ev || ev.blob == null;
+          if (photo) out.photos++; else out.clips++;
+          if (!photo && typeof ev.durationMs === 'number' && ev.durationMs > 0) out.totalDurationMs += ev.durationMs;
+          if (out.latest === null || ev.time > out.latest) out.latest = ev.time;
+          if (out.oldest === null || ev.time < out.oldest) out.oldest = ev.time;
+          var d = new Date(ev.time);
+          var k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+          if (!days[k]) days[k] = { day: k, count: 0, clips: 0, photos: 0 };
+          days[k].count++;
+          if (photo) days[k].photos++; else days[k].clips++;
+        });
+        out.byDay = Object.keys(days).sort().reverse().map(function(k){ return days[k]; });
+        return out;
+      }
+      function formatDuration(ms){
+        var s = Math.max(0, Math.round((ms || 0) / 1000));
+        if (s < 60) return s + 's';
+        var m = Math.floor(s / 60), rem = s % 60;
+        if (m < 60) return m + 'm ' + String(rem).padStart(2, '0') + 's';
+        var h = Math.floor(m / 60);
+        return h + 'h ' + String(m % 60).padStart(2, '0') + 'm';
+      }
+      function summaryLine(summary){
+        if (!summary || summary.count === 0) return 'No events yet.';
+        var parts = [summary.count + (summary.count === 1 ? ' event' : ' events')];
+        if (summary.clips) parts.push(summary.clips + (summary.clips === 1 ? ' clip' : ' clips') + ' (' + formatDuration(summary.totalDurationMs) + ' of footage)');
+        if (summary.photos) parts.push(summary.photos + (summary.photos === 1 ? ' photo' : ' photos'));
+        return parts.join(' · ');
+      }
+      function renderEvents(){
+        eventsGrid.innerHTML = '';
+        eventCount.textContent = S.events.length + (S.events.length === 1 ? ' clip' : ' clips');
+        var summaryEl = document.getElementById('eventSummary');
+        if (summaryEl) summaryEl.textContent = summaryLine(summarizeEvents(S.events));
+        eventsEmpty.style.display = S.events.length ? 'none' : 'block';
+        btnClearAll.hidden = S.events.length === 0;
+        document.getElementById('btnExportLog').hidden = S.events.length === 0;
+
+        S.events.forEach(function(ev){
+          var card = document.createElement('article');
+          card.className = 'event-card';
+
+          if (ev.thumb) {
+            var img = document.createElement('img');
+            img.className = 'thumb';
+            img.src = ev.thumb;
+            img.alt = 'Thumbnail of clip recorded ' + fmtTime(ev.time);
+            card.appendChild(img);
+          } else {
+            var none = document.createElement('div');
+            none.className = 'thumb-none';
+            none.textContent = 'Photo not available';
+            card.appendChild(none);
+          }
+
+          var body = document.createElement('div');
+          body.className = 'event-body';
+
+          var t = document.createElement('div');
+          t.className = 'event-time';
+          t.textContent = fmtTime(ev.time);
+          body.appendChild(t);
+
+          var m = document.createElement('div');
+          m.className = 'event-meta';
+          if (ev.blob) {
+            m.textContent = (ev.kind === 'sound' ? 'Sound-triggered · ' : '') + fmtDur(ev.durationMs) + ' · ' + fmtSize(ev.blob.size);
+          } else if (ev.kind === 'snapshot') {
+            m.textContent = 'Snapshot photo';
+          } else {
+            m.textContent = 'Motion photo (video recording not supported on this browser)';
+          }
+          body.appendChild(m);
+
+          var actions = document.createElement('div');
+          actions.className = 'event-actions';
+
+          if (ev.blob && ev.url) {
+            var play = document.createElement('button');
+            play.className = 'btn btn-small';
+            play.type = 'button';
+            play.textContent = '▶ Play';
+            play.addEventListener('click', function(){ playEvent(ev); });
+            actions.appendChild(play);
+
+            var save = document.createElement('button');
+            save.className = 'btn btn-small';
+            save.type = 'button';
+            save.textContent = 'Save';
+            save.addEventListener('click', function(){ saveEvent(ev); });
+            actions.appendChild(save);
+          } else if (!ev.blob && ev.thumb) {
+            // Photo events (fallbacks and snapshots) can be saved too — the
+            // storage warning tells people to use Save, so it must exist here.
+            var savePhoto = document.createElement('button');
+            savePhoto.className = 'btn btn-small';
+            savePhoto.type = 'button';
+            savePhoto.textContent = 'Save photo';
+            savePhoto.addEventListener('click', function(){ savePhotoEvent(ev); });
+            actions.appendChild(savePhoto);
+          }
+
+          var del = document.createElement('button');
+          del.className = 'btn btn-small btn-danger-ghost';
+          del.type = 'button';
+          del.textContent = 'Delete';
+          del.addEventListener('click', function(){ deleteEvent(ev); });
+          actions.appendChild(del);
+
+          body.appendChild(actions);
+          card.appendChild(body);
+          eventsGrid.appendChild(card);
+        });
+      }
+
+      function savePhotoEvent(ev){
+        if (!ev.thumb) return;
+        var a = document.createElement('a');
+        a.href = ev.thumb;
+        a.download = 'd-security-camera-' + new Date(ev.time).toISOString().replace(/[:.]/g,'-') + '.jpg';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      function addEvent(blob, thumb, durationMs, kind){
+        var ev = {
+          id: null,
+          deleted: false,
+          time: Date.now(),
+          durationMs: durationMs,
+          thumb: thumb || '',
+          blob: blob || null,
+          kind: kind || (blob ? 'video' : 'photo'),
+          url: blob ? URL.createObjectURL(blob) : null
+        };
+        S.events.unshift(ev);
+        S.totalClipsSession++;
+        renderEvents();
+        idbAdd(ev).then(function(id){
+          if (id == null) { showStorageWarning(); return; }
+          ev.id = id;
+          // Deleted from the UI before the IndexedDB write landed: remove the stored copy too.
+          if (ev.deleted) idbDelete(id);
+        });
+        maybeShowRating();
+      }
+
+      function playEvent(ev){
+        if (!ev.url) return;
+        S.playingId = ev.id;
+        playerVideo.src = ev.url;
+        playerMeta.textContent = fmtTime(ev.time) + ' · ' + fmtDur(ev.durationMs) + (ev.blob ? ' · ' + fmtSize(ev.blob.size) : '');
+        playerWrap.hidden = false;
+        playerWrap.scrollIntoView({ behavior:'smooth', block:'nearest' });
+        var p = playerVideo.play();
+        if (p && p.catch) p.catch(function(){});
+      }
+
+      function saveEvent(ev){
+        if (!ev.url) return;
+        var ext = ev.blob && ev.blob.type.indexOf('mp4') >= 0 ? 'mp4' : 'webm';
+        var a = document.createElement('a');
+        a.href = ev.url;
+        a.download = 'd-security-camera-' + new Date(ev.time).toISOString().replace(/[:.]/g,'-') + '.' + ext;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      function deleteEvent(ev){
+        if (S.playingId === ev.id) closePlayer();
+        if (ev.url) URL.revokeObjectURL(ev.url);
+        ev.deleted = true; // if the idbAdd is still in flight, addEvent deletes the row when it lands
+        S.events = S.events.filter(function(e){ return e !== ev; });
+        if (ev.id != null) idbDelete(ev.id);
+        renderEvents();
+      }
+
+      function closePlayer(){
+        playerVideo.pause();
+        playerVideo.removeAttribute('src');
+        playerVideo.load();
+        playerWrap.hidden = true;
+        S.playingId = null;
+      }
+      btnClosePlayer.addEventListener('click', closePlayer);
+
+      btnClearAll.addEventListener('click', function(){
+        closePlayer();
+        S.events.forEach(function(ev){ ev.deleted = true; if (ev.url) URL.revokeObjectURL(ev.url); });
+        S.events = [];
+        idbClear();
+        renderEvents();
+      });
+
+      document.getElementById('btnExportLog').addEventListener('click', function(){
+        var blob = new Blob([buildEventLog(S.events)], {type:'text/plain'});
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a'); a.href = url; a.download = 'd-security-camera-event-log.txt'; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); URL.revokeObjectURL(url); }, 400);
+      });
+
+      function loadStoredEvents(){
+        idbAll().then(function(rows){
+          rows.sort(function(a,b){ return b.time - a.time; });
+          rows.forEach(function(r){
+            S.events.push({
+              id: r.id,
+              time: r.time,
+              durationMs: r.durationMs,
+              thumb: r.thumb || '',
+              blob: r.blob || null,
+              kind: r.kind || (r.blob ? 'video' : 'photo'),
+              url: r.blob ? URL.createObjectURL(r.blob) : null
+            });
+          });
+          renderEvents();
+        });
+      }
+
+      /* ---------------- rating prompts (gentle, skippable, max two) ---------------- */
+      function maybeShowRating(){
+        if (S.rateStage === 0 && S.totalClipsSession >= 1) {
+          S.rateStage = 1;
+          saveSettings();
+          rateTitle.textContent = 'Enjoying D Security Camera?';
+          rateSub.textContent = 'A quick rating helps other people find free apps like this one. Totally up to you — the app keeps working either way.';
+          rateCard.hidden = false;
+        } else if (S.rateStage === 1 && S.totalClipsSession >= 5) {
+          S.rateStage = 2;
+          saveSettings();
+          rateTitle.textContent = 'Still watching over things?';
+          rateSub.textContent = 'If D Security Camera is doing its job, a rating would mean a lot. No pressure, and this is the last time we will ask.';
+          rateCard.hidden = false;
+        }
+      }
+      btnRateYes.addEventListener('click', function(){
+        rateTitle.textContent = 'Thanks, legend.';
+        rateSub.textContent = 'Appreciate it. Back to keeping an eye on things.';
+        btnRateYes.style.display = 'none';
+        btnRateNo.textContent = 'Close';
+      });
+      btnRateNo.addEventListener('click', function(){
+        rateCard.hidden = true;
+        btnRateYes.style.display = '';
+        btnRateNo.textContent = 'Not now';
+      });
+
+      /* ---------------- camera ---------------- */
+      function pickMime(){
+        if (!window.MediaRecorder) return '';
+        var cands = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm', 'video/mp4;codecs=avc1'];
+        for (var i = 0; i < cands.length; i++) {
+          try { if (MediaRecorder.isTypeSupported(cands[i])) return cands[i]; } catch(e){}
+        }
+        return '';
+      }
+
+      function grabThumb(){
+        try {
+          if (!video.videoWidth) return '';
+          var c = document.createElement('canvas');
+          c.width = 320; c.height = 180;
+          var ctx = c.getContext('2d');
+          var vw = video.videoWidth, vh = video.videoHeight;
+          var scale = Math.max(320/vw, 180/vh);
+          var w = vw*scale, h = vh*scale;
+          ctx.drawImage(video, (320-w)/2, (180-h)/2, w, h);
+          return c.toDataURL('image/jpeg', 0.72);
+        } catch(e){ return ''; }
+      }
+
+      function startClock(){
+        stopClock();
+        var tick = function(){
+          var d = new Date();
+          clockChip.textContent = d.toLocaleDateString(undefined, { day:'numeric', month:'short' }) + '  ' +
+            d.toLocaleTimeString(undefined, { hour12:false });
+        };
+        tick();
+        clockChip.hidden = false;
+        S.clockTimer = setInterval(tick, 1000);
+      }
+      function stopClock(){
+        if (S.clockTimer) clearInterval(S.clockTimer);
+        S.clockTimer = null;
+        clockChip.hidden = true;
+      }
+
+      function requestWakeLock(){
+        if (!('wakeLock' in navigator)) return;
+        navigator.wakeLock.request('screen').then(function(lock){
+          S.wakeLock = lock;
+        }).catch(function(){ S.wakeLock = null; });
+      }
+      function releaseWakeLock(){
+        if (S.wakeLock) { try { S.wakeLock.release(); } catch(e){} S.wakeLock = null; }
+      }
+
+      function startCamera(){
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showCamError('This browser cannot open a camera. Try Chrome or Safari on your phone.');
+          return Promise.resolve(false);
+        }
+        var constraints = {
+          video: { facingMode: { ideal: S.facing }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        };
+        return navigator.mediaDevices.getUserMedia(constraints).then(function(stream){
+          S.stream = stream;
+          video.srcObject = stream;
+          var p = video.play();
+          if (p && p.catch) p.catch(function(){});
+          S.live = true;
+          detector.reset();
+          camMsg.hidden = true;
+          btnStart.textContent = 'Stop watching';
+          btnRecordNow.disabled = false;
+          btnSnapshot.disabled = false;
+          btnTorch.disabled = false;
+          if (S.soundOn) startMic();
+          if (S.continuous && !S.recording) setTimeout(function(){ if (S.continuous && S.live && !S.recording) startRecording(true); }, 600);
+          setStatus('live', S.detectOn ? 'Live — watching for motion' : 'Live — motion detection off');
+          note('');
+          startClock();
+          startSampling();
+          requestWakeLock();
+          refreshFlipAvailability();
+          return true;
+        }).catch(function(err){
+          var msg = 'Could not start the camera.';
+          if (err && err.name === 'NotAllowedError') msg = 'Camera access was blocked. Allow camera permission for this page in your browser settings, then tap Start watching again.';
+          else if (err && (err.name === 'NotFoundError' || err.name === 'OverconstrainedError')) msg = 'No camera was found on this device.';
+          else if (err && err.name === 'NotReadableError') msg = 'The camera is busy in another app. Close it and try again.';
+          showCamError(msg);
+          return false;
+        });
+      }
+
+      function showCamError(msg){
+        camMsg.hidden = false;
+        camMsg.querySelector('.big').textContent = 'Camera problem';
+        camMsg.querySelector('.small').textContent = msg;
+        setStatus('off', 'Camera off');
+        note(msg);
+      }
+
+      function stopCamera(){
+        clearContPhotoRetry();
+        if (S.recording) stopRecording(true);
+        stopSampling();
+        stopClock();
+        releaseWakeLock();
+        if (S.stream) {
+          S.stream.getTracks().forEach(function(t){ t.stop(); });
+          S.stream = null;
+        }
+        video.srcObject = null;
+        S.live = false;
+        detector.reset();
+        camWrap.classList.remove('motion-hit');
+        motionChip.classList.remove('on');
+        camMsg.hidden = false;
+        camMsg.querySelector('.big').textContent = 'Camera is off';
+        camMsg.querySelector('.small').textContent = 'Tap Start watching and allow camera access. Point the phone at a door, driveway or room and, with motion detection on, it records a short clip automatically when enough movement is seen.';
+        btnStart.textContent = 'Start watching';
+        btnRecordNow.disabled = true;
+        btnSnapshot.disabled = true;
+        btnTorch.disabled = true;
+        if (S.torchOn) { S.torchOn = false; btnTorch.textContent = 'Torch'; btnTorch.setAttribute('aria-pressed', 'false'); }
+        stopSiren();
+        stopMic(); // mic only runs while watching; startCamera restarts it if sound detection is on
+        setStatus('off', 'Camera off');
+      }
+
+      function refreshFlipAvailability(){
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) { btnFlip.disabled = false; return; }
+        navigator.mediaDevices.enumerateDevices().then(function(devs){
+          var cams = devs.filter(function(d){ return d.kind === 'videoinput'; });
+          if (cams.length >= 2) {
+            btnFlip.disabled = false;
+          } else if (cams.length === 1) {
+            btnFlip.disabled = false; // still try facingMode flip — many phones report one entry per facing on some browsers
+          } else {
+            btnFlip.disabled = true;
+          }
+        }).catch(function(){ btnFlip.disabled = false; });
+      }
+
+      btnStart.addEventListener('click', function(){
+        if (S.live) stopCamera(); else startCamera();
+      });
+      btnStartOverlay.addEventListener('click', function(){
+        if (!S.live) startCamera();
+      });
+
+      btnFlip.addEventListener('click', function(){
+        if (!S.live) return;
+        var wasRecording = S.recording;
+        if (wasRecording) stopRecording(true);
+        var oldFacing = S.facing;
+        S.facing = (S.facing === 'environment') ? 'user' : 'environment';
+        if (S.stream) {
+          S.stream.getTracks().forEach(function(t){ t.stop(); });
+          S.stream = null;
+        }
+        stopSampling();
+        startCamera().then(function(ok){
+          if (!ok) {
+            S.facing = oldFacing;
+            note('Flip did not work — this device may only have one usable camera. Restarting the original camera…');
+            startCamera();
+          }
+        });
+      });
+
+      btnDetectToggle.addEventListener('click', function(){
+        S.detectOn = !S.detectOn;
+        btnDetectToggle.textContent = S.detectOn ? 'On' : 'Off';
+        btnDetectToggle.setAttribute('aria-pressed', S.detectOn ? 'true' : 'false');
+        detector.reset();
+        if (S.live) setStatus('live', S.detectOn ? 'Live — watching for motion' : 'Live — motion detection off');
+        saveSettings();
+      });
+
+      /* ---------------- motion detection ----------------
+         The detector below is the tested Q1A module (motion-detector.js from
+         the security-camera fix package, 35/35 harness scenarios) transplanted
+         verbatim — the only adaptation is the export tail: the module's `api`
+         object is named DSCMotion here instead of module.exports /
+         window.DSCMotion. sampleFrame() further down is just the wiring: it
+         feeds the detector one greyscale frame from the 96x72 work canvas
+         every 200 ms and acts on its verdicts. */
+
+      /* ==== begin transplanted motion-detector.js ==== */
+      /*
+       * D Security Camera — patched motion detector (Q1A fix package).
+       *
+       * Pure, dependency-free module. No DOM, no camera, no network, no storage:
+       * the Space build feeds it one greyscale frame (96x72 = 6912 values, 0..255)
+       * every 200 ms and it answers "is this localised motion, and did a trigger
+       * fire?". It is written so it can be dropped into the Space's sampleFrame()
+       * almost line-for-line (see SPEC.md for the exact transplant), and so it can
+       * be unit-tested in Node with synthetic frames (see tests/harness.js).
+       *
+       * The patch replaces the shipped mean-abs-diff score (which dilutes localised
+       * motion below any usable threshold while passing global light/shake changes)
+       * with the four-part model specced in space-builder-fix-queue.md Q1A:
+       *   1. changed-pixel-fraction score (|gray - background| > 25 per pixel)
+       *   2. a slowly-adapting background reference frame (not frame-to-frame diff)
+       *   3. an illumination guard (global, sign-coherent brightness change is
+       *      lighting, not motion — fast-adapt the background and move on)
+       *   4. a block spatial guard (8x6 grid of 12x12 blocks; motion must have a
+       *      solid core block and must NOT light up nearly the whole frame)
+       *
+       * Tuned constants (CORE_BLOCK_MIN, ILLUM_COHERENT_BLOCKS) differ from the
+       * queue's *suggested* example numbers for measured reasons — see SPEC.md
+       * "Tuning deviations" and the diagnostics reproduced in tests/RESULTS.md.
+       */
+
+      var FRAME_W = 96;
+      var FRAME_H = 72;
+      var FRAME_N = FRAME_W * FRAME_H; // 6912
+
+      var PIXEL_CHANGE = 25;        // per-pixel change threshold, grey levels
+      var BG_BLEND = 0.02;          // slow background adaptation per sample (~10 s)
+      var ILLUM_BLEND = 0.5;        // fast background adaptation on illumination
+      var BLOCK_COLS = 8;
+      var BLOCK_ROWS = 6;
+      var BLOCK_N = BLOCK_COLS * BLOCK_ROWS; // 48
+      var BLOCK_PX = 12 * 12;       // 144 px per block
+      var ACTIVE_BLOCK_FRAC = 0.10; // a block is "active" if >10% of it changed
+      var MAX_ACTIVE_BLOCKS = 38;   // trigger requires activeBlocks <= 38 (<80% of 48)
+      var CORE_BLOCK_MIN = 0.40;    // trigger requires one block >=40% changed (solid core)
+      var ILLUM_FRAC = 0.60;        // guard A: >60% of pixels changed ...
+      var ILLUM_MEAN_SHIFT = 10;    //        ... and |mean brightness shift| > 10
+      var ILLUM_COHERENT_BLOCKS = 36; // guard B: >=36 of 48 blocks shifted the same way ...
+      var ILLUM_BLOCK_MEAN = 2;     //        ... by >=2 grey on block average ...
+      var ILLUM_MEAN_SHIFT_B = 12;  //        ... with |frame mean shift| >= 12 ...
+      var ILLUM_FRAC_B = 0.25;      //        ... and >=25% of pixels changed
+      var ILLUM_BLOCK_MEAN_LOOSE = 1; // guard B2 (clamped-drift form): same block count ...
+      var ILLUM_MEAN_SHIFT_B2 = 8;  //        ... but >=1 grey block average, |mean shift| >= 8 ...
+      var ILLUM_FRAC_B2 = 0.15;     //        ... and >=15% of pixels changed
+      var DRIFT_DELTA = 2.5;        // guard D (drift memory): frame-mean moving >=2.5 grey/sample ...
+      var DRIFT_STREAK = 8;         //        ... same sign, globally coherent, for 8 samples ...
+      var DRIFT_SETTLE_DELTA = 0.5; //        ... exits after 2 samples where the frame
+                                    //        itself stopped moving (|frame delta| < 0.5)
+      var CONSEC_HITS = 2;          // trigger after 2 consecutive hit samples
+      var CLIP_COOLDOWN_MS = 3000;  // matches shipped finishRecording() cooldown
+      var PHOTO_COOLDOWN_MS = 4000; // matches shipped photo-fallback cooldown
+
+      /*
+       * Sensitivity slider -> changed-pixel-fraction threshold (percent of frame).
+       * Log interpolation between the specced anchors:
+       *   sens 1 -> 15%   sens 60 -> ~1.46%   sens 100 -> 0.3%
+       */
+      function thresholdPct(sens) {
+        var s = Math.min(100, Math.max(1, sens));
+        var lo = Math.log(15), hi = Math.log(0.3);
+        return Math.exp(lo + ((s - 1) / 99) * (hi - lo));
+      }
+
+      /*
+       * createDetector({ sensitivity })
+       *   det.sample(gray, nowMs) -> {
+       *     pct,            // changed-pixel fraction, percent of frame (meter value)
+       *     hit,            // this sample counts as localised motion
+       *     triggered,      // a trigger fired on this sample
+       *     illumination,   // this sample was classified as a lighting change
+       *     meanShift,      // signed mean brightness change vs background
+       *     maxBlockFrac,   // largest per-block changed fraction (0..1)
+       *     activeBlocks    // blocks with >10% pixels changed (0..48)
+       *   }
+       *   det.setRecording(bool)  — while recording: no triggers, background frozen
+       *   det.notifyClipFinished(nowMs) — applies the 3,000 ms post-clip cooldown
+       *   det.notifyPhotoFallback(nowMs) — applies the 4,000 ms photo cooldown
+       *   det.reset() — drop the background (camera start/stop, detection toggle)
+       */
+      function createDetector(opts) {
+        var det = {
+          sensitivity: (opts && opts.sensitivity != null) ? opts.sensitivity : 60,
+          bg: null,            // Float32Array background reference
+          prevMean: null,      // previous frame mean (drift guard)
+          driftSign: 0,        // guard D state
+          driftStreak: 0,
+          driftMode: false,
+          settleStreak: 0,
+          consec: 0,
+          recording: false,
+          cooldownUntil: -Infinity,
+
+          thresholdPct: function () { return thresholdPct(det.sensitivity); },
+          setSensitivity: function (s) { det.sensitivity = s; },
+          setRecording: function (b) { det.recording = !!b; },
+          notifyClipFinished: function (nowMs) {
+            det.recording = false;
+            det.cooldownUntil = nowMs + CLIP_COOLDOWN_MS;
+          },
+          notifyPhotoFallback: function (nowMs) {
+            det.cooldownUntil = nowMs + PHOTO_COOLDOWN_MS;
+          },
+          reset: function () {
+            det.bg = null;
+            det.prevMean = null;
+            det.driftSign = 0;
+            det.driftStreak = 0;
+            det.driftMode = false;
+            det.settleStreak = 0;
+            det.consec = 0;
+          },
+
+          sample: function (gray, nowMs) {
+            if (nowMs == null) nowMs = 0;
+            if (!det.bg) {
+              det.bg = Float32Array.from(gray);
+              det.prevMean = meanOf(gray);
+              return { pct: 0, hit: false, triggered: false, illumination: false,
+                       meanShift: 0, maxBlockFrac: 0, activeBlocks: 0 };
+            }
+
+            var changed = 0;
+            var sumSigned = 0;
+            var blockChanged = new Array(BLOCK_N).fill(0);
+            var blockSigned = new Float32Array(BLOCK_N);
+            for (var y = 0; y < FRAME_H; y++) {
+              for (var x = 0; x < FRAME_W; x++) {
+                var j = y * FRAME_W + x;
+                var d = gray[j] - det.bg[j];
+                sumSigned += d;
+                var b = ((y / 12) | 0) * BLOCK_COLS + ((x / 12) | 0);
+                blockSigned[b] += d;
+                if (Math.abs(d) > PIXEL_CHANGE) { changed++; blockChanged[b]++; }
+              }
+            }
+
+            var frac = changed / FRAME_N;
+            var pct = frac * 100;
+            var meanShift = sumSigned / FRAME_N;
+            var frameMean = meanOf(gray);
+            var frameDelta = frameMean - det.prevMean; // vs previous sample, not bg
+            det.prevMean = frameMean;
+
+            var maxBlockFrac = 0;
+            var activeBlocks = 0;
+            var coherentBlocks = 0;
+            var coherentLoose = 0;
+            var sign = meanShift > 0 ? 1 : -1;
+            for (var k = 0; k < BLOCK_N; k++) {
+              var bf = blockChanged[k] / BLOCK_PX;
+              if (bf > maxBlockFrac) maxBlockFrac = bf;
+              if (bf > ACTIVE_BLOCK_FRAC) activeBlocks++;
+              var bm = blockSigned[k] / BLOCK_PX;
+              if ((bm > 0 ? 1 : -1) === sign) {
+                if (Math.abs(bm) >= ILLUM_BLOCK_MEAN) coherentBlocks++;
+                if (Math.abs(bm) >= ILLUM_BLOCK_MEAN_LOOSE) coherentLoose++;
+              }
+            }
+
+            // --- illumination guard -------------------------------------------
+            // A: the queue's operational definition (very high changed fraction
+            //    plus a large frame-wide mean shift in one step).
+            // B: saturation-safe form — as bright pixels clamp at 255 during a
+            //    sustained ramp the changed fraction drops under A's 60% line, but
+            //    the change stays sign-coherent across nearly every block, which
+            //    no localised object (<= ~30 of 48 blocks, measured) can mimic.
+            var illumA = frac > ILLUM_FRAC && Math.abs(meanShift) > ILLUM_MEAN_SHIFT;
+            var illumB = Math.abs(meanShift) >= ILLUM_MEAN_SHIFT_B &&
+                         frac >= ILLUM_FRAC_B &&
+                         coherentBlocks >= ILLUM_COHERENT_BLOCKS;
+            // B2: darkening ramps clamp at 0 (brightening at 255) — fully clamped
+            // regions converge to the background and drop out of the changed set,
+            // so the surviving change looks smaller and more localised. It stays
+            // sign-coherent at the >=1-grey block level across >=36 blocks, which
+            // a real object (<= ~30 blocks, measured) does not reach.
+            var illumB2 = Math.abs(meanShift) >= ILLUM_MEAN_SHIFT_B2 &&
+                          frac >= ILLUM_FRAC_B2 &&
+                          coherentLoose >= ILLUM_COHERENT_BLOCKS;
+            // Guard D — drift memory. A sustained ramp eventually clamps pixel by
+            // pixel until the surviving change is small and localised-looking;
+            // A/B/B2 all expire before the ramp does. But the ramp's history is
+            // unmistakable: the whole frame's mean brightness moved >=2.5 grey
+            // levels per sample, same direction, sign-coherent across >=36
+            // blocks, for 8 straight samples (1.6 s). No localised object does
+            // that (fastest measured object entry moves the frame mean by
+            // ~1.7/sample and is coherent across <= ~30 blocks). Once armed, the
+            // detector fast-adapts every sample until the scene settles at the
+            // new level, so background lag never builds into a false trigger.
+            var driftHit = false;
+            if (det.driftMode) {
+              driftHit = true;
+              // Exit only when the FRAME stops moving. (Mean-shift-vs-background
+              // is small throughout drift mode precisely because we fast-adapt —
+              // using it as the exit test leaves mid-ramp, as a -5/sample ramp
+              // proved: it exited at sample 28 with ~100 grey of drift remaining.)
+              if (Math.abs(frameDelta) < DRIFT_SETTLE_DELTA) {
+                det.settleStreak++;
+                if (det.settleStreak >= 2) { det.driftMode = false; det.driftStreak = 0; det.settleStreak = 0; det.driftSign = 0; }
+              } else {
+                det.settleStreak = 0;
+              }
+            } else if (Math.abs(frameDelta) >= DRIFT_DELTA && coherentLoose >= ILLUM_COHERENT_BLOCKS) {
+              var ds = frameDelta > 0 ? 1 : -1;
+              if (ds === det.driftSign) det.driftStreak++;
+              else { det.driftSign = ds; det.driftStreak = 1; }
+              if (det.driftStreak >= DRIFT_STREAK) { det.driftMode = true; driftHit = true; }
+            } else {
+              det.driftStreak = 0;
+              det.driftSign = 0;
+            }
+            var illumination = illumA || illumB || illumB2 || driftHit;
+
+            if (illumination) {
+              for (var m = 0; m < FRAME_N; m++) det.bg[m] += (gray[m] - det.bg[m]) * ILLUM_BLEND;
+              det.consec = 0;
+              return { pct: pct, hit: false, triggered: false, illumination: true,
+                       meanShift: meanShift, maxBlockFrac: maxBlockFrac, activeBlocks: activeBlocks };
+            }
+
+            // --- block spatial guard + fraction threshold ----------------------
+            var hit = pct >= det.thresholdPct() &&
+                      maxBlockFrac >= CORE_BLOCK_MIN &&
+                      activeBlocks <= MAX_ACTIVE_BLOCKS;
+
+            var triggered = false;
+            if (!det.recording) {
+              if (hit) {
+                det.consec++;
+                if (det.consec >= CONSEC_HITS && nowMs > det.cooldownUntil) {
+                  det.consec = 0;
+                  triggered = true;
+                }
+              } else {
+                det.consec = 0;
+              }
+            }
+
+            // --- background adaptation -----------------------------------------
+            // Slow blend only on quiet samples. Frozen while a hit is being
+            // evaluated (consec counting) and while a clip is recording, so a
+            // moving/present object is not absorbed into the background mid-event.
+            if (!hit && !det.recording) {
+              for (var n = 0; n < FRAME_N; n++) det.bg[n] += (gray[n] - det.bg[n]) * BG_BLEND;
+            }
+
+            return { pct: pct, hit: hit, triggered: triggered, illumination: false,
+                     meanShift: meanShift, maxBlockFrac: maxBlockFrac, activeBlocks: activeBlocks };
+          }
+        };
+        return det;
+      }
+
+      function meanOf(gray) {
+        var s = 0;
+        for (var i = 0; i < gray.length; i++) s += gray[i];
+        return s / gray.length;
+      }
+
+      var DSCMotion = {
+        createDetector: createDetector,
+        thresholdPct: thresholdPct,
+        FRAME_W: FRAME_W, FRAME_H: FRAME_H, FRAME_N: FRAME_N,
+        PIXEL_CHANGE: PIXEL_CHANGE, BG_BLEND: BG_BLEND, ILLUM_BLEND: ILLUM_BLEND,
+        BLOCK_N: BLOCK_N, ACTIVE_BLOCK_FRAC: ACTIVE_BLOCK_FRAC,
+        MAX_ACTIVE_BLOCKS: MAX_ACTIVE_BLOCKS, CORE_BLOCK_MIN: CORE_BLOCK_MIN,
+        CONSEC_HITS: CONSEC_HITS,
+        CLIP_COOLDOWN_MS: CLIP_COOLDOWN_MS, PHOTO_COOLDOWN_MS: PHOTO_COOLDOWN_MS
+      };
+      /* ==== end transplanted motion-detector.js ==== */
+
+      function startSampling(){
+        stopSampling();
+        S.sampleTimer = setInterval(sampleFrame, 200);
+      }
+      function stopSampling(){
+        if (S.sampleTimer) clearInterval(S.sampleTimer);
+        S.sampleTimer = null;
+        meterFill.style.width = '0%';
+      }
+
+      /* The detector instance for this page. All scoring, guards, the
+         2-consecutive-hit trigger rule and the clip/photo cooldowns live in
+         the transplanted module above; this adapter only feeds it frames
+         from the work canvas and wires its verdicts to the meter, the
+         motion outline and the recorder. */
+      var detector = DSCMotion.createDetector({ sensitivity: currentSens() });
+
+      function sampleFrame(){
+        if (!S.live || !video.videoWidth) return;
+        var data;
+        try {
+          workCtx.drawImage(video, 0, 0, workCanvas.width, workCanvas.height);
+          data = workCtx.getImageData(0, 0, workCanvas.width, workCanvas.height).data;
+        } catch(e){ return; }
+
+        // Same greyscale conversion the module's harness uses.
+        var gray = new Float32Array(FRAME_N);
+        for (var i = 0, j = 0; i < data.length; i += 4, j++) {
+          gray[j] = (data[i] * 299 + data[i+1] * 587 + data[i+2] * 114) / 1000;
+        }
+
+        // Detection zone: blank everything outside the chosen zone before the
+        // detector sees the frame. The background model is built from masked
+        // frames too, so outside-zone pixels can never differ or trigger.
+        if (S.zone !== 'full') {
+          for (var zy = 0; zy < FRAME_H; zy++) {
+            for (var zx = 0; zx < FRAME_W; zx++) {
+              var inZone;
+              if (S.zone === 'top') inZone = zy < FRAME_H / 2;
+              else if (S.zone === 'bottom') inZone = zy >= FRAME_H / 2;
+              else if (S.zone === 'left') inZone = zx < FRAME_W / 2;
+              else if (S.zone === 'right') inZone = zx >= FRAME_W / 2;
+              else inZone = (zx >= FRAME_W / 4 && zx < 3 * FRAME_W / 4 && zy >= FRAME_H / 4 && zy < 3 * FRAME_H / 4); // centre
+              if (!inZone) gray[zy * FRAME_W + zx] = 0;
+            }
+          }
+        }
+
+        detector.setSensitivity(currentSens());
+        var r = detector.sample(gray, Date.now());
+
+        S.smoothScore = S.smoothScore * 0.5 + r.pct * 0.5;
+        meterFill.style.width = Math.min(100, (S.smoothScore / METER_MAX) * 100) + '%';
+
+        updateArmed();
+        if (S.detectOn && S.armedNow && r.triggered && !S.recording) {
+          startRecording(false);
+          if (S.sirenOn) playSiren();
+        }
+        camWrap.classList.toggle('motion-hit', r.hit && S.detectOn && S.armedNow);
+      }
+
+      /* Detection schedule: armed inside the From–To window (wraps midnight). */
+      function timeToMin(v){
+        var p = (v || '').split(':');
+        if (p.length !== 2) return null;
+        var h = parseInt(p[0], 10), m = parseInt(p[1], 10);
+        if (isNaN(h) || isNaN(m)) return null;
+        return h * 60 + m;
+      }
+      function computeArmed(now){
+        if (!S.schedOn) return true;
+        var from = timeToMin(schedFrom.value), to = timeToMin(schedTo.value);
+        if (from == null || to == null || from === to) return true;
+        var cur = now.getHours() * 60 + now.getMinutes();
+        if (from < to) return cur >= from && cur < to;
+        return cur >= from || cur < to; // overnight window, e.g. 22:00–06:00
+      }
+      function updateArmed(){
+        var armed = computeArmed(new Date());
+        if (armed !== S.armedNow) {
+          S.armedNow = armed;
+          if (S.live && !S.recording) {
+            setStatus('live', armed
+              ? (S.detectOn ? 'Live — watching for motion' : 'Live — motion detection off')
+              : 'Live — detection scheduled off until ' + schedFrom.value);
+          }
+        }
+      }
+
+      /* ---------------- recording ---------------- */
+      var CONT_PHOTO_RETRY_MS = 10000;
+      var CONT_PHOTO_MAX_FAILS = 5;
+      function contPhotoFallbackDecision(fails){
+        // Pure scheduling decision for continuous mode after a photo fallback:
+        // retry after a long deliberate delay, never a spin loop, and stop
+        // after a sensible cap of consecutive failures.
+        if (fails >= CONT_PHOTO_MAX_FAILS) return { retry: false, delayMs: 0 };
+        return { retry: true, delayMs: CONT_PHOTO_RETRY_MS };
+      }
+      function handlePhotoFallback(){
+        detector.notifyPhotoFallback(Date.now());
+        if (!S.continuous || !S.live) { S.contPhotoFails = 0; return; }
+        S.contPhotoFails++;
+        var d = contPhotoFallbackDecision(S.contPhotoFails);
+        if (!d.retry) {
+          note('Continuous: camera recording unavailable — stopped retrying after ' + CONT_PHOTO_MAX_FAILS + ' photo fallbacks. Turn Continuous off and on to try again.');
+          S.contPhotoFails = 0;
+          return;
+        }
+        note('Continuous: camera recording unavailable, retrying with photos every 10 s (' + S.contPhotoFails + ' of ' + CONT_PHOTO_MAX_FAILS + ').');
+        if (S.contPhotoTimer) clearTimeout(S.contPhotoTimer);
+        S.contPhotoTimer = setTimeout(function(){
+          S.contPhotoTimer = null;
+          if (S.continuous && S.live && !S.recording) startRecording(true);
+        }, d.delayMs);
+      }
+      function clearContPhotoRetry(){
+        if (S.contPhotoTimer) { clearTimeout(S.contPhotoTimer); S.contPhotoTimer = null; }
+        S.contPhotoFails = 0;
+      }
+      function startRecording(manual, kind){
+        if (S.recording || !S.stream) return;
+        S.pendingThumb = grabThumb();
+        S.pendingKind = kind || 'video';
+
+        if (!window.MediaRecorder) {
+          // No video recording in this browser: still log the event with its photo.
+          addEvent(null, S.pendingThumb, 0);
+          note('This browser cannot record video, so that motion event was saved as a photo.');
+          handlePhotoFallback();
+          return;
+        }
+
+        try {
+          var mime = pickMime();
+          S.recorder = mime ? new MediaRecorder(S.stream, { mimeType: mime }) : new MediaRecorder(S.stream);
+        } catch(e){
+          addEvent(null, S.pendingThumb, 0);
+          note('Recording could not start on this browser, so that motion event was saved as a photo.');
+          handlePhotoFallback();
+          return;
+        }
+
+        S.chunks = [];
+        S.recorder.ondataavailable = function(e){ if (e.data && e.data.size) S.chunks.push(e.data); };
+        S.recorder.onstop = finishRecording;
+        S.recording = true;
+        detector.setRecording(true);
+        S.recStartedAt = Date.now();
+        try { S.recorder.start(250); } catch(e){
+          addEvent(null, S.pendingThumb, 0);
+          note('Recording could not start on this browser, so that motion event was saved as a photo.');
+          handlePhotoFallback();
+          cleanupRecUI();
+          return;
+        }
+
+        clearContPhotoRetry(); // a real recording started: reset the photo-fallback count
+        recBadge.classList.add('on');
+        motionChip.classList.toggle('on', !manual);
+        setStatus('rec', 'Recording clip…');
+        var tickRec = function(){
+          var s = Math.floor((Date.now() - S.recStartedAt) / 1000);
+          recText.textContent = 'REC ' + Math.floor(s/60) + ':' + ('0' + (s % 60)).slice(-2);
+        };
+        tickRec();
+        S.recTick = setInterval(tickRec, 250);
+        S.recTimer = setTimeout(function(){ stopRecording(false); }, S.clipLen * 1000);
+      }
+
+      function stopRecording(discard){
+        if (S.recTimer) { clearTimeout(S.recTimer); S.recTimer = null; }
+        if (S.recorder && S.recorder.state !== 'inactive') {
+          if (discard) { S.recorder.onstop = null; S.chunks = []; }
+          try { S.recorder.stop(); } catch(e){}
+        } else if (S.recording) {
+          // Recorder already inactive (e.g. it errored out): onstop will never
+          // fire, so clear the recording UI here instead of leaving it stuck.
+          S.chunks = [];
+          cleanupRecUI();
+          detector.notifyClipFinished(Date.now());
+          // Continuous mode would otherwise stall here: finishRecording (the
+          // usual restart path) never runs for an already-inactive recorder.
+          if (!discard && S.continuous && S.live) {
+            setTimeout(function(){ if (S.continuous && S.live && !S.recording) startRecording(true); }, 350);
+          }
+          return;
+        }
+        if (discard) cleanupRecUI();
+      }
+
+      function cleanupRecUI(){
+        S.recording = false;
+        detector.setRecording(false);
+        if (S.recTick) { clearInterval(S.recTick); S.recTick = null; }
+        recBadge.classList.remove('on');
+        motionChip.classList.remove('on');
+        if (S.live) setStatus('live', S.detectOn ? 'Live — watching for motion' : 'Live — motion detection off');
+      }
+
+      function finishRecording(){
+        var type = (S.recorder && S.recorder.mimeType) || 'video/webm';
+        var blob = new Blob(S.chunks, { type: type });
+        var dur = Date.now() - S.recStartedAt;
+        var thumb = S.pendingThumb;
+        S.chunks = [];
+        cleanupRecUI();
+        detector.notifyClipFinished(Date.now());
+        if (blob.size === 0) {
+          // Recorder produced no data: keep the event as a photo instead of dropping it silently.
+          addEvent(null, thumb, 0);
+          note('Video recording produced no data on this browser, so that motion event was saved as a photo.');
+        } else {
+          addEvent(blob, thumb, dur, S.pendingKind);
+        }
+        // Continuous mode: roll straight into the next clip while still watching.
+        if (S.continuous && S.live) {
+          setTimeout(function(){ if (S.continuous && S.live && !S.recording) startRecording(true); }, 350);
+        }
+      }
+
+      btnRecordNow.addEventListener('click', function(){
+        if (S.live && !S.recording) startRecording(true);
+      });
+
+      /* ---------------- sensitivity + clip length ---------------- */
+      function updateSens(){
+        sensVal.textContent = sensLabel();
+        meterMark.style.left = 'calc(' + ((DSCMotion.thresholdPct(currentSens()) / METER_MAX) * 100) + '% - 1px)';
+      }
+      sensRange.addEventListener('input', function(){ updateSens(); saveSettings(); });
+      updateSens();
+
+      var segBtns = document.querySelectorAll('.seg [data-len]');
+      function applyClipLen(len){
+        S.clipLen = len;
+        segBtns.forEach(function(x){ x.setAttribute('aria-pressed', parseInt(x.getAttribute('data-len'), 10) === len ? 'true' : 'false'); });
+      }
+      segBtns.forEach(function(b){
+        b.addEventListener('click', function(){
+          applyClipLen(parseInt(b.getAttribute('data-len'), 10) || 10);
+          saveSettings();
+        });
+      });
+
+      document.addEventListener('visibilitychange', function(){
+        if (!document.hidden && S.live) requestWakeLock();
+      });
+
+      /* ---------------- siren (on-device, WebAudio) ---------------- */
+      var sirenCtx = null, sirenNodes = null;
+      function playSiren(){
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!sirenCtx) sirenCtx = new AC();
+          if (sirenCtx.state === 'suspended') sirenCtx.resume();
+          stopSiren();
+          var osc = sirenCtx.createOscillator();
+          var gain = sirenCtx.createGain();
+          osc.type = 'square';
+          gain.gain.value = 0.12;
+          var t = sirenCtx.currentTime;
+          for (var i = 0; i < 6; i++) {
+            osc.frequency.setValueAtTime(720, t + i * 0.45);
+            osc.frequency.setValueAtTime(980, t + i * 0.45 + 0.22);
+          }
+          osc.connect(gain); gain.connect(sirenCtx.destination);
+          osc.start(t); osc.stop(t + 2.8);
+          sirenNodes = { osc: osc, gain: gain };
+          osc.onended = function(){ sirenNodes = null; };
+        } catch(e){}
+      }
+      function stopSiren(){
+        if (sirenNodes) {
+          try { sirenNodes.osc.stop(); } catch(e){}
+          try { sirenNodes.gain.disconnect(); } catch(e){}
+          sirenNodes = null;
+        }
+      }
+
+      /* ---------------- sound detection (loudness only, nothing recorded) ---------------- */
+      var SOUND_THRESHOLD = 0.22; // RMS loudness that counts as a loud sound
+      function startMic(){
+        if (S.micStream || !S.soundOn) return;
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          note('This browser cannot open a microphone, so sound detection is unavailable.');
+          setSoundToggle(false);
+          return;
+        }
+        navigator.mediaDevices.getUserMedia({ audio: true, video: false }).then(function(stream){
+          if (!S.soundOn) { stream.getTracks().forEach(function(t){ t.stop(); }); return; }
+          S.micStream = stream;
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) { note('This browser cannot measure sound, so sound detection is unavailable.'); stopMic(); setSoundToggle(false); return; }
+          S.audioCtx = new AC();
+          var src = S.audioCtx.createMediaStreamSource(stream);
+          S.analyser = S.audioCtx.createAnalyser();
+          S.analyser.fftSize = 512;
+          src.connect(S.analyser);
+          var buf = new Float32Array(S.analyser.fftSize);
+          S.soundTimer = setInterval(function(){
+            if (!S.analyser) return;
+            S.analyser.getFloatTimeDomainData(buf);
+            var sum = 0;
+            for (var i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+            var rms = Math.sqrt(sum / buf.length);
+            soundMeterFill.style.width = Math.min(100, (rms / 0.35) * 100) + '%';
+            if (rms > SOUND_THRESHOLD) {
+              S.soundHits++;
+              if (S.soundHits >= 2 && S.live && S.detectOn && S.armedNow && !S.recording && Date.now() - S.lastSoundTrigger > 6000) {
+                S.lastSoundTrigger = Date.now();
+                S.soundHits = 0;
+                note('Loud sound heard — recording a clip.');
+                startRecording(false, 'sound');
+              }
+            } else {
+              S.soundHits = 0;
+            }
+          }, 200);
+        }).catch(function(){
+          note('Microphone access was blocked, so sound detection is off. Allow mic permission for this page to use it.');
+          setSoundToggle(false);
+        });
+      }
+      function stopMic(){
+        if (S.soundTimer) { clearInterval(S.soundTimer); S.soundTimer = null; }
+        if (S.micStream) { S.micStream.getTracks().forEach(function(t){ t.stop(); }); S.micStream = null; }
+        if (S.audioCtx) { try { S.audioCtx.close(); } catch(e){} S.audioCtx = null; }
+        S.analyser = null;
+        soundMeterFill.style.width = '0%';
+      }
+      function setSoundToggle(on){
+        S.soundOn = on;
+        btnSoundToggle.textContent = on ? 'On' : 'Off';
+        btnSoundToggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+        soundMeterWrap.hidden = !on;
+        soundCaption.hidden = !on;
+        if (on) startMic(); else stopMic();
+        saveSettings();
+      }
+      btnSoundToggle.addEventListener('click', function(){ setSoundToggle(!S.soundOn); });
+
+      /* ---------------- extra toggles ---------------- */
+      function setToggle(btn, on){ btn.textContent = on ? 'On' : 'Off'; btn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+      btnSirenToggle.addEventListener('click', function(){
+        S.sirenOn = !S.sirenOn;
+        setToggle(btnSirenToggle, S.sirenOn);
+        if (S.sirenOn) playSiren(); // one short blast so the user hears what it sounds like
+        saveSettings();
+      });
+      btnSchedToggle.addEventListener('click', function(){
+        S.schedOn = !S.schedOn;
+        setToggle(btnSchedToggle, S.schedOn);
+        schedTimes.hidden = !S.schedOn;
+        S.armedNow = true; // force a status refresh on the next sample
+        updateArmed();
+        saveSettings();
+      });
+      schedFrom.addEventListener('change', function(){ S.armedNow = true; updateArmed(); saveSettings(); });
+      schedTo.addEventListener('change', function(){ S.armedNow = true; updateArmed(); saveSettings(); });
+      btnContToggle.addEventListener('click', function(){
+        S.continuous = !S.continuous;
+        if (!S.continuous) clearContPhotoRetry();
+        setToggle(btnContToggle, S.continuous);
+        if (S.continuous && S.live && !S.recording) startRecording(true);
+        saveSettings();
+      });
+
+      /* ---------------- detection zone ---------------- */
+      var zoneBtns = document.querySelectorAll('#zoneSeg [data-zone]');
+      function applyZone(z){
+        S.zone = z;
+        zoneBtns.forEach(function(x){ x.setAttribute('aria-pressed', x.getAttribute('data-zone') === z ? 'true' : 'false'); });
+        detector.reset();
+      }
+      zoneBtns.forEach(function(b){
+        b.addEventListener('click', function(){ applyZone(b.getAttribute('data-zone')); saveSettings(); });
+      });
+
+      /* ---------------- snapshot, torch, zoom, low-light ---------------- */
+      btnSnapshot.addEventListener('click', function(){
+        if (!S.live || !video.videoWidth) return;
+        try {
+          var c = document.createElement('canvas');
+          c.width = video.videoWidth; c.height = video.videoHeight;
+          c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+          addEvent(null, c.toDataURL('image/jpeg', 0.85), 0, 'snapshot');
+          note('Snapshot saved to Events below.');
+        } catch(e){ note('Snapshot did not work on this browser.'); }
+      });
+
+      function setTorch(on){
+        var track = S.stream && S.stream.getVideoTracks()[0];
+        if (!track || !track.applyConstraints) { note('Torch is not available on this camera.'); return; }
+        track.applyConstraints({ advanced: [{ torch: on }] }).then(function(){
+          S.torchOn = on;
+          btnTorch.textContent = on ? 'Torch on' : 'Torch';
+          btnTorch.setAttribute('aria-pressed', on ? 'true' : 'false');
+        }).catch(function(){ note('Torch is not available on this camera.'); });
+      }
+      btnTorch.addEventListener('click', function(){ if (S.live) setTorch(!S.torchOn); });
+
+      var zoomBtns = document.querySelectorAll('#zoomSeg [data-zoom]');
+      zoomBtns.forEach(function(b){
+        b.addEventListener('click', function(){
+          S.zoom = parseFloat(b.getAttribute('data-zoom')) || 1;
+          zoomBtns.forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+          applyPreviewFx();
+        });
+      });
+      btnNight.addEventListener('click', function(){
+        S.nightOn = !S.nightOn;
+        btnNight.setAttribute('aria-pressed', S.nightOn ? 'true' : 'false');
+        applyPreviewFx();
+      });
+      function applyPreviewFx(){
+        video.style.transform = S.zoom > 1 ? 'scale(' + S.zoom + ')' : '';
+        video.style.filter = S.nightOn ? 'brightness(1.6) contrast(1.1)' : '';
+      }
+
+      /* ---------------- boot ---------------- */
+      // Restore saved settings (stored on this device only).
+      var saved = loadSettings();
+      if (saved) {
+        if (saved.sens) { sensRange.value = saved.sens; updateSens(); }
+        if (saved.clipLen) applyClipLen(saved.clipLen);
+        if (saved.detectOn === false) {
+          S.detectOn = false;
+          btnDetectToggle.textContent = 'Off';
+          btnDetectToggle.setAttribute('aria-pressed', 'false');
+        }
+        if (saved.zone) applyZone(saved.zone);
+        if (saved.sirenOn) { S.sirenOn = true; setToggle(btnSirenToggle, true); }
+        if (saved.schedOn) {
+          S.schedOn = true; setToggle(btnSchedToggle, true); schedTimes.hidden = false;
+          if (saved.schedFrom) schedFrom.value = saved.schedFrom;
+          if (saved.schedTo) schedTo.value = saved.schedTo;
+        }
+        if (saved.continuous) { S.continuous = true; setToggle(btnContToggle, true); }
+        if (saved.rateStage) S.rateStage = saved.rateStage;
+        if (saved.soundOn) setSoundToggle(true); // asks for mic permission only because the user turned it on before
+      }
+
+      renderEvents();
+      loadStoredEvents();
+      openDB().then(function(db){ if (!db) showStorageWarning(); });
+
+      // Small internal hook used to verify the events pipeline in testing.
+      window.DSC = {
+        state: S,
+        addEvent: addEvent,
+        buildEventLog: buildEventLog,
+        computeArmed: computeArmed,
+        threshold: function(){ return DSCMotion.thresholdPct(currentSens()); },
+        motion: DSCMotion,
+        detector: detector,
+        version: '1.3'
+      };
+    })();
+    </script>
+  </body>
+</html>

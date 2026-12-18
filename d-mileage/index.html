@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Mileage — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800;width:100%} button.small{font-size:13px;padding:8px}
+ .big{font-size:28px;font-weight:900;color:#ffea00;text-align:center;padding:12px 0}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}.ok{color:#8fe388;font-size:14px}
+ .trip{border-bottom:1px solid #2e3944;padding:8px 0;font-size:14px;color:#d7dee5}.trip:last-child{border-bottom:none}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Mileage</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>Built for Australian tax time</h2>
+ <p>Log your trips, tag each one business or private, and D Mileage does the ATO maths for you: the cents-per-kilometre claim and the 12-week logbook method — both built in, free. The big US mileage apps are built around the IRS; this one is ATO-first.</p>
+ <p><strong>Honest limit:</strong> this app does <em>not</em> auto-track you by GPS. A web app can't keep tracking in the background, so trips are logged by hand or with the start/stop timer and your odometer readings. Your trips live on this device only.</p>
+ <p id="stats"></p></div>
+
+ <div class="card"><h2>Trip timer</h2>
+ <p>Start a trip, note the odometer, drive, then stop it and enter the finish reading.</p>
+ <div class="row"><div><label for="timerOdo">Odometer at start (km)</label><input id="timerOdo" type="number" inputmode="decimal" min="0"></div>
+ <div><label for="timerPurpose">Purpose</label><select id="timerPurpose"><option value="business">Business</option><option value="private">Private</option></select></div></div>
+ <label for="timerNote">Trip note (e.g. client visit, site address)</label><input id="timerNote" placeholder="Why you drove">
+ <div class="row"><div><label for="timerFrom">From</label><input id="timerFrom" placeholder="Home"></div>
+ <div><label for="timerTo">To</label><input id="timerTo" placeholder="Client site"></div>
+ <div><label for="timerVehicle">Vehicle</label><input id="timerVehicle" placeholder="Ute"></div></div>
+ <div class="big" id="timerClock">Not running</div>
+ <div class="row"><button class="primary" id="timerStart" style="width:auto">Start trip</button><button id="timerStop">Stop &amp; save</button></div>
+ <label for="timerEndOdo">Odometer at finish (km)</label><input id="timerEndOdo" type="number" inputmode="decimal" min="0">
+ <p class="err" id="timerMsg"></p></div>
+
+ <div class="card"><h2>Add a trip by hand</h2>
+ <div class="row"><div><label for="tDate">Date</label><input id="tDate" type="date"></div>
+ <div><label for="tPurpose">Purpose</label><select id="tPurpose"><option value="business">Business</option><option value="private">Private</option></select></div></div>
+ <div class="row"><div><label for="tFrom">From</label><input id="tFrom" placeholder="Home"></div>
+ <div><label for="tTo">To</label><input id="tTo" placeholder="Client site"></div></div>
+ <div class="row"><div><label for="tVehicle">Vehicle</label><input id="tVehicle" placeholder="Ute"></div>
+ <div><label for="tDistance">Distance (km — used when odometer fields are blank)</label><input id="tDistance" type="number" inputmode="decimal" min="0" step="0.1"></div></div>
+ <div class="row"><div><label for="tStart">Odometer start (km, optional)</label><input id="tStart" type="number" inputmode="decimal" min="0"></div>
+ <div><label for="tEnd">Odometer end (km, optional)</label><input id="tEnd" type="number" inputmode="decimal" min="0"></div></div>
+ <p>Enter both odometer readings and the distance is worked out from them, or leave both blank and enter the distance instead.</p>
+ <label for="tNote">Trip note</label><input id="tNote" placeholder="Why you drove">
+ <p class="err" id="tMsg"></p>
+ <button class="primary" id="tAdd">Add trip</button></div>
+
+ <div class="card"><h2>ATO cents per kilometre</h2>
+ <p>Rate in use: <strong id="rateLabel"></strong>. The rate is a setting — check it against the ATO site for the year you're claiming and change it if needed. The claim uses your business kilometres, capped at 5,000 km per car per year, exactly as the ATO method works.</p>
+ <div class="row"><div><label for="rateCents">Rate (cents per km)</label><input id="rateCents" type="number" inputmode="decimal" min="0" step="1"></div>
+ <div><label for="rateYear">Rate tax year label</label><input id="rateYear" type="text"></div></div>
+ <button class="small" id="rateSave">Save rate</button>
+ <div class="big" id="claimOut">$0.00</div>
+ <p id="claimDetail"></p></div>
+
+ <div class="card"><h2>Logbook method (12 weeks)</h2>
+ <p>Pick the start date of your 12-week logbook period. D Mileage works out your business-use percentage from the trips inside those 12 weeks, then applies it to your total car expenses for the year.</p>
+ <div class="row"><div><label for="lbStart">Logbook period starts</label><input id="lbStart" type="date"></div>
+ <div><label for="lbExpenses">Total car expenses for the year ($)</label><input id="lbExpenses" type="number" inputmode="decimal" min="0" step="0.01"></div></div>
+ <button class="primary" id="lbCalc">Work out my logbook claim</button>
+ <p id="lbOut"></p>
+ <p>This is a calculator, not tax advice. Keep your receipts and check your claim with a registered tax agent.</p></div>
+
+ <div class="card"><h2>Your trips</h2><div id="tripList"></div>
+ <div class="row" style="margin-top:10px"><button id="exportCsv">Export CSV for tax time</button><button id="clearAll">Clear all trips</button></div>
+ <p id="exportMsg"></p></div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Mileage — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+var DEFAULT_RATE_CENTS = 91;
+var DEFAULT_RATE_YEAR = '2026-27';
+var MAX_CLAIM_KM = 5000;
+var LOGBOOK_DAYS = 84;
+function round2(n){ return Math.round((Number(n)||0)*100)/100; }
+function hasReading(v){ return v !== '' && v != null && isFinite(Number(v)); }
+function tripKm(trip){
+  if(!trip) return 0;
+  if(hasReading(trip.odoStart) && hasReading(trip.odoEnd)){
+    var d = Number(trip.odoEnd) - Number(trip.odoStart);
+    return isFinite(d) && d > 0 ? round2(d) : 0;
+  }
+  var fb = Number(trip.distanceKm != null ? trip.distanceKm : trip.km);
+  return isFinite(fb) && fb > 0 ? round2(fb) : 0;
+}
+function validateTrip(trip){
+  if(!trip || !trip.date) return 'A date is needed.';
+  var hasStart = hasReading(trip.odoStart), hasEnd = hasReading(trip.odoEnd);
+  if(hasStart !== hasEnd) return 'Enter both odometer readings, or neither plus a distance.';
+  if(hasStart && hasEnd){
+    if(!(Number(trip.odoStart) >= 0) || !(Number(trip.odoEnd) >= 0)) return 'Odometer readings are needed.';
+    if(Number(trip.odoEnd) < Number(trip.odoStart)) return 'Finish odometer must be at or after the start reading.';
+  } else if(!(tripKm(trip) > 0)){
+    return 'Enter a distance in km, or both odometer readings.';
+  }
+  if(trip.purpose !== 'business' && trip.purpose !== 'private') return 'Purpose must be business or private.';
+  return '';
+}
+function parseOdo(v){ return v === '' || v == null ? null : Number(v); }
+function makeTrip(date, odoStart, odoEnd, purpose, note, from, to, vehicle, distanceKm){
+  var t = {date: String(date||''), odoStart: parseOdo(odoStart), odoEnd: parseOdo(odoEnd), purpose: purpose === 'private' ? 'private' : 'business', note: String(note||''), from: String(from||''), to: String(to||''), vehicle: String(vehicle||''), distanceKm: distanceKm === '' || distanceKm == null ? null : Number(distanceKm)};
+  t.km = tripKm(t);
+  return t;
+}
+function totals(trips){
+  var out = {count: 0, totalKm: 0, businessKm: 0, privateKm: 0};
+  (Array.isArray(trips) ? trips : []).forEach(function(t){
+    var km = tripKm(t); out.count++; out.totalKm = round2(out.totalKm + km);
+    if(t.purpose === 'business') out.businessKm = round2(out.businessKm + km); else out.privateKm = round2(out.privateKm + km);
+  });
+  return out;
+}
+function centsPerKmClaim(businessKm, rateCents){
+  var km = Math.max(0, Number(businessKm) || 0);
+  var claimKm = Math.min(km, MAX_CLAIM_KM);
+  var rate = Math.max(0, Number(rateCents) || 0);
+  return {claimKm: round2(claimKm), capped: km > MAX_CLAIM_KM, amount: round2(claimKm * rate / 100)};
+}
+function addDaysStr(iso, days){
+  var d = new Date(String(iso) + 'T00:00:00Z'); if(isNaN(d.getTime())) return '';
+  d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10);
+}
+function logbookPeriod(startIso){ return {start: String(startIso||''), end: addDaysStr(startIso, LOGBOOK_DAYS - 1)}; }
+function inPeriod(dateIso, period){ return !!period && dateIso >= period.start && dateIso <= period.end; }
+function logbookStats(trips, startIso){
+  var period = logbookPeriod(startIso);
+  var inside = (Array.isArray(trips) ? trips : []).filter(function(t){ return inPeriod(t.date, period); });
+  var tt = totals(inside);
+  var pct = tt.totalKm > 0 ? round2(tt.businessKm / tt.totalKm * 100) : 0;
+  return {period: period, trips: inside.length, totalKm: tt.totalKm, businessKm: tt.businessKm, privateKm: tt.privateKm, businessPct: pct};
+}
+function logbookClaim(totalExpenses, businessPct){
+  var exp = Math.max(0, Number(totalExpenses) || 0);
+  var pct = Math.min(100, Math.max(0, Number(businessPct) || 0));
+  return round2(exp * pct / 100);
+}
+function csvEscape(s){
+  var v = String(s == null ? '' : s);
+  return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+}
+function tripsToCSV(trips){
+  var lines = ['date,purpose,odometer_start_km,odometer_end_km,distance_km,note,from,to,vehicle'];
+  (Array.isArray(trips) ? trips : []).slice().sort(function(a, b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }).forEach(function(t){
+    lines.push([t.date, t.purpose, t.odoStart == null ? '' : t.odoStart, t.odoEnd == null ? '' : t.odoEnd, tripKm(t), csvEscape(t.note), csvEscape(t.from), csvEscape(t.to), csvEscape(t.vehicle)].join(','));
+  });
+  return lines.join('\n');
+}
+function formatElapsed(ms){
+  var s = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
+  var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  function p(n){ return String(n).padStart(2, '0'); }
+  return p(h) + ':' + p(m) + ':' + p(sec);
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let trips=loadJSON('dmileage-trips',[]);
+let settings=loadJSON('dmileage-settings',{rateCents:DEFAULT_RATE_CENTS,rateYear:DEFAULT_RATE_YEAR});
+let running=null;
+function save(){ try{ localStorage.setItem('dmileage-trips',JSON.stringify(trips)); localStorage.setItem('dmileage-settings',JSON.stringify(settings)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function todayStr(){ const t=new Date(); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); }
+document.getElementById('tDate').value=todayStr();
+document.getElementById('rateCents').value=settings.rateCents;
+document.getElementById('rateYear').value=settings.rateYear;
+function render(){
+  const tt=totals(trips);
+  document.getElementById('stats').innerHTML='<span class="tag">'+tt.count+' trips</span><span class="tag">'+tt.totalKm+' km total</span><span class="tag">'+tt.businessKm+' km business</span><span class="tag">'+tt.privateKm+' km private</span>';
+  document.getElementById('rateLabel').textContent=settings.rateCents+' cents per km (ATO rate, '+esc(settings.rateYear)+')';
+  const claim=centsPerKmClaim(tt.businessKm,settings.rateCents);
+  document.getElementById('claimOut').textContent='$'+claim.amount.toFixed(2);
+  document.getElementById('claimDetail').textContent=claim.claimKm+' business km claimed'+(claim.capped?' (capped at the ATO 5,000 km limit — extra km are recorded but not claimable under this method)':'')+' at '+settings.rateCents+'c/km.';
+  const list=document.getElementById('tripList');
+  list.innerHTML=trips.length? trips.slice().sort((a,b)=>a.date<b.date?1:-1).map((t,i)=>'<div class="trip"><strong>'+esc(t.date)+'</strong> — '+tripKm(t)+' km · '+esc(t.purpose)+(t.from||t.to?' · '+esc(t.from||'')+' \u2192 '+esc(t.to||''):'')+(t.vehicle?' · '+esc(t.vehicle):'')+(t.note?' · '+esc(t.note):'')+' <button class="small" data-del="'+esc(t.date+'|'+t.odoStart+'|'+t.odoEnd+'|'+i)+'">Delete</button></div>').join('') : '<p>No trips yet. Add one above.</p>';
+}
+let clockTimer=null;
+function renderClock(){
+  const el=document.getElementById('timerClock');
+  if(!running){ el.textContent='Not running'; return; }
+  el.textContent='Running — '+formatElapsed(Date.now()-running.startedAt);
+}
+document.getElementById('timerStart').addEventListener('click',()=>{
+  const odo=Number(document.getElementById('timerOdo').value);
+  const msg=document.getElementById('timerMsg');
+  if(!(odo>=0)||document.getElementById('timerOdo').value===''){ msg.textContent='Enter the starting odometer reading first.'; return; }
+  msg.textContent='';
+  running={startedAt:Date.now(),odoStart:odo,purpose:document.getElementById('timerPurpose').value,note:document.getElementById('timerNote').value,from:document.getElementById('timerFrom').value,to:document.getElementById('timerTo').value,vehicle:document.getElementById('timerVehicle').value};
+  if(clockTimer) clearInterval(clockTimer);
+  clockTimer=setInterval(renderClock,500); renderClock();
+});
+document.getElementById('timerStop').addEventListener('click',()=>{
+  const msg=document.getElementById('timerMsg');
+  if(!running){ msg.textContent='No trip is running — start one first.'; return; }
+  const endVal=document.getElementById('timerEndOdo').value;
+  if(endVal===''){ msg.textContent='Enter the finish odometer reading to save this trip.'; return; }
+  const t=makeTrip(todayStr(),running.odoStart,Number(endVal),running.purpose,running.note,running.from,running.to,running.vehicle);
+  const err=validateTrip(t);
+  if(err){ msg.textContent=err; return; }
+  trips.push(t); save(); running=null;
+  if(clockTimer) clearInterval(clockTimer);
+  renderClock(); render();
+  msg.innerHTML='<span class="ok">Trip saved: '+t.km+' km.</span>';
+});
+document.getElementById('tAdd').addEventListener('click',()=>{
+  const t=makeTrip(document.getElementById('tDate').value,document.getElementById('tStart').value,document.getElementById('tEnd').value,document.getElementById('tPurpose').value,document.getElementById('tNote').value,document.getElementById('tFrom').value,document.getElementById('tTo').value,document.getElementById('tVehicle').value,document.getElementById('tDistance').value);
+  const err=validateTrip(t);
+  const msg=document.getElementById('tMsg');
+  if(err){ msg.textContent=err; return; }
+  msg.textContent=''; trips.push(t); save(); render();
+});
+document.getElementById('rateSave').addEventListener('click',()=>{
+  const c=Number(document.getElementById('rateCents').value);
+  if(c>0) settings.rateCents=c;
+  const y=document.getElementById('rateYear').value.trim();
+  if(y) settings.rateYear=y;
+  save(); render();
+});
+document.getElementById('lbCalc').addEventListener('click',()=>{
+  const start=document.getElementById('lbStart').value;
+  const out=document.getElementById('lbOut');
+  if(!start){ out.textContent='Pick the start date of your 12-week logbook period.'; return; }
+  const s=logbookStats(trips,start);
+  const expenses=Number(document.getElementById('lbExpenses').value)||0;
+  const claim=logbookClaim(expenses,s.businessPct);
+  out.innerHTML='Logbook period '+esc(s.period.start)+' to '+esc(s.period.end)+': '+s.trips+' trips, '+s.totalKm+' km total, '+s.businessKm+' km business = <strong>'+s.businessPct+'% business use</strong>.'+(expenses>0?' Applied to $'+expenses.toFixed(2)+' of car expenses, your logbook-method claim is <strong>$'+claim.toFixed(2)+'</strong>.':' Enter your total car expenses above to see the dollar claim.');
+});
+document.getElementById('tripList').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-del]'); if(!b) return;
+  const parts=b.dataset.del.split('|'); const idx=Number(parts[3]);
+  const sorted=trips.slice().sort((a,b2)=>a.date<b2.date?1:-1);
+  const target=sorted[idx]; if(!target) return;
+  const real=trips.indexOf(target); if(real>=0) trips.splice(real,1);
+  save(); render();
+});
+document.getElementById('exportCsv').addEventListener('click',()=>{
+  const blob=new Blob([tripsToCSV(trips)],{type:'text/csv'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='d-mileage-trips.csv'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  document.getElementById('exportMsg').innerHTML='<span class="ok">CSV downloaded — hand it to your tax agent or import it into a spreadsheet.</span>';
+});
+document.getElementById('clearAll').addEventListener('click',()=>{
+  if(!trips.length) return;
+  if(confirm('Delete all trips on this device? This cannot be undone.')){ trips=[]; save(); render(); }
+});
+render();
+</script>
+</body>
+</html>

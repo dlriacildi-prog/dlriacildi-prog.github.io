@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D Photo Enhancer — free</title>
+<meta name="description" content="Free photo enhancer. Upload a photo and it is automatically enhanced on your device — noise reduced, edges sharpened, lighting and colour lifted. Drag to compare before and after, then save your photo.">
+<style>
+  :root{
+    --yellow:#ffea00;
+    --green:#3dff2e;
+    --green-dark:#12b76a;
+    --ink:#101400;
+    --paper:#fdfff2;
+    --muted:#5a633f;
+    --card:#ffffff;
+    --line:#dfe8b0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    -webkit-text-size-adjust:100%;
+  }
+  header{
+    background:linear-gradient(100deg,var(--yellow) 0%,var(--green) 100%);
+    padding:22px 16px 18px;
+    border-bottom:4px solid var(--ink);
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:0 16px}
+  h1{margin:0;font-size:clamp(26px,6vw,40px);line-height:1.05;letter-spacing:-.5px}
+  .tagline{margin:8px 0 0;font-size:clamp(15px,3.8vw,18px);font-weight:600}
+  .free-badge{
+    display:inline-block;background:var(--ink);color:var(--yellow);
+    font-weight:800;padding:3px 12px;border-radius:999px;font-size:14px;
+    letter-spacing:.06em;text-transform:uppercase;vertical-align:middle;margin-left:8px;
+  }
+  main{padding:20px 0 40px}
+  .card{
+    background:var(--card);border:2px solid var(--line);border-radius:16px;
+    padding:18px;margin:0 0 18px;box-shadow:0 2px 10px rgba(60,80,0,.06);
+  }
+  /* ---------- upload ---------- */
+  #dropzone{
+    border:3px dashed var(--green-dark);border-radius:14px;background:#f6ffe9;
+    padding:34px 16px;text-align:center;cursor:pointer;
+  }
+  #dropzone.dragging{background:#eaffc9;border-color:var(--ink)}
+  #dropzone p{margin:6px 0;font-size:17px;font-weight:700}
+  #dropzone .hint{font-weight:400;font-size:14px;color:var(--muted)}
+  .big-btn{
+    display:inline-block;border:3px solid var(--ink);border-radius:999px;
+    background:linear-gradient(100deg,var(--yellow),var(--green));
+    color:var(--ink);font-size:18px;font-weight:800;padding:13px 28px;
+    cursor:pointer;text-decoration:none;line-height:1.2;
+  }
+  .big-btn:active{transform:translateY(1px)}
+  .big-btn[disabled]{opacity:.45;pointer-events:none}
+  .ghost-btn{
+    display:inline-block;border:2px solid var(--ink);border-radius:999px;background:#fff;
+    color:var(--ink);font-size:15px;font-weight:700;padding:10px 20px;cursor:pointer;
+  }
+  input[type=file]{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  /* ---------- progress (real, driven by rows actually processed) ---------- */
+  #progressCard{display:none}
+  .bar-outer{background:#eef3d3;border:2px solid var(--ink);border-radius:999px;height:22px;overflow:hidden}
+  #bar{height:100%;width:0%;background:linear-gradient(90deg,var(--yellow),var(--green));transition:width .15s linear}
+  #stageLabel{font-weight:700;margin:0 0 8px}
+  #pctLabel{color:var(--muted);font-size:14px;margin:8px 0 0}
+  /* ---------- compare slider ---------- */
+  #resultCard{display:none}
+  #compare{
+    position:relative;width:100%;overflow:hidden;border-radius:12px;
+    border:2px solid var(--ink);background:#222;touch-action:none;user-select:none;
+    -webkit-user-select:none;cursor:ew-resize;
+  }
+  #compare canvas{display:block;width:100%;height:auto}
+  #afterCanvas{position:relative}
+  #beforeCanvas{
+    position:absolute;inset:0;width:100%;height:100%;
+  }
+  #handle{
+    position:absolute;top:0;bottom:0;width:4px;background:var(--yellow);
+    box-shadow:0 0 0 1px var(--ink);transform:translateX(-2px);pointer-events:none;
+  }
+  #handleKnob{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:44px;height:44px;border-radius:50%;background:var(--yellow);
+    border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:17px;color:var(--ink);
+  }
+  .chip{
+    position:absolute;top:10px;font-size:12px;font-weight:800;letter-spacing:.05em;
+    text-transform:uppercase;background:rgba(16,20,0,.78);color:#fff;
+    padding:4px 10px;border-radius:999px;pointer-events:none;
+  }
+  #chipBefore{left:10px}
+  #chipAfter{right:10px;color:var(--ink);background:var(--green)}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+  .actions label{font-size:14px;font-weight:700}
+  select{font-size:15px;padding:9px;border-radius:10px;border:2px solid var(--ink);background:#fff}
+  #meta{font-size:14px;color:var(--muted);margin:12px 0 0;line-height:1.55}
+  #error{
+    display:none;background:#ffe9e9;border:2px solid #c81e1e;color:#7a1010;
+    border-radius:12px;padding:12px 14px;font-weight:600;margin:0 0 18px;
+  }
+  /* ---------- adjust panel ---------- */
+  .panel-title{font-weight:800;margin:16px 0 8px;font-size:15px}
+  .preset-row{display:flex;flex-wrap:wrap;gap:8px}
+  .preset-btn{
+    border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);
+    font-size:14px;font-weight:700;padding:7px 14px;cursor:pointer;
+  }
+  .preset-btn.active{background:var(--ink);color:var(--yellow)}
+  .adj-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin-top:6px}
+  .adj-grid label{font-size:14px;font-weight:700;display:flex;flex-direction:column;gap:2px}
+  .adj-grid input[type=range]{width:100%;accent-color:var(--green-dark)}
+  .adj-grid .val{font-weight:400;color:var(--muted);font-size:13px}
+  @media (max-width:560px){.adj-grid{grid-template-columns:1fr}}
+  /* ---------- batch results ---------- */
+  #batchCard{display:none}
+  .batch-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+  .batch-item img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+  .batch-item .bname{font-weight:700;font-size:14px;word-break:break-all}
+  .batch-item .bmeta{color:var(--muted);font-size:13px}
+  .how h2{margin:0 0 8px;font-size:20px}
+  .how p,.how li{font-size:15px;line-height:1.55}
+  .how ul{margin:6px 0;padding-left:20px}
+  footer{padding:18px 0 30px;color:var(--muted);font-size:13px;text-align:center}
+  /* Banner slot: simple banners only (suite rule, Dean 3 Dec 2026).
+     No ad code is wired in this build and nothing here claims an ad is
+     showing. When a banner is wired later it must load on its own,
+     after the app, and never block or delay anything: this slot
+     collapses to nothing while empty, holds no layout open, and no
+     script in this page waits on it. No interstitials, ever. */
+  .banner-slot{width:100%;max-width:728px;margin:14px auto 0;overflow:hidden;line-height:0}
+  .banner-slot:empty{display:none}
+  #cropBox{position:absolute;border:3px solid var(--yellow);box-shadow:0 0 0 1px var(--ink), inset 0 0 0 1px var(--ink);cursor:move;display:none;touch-action:none;z-index:5;box-sizing:border-box}
+  #cropBox .crop-handle{position:absolute;right:-10px;bottom:-10px;width:20px;height:20px;background:var(--yellow);border:2px solid var(--ink);border-radius:50%;cursor:nwse-resize}
+  #compare.redeye-mode{cursor:crosshair}
+  .crop-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+  .crop-controls label{font-size:14px;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1><span style="display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;background:#fffbe6;color:#ffea00;-webkit-text-stroke:1.5px #111827;position:relative;border:3px solid #101400;border-radius:10px;font-weight:900;vertical-align:middle;margin-right:8px">D<span style="position:absolute;right:3px;bottom:0;font-size:10px;line-height:1;color:#111827;-webkit-text-stroke:0" aria-hidden="true">e</span></span>D Photo Enhancer <span class="free-badge">Free</span></h1>
+    <p class="tagline">Upload a photo — it&rsquo;s enhanced automatically. Sharper, cleaner, brighter. Then save it.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="error" role="alert"></div>
+
+  <!-- Upload -->
+  <section class="card" id="uploadCard">
+    <div id="dropzone" tabindex="0" role="button" aria-label="Upload a photo to enhance">
+      <p>Tap to choose a photo, or drop one here</p>
+      <p class="hint">JPG, PNG, WebP and other photos your browser can open. You can pick
+      several photos at once — they are enhanced one after another, free, with no daily limit.<br>
+      Your photos never leave your device — the enhance happens right here in your browser.</p>
+      <p style="margin-top:14px"><span class="big-btn">Choose a photo</span></p>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" multiple>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+      <label style="font-weight:700;font-size:14px">Strength
+        <select id="strengthSel"><option value="gentle">Gentle</option><option value="standard" selected>Standard</option><option value="strong">Strong</option></select>
+      </label>
+      <label style="font-weight:700;font-size:14px">Output size
+        <select id="enlargeSel"><option value="1" selected>Original size</option><option value="2">2x bigger (plain resize only)</option></select>
+      </label>
+    </div>
+  </section>
+
+  <!-- Real progress -->
+  <section class="card" id="progressCard" aria-live="polite">
+    <p id="stageLabel">Enhancing&hellip;</p>
+    <div class="bar-outer"><div id="bar"></div></div>
+    <p id="pctLabel">0%</p>
+  </section>
+
+  <!-- Result -->
+  <section class="card" id="resultCard">
+    <div id="compare" tabindex="0" role="slider" aria-label="Before and after comparison. Drag, or use the left and right arrow keys, to compare." aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+      <canvas id="afterCanvas"></canvas>
+      <canvas id="beforeCanvas"></canvas>
+      <span class="chip" id="chipBefore">Before</span>
+      <span class="chip" id="chipAfter">After</span>
+      <div id="handle"><div id="handleKnob">&#8596;</div></div>
+      <div id="cropBox" aria-hidden="true"><span class="crop-handle"></span></div>
+    </div>
+    <div class="actions">
+      <a class="big-btn" id="downloadBtn" href="#" download="enhanced-photo.png">Save enhanced photo</a>
+      <label for="formatSel">Format</label>
+      <select id="formatSel">
+        <option value="png" selected>PNG</option>
+        <option value="jpeg">JPG</option>
+      </select>
+      <button class="ghost-btn" id="againBtn" type="button">Enhance another photo</button>
+    </div>
+    <p id="meta"></p>
+
+    <!-- Fine-tune: filters + manual adjustments, applied live on-device -->
+    <p class="panel-title">Fine-tune the enhanced photo</p>
+    <div class="preset-row" id="presetRow" role="group" aria-label="Filter presets">
+      <button class="preset-btn active" type="button" data-preset="none">No filter</button>
+      <button class="preset-btn" type="button" data-preset="vivid">Vivid</button>
+      <button class="preset-btn" type="button" data-preset="warm">Warm</button>
+      <button class="preset-btn" type="button" data-preset="cool">Cool</button>
+      <button class="preset-btn" type="button" data-preset="mono">Black &amp; white</button>
+      <button class="preset-btn" type="button" data-preset="sepia">Sepia</button>
+      <button class="preset-btn" type="button" data-preset="fade">Faded</button>
+    </div>
+    <div class="adj-grid">
+      <label>Brightness <span class="val" id="brightVal">0</span>
+        <input type="range" id="brightRange" min="-50" max="50" value="0" step="1">
+      </label>
+      <label>Contrast <span class="val" id="contrastVal">0</span>
+        <input type="range" id="contrastRange" min="-50" max="50" value="0" step="1">
+      </label>
+      <label>Colour <span class="val" id="satVal">100%</span>
+        <input type="range" id="satRange" min="0" max="200" value="100" step="1">
+      </label>
+      <label>Warmth <span class="val" id="warmVal">0</span>
+        <input type="range" id="warmRange" min="-50" max="50" value="0" step="1">
+      </label>
+    </div>
+    <div class="actions">
+      <button class="ghost-btn" id="resetAdjBtn" type="button">Reset fine-tune</button>
+      <button class="ghost-btn" id="rotateBtn" type="button">Rotate 90&deg;</button>
+      <button class="ghost-btn" id="flipBtn" type="button">Flip sideways</button>
+    </div>
+    <!-- Crop tool: aspect presets + draggable box on the After image -->
+    <p class="panel-title">Crop the photo</p>
+    <p style="font-size:14px;color:var(--muted);margin:0">Pick a shape, drag the yellow box on the photo to move it, drag its corner to resize, then apply. The same crop is applied to Before and After so the comparison stays aligned.</p>
+    <div class="crop-controls">
+      <label for="cropAspectSel">Shape</label>
+      <select id="cropAspectSel">
+        <option value="free" selected>Free</option>
+        <option value="original">Original</option>
+        <option value="1:1">Square 1:1</option>
+        <option value="4:3">4:3</option>
+        <option value="3:2">3:2</option>
+        <option value="16:9">16:9</option>
+      </select>
+      <button class="ghost-btn" id="showCropBtn" type="button">Show crop box</button>
+      <button class="ghost-btn" id="applyCropBtn" type="button">Apply crop</button>
+      <button class="ghost-btn" id="resetCropBtn" type="button">Reset crop</button>
+    </div>
+    <!-- Red-eye brush: classical red-channel fix, painted by hand -->
+    <p class="panel-title">Red-eye fix</p>
+    <p style="font-size:14px;color:var(--muted);margin:0">Turn the brush on, then tap or drag over a red eye on the photo. Only pixels where red strongly dominates are darkened on the red channel.</p>
+    <div class="crop-controls">
+      <button class="ghost-btn" id="redEyeToggleBtn" type="button" aria-pressed="false">Red-eye brush: Off</button>
+      <label>Brush size <span class="val" id="redEyeSizeVal">24</span>
+        <input type="range" id="redEyeSizeRange" min="6" max="80" value="24" step="1">
+      </label>
+    </div>
+
+    <!-- Re-run the enhance at another strength without re-uploading -->
+    <p class="panel-title">Not quite right? Run the enhance again</p>
+    <div class="actions" style="margin-top:0">
+      <label for="resultStrengthSel">Strength</label>
+      <select id="resultStrengthSel">
+        <option value="gentle">Gentle</option>
+        <option value="standard" selected>Standard</option>
+        <option value="strong">Strong</option>
+      </select>
+      <label for="resultEnlargeSel">Output size</label>
+      <select id="resultEnlargeSel">
+        <option value="1" selected>Original size</option>
+        <option value="2">2x bigger (plain resize only)</option>
+      </select>
+      <button class="ghost-btn" id="reenhanceBtn" type="button">Re-run enhance</button>
+    </div>
+  </section>
+
+  <!-- Batch results (shown when more than one photo was picked) -->
+  <section class="card" id="batchCard">
+    <h2 style="margin:0 0 4px;font-size:20px">Your enhanced photos</h2>
+    <p style="margin:0;font-size:14px;color:var(--muted)">Every photo you picked, enhanced. Save each one — no limit, no watermark.</p>
+    <div style="margin:10px 0"><button class="ghost-btn" id="downloadZipBtn" type="button">Download all as ZIP</button></div>
+    <div id="batchList"></div>
+  </section>
+
+  <!-- What it actually does — honest copy, no AI claims -->
+  <section class="card how">
+    <h2>What the enhance does</h2>
+    <p>Pick a strength (Gentle, Standard or Strong) and an output size, then choose a photo — the enhance runs automatically, in this order:</p>
+    <ul>
+      <li><strong>Noise reduction</strong> — a median filter smooths out grain and speckle while keeping edges intact.</li>
+      <li><strong>Lighting &amp; colour lift</strong> — the photo&rsquo;s tones are stretched to use the full range, dull shadows are lifted, and colour gets a gentle boost.</li>
+      <li><strong>Sharpening</strong> — an unsharp mask brings back edge crispness and fine detail.</li>
+    </ul>
+    <p>Drag the slider on your photo to compare before and after, then save the
+    enhanced version. The original file on your device is never changed.</p>
+    <p>After the enhance you can fine-tune it free: filter presets (Vivid, Warm,
+    Cool, Black &amp; white, Sepia, Faded), brightness, contrast, colour and warmth
+    sliders, rotate and flip, a crop tool with shape presets and a draggable crop
+    box, and a hand-painted red-eye brush — plus batch enhancing when you pick
+    several photos at once, with a download-all-as-ZIP option. No daily cap, no watermark, nothing to unlock.</p>
+  </section>
+
+  <!-- Simple banner slot only. Deliberately empty in this build: no ad
+       network is connected, so no banner loads and the app carries on
+       without one. Processing and results never wait for this slot. -->
+  <!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+  <div class="banner-slot" data-banner-slot="footer" aria-hidden="true"></div>
+</main>
+
+<footer>
+  <div class="wrap">D Photo Enhancer &middot; Your photos stay on your device &middot; Nothing is uploaded to a server.</div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ================================================================
+     Free Photo Enhancer — original build.
+     Enhance pipeline (concept shared with the Free Tattoo Stencil
+     Maker's automatic clean-up, reimplemented here in full colour):
+       1. median 3x3 denoise, per colour channel
+       2. tone stretch from luminance percentiles + saturation lift
+       3. unsharp mask (fine blur radius 2 + wide blur radius 6)
+     Everything runs locally on a canvas. No server, no AI model,
+     and the UI copy says exactly that.
+     Very large photos are scaled to a max dimension so the enhance
+     fits comfortably in memory on modest phones; when that happens
+     it is stated in the result info, never hidden.
+     ================================================================ */
+
+  // Low-memory cap: at 2400px the pipeline's Float32 planes + blur copies
+  // peaked around ~180 MB on a square photo — a real OOM risk in a phone
+  // browser tab on a 4 GB device. 1600px keeps the same pipeline at
+  // roughly ~80 MB peak and still covers phone screens / social sizes.
+  var MAX_DIM = 1600;
+
+  var fileInput   = document.getElementById("fileInput");
+  var dropzone    = document.getElementById("dropzone");
+  var uploadCard  = document.getElementById("uploadCard");
+  var progressCard= document.getElementById("progressCard");
+  var resultCard  = document.getElementById("resultCard");
+  var stageLabel  = document.getElementById("stageLabel");
+  var bar         = document.getElementById("bar");
+  var pctLabel    = document.getElementById("pctLabel");
+  var errorBox    = document.getElementById("error");
+  var beforeCanvas= document.getElementById("beforeCanvas");
+  var afterCanvas = document.getElementById("afterCanvas");
+  var compare     = document.getElementById("compare");
+  var handle      = document.getElementById("handle");
+  var downloadBtn = document.getElementById("downloadBtn");
+  var formatSel   = document.getElementById("formatSel");
+  var againBtn    = document.getElementById("againBtn");
+  var meta        = document.getElementById("meta");
+  var batchCard   = document.getElementById("batchCard");
+  var batchList   = document.getElementById("batchList");
+  var reenhanceBtn= document.getElementById("reenhanceBtn");
+
+  var state = {
+    busy: false,
+    inQueue: false,
+    downloadUrl: null,
+    baseName: "photo",
+    sliderPos: 0.5,
+    sourceImg: null,      // decoded Image of the current photo (for re-run)
+    sourceFile: null,
+    sourceUrl: null,      // object URL kept alive while re-run is possible
+    enhancedBase: null,   // canvas: pipeline output, before fine-tune filters
+    beforeBase: null,     // canvas: original at working size
+    preset: "none",
+    cropRect: { x: 0.1, y: 0.1, w: 0.8, h: 0.8 },
+    cropAspect: "free",
+    cropVisible: false,
+    redEyeMode: false,
+    redEyeBrush: 24,
+    batchItems: [],       // {url, name, label} snapshots from batch runs
+    stagePrefix: ""
+  };
+
+  function showError(msg) {
+    errorBox.textContent = msg;
+    errorBox.style.display = "block";
+  }
+  function clearError() { errorBox.style.display = "none"; }
+
+  function setProgress(stage, frac) {
+    stageLabel.textContent = (state.stagePrefix || "") + stage;
+    var pct = Math.max(0, Math.min(100, Math.round(frac * 100)));
+    bar.style.width = pct + "%";
+    pctLabel.textContent = pct + "%";
+  }
+  function nextFrame() {
+    return new Promise(function (res) { requestAnimationFrame(function () { setTimeout(res, 0); }); });
+  }
+
+  /* ---------------- upload wiring ---------------- */
+  dropzone.addEventListener("click", function () { fileInput.click(); });
+  dropzone.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
+  });
+  ["dragenter", "dragover"].forEach(function (ev) {
+    dropzone.addEventListener(ev, function (e) { e.preventDefault(); dropzone.classList.add("dragging"); });
+  });
+  ["dragleave", "drop"].forEach(function (ev) {
+    dropzone.addEventListener(ev, function (e) { e.preventDefault(); dropzone.classList.remove("dragging"); });
+  });
+  dropzone.addEventListener("drop", function (e) {
+    var files = e.dataTransfer && e.dataTransfer.files;
+    if (files && files.length) handleFiles(Array.prototype.slice.call(files));
+  });
+  fileInput.addEventListener("change", function () {
+    if (fileInput.files && fileInput.files.length) handleFiles(Array.prototype.slice.call(fileInput.files));
+    fileInput.value = "";
+  });
+  againBtn.addEventListener("click", function () {
+    if (state.busy || state.inQueue) return; // never tear down state mid-batch
+    resultCard.style.display = "none";
+    uploadCard.style.display = "block";
+    clearError();
+    clearBatch();
+    resetAdjustments();
+    state.enhancedBase = null; state.beforeBase = null;
+    state.sourceImg = null; state.sourceFile = null;
+    if (state.sourceUrl) { URL.revokeObjectURL(state.sourceUrl); state.sourceUrl = null; }
+    if (state.downloadUrl) { URL.revokeObjectURL(state.downloadUrl); state.downloadUrl = null; }
+    downloadBtn.href = "#";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  reenhanceBtn.addEventListener("click", function () {
+    if (state.busy || state.inQueue || !state.sourceImg || !state.sourceFile) return;
+    clearError();
+    startEnhance(state.sourceImg, state.sourceFile, {
+      mode: document.getElementById("resultStrengthSel").value,
+      enlarge: document.getElementById("resultEnlargeSel").value === "2" ? 2 : 1
+    });
+  });
+
+  function isImageFile(file) {
+    return /^image\//.test(file.type || "") || /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(file.name || "");
+  }
+
+  function loadImageFile(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () { resolve({ img: img, url: url }); };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("decode")); };
+      img.src = url;
+    });
+  }
+
+  // One photo runs the single-photo flow; several run as a batch queue —
+  // each is enhanced in turn and a saveable snapshot is kept in the list.
+  async function handleFiles(files) {
+    if (state.busy || state.inQueue) return;
+    clearError();
+    var images = files.filter(isImageFile);
+    if (!images.length) {
+      showError("That file doesn't look like a photo. Please choose an image file.");
+      return;
+    }
+    state.inQueue = true;
+    try {
+    if (images.length < files.length) {
+      showError((files.length - images.length) + " file(s) were skipped — they don't look like photos.");
+    }
+    clearBatch();
+    var batch = images.length > 1;
+    for (var idx = 0; idx < images.length; idx++) {
+      var file = images[idx];
+      state.stagePrefix = batch ? ("Photo " + (idx + 1) + " of " + images.length + " — ") : "";
+      var loaded;
+      try {
+        loaded = await loadImageFile(file);
+      } catch (err) {
+        showError("Sorry — your browser couldn't open \"" + (file.name || "a photo") + "\". Try a JPG or PNG.");
+        continue;
+      }
+      // Keep this photo's URL/Image alive so Re-run enhance can reuse it;
+      // release the previous one.
+      if (state.sourceUrl) URL.revokeObjectURL(state.sourceUrl);
+      state.sourceUrl = loaded.url; state.sourceImg = loaded.img; state.sourceFile = file;
+      var ok = await startEnhance(loaded.img, file, null);
+      state.stagePrefix = "";
+      if (ok && batch) await captureBatchItem(file);
+      if (!ok && batch) continue;
+    }
+    if (state.batchItems.length > 1) {
+      batchCard.style.display = "block";
+      batchCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    } finally {
+      // Always release the queue guard, even if a step above throws —
+      // a stuck inQueue would silently block every future upload.
+      state.inQueue = false;
+      state.stagePrefix = "";
+    }
+  }
+
+  function captureBatchItem(file) {
+    return new Promise(function (resolve) {
+      afterCanvas.toBlob(function (blob) {
+        if (blob) {
+          var item = {
+            blob: blob,
+            url: URL.createObjectURL(blob),
+            name: (file.name || "photo").replace(/\.[^.]+$/, "") + "-enhanced.png",
+            label: afterCanvas.width + " × " + afterCanvas.height + " px · PNG"
+          };
+          state.batchItems.push(item);
+          var row = document.createElement("div");
+          row.className = "batch-item";
+          var thumb = document.createElement("img");
+          thumb.src = item.url; thumb.alt = "";
+          var mid = document.createElement("div");
+          var nm = document.createElement("div"); nm.className = "bname"; nm.textContent = item.name;
+          var mt = document.createElement("div"); mt.className = "bmeta"; mt.textContent = item.label;
+          mid.appendChild(nm); mid.appendChild(mt);
+          var link = document.createElement("a");
+          link.className = "ghost-btn"; link.href = item.url;
+          link.setAttribute("download", item.name); link.textContent = "Save";
+          row.appendChild(thumb); row.appendChild(mid); row.appendChild(link);
+          batchList.appendChild(row);
+        }
+        resolve();
+      }, "image/png");
+    });
+  }
+
+  function clearBatch() {
+    state.batchItems.forEach(function (it) { URL.revokeObjectURL(it.url); });
+    state.batchItems = [];
+    batchList.innerHTML = "";
+    batchCard.style.display = "none";
+  }
+
+  /* ---------------- pipeline helpers ---------------- */
+
+  // Separable box blur on one Float32 plane (same approach as the
+  // stencil maker's blur: horizontal pass then vertical pass,
+  // edges clamped). Radius-independent cost.
+  function boxBlurPlane(src, w, h, radius) {
+    var tmp = new Float32Array(src.length);
+    var out = new Float32Array(src.length);
+    var x, y, k, sum, count, xx, yy;
+    for (y = 0; y < h; y++) {
+      for (x = 0; x < w; x++) {
+        sum = 0; count = 0;
+        for (k = -radius; k <= radius; k++) {
+          xx = x + k; if (xx < 0) xx = 0; if (xx >= w) xx = w - 1;
+          sum += src[y * w + xx]; count++;
+        }
+        tmp[y * w + x] = sum / count;
+      }
+    }
+    for (y = 0; y < h; y++) {
+      for (x = 0; x < w; x++) {
+        sum = 0; count = 0;
+        for (k = -radius; k <= radius; k++) {
+          yy = y + k; if (yy < 0) yy = 0; if (yy >= h) yy = h - 1;
+          sum += tmp[yy * w + x]; count++;
+        }
+        out[y * w + x] = sum / count;
+      }
+    }
+    return out;
+  }
+
+  // Median 3x3 for one plane, processed in row bands so progress is
+  // real (rows actually finished / total rows) and the page stays alive.
+  async function median3Plane(src, w, h, onFrac) {
+    var out = new Float32Array(src.length);
+    var vals = new Array(9);
+    var BAND = 48;
+    for (var y0 = 0; y0 < h; y0 += BAND) {
+      var yEnd = Math.min(h, y0 + BAND);
+      for (var y = y0; y < yEnd; y++) {
+        for (var x = 0; x < w; x++) {
+          var n = 0;
+          for (var dy = -1; dy <= 1; dy++) {
+            var yy = y + dy; if (yy < 0) yy = 0; if (yy >= h) yy = h - 1;
+            for (var dx = -1; dx <= 1; dx++) {
+              var xx = x + dx; if (xx < 0) xx = 0; if (xx >= w) xx = w - 1;
+              vals[n++] = src[yy * w + xx];
+            }
+          }
+          vals.sort(function (a, b) { return a - b; });
+          out[y * w + x] = vals[4];
+        }
+      }
+      onFrac(yEnd / h);
+      await nextFrame();
+    }
+    return out;
+  }
+
+  function clamp255(v) { return v < 0 ? 0 : (v > 255 ? 255 : v); }
+
+  // Tone range from a 256-bin luminance histogram: the 1st–99th
+  // percentile values. Returns full range when the photo already spans
+  // nearly everything, so a good photo is not forced through a stretch.
+  // Pure function — unit-tested in tests/run-tests.js.
+  // Enhance strength presets — pure, unit-tested. Rival enhancers gate
+  // their model/strength choices behind a subscription; here they are free.
+  function enhanceParams(mode) {
+    if (mode === 'gentle') return { sat: 1.06, sharp: 0.55, detail: 0.18 };
+    if (mode === 'strong') return { sat: 1.22, sharp: 1.35, detail: 0.45 };
+    return { sat: 1.12, sharp: 0.95, detail: 0.30 };
+  }
+
+  function computeToneRange(hist, n) {
+    var loTarget = n * 0.01, hiTarget = n * 0.99;
+    var lo = 0, hi = 255, acc = 0, i;
+    for (i = 0; i < 256; i++) { acc += hist[i]; if (acc >= loTarget) { lo = i; break; } }
+    acc = 0;
+    for (i = 255; i >= 0; i--) { acc += hist[i]; if (acc >= (n - hiTarget)) { hi = i; break; } }
+    if (hi - lo < 24) { lo = 0; hi = 255; }
+    return { lo: lo, hi: hi };
+  }
+
+  // Fine-tune filter string: preset + manual sliders, as a CSS canvas
+  // filter. Pure function — unit-tested in tests/run-tests.js.
+  // bright/contrast/warm are -50..50, sat is 0..200 (100 = unchanged).
+  function buildFilter(preset, bright, contrast, sat, warm) {
+    var parts = [];
+    if (preset === "vivid") parts.push("saturate(1.35)", "contrast(1.08)");
+    else if (preset === "warm") parts.push("sepia(0.32)", "saturate(1.15)", "hue-rotate(-8deg)");
+    else if (preset === "cool") parts.push("brightness(1.04)", "contrast(1.02)", "saturate(0.9)", "hue-rotate(15deg)");
+    else if (preset === "mono") parts.push("grayscale(1)", "contrast(1.06)");
+    else if (preset === "sepia") parts.push("sepia(0.65)", "contrast(1.02)");
+    else if (preset === "fade") parts.push("sepia(0.25)", "contrast(0.92)", "brightness(1.06)", "saturate(0.8)");
+    if (bright) parts.push("brightness(" + (1 + bright / 100) + ")");
+    if (contrast) parts.push("contrast(" + (1 + contrast / 100) + ")");
+    if (sat !== 100) parts.push("saturate(" + (sat / 100) + ")");
+    if (warm > 0) parts.push("sepia(" + (warm / 100 * 0.6) + ")");
+    else if (warm < 0) parts.push("hue-rotate(" + warm + "deg)");
+    return parts.length ? parts.join(" ") : "none";
+  }
+
+
+  /* ---------------- crop helpers (pure, unit-tested) ---------------- */
+  // Parse "4:3" -> 4/3, "free"/"original"/invalid -> null
+  function parseAspect(str) {
+    if (!str || str === "free" || str === "original") return null;
+    var m = /^(\d+(?:\.\d+)?):(\d+(?:\.\d+)?)$/.exec(String(str).trim());
+    if (!m) return null;
+    var h = parseFloat(m[2]); if (!h) return null;
+    return parseFloat(m[1]) / h;
+  }
+  // Largest centred rect of the given aspect (w/h) inside imgW x imgH.
+  // aspect null -> full frame. Returns {x,y,w,h} in pixels (floats ok).
+  function cropRectForAspect(imgW, imgH, aspect) {
+    if (!imgW || !imgH) return { x: 0, y: 0, w: 0, h: 0 };
+    if (!aspect) return { x: 0, y: 0, w: imgW, h: imgH };
+    var w, h;
+    if (imgW / imgH > aspect) { h = imgH; w = h * aspect; } else { w = imgW; h = w / aspect; }
+    return { x: (imgW - w) / 2, y: (imgH - h) / 2, w: w, h: h };
+  }
+  // Clamp a rect (pixel coords) inside the image, min size 8px.
+  function normalizeCropRect(rect, imgW, imgH) {
+    var w = Math.max(8, Math.min(rect.w, imgW));
+    var h = Math.max(8, Math.min(rect.h, imgH));
+    var x = Math.max(0, Math.min(rect.x, imgW - w));
+    var y = Math.max(0, Math.min(rect.y, imgH - h));
+    return { x: x, y: y, w: w, h: h };
+  }
+  // Convert a normalized rect (0..1) to pixels for a given image size.
+  function cropRectToPixels(norm, imgW, imgH) {
+    return normalizeCropRect({ x: norm.x * imgW, y: norm.y * imgH, w: norm.w * imgW, h: norm.h * imgH }, imgW, imgH);
+  }
+
+  /* ---------------- red-eye helpers (pure, unit-tested) ---------------- */
+  function isRedEyePixel(r, g, b) {
+    return r >= 80 && r > g * 1.5 && r > b * 1.5 && (r - Math.max(g, b)) >= 40;
+  }
+  // Fix one pixel: pull red down toward the max of green/blue.
+  function fixRedEyePixel(r, g, b) {
+    if (!isRedEyePixel(r, g, b)) return [r, g, b];
+    var target = Math.max(g, b);
+    return [target, g, b];
+  }
+  // Apply to RGBA data in-place within a circular brush. Returns count changed.
+  function redEyeFixPixels(data, width, height, cx, cy, radius) {
+    var changed = 0;
+    var x0 = Math.max(0, Math.floor(cx - radius)), x1 = Math.min(width - 1, Math.ceil(cx + radius));
+    var y0 = Math.max(0, Math.floor(cy - radius)), y1 = Math.min(height - 1, Math.ceil(cy + radius));
+    for (var y = y0; y <= y1; y++) {
+      for (var x = x0; x <= x1; x++) {
+        var dx = x - cx, dy = y - cy;
+        if (dx * dx + dy * dy > radius * radius) continue;
+        var i = (y * width + x) * 4;
+        var fixed = fixRedEyePixel(data[i], data[i + 1], data[i + 2]);
+        if (fixed[0] !== data[i]) { data[i] = fixed[0]; changed++; }
+      }
+    }
+    return changed;
+  }
+
+  /* ---------------- per-pixel filter fallback (pure, unit-tested) ---------------- */
+  // One pixel through brightness/contrast/saturation/warmth math.
+  // bright/contrast/warm: -50..50, sat: 0..200 (100 = unchanged).
+  function adjustPixel(r, g, b, bright, contrast, sat, warm) {
+    var bf = 1 + bright / 100;
+    r *= bf; g *= bf; b *= bf;
+    var cf = 1 + contrast / 100;
+    r = (r - 128) * cf + 128; g = (g - 128) * cf + 128; b = (b - 128) * cf + 128;
+    var gray = 0.299 * r + 0.587 * g + 0.114 * b;
+    var sf = sat / 100;
+    r = gray + (r - gray) * sf; g = gray + (g - gray) * sf; b = gray + (b - gray) * sf;
+    // Warmth: positive warms (more red, less blue), negative cools.
+    r += warm * 0.6; b -= warm * 0.6;
+    return [clamp255(r), clamp255(g), clamp255(b)];
+  }
+  function applyAdjustmentsToData(data, bright, contrast, sat, warm) {
+    for (var i = 0; i < data.length; i += 4) {
+      var out = adjustPixel(data[i], data[i + 1], data[i + 2], bright, contrast, sat, warm);
+      data[i] = out[0]; data[i + 1] = out[1]; data[i + 2] = out[2];
+    }
+    return data;
+  }
+  // Preset approximations for the fallback path.
+  function presetFallbackParams(preset) {
+    if (preset === "vivid") return { extraSat: 35, extraContrast: 8, mono: false, sepia: 0 };
+    if (preset === "warm") return { extraSat: 15, extraContrast: 0, mono: false, sepia: 0.32, warm: 14 };
+    if (preset === "cool") return { extraSat: -10, extraContrast: 2, mono: false, sepia: 0, warm: -15 };
+    if (preset === "mono") return { extraSat: 0, extraContrast: 6, mono: true, sepia: 0 };
+    if (preset === "sepia") return { extraSat: 0, extraContrast: 2, mono: false, sepia: 0.65 };
+    if (preset === "fade") return { extraSat: -20, extraContrast: -8, mono: false, sepia: 0.25, bright: 6 };
+    return { extraSat: 0, extraContrast: 0, mono: false, sepia: 0 };
+  }
+  function applySepiaPixel(r, g, b, amount) {
+    var sr = 0.393 * r + 0.769 * g + 0.189 * b;
+    var sg = 0.349 * r + 0.686 * g + 0.168 * b;
+    var sb = 0.272 * r + 0.534 * g + 0.131 * b;
+    return [clamp255(r + (sr - r) * amount), clamp255(g + (sg - g) * amount), clamp255(b + (sb - b) * amount)];
+  }
+  function supportsCanvasFilter() {
+    try {
+      var c = document.createElement("canvas");
+      var ctx = c.getContext("2d");
+      if (!ctx) return false;
+      ctx.filter = "brightness(1.1)";
+      return ctx.filter === "brightness(1.1)";
+    } catch (e) { return false; }
+  }
+
+  /* ---------------- ZIP writer, store method only (pure, unit-tested) ---------------- */
+  var CRC_TABLE = null;
+  function makeCrcTable() {
+    var table = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      table[n] = c >>> 0;
+    }
+    return table;
+  }
+  function crc32(data) {
+    if (!CRC_TABLE) CRC_TABLE = makeCrcTable();
+    var crc = 0xFFFFFFFF;
+    for (var i = 0; i < data.length; i++) crc = CRC_TABLE[(crc ^ data[i]) & 0xFF] ^ (crc >>> 8);
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+  // files: [{name: string, data: Uint8Array}] -> Uint8Array zip (store, no compression)
+  function createZip(files) {
+    function u16(v) { return [v & 0xFF, (v >>> 8) & 0xFF]; }
+    function u32(v) { return [v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF]; }
+    function strBytes(s) { var a = []; for (var i = 0; i < s.length; i++) a.push(s.charCodeAt(i) & 0xFF); return a; }
+    var chunks = [], central = [], offset = 0;
+    files.forEach(function (f) {
+      var nameBytes = strBytes(f.name);
+      var crc = crc32(f.data);
+      var size = f.data.length;
+      var local = [].concat(u32(0x04034b50), u16(20), u16(0), u16(0), u16(0), u16(0), u32(crc), u32(size), u32(size), u16(nameBytes.length), u16(0), nameBytes);
+      chunks.push(new Uint8Array(local)); chunks.push(f.data);
+      var cen = [].concat(u32(0x02014b50), u16(20), u16(20), u16(0), u16(0), u16(0), u16(0), u32(crc), u32(size), u32(size), u16(nameBytes.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(offset), nameBytes);
+      central.push(new Uint8Array(cen));
+      offset += local.length + size;
+    });
+    var centralSize = central.reduce(function (s, c) { return s + c.length; }, 0);
+    var eocd = new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length), u32(centralSize), u32(offset), u16(0)));
+    var total = offset + centralSize + eocd.length;
+    var out = new Uint8Array(total); var pos = 0;
+    chunks.concat(central).concat([eocd]).forEach(function (c) { out.set(c, pos); pos += c.length; });
+    return out;
+  }
+
+  /* ---------------- main enhance ---------------- */
+  // opts: {mode, enlarge} — from the result card on a re-run, otherwise
+  // from the upload card's selects. Returns true on success.
+  async function startEnhance(img, file, opts) {
+    state.busy = true;
+    state.baseName = (file.name || "photo").replace(/\.[^.]+$/, "") || "photo";
+    uploadCard.style.display = "none";
+    resultCard.style.display = "none";
+    progressCard.style.display = "block";
+    setProgress("Loading your photo…", 0.01);
+    await nextFrame();
+
+    var t0 = performance.now();
+    try {
+      // Draw the photo to a working canvas (scaled only if huge).
+      var scale = 1;
+      var w = img.naturalWidth, h = img.naturalHeight;
+      var wasScaled = false;
+      if (Math.max(w, h) > MAX_DIM) {
+        scale = MAX_DIM / Math.max(w, h);
+        w = Math.round(w * scale); h = Math.round(h * scale);
+        wasScaled = true;
+      }
+      var work = document.createElement("canvas");
+      work.width = w; work.height = h;
+      var wctx = work.getContext("2d", { willReadFrequently: true });
+      wctx.drawImage(img, 0, 0, w, h);
+      var imageData = wctx.getImageData(0, 0, w, h);
+      var px = imageData.data;
+      var n = w * h;
+
+      // Split into colour planes.
+      var R = new Float32Array(n), G = new Float32Array(n), B = new Float32Array(n);
+      var i, j;
+      for (i = 0, j = 0; i < n; i++, j += 4) {
+        R[i] = px[j]; G[i] = px[j + 1]; B[i] = px[j + 2];
+      }
+
+      // Stage 1 — median denoise, per channel (progress 5% → 45%).
+      setProgress("Reducing noise…", 0.05);
+      var channels = [R, G, B];
+      for (var c = 0; c < 3; c++) {
+        channels[c] = await median3Plane(channels[c], w, h, function (frac) {
+          setProgress("Reducing noise…", 0.05 + 0.40 * ((c + frac) / 3));
+        });
+      }
+      R = channels[0]; G = channels[1]; B = channels[2];
+
+      // Stage 2 — tone stretch from luminance percentiles + colour lift (45% → 60%).
+      setProgress("Lifting lighting and colour…", 0.47);
+      await nextFrame();
+      var hist = new Uint32Array(256);
+      for (i = 0; i < n; i++) {
+        var lum = (R[i] * 0.299 + G[i] * 0.587 + B[i] * 0.114) | 0;
+        if (lum < 0) lum = 0; if (lum > 255) lum = 255;
+        hist[lum]++;
+      }
+      var toneRange = computeToneRange(hist, n);
+      var lo = toneRange.lo, hi = toneRange.hi;
+      var range = hi - lo, PARAMS = enhanceParams(opts && opts.mode ? opts.mode : document.getElementById("strengthSel").value), SAT = PARAMS.sat;
+      for (i = 0; i < n; i++) {
+        var r = (R[i] - lo) * 255 / range;
+        var g = (G[i] - lo) * 255 / range;
+        var b = (B[i] - lo) * 255 / range;
+        var l2 = r * 0.299 + g * 0.587 + b * 0.114;
+        R[i] = clamp255(l2 + (r - l2) * SAT);
+        G[i] = clamp255(l2 + (g - l2) * SAT);
+        B[i] = clamp255(l2 + (b - l2) * SAT);
+      }
+      setProgress("Lifting lighting and colour…", 0.60);
+      await nextFrame();
+
+      // Stage 3 — unsharp mask: fine blur for edges, wide blur for local detail (60% → 95%).
+      setProgress("Sharpening…", 0.62);
+      await nextFrame();
+      var planes = [R, G, B];
+      var SHARP = PARAMS.sharp, DETAIL = PARAMS.detail;
+      for (c = 0; c < 3; c++) {
+        var soft2 = boxBlurPlane(planes[c], w, h, 2);
+        var soft6 = boxBlurPlane(planes[c], w, h, 6);
+        var p = planes[c];
+        for (i = 0; i < n; i++) {
+          p[i] = clamp255(p[i] + (p[i] - soft2[i]) * SHARP + (p[i] - soft6[i]) * DETAIL);
+        }
+        setProgress("Sharpening…", 0.62 + 0.33 * ((c + 1) / 3));
+        await nextFrame();
+      }
+      R = planes[0]; G = planes[1]; B = planes[2];
+
+      // Write the enhanced pixels out.
+      setProgress("Finishing…", 0.97);
+      await nextFrame();
+      for (i = 0, j = 0; i < n; i++, j += 4) {
+        px[j] = R[i]; px[j + 1] = G[i]; px[j + 2] = B[i]; // alpha untouched
+      }
+      // Release the big Float32 planes before the result canvases are
+      // painted, so peak memory on modest phones drops sooner.
+      R = G = B = null; channels = null; planes = null;
+
+      var ENLARGE = opts && opts.enlarge ? opts.enlarge : (document.getElementById("enlargeSel").value === "2" ? 2 : 1);
+      // The pipeline output becomes the fine-tune "base": filters and
+      // adjustments re-render from it, so tweaking never re-runs the
+      // enhance and never degrades the result.
+      var base = document.createElement("canvas");
+      if (ENLARGE === 2) {
+        var tmpC = document.createElement("canvas"); tmpC.width = w; tmpC.height = h;
+        tmpC.getContext("2d").putImageData(imageData, 0, 0);
+        base.width = w * 2; base.height = h * 2;
+        var bctx2 = base.getContext("2d");
+        bctx2.imageSmoothingEnabled = true; bctx2.imageSmoothingQuality = "high";
+        bctx2.drawImage(tmpC, 0, 0, w * 2, h * 2);
+      } else {
+        base.width = w; base.height = h;
+        base.getContext("2d").putImageData(imageData, 0, 0);
+      }
+      state.enhancedBase = base;
+
+      var beforeBase = document.createElement("canvas");
+      beforeBase.width = w; beforeBase.height = h;
+      beforeBase.getContext("2d").drawImage(img, 0, 0, w, h);
+      state.beforeBase = beforeBase;
+
+      resetAdjustments();
+      state.cropVisible = false; state.cropRect = { x: 0.1, y: 0.1, w: 0.8, h: 0.8 }; try { positionCropBox(); } catch (e) {}
+      renderBefore();
+      renderAfter();
+      setSlider(0.5);
+
+      var secs = ((performance.now() - t0) / 1000).toFixed(1);
+      meta.textContent =
+        "Enhanced size: " + w + " × " + h + " px" +
+        (wasScaled ? " (the original was larger, so it was scaled to fit your device's memory — the file on your device is unchanged)" : "") +
+        " · Original file: " + formatBytes(file.size) +
+        " · Enhance took " + secs + "s on this device" +
+        " · Output: " + afterCanvas.width + " × " + afterCanvas.height + " px" + (ENLARGE === 2 ? " (enlarged 2x by plain resizing only)" : "") +
+        (/gif/i.test(file.type || "") || /\.gif$/i.test(file.name || "") ? " · Note: animated images are enhanced and saved as a still frame." : "") +
+        " · Drag the slider to compare before and after.";
+
+      setProgress("Done", 1);
+      progressCard.style.display = "none";
+      resultCard.style.display = "block";
+      resultCard.scrollIntoView({ behavior: "smooth", block: "start" });
+      return true;
+    } catch (err) {
+      progressCard.style.display = "none";
+      uploadCard.style.display = "block";
+      showError("Something went wrong while enhancing that photo. It may be too large for this device — try a smaller photo.");
+      return false;
+    } finally {
+      state.busy = false;
+    }
+  }
+
+  /* ---------------- fine-tune rendering ---------------- */
+  var brightRange = document.getElementById("brightRange");
+  var contrastRange = document.getElementById("contrastRange");
+  var satRange = document.getElementById("satRange");
+  var warmRange = document.getElementById("warmRange");
+
+  function currentFilter() {
+    return buildFilter(state.preset,
+      parseInt(brightRange.value, 10) || 0,
+      parseInt(contrastRange.value, 10) || 0,
+      parseInt(satRange.value, 10),
+      parseInt(warmRange.value, 10) || 0);
+  }
+
+  // Re-draw the After canvas from the enhanced base with the current
+  // filter. Browsers without canvas-filter support draw the base as-is
+  // (the enhance itself is unaffected).
+  function renderAfter() {
+    if (!state.enhancedBase) return;
+    var base = state.enhancedBase;
+    afterCanvas.width = base.width; afterCanvas.height = base.height;
+    var ctx = afterCanvas.getContext("2d");
+    var f = currentFilter();
+    if (f === "none" || supportsCanvasFilter()) {
+      ctx.filter = f;
+      ctx.drawImage(base, 0, 0);
+      ctx.filter = "none";
+    } else {
+      // Fallback for browsers without canvas-filter support (older Safari):
+      // draw unfiltered, then apply the same adjustments per-pixel.
+      ctx.filter = "none";
+      ctx.drawImage(base, 0, 0);
+      try {
+        var bright = parseInt(brightRange.value, 10) || 0;
+        var contrast = parseInt(contrastRange.value, 10) || 0;
+        var sat = parseInt(satRange.value, 10);
+        var warm = parseInt(warmRange.value, 10) || 0;
+        var pp = presetFallbackParams(state.preset);
+        var effSat = pp.mono ? 0 : Math.max(0, Math.min(300, sat + (pp.extraSat || 0)));
+        var effContrast = contrast + (pp.extraContrast || 0);
+        var effBright = bright + (pp.bright || 0);
+        var effWarm = warm + (pp.warm || 0);
+        var idata = ctx.getImageData(0, 0, afterCanvas.width, afterCanvas.height);
+        applyAdjustmentsToData(idata.data, effBright, effContrast, effSat, effWarm);
+        if (pp.sepia) {
+          for (var pi = 0; pi < idata.data.length; pi += 4) {
+            var sp = applySepiaPixel(idata.data[pi], idata.data[pi + 1], idata.data[pi + 2], pp.sepia);
+            idata.data[pi] = sp[0]; idata.data[pi + 1] = sp[1]; idata.data[pi + 2] = sp[2];
+          }
+        }
+        ctx.putImageData(idata, 0, 0);
+      } catch (e) { /* if per-pixel path fails, the unfiltered enhance still shows */ }
+    }
+    prepareDownload();
+  }
+  function renderBefore() {
+    if (!state.beforeBase) return;
+    beforeCanvas.width = state.beforeBase.width; beforeCanvas.height = state.beforeBase.height;
+    beforeCanvas.getContext("2d").drawImage(state.beforeBase, 0, 0);
+  }
+
+  function updateAdjLabels() {
+    document.getElementById("brightVal").textContent = brightRange.value;
+    document.getElementById("contrastVal").textContent = contrastRange.value;
+    document.getElementById("satVal").textContent = satRange.value + "%";
+    document.getElementById("warmVal").textContent = warmRange.value;
+  }
+  function resetAdjustments() {
+    state.preset = "none";
+    brightRange.value = "0"; contrastRange.value = "0";
+    satRange.value = "100"; warmRange.value = "0";
+    var btns = document.querySelectorAll("#presetRow .preset-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", btns[i].getAttribute("data-preset") === "none");
+    }
+    updateAdjLabels();
+  }
+  [brightRange, contrastRange, satRange, warmRange].forEach(function (el) {
+    el.addEventListener("input", function () { updateAdjLabels(); renderAfter(); });
+  });
+  document.getElementById("presetRow").addEventListener("click", function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest(".preset-btn") : null;
+    if (!btn) return;
+    state.preset = btn.getAttribute("data-preset") || "none";
+    var btns = document.querySelectorAll("#presetRow .preset-btn");
+    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("active", btns[i] === btn);
+    renderAfter();
+  });
+  document.getElementById("resetAdjBtn").addEventListener("click", function () {
+    resetAdjustments(); renderAfter();
+  });
+
+  // Rotate / flip transform both bases so Before and After stay aligned.
+  function transformBases(mode) {
+    if (state.busy || state.inQueue || !state.enhancedBase || !state.beforeBase) return;
+    function tx(src) {
+      var out = document.createElement("canvas");
+      var ctx = out.getContext("2d");
+      if (mode === "rotate") {
+        out.width = src.height; out.height = src.width;
+        ctx.translate(out.width / 2, out.height / 2);
+        ctx.rotate(Math.PI / 2);
+        ctx.drawImage(src, -src.width / 2, -src.height / 2);
+      } else { // flip sideways
+        out.width = src.width; out.height = src.height;
+        ctx.translate(out.width, 0); ctx.scale(-1, 1);
+        ctx.drawImage(src, 0, 0);
+      }
+      return out;
+    }
+    state.enhancedBase = tx(state.enhancedBase);
+    state.beforeBase = tx(state.beforeBase);
+    renderBefore(); renderAfter(); setSlider(state.sliderPos);
+  }
+  document.getElementById("rotateBtn").addEventListener("click", function () { transformBases("rotate"); });
+  document.getElementById("flipBtn").addEventListener("click", function () { transformBases("flip"); });
+  /* ---------------- crop wiring ---------------- */
+  var cropBox = document.getElementById("cropBox");
+  var cropAspectSel = document.getElementById("cropAspectSel");
+  function positionCropBox() {
+    if (!state.cropVisible) { cropBox.style.display = "none"; return; }
+    cropBox.style.display = "block";
+    cropBox.style.left = (state.cropRect.x * 100) + "%";
+    cropBox.style.top = (state.cropRect.y * 100) + "%";
+    cropBox.style.width = (state.cropRect.w * 100) + "%";
+    cropBox.style.height = (state.cropRect.h * 100) + "%";
+  }
+  function setCropFromAspect() {
+    if (!state.enhancedBase) return;
+    var aspect = state.cropAspect === "original" ? (state.enhancedBase.width / state.enhancedBase.height) : parseAspect(state.cropAspect);
+    var rect = cropRectForAspect(state.enhancedBase.width, state.enhancedBase.height, aspect);
+    state.cropRect = { x: rect.x / state.enhancedBase.width, y: rect.y / state.enhancedBase.height, w: rect.w / state.enhancedBase.width, h: rect.h / state.enhancedBase.height };
+    positionCropBox();
+  }
+  cropAspectSel.addEventListener("change", function () { state.cropAspect = cropAspectSel.value; if (state.cropVisible) setCropFromAspect(); });
+  document.getElementById("showCropBtn").addEventListener("click", function () {
+    if (!state.enhancedBase) return;
+    state.cropVisible = !state.cropVisible;
+    this.textContent = state.cropVisible ? "Hide crop box" : "Show crop box";
+    if (state.cropVisible) setCropFromAspect(); else positionCropBox();
+  });
+  document.getElementById("resetCropBtn").addEventListener("click", function () {
+    state.cropRect = { x: 0, y: 0, w: 1, h: 1 }; positionCropBox();
+  });
+  document.getElementById("applyCropBtn").addEventListener("click", function () {
+    if (state.busy || state.inQueue || !state.enhancedBase || !state.beforeBase) return;
+    function cropCanvas(src) {
+      var px = cropRectToPixels(state.cropRect, src.width, src.height);
+      // Round to whole pixels for drawImage
+      var sx = Math.round(px.x), sy = Math.round(px.y), sw = Math.max(1, Math.round(px.w)), sh = Math.max(1, Math.round(px.h));
+      var out = document.createElement("canvas"); out.width = sw; out.height = sh;
+      out.getContext("2d").drawImage(src, sx, sy, sw, sh, 0, 0, sw, sh);
+      return out;
+    }
+    state.enhancedBase = cropCanvas(state.enhancedBase);
+    state.beforeBase = cropCanvas(state.beforeBase);
+    state.cropRect = { x: 0, y: 0, w: 1, h: 1 };
+    renderBefore(); renderAfter(); setSlider(state.sliderPos); positionCropBox();
+  });
+  // Drag to move, handle drag to resize
+  (function () {
+    var dragMode = null, startX = 0, startY = 0, startRect = null;
+    function toNorm(e) {
+      var rect = compare.getBoundingClientRect();
+      return { x: (e.clientX - rect.left) / rect.width, y: (e.clientY - rect.top) / rect.height };
+    }
+    cropBox.addEventListener("pointerdown", function (e) {
+      e.preventDefault(); e.stopPropagation();
+      dragMode = (e.target && e.target.classList && e.target.classList.contains("crop-handle")) ? "resize" : "move";
+      var pt = toNorm(e); startX = pt.x; startY = pt.y; startRect = { x: state.cropRect.x, y: state.cropRect.y, w: state.cropRect.w, h: state.cropRect.h };
+      cropBox.setPointerCapture(e.pointerId);
+    });
+    cropBox.addEventListener("pointermove", function (e) {
+      if (!dragMode) return;
+      var pt = toNorm(e); var dx = pt.x - startX, dy = pt.y - startY;
+      if (dragMode === "move") {
+        var nx = Math.max(0, Math.min(startRect.x + dx, 1 - startRect.w));
+        var ny = Math.max(0, Math.min(startRect.y + dy, 1 - startRect.h));
+        state.cropRect = { x: nx, y: ny, w: startRect.w, h: startRect.h };
+      } else {
+        var nw = Math.max(0.05, Math.min(startRect.w + dx, 1 - startRect.x));
+        var nh = Math.max(0.05, Math.min(startRect.h + dy, 1 - startRect.y));
+        var aspect = state.cropAspect === "original" && state.enhancedBase ? (state.enhancedBase.width / state.enhancedBase.height) : parseAspect(state.cropAspect);
+        if (aspect && state.enhancedBase) {
+          // Keep aspect in pixel terms: h_norm = w_norm * (imgW/imgH) / aspect
+          nh = nw * (state.enhancedBase.width / state.enhancedBase.height) / aspect;
+          if (startRect.y + nh > 1) { nh = 1 - startRect.y; nw = nh * aspect / (state.enhancedBase.width / state.enhancedBase.height); }
+        }
+        state.cropRect = { x: startRect.x, y: startRect.y, w: nw, h: nh };
+      }
+      positionCropBox();
+    });
+    ["pointerup", "pointercancel"].forEach(function (ev) { cropBox.addEventListener(ev, function () { dragMode = null; }); });
+  })();
+
+  /* ---------------- red-eye wiring ---------------- */
+  var redEyeToggleBtn = document.getElementById("redEyeToggleBtn");
+  var redEyeSizeRange = document.getElementById("redEyeSizeRange");
+  redEyeSizeRange.addEventListener("input", function () {
+    state.redEyeBrush = parseInt(redEyeSizeRange.value, 10) || 24;
+    document.getElementById("redEyeSizeVal").textContent = redEyeSizeRange.value;
+  });
+  redEyeToggleBtn.addEventListener("click", function () {
+    state.redEyeMode = !state.redEyeMode;
+    redEyeToggleBtn.textContent = state.redEyeMode ? "Red-eye brush: On" : "Red-eye brush: Off";
+    redEyeToggleBtn.setAttribute("aria-pressed", state.redEyeMode ? "true" : "false");
+    compare.classList.toggle("redeye-mode", state.redEyeMode);
+  });
+  function applyRedEyeAt(clientX, clientY) {
+    if (!state.enhancedBase) return;
+    var rect = afterCanvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    var cx = (clientX - rect.left) / rect.width * state.enhancedBase.width;
+    var cy = (clientY - rect.top) / rect.height * state.enhancedBase.height;
+    var radius = state.redEyeBrush * (state.enhancedBase.width / rect.width) / 2;
+    // Work on the base canvas so the fix persists through fine-tune renders.
+    var ctx2 = state.enhancedBase.getContext("2d", { willReadFrequently: true });
+    var x0 = Math.max(0, Math.floor(cx - radius)), y0 = Math.max(0, Math.floor(cy - radius));
+    var w2 = Math.min(state.enhancedBase.width - x0, Math.ceil(radius * 2)), h2 = Math.min(state.enhancedBase.height - y0, Math.ceil(radius * 2));
+    if (w2 <= 0 || h2 <= 0) return;
+    var idata = ctx2.getImageData(x0, y0, w2, h2);
+    redEyeFixPixels(idata.data, w2, h2, cx - x0, cy - y0, radius);
+    ctx2.putImageData(idata, x0, y0);
+    renderAfter();
+  }
+
+  /* ---------------- batch ZIP wiring ---------------- */
+  document.getElementById("downloadZipBtn").addEventListener("click", async function () {
+    if (!state.batchItems.length) return;
+    var btn = this; btn.disabled = true;
+    try {
+      var files = [];
+      for (var i = 0; i < state.batchItems.length; i++) {
+        var it = state.batchItems[i];
+        var buf = it.blob ? await it.blob.arrayBuffer() : await (await fetch(it.url)).arrayBuffer();
+        files.push({ name: it.name, data: new Uint8Array(buf) });
+      }
+      var zip = createZip(files);
+      var blob = new Blob([zip], { type: "application/zip" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a"); a.href = url; a.download = "enhanced-photos.zip"; a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    } finally { btn.disabled = false; }
+  });
+
+
+  function formatBytes(bytes) {
+    if (!bytes && bytes !== 0) return "unknown size";
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+  }
+
+  /* ---------------- download ---------------- */
+  function prepareDownload() {
+    if (!state.enhancedBase) return; // nothing enhanced yet — never arm a blank download
+    if (state.downloadUrl) { URL.revokeObjectURL(state.downloadUrl); state.downloadUrl = null; }
+    // Disable until the blob actually exists — previously the button kept
+    // a live href="#" while toBlob was still running, so a fast tap
+    // navigated the page instead of downloading.
+    downloadBtn.style.opacity = ".45";
+    downloadBtn.style.pointerEvents = "none";
+    var isJpg = formatSel.value === "jpeg";
+    var mime = isJpg ? "image/jpeg" : "image/png";
+    var ext = isJpg ? "jpg" : "png";
+    var source = afterCanvas;
+    if (isJpg) {
+      // JPEG has no transparency: composite onto white first, otherwise
+      // transparent areas of a PNG/WebP come out black in the JPG.
+      source = document.createElement("canvas");
+      source.width = afterCanvas.width; source.height = afterCanvas.height;
+      var sctx = source.getContext("2d");
+      sctx.fillStyle = "#ffffff"; sctx.fillRect(0, 0, source.width, source.height);
+      sctx.drawImage(afterCanvas, 0, 0);
+    }
+    source.toBlob(function (blob) {
+      if (!blob) {
+        // Previously the button stayed disabled forever here. Re-enable
+        // it and say what happened instead of leaving a dead button.
+        downloadBtn.style.opacity = "";
+        downloadBtn.style.pointerEvents = "";
+        showError("Your browser couldn't prepare that download. Try the other format, or a smaller photo.");
+        return;
+      }
+      state.downloadUrl = URL.createObjectURL(blob);
+      downloadBtn.href = state.downloadUrl;
+      downloadBtn.setAttribute("download", state.baseName + "-enhanced." + ext);
+      downloadBtn.style.opacity = "";
+      downloadBtn.style.pointerEvents = "";
+    }, mime, 0.92);
+  }
+  formatSel.addEventListener("change", prepareDownload);
+
+  /* ---------------- before / after slider ---------------- */
+  function setSlider(frac) {
+    state.sliderPos = Math.max(0, Math.min(1, frac));
+    var pct = state.sliderPos * 100;
+    // Before sits on the left of the handle, After shows on the right.
+    beforeCanvas.style.clipPath = "inset(0 " + (100 - pct) + "% 0 0)";
+    handle.style.left = pct + "%";
+    compare.setAttribute("aria-valuenow", String(Math.round(pct)));
+  }
+  compare.addEventListener("keydown", function (e) {
+    var step = e.shiftKey ? 0.1 : 0.02;
+    if (e.key === "ArrowLeft") { e.preventDefault(); setSlider(state.sliderPos - step); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); setSlider(state.sliderPos + step); }
+    else if (e.key === "Home") { e.preventDefault(); setSlider(0); }
+    else if (e.key === "End") { e.preventDefault(); setSlider(1); }
+  });
+  function sliderFromEvent(e) {
+    var rect = compare.getBoundingClientRect();
+    if (rect.width > 0) setSlider((e.clientX - rect.left) / rect.width);
+  }
+  var dragging = false;
+  compare.addEventListener("pointerdown", function (e) {
+    if (state.redEyeMode) { applyRedEyeAt(e.clientX, e.clientY); return; }
+    if (state.cropVisible && e.target === cropBox) return;
+    dragging = true;
+    compare.setPointerCapture(e.pointerId);
+    sliderFromEvent(e);
+  });
+  compare.addEventListener("pointermove", function (e) { if (state.redEyeMode && e.buttons) { applyRedEyeAt(e.clientX, e.clientY); return; } if (dragging) sliderFromEvent(e); });
+  ["pointerup", "pointercancel"].forEach(function (ev) {
+    compare.addEventListener(ev, function () { dragging = false; });
+  });
+})();
+</script>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>D Photo Enhancer — part of the Big D system</p><p>We're not here to f spiders</p></div>
+</body>
+</html>

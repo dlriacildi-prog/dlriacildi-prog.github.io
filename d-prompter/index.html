@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Prompter — free</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:10px;padding:14px 16px}
+  .logo{font-size:42px;font-weight:900;color:#ffea00;line-height:1;position:relative}
+  .logo sup{font-size:14px;position:absolute;top:2px;right:-12px}
+  h1{font-size:20px;margin:0}.free{color:#ffea00;font-weight:700}
+  main{flex:1;padding:16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+  textarea{width:100%;min-height:130px;font-size:16px;padding:12px;border-radius:10px;border:1px solid #444;background:#222;color:#fff}
+  button{font-size:16px;padding:13px;border-radius:10px;border:2px solid #ffea00;background:#222;color:#fff;cursor:pointer}
+  button.on{background:#ffea00;color:#111;font-weight:800}
+  .row{display:flex;gap:8px;align-items:center}.row button{flex:1}
+  label{font-size:14px;color:#ccc;flex:1}
+  input[type=range]{width:100%}
+  #stage{position:relative;background:#000;border-radius:12px;overflow:hidden;height:46vh}
+  #stage:fullscreen{height:100%;border-radius:0}
+  video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.45}
+  #guide{position:absolute;left:0;right:0;top:50%;height:56px;transform:translateY(-50%);border-top:2px solid rgba(255,213,0,.55);border-bottom:2px solid rgba(255,213,0,.55);background:rgba(255,213,0,.07);display:none;pointer-events:none}
+  select{background:#222;color:#fff;border:1px solid #444;border-radius:8px;padding:8px;font-size:15px}
+  #status{font-size:13px;color:#ffea00;min-height:16px}
+  #scrollBox{position:absolute;inset:0;overflow:hidden}
+  #scrollText{position:absolute;left:0;right:0;padding:20px;font-size:30px;line-height:1.5;text-align:center;white-space:pre-wrap}
+  .mirror{transform:scaleX(-1)}
+  footer{padding:10px;text-align:center}.adslot{border:1px dashed #555;color:#888;font-size:12px;padding:10px;border-radius:8px;max-width:520px;margin:0 auto}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Prompter</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+  <textarea id="script">Welcome! Paste your script here, press Play, and read as it scrolls.
+
+Made for your own videos — demos, ads, anything you say to camera.</textarea>
+  <div id="stage">
+    <video id="cam" autoplay playsinline muted></video>
+    <div id="scrollBox"><div id="scrollText"></div></div>
+    <div id="guide"></div>
+    <div id="countdown" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:96px;font-weight:900;color:#ffea00;text-shadow:0 2px 12px #000"></div>
+  </div>
+  <div style="background:#333;border-radius:999px;height:10px;overflow:hidden"><div id="progressFill" style="height:100%;width:0%;background:#ffea00"></div></div>
+  <div class="row"><span id="progressLabel" style="font-size:13px;color:#ccc">0% through the script</span><span id="wordInfo" style="font-size:13px;color:#ccc;margin-left:auto"></span></div>
+  <label style="flex:none"><input type="checkbox" id="cdToggle" checked> 3-second countdown before scrolling</label>
+  <label style="flex:none"><input type="checkbox" id="guideToggle"> Reading guide line (marks the line to read)</label>
+  <div class="row">
+    <button id="playBtn">Play</button>
+    <button id="camBtn">Camera behind text</button>
+    <button id="mirrorBtn">Mirror text</button>
+  </div>
+  <div class="row">
+    <button id="recBtn">● Record video</button>
+    <button id="flipBtn">Front/back camera</button>
+    <button id="fsBtn">Fullscreen</button>
+  </div>
+  <div id="recOut" style="font-size:14px"></div>
+  <div class="row">
+    <label>Scroll speed <span id="speedVal">60</span> <input type="range" id="speed" min="10" max="200" value="60"></label>
+    <label>Text size <input type="range" id="size" min="18" max="54" value="30"></label>
+  </div>
+  <div class="row"><label>Text colour <select id="colourSel"><option value="#ffffff">White</option><option value="#FFD500">Yellow</option><option value="#7CFC00">Green</option><option value="#87CEEB">Blue</option><option value="#FF9FF3">Pink</option></select></label>
+  <label>Background <select id="bgSel"><option value="#000000">Black</option><option value="#14213d">Dark blue</option><option value="#1d3557">Blue grey</option><option value="#222222">Charcoal</option></select></label>
+  <label>Font <select id="fontSel"><option value="system-ui,sans-serif">Sans</option><option value="Georgia,serif">Serif</option><option value="ui-monospace,monospace">Mono</option><option value="Verdana,sans-serif">Verdana</option></select></label></div>
+  <p class="note">Free remote control: use a keyboard or Bluetooth clicker — Space = play/pause, \u2191/\u2193 = speed, \u2190/\u2192 = jump back/forward. (PromptSmart charges for remote control in its Extended plan.)</p>
+  <div class="row">
+    <button id="saveBtn">Save script</button>
+    <button id="loadBtn">Load saved</button>
+    <button id="topBtn">Back to top</button>
+  </div>
+  <div class="row">
+    <button id="importBtn">Import .txt file</button>
+    <input type="file" id="fileInput" accept=".txt,.md,text/plain" style="display:none">
+  </div>
+  <div class="row">
+    <label>Script library <select id="libSel" style="width:100%"></select></label>
+  </div>
+  <div class="row">
+    <button id="libSaveBtn">Save to library</button>
+    <button id="libLoadBtn">Open from library</button>
+    <button id="libDelBtn">Delete from library</button>
+  </div>
+  <div id="status" role="status"></div>
+  <p class="note">Tap the stage to play/pause. Record video saves on this device only — nothing is uploaded.</p>
+</main>
+<footer><!-- PENDING ADSENSE REACTIVATION --><div class="adslot">Ad</div></footer>
+<script>
+const st=document.getElementById('scrollText'), box=document.getElementById('scrollBox');
+let playing=false, y=0, lastTs=null, mirrored=false;
+function remoteKeyAction(key){ if(key===' ') return 'toggle'; if(key==='ArrowUp') return 'faster'; if(key==='ArrowDown') return 'slower'; if(key==='ArrowLeft') return 'back'; if(key==='ArrowRight') return 'forward'; return null; }
+function say(msg){ document.getElementById('status').textContent=msg; }
+function jumpBy(px){ const startY=box.clientHeight-10; y=Math.max(-st.offsetHeight,Math.min(startY,y+px)); st.style.top=y+'px'; updateProgress(); }
+function wordCount(text){ const m=String(text||'').trim().match(/\S+/g); return m?m.length:0; }
+function readMinutes(words){ return words/130; }
+function updateWordInfo(){ const w=wordCount(document.getElementById('script').value); const mins=readMinutes(w); document.getElementById('wordInfo').textContent=w+' words · about '+(mins<1?Math.max(1,Math.round(mins*60))+' sec':mins.toFixed(1)+' min')+' to read aloud (rough estimate)'; }
+function syncText(){ st.textContent=document.getElementById('script').value; st.style.fontSize=document.getElementById('size').value+'px'; updateWordInfo(); }
+function updateProgress(){ const total=(box.clientHeight-10)+st.offsetHeight; const done=(box.clientHeight-10)-y; const pct=total>0?Math.max(0,Math.min(100,Math.round(done/total*100))):0; document.getElementById('progressFill').style.width=pct+'%'; document.getElementById('progressLabel').textContent=pct+'% through the script'; }
+document.getElementById('script').addEventListener('input',syncText);
+document.getElementById('size').addEventListener('input',syncText);
+function resetScroll(){ y=box.clientHeight-10; st.style.top=y+'px'; updateProgress(); }
+function step(ts){
+  if(!playing) return;
+  if(lastTs==null) lastTs=ts;
+  const dt=Math.min((ts-lastTs)/1000,0.1); lastTs=ts;
+  y-= (+document.getElementById('speed').value)*dt;
+  if(y< -st.offsetHeight) { playing=false; const pb=document.getElementById('playBtn'); pb.textContent='Play'; pb.classList.remove('on'); updateProgress(); return; }
+  st.style.top=y+'px';
+  updateProgress();
+  requestAnimationFrame(step);
+}
+let counting=false, cdTimer=null;
+function cancelCountdown(){
+  if(cdTimer) clearInterval(cdTimer); cdTimer=null; counting=false;
+  document.getElementById('countdown').style.display='none';
+  const pb=document.getElementById('playBtn'); pb.textContent='Play'; pb.classList.remove('on');
+}
+function startCountdown(done){
+  const cd=document.getElementById('countdown'); let n=3; counting=true;
+  cd.style.display='flex'; cd.textContent=String(n);
+  cdTimer=setInterval(()=>{ n--; if(n<=0){ clearInterval(cdTimer); cdTimer=null; cd.style.display='none'; counting=false; done(); } else { cd.textContent=String(n); } },1000);
+}
+document.getElementById('playBtn').addEventListener('click',e=>{
+  const btn=e.currentTarget;
+  if(counting){ cancelCountdown(); return; }
+  if(playing){ playing=false; lastTs=null; btn.textContent='Play'; btn.classList.remove('on'); return; }
+  if(y<=-st.offsetHeight+5) resetScroll();
+  const begin=()=>{ playing=true; lastTs=null; btn.textContent='Pause'; btn.classList.add('on'); requestAnimationFrame(step); };
+  if(document.getElementById('cdToggle').checked){ btn.textContent='Get ready… (tap to cancel)'; startCountdown(begin); }
+  else begin();
+});
+document.getElementById('topBtn').addEventListener('click',()=>{ cancelCountdown(); playing=false; const pb=document.getElementById('playBtn'); pb.textContent='Play'; pb.classList.remove('on'); resetScroll(); });
+document.getElementById('mirrorBtn').addEventListener('click',e=>{
+  mirrored=!mirrored; st.classList.toggle('mirror',mirrored); e.currentTarget.classList.toggle('on',mirrored);
+  say(mirrored?'Text mirrored for teleprompter glass. The camera picture is not flipped.':'Mirror off.');
+});
+let facing='user', camStream=null;
+async function startCam(){
+  const v=document.getElementById('cam');
+  try{ camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}}); v.srcObject=camStream; document.getElementById('camBtn').classList.add('on'); return true; }
+  catch(err){ alert('Camera not available.'); return false; }
+}
+function stopCam(){
+  if(recorder&&recorder.state==='recording') recorder.stop();
+  if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; }
+  document.getElementById('cam').srcObject=null; document.getElementById('camBtn').classList.remove('on');
+}
+document.getElementById('camBtn').addEventListener('click',async()=>{ if(camStream) stopCam(); else await startCam(); });
+document.getElementById('flipBtn').addEventListener('click',async()=>{
+  facing=(facing==='user')?'environment':'user';
+  if(recorder&&recorder.state==='recording') recorder.stop();
+  if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; await startCam(); }
+  say(facing==='user'?'Front camera.':'Back camera.');
+});
+let recorder=null, recChunks=[], recUrl=null;
+document.getElementById('recBtn').addEventListener('click',async e=>{
+  const btn=e.currentTarget;
+  if(recorder&&recorder.state==='recording'){ recorder.stop(); return; }
+  if(typeof MediaRecorder==='undefined'){ alert('Video recording is not supported in this browser.'); return; }
+  if(!camStream){ const ok=await startCam(); if(!ok) return; }
+  recChunks=[];
+  try{ recorder=new MediaRecorder(camStream); }
+  catch(err){ alert('Video recording is not supported in this browser.'); return; }
+  recorder.ondataavailable=ev=>{ if(ev.data&&ev.data.size) recChunks.push(ev.data); };
+  recorder.onstop=()=>{
+    btn.textContent='● Record video'; btn.classList.remove('on');
+    const mime=recorder.mimeType||'video/webm';
+    const blob=new Blob(recChunks,{type:mime}); recChunks=[];
+    if(recUrl) URL.revokeObjectURL(recUrl);
+    const url=URL.createObjectURL(blob); recUrl=url;
+    document.getElementById('recOut').innerHTML='';
+    const a=document.createElement('a'); a.href=url; a.download='d-prompter-take.'+(mime.includes('mp4')?'mp4':'webm'); a.textContent='⬇ Save your recorded take'; a.style.color='#ffea00';
+    document.getElementById('recOut').appendChild(a); say('Recording ready — tap the link to save it to this device.');
+  };
+  recorder.start(); btn.textContent='■ Stop recording'; btn.classList.add('on'); say('Recording…');
+});
+document.getElementById('fsBtn').addEventListener('click',()=>{
+  const stage=document.getElementById('stage');
+  if(document.fullscreenElement) document.exitFullscreen();
+  else if(stage.requestFullscreen) stage.requestFullscreen();
+});
+document.getElementById('stage').addEventListener('click',()=>{ document.getElementById('playBtn').click(); });
+document.getElementById('guideToggle').addEventListener('change',e=>{ document.getElementById('guide').style.display=e.target.checked?'block':'none'; });
+document.getElementById('bgSel').addEventListener('change',e=>{ document.getElementById('stage').style.background=e.target.value; });
+document.getElementById('fontSel').addEventListener('change',e=>{ st.style.fontFamily=e.target.value; });
+document.getElementById('speed').addEventListener('input',e=>{ document.getElementById('speedVal').textContent=e.target.value; });
+document.getElementById('saveBtn').addEventListener('click',()=>{ try{ localStorage.setItem('dprompter',document.getElementById('script').value); say('Script saved on this device.'); }catch(err){ say('Could not save — this device\'s storage is full.'); } });
+document.getElementById('loadBtn').addEventListener('click',()=>{ const s=localStorage.getItem('dprompter'); if(s){ document.getElementById('script').value=s; syncText(); resetScroll(); say('Saved script loaded.'); } else say('No saved script yet — write one and press Save script.'); });
+document.getElementById('importBtn').addEventListener('click',()=>{ document.getElementById('fileInput').click(); });
+document.getElementById('fileInput').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ document.getElementById('script').value=String(r.result||''); syncText(); resetScroll(); say('Imported '+f.name); };
+  r.readAsText(f); e.target.value='';
+});
+function libRead(){ try{ return JSON.parse(localStorage.getItem('dprompter-lib')||'{}'); }catch(err){ return {}; } }
+function libRefresh(){
+  const lib=libRead(), sel=document.getElementById('libSel'); sel.innerHTML='';
+  const names=Object.keys(lib);
+  if(!names.length){ const o=document.createElement('option'); o.textContent='No scripts in the library yet'; o.value=''; sel.appendChild(o); return; }
+  names.forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent=n; sel.appendChild(o); });
+}
+document.getElementById('libSaveBtn').addEventListener('click',()=>{
+  const text=document.getElementById('script').value;
+  const first=(text.trim().split('\n')[0]||'Untitled script').slice(0,40);
+  const name=prompt('Name this script:',first); if(!name) return;
+  const lib=libRead(); lib[name]=text; try{ localStorage.setItem('dprompter-lib',JSON.stringify(lib)); }catch(err){ say('Could not save — this device\'s storage is full.'); return; } libRefresh(); document.getElementById('libSel').value=name; say('Saved "'+name+'" to the library.');
+});
+document.getElementById('libLoadBtn').addEventListener('click',()=>{
+  const name=document.getElementById('libSel').value; const lib=libRead();
+  if(name&&lib[name]!=null){ document.getElementById('script').value=lib[name]; syncText(); resetScroll(); say('Opened "'+name+'".'); } else say('Pick a script in the library first.');
+});
+document.getElementById('libDelBtn').addEventListener('click',()=>{
+  const name=document.getElementById('libSel').value; const lib=libRead();
+  if(name&&lib[name]!=null){ delete lib[name]; localStorage.setItem('dprompter-lib',JSON.stringify(lib)); libRefresh(); say('Deleted "'+name+'" from the library.'); }
+});
+window.addEventListener('resize',updateProgress);
+document.addEventListener('fullscreenchange',updateProgress);
+document.getElementById('colourSel').addEventListener('change',e=>{ st.style.color=e.target.value; });
+document.addEventListener('keydown',e=>{
+  if(e.target&&(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')) return;
+  const a=remoteKeyAction(e.key); if(!a) return; e.preventDefault();
+  if(a==='toggle') document.getElementById('playBtn').click();
+  else if(a==='faster'){ const sl=document.getElementById('speed'); sl.value=Math.min(200,+sl.value+10); document.getElementById('speedVal').textContent=sl.value; }
+  else if(a==='slower'){ const sl=document.getElementById('speed'); sl.value=Math.max(10,+sl.value-10); document.getElementById('speedVal').textContent=sl.value; }
+  else if(a==='back') jumpBy(120);
+  else if(a==='forward') jumpBy(-120);
+});
+libRefresh(); syncText(); resetScroll();
+</script>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>We're not here to f spiders</p></div>
+</body>
+</html>

@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Sing — free</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+  .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+  .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+  h1{font-size:22px;margin:0}
+  .free{color:#ffea00;font-weight:700;font-size:14px}
+  main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+  .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}
+  .card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+  p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+  label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+  input,select{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+  .row{display:flex;gap:8px}.row>*{flex:1}
+  button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+  button.primary{background:#ffea00;color:#111;font-weight:800;width:100%}
+  button.small{font-size:13px;padding:8px}
+  button.sel{background:#ffea00;color:#111;font-weight:800}
+  button:disabled{opacity:.45;cursor:default}
+  .err{color:#ff9d7a;font-size:14px;min-height:18px}
+  .ok{color:#9fe870;font-size:14px}
+  .big{font-size:26px;font-weight:900;color:#ffea00}
+  .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px 2px 2px 0;color:#ffd94d}
+  .ex{border-left:5px solid #ffea00;padding:8px 0 8px 10px;margin:12px 0}
+  .ex h3{margin:0 0 4px;font-size:15px}
+  .needle{height:14px;background:#12181e;border-radius:7px;position:relative;margin:10px 0}
+  .needle-dot{position:absolute;top:2px;width:10px;height:10px;border-radius:50%;background:#ffea00;left:50%;margin-left:-5px}
+  .phase{font-size:30px;font-weight:900;color:#ffea00;text-align:center;padding:8px 0}
+  audio{width:100%;margin-top:6px}
+  footer{padding:10px 16px;text-align:center}
+  .banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+  .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}
+  a{color:#ffd94d}
+  .note{font-size:12px;color:#aeb9c2}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">D<sup>e</sup></div>
+  <div><h1>D Sing</h1><div class="free">free — part of the Big D system</div></div>
+</header>
+<main>
+  <div class="card">
+    <h2>Train your voice — exercises, not paywalls</h2>
+    <p>Daily warm-ups, scales, arpeggios, sirens and breathing work, a vocal range finder, and mic pitch-matching practice that tells you in cents how far off the target note you are. Paid singing apps charge a monthly fee for this core loop; here it is free, with no time limits.</p>
+    <p class="note">Honest limits: D Sing has <strong>no licensed songs</strong> — the big apps license chart songs and we will not copy them, so practice here is exercises and built-in melodies only. There are <strong>no coach videos</strong> either — guidance is written, plain and short. Everything runs on your device; the mic is only used when you tap Start mic, recordings stay on this device, and no audio ever leaves it.</p>
+    <p id="streakOut" class="ok"></p>
+  </div>
+
+  <div class="card">
+    <h2>Vocal range finder</h2>
+    <p>Warm up first. Slide down to the lowest note you can sing <em>comfortably</em> (no growling) and up to the highest comfortable note (no shouting), then save. You can type the notes, hear them, or sing them into the mic and tap “Use the note I just sang”.</p>
+    <div class="row">
+      <div><label for="lowSel">Lowest comfortable note</label><select id="lowSel"></select></div>
+      <div><label for="highSel">Highest comfortable note</label><select id="highSel"></select></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button id="hearRangeBtn">Hear both notes</button>
+      <button id="micRangeBtn">Use the note I just sang</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button id="lowFromMicBtn" class="small">Set lowest from last sung note</button>
+      <button id="highFromMicBtn" class="small">Set highest from last sung note</button>
+    </div>
+    <div style="height:8px"></div>
+    <button class="primary" id="saveRangeBtn">Save my range</button>
+    <div id="rangeOut" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Warm-ups and exercises</h2>
+    <p>Pick a starting note that sits comfortably in your range, then either listen to the exercise or practise it with the mic: sing each target note and hold it in tune (within 25 cents) to move on.</p>
+    <label for="rootSel">Starting note</label>
+    <select id="rootSel"></select>
+    <div id="exList"></div>
+    <div class="needle"><div class="needle-dot" id="needleDot"></div></div>
+    <div id="pitchOut"><p class="note">Flat ← → Sharp. The dot sits in the middle when you are on the note.</p></div>
+    <div class="err" id="micErr"></div>
+    <div class="row">
+      <button id="micBtn">Start mic</button>
+      <button id="stopExBtn" disabled>Stop exercise</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Breathing trainer</h2>
+    <p>Slow, steady breath support is half of singing. Breathe in, hold, and let the air out slowly on a hiss. Three rounds is a session.</p>
+    <div class="phase" id="breathPhase">Ready</div>
+    <p id="breathCount" style="text-align:center" class="note">In 4 · Hold 4 · Out 8 — round 1 of 3</p>
+    <button class="primary" id="breathBtn">Start breathing session</button>
+  </div>
+
+  <div class="card">
+    <h2>Record and compare — the extra the paid apps don't give you free</h2>
+    <p>Record a short take of any exercise, then record the same thing next week and play the two takes side by side. Hearing your own progress beats any score. Takes are stored only on this device; if a take is too large for device storage the app will tell you honestly instead of pretending it saved.</p>
+    <div class="row">
+      <button id="recABtn">Record take A</button>
+      <button id="recBBtn">Record take B</button>
+    </div>
+    <div id="takeOut" style="margin-top:8px"></div>
+    <div class="err" id="recErr"></div>
+  </div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Sing — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+// Notes and pitch maths (equal temperament, A4 = 440 Hz).
+const NOTE_NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const SEMI={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
+function noteToMidi(name){
+  const mm=/^([A-G](?:#|b)?)(\d)$/.exec(String(name||'').trim());
+  if(!mm) return null;
+  return (parseInt(mm[2],10)+1)*12+SEMI[mm[1]];
+}
+function midiToFreq(midi){ return 440*Math.pow(2,(midi-69)/12); }
+function midiToName(midi){
+  if(!Number.isInteger(midi)) return null;
+  return NOTE_NAMES[((midi%12)+12)%12]+(Math.floor(midi/12)-1);
+}
+function noteToFreq(name){ const m=noteToMidi(name); return m===null?null:Math.round(midiToFreq(m)*100)/100; }
+function freqToNote(freq){
+  if(typeof freq!=='number'||!isFinite(freq)||freq<=0) return null;
+  const midi=Math.round(69+12*Math.log2(freq/440));
+  const exact=midiToFreq(midi);
+  return { name:midiToName(midi), midi:midi, cents:Math.round(1200*Math.log2(freq/exact)) };
+}
+function centsOff(freq, targetFreq){
+  if(!(freq>0)||!(targetFreq>0)) return null;
+  return Math.round(1200*Math.log2(freq/targetFreq));
+}
+function isOnPitch(freq, targetFreq, toleranceCents){
+  const c=centsOff(freq,targetFreq);
+  return c!==null && Math.abs(c)<=(toleranceCents==null?25:toleranceCents);
+}
+// Autocorrelation pitch detection (standard method: RMS gate, correlation
+// peak search with parabolic interpolation). Returns Hz or -1 when no clear pitch.
+function autoCorrelate(buf, sampleRate){
+  const SIZE=buf.length;
+  let rms=0;
+  for(let i=0;i<SIZE;i++) rms+=buf[i]*buf[i];
+  rms=Math.sqrt(rms/SIZE);
+  if(rms<0.01) return -1;
+  let r1=0, r2=SIZE-1;
+  const thres=0.2;
+  for(let i=0;i<SIZE/2;i++) if(Math.abs(buf[i])<thres){ r1=i; break; }
+  for(let i=1;i<SIZE/2;i++) if(Math.abs(buf[SIZE-i])<thres){ r2=SIZE-i; break; }
+  const b=buf.slice(r1,r2);
+  const N=b.length;
+  if(N<32) return -1;
+  const corr=new Array(N).fill(0);
+  for(let lag=0;lag<N;lag++){
+    let sum=0;
+    for(let i=0;i<N-lag;i++) sum+=b[i]*b[i+lag];
+    corr[lag]=sum;
+  }
+  let d=0;
+  while(d<N-1 && corr[d]>corr[d+1]) d++;
+  let maxVal=-1, maxLag=-1;
+  for(let i=d;i<N;i++) if(corr[i]>maxVal){ maxVal=corr[i]; maxLag=i; }
+  if(maxLag<=0) return -1;
+  let T0=maxLag;
+  if(maxLag>0 && maxLag<N-1){
+    const x1=corr[maxLag-1], x2=corr[maxLag], x3=corr[maxLag+1];
+    const a=(x1+x3-2*x2)/2, bb=(x3-x1)/2;
+    if(a) T0=maxLag-bb/(2*a);
+  }
+  const freq=sampleRate/T0;
+  return (freq>=50 && freq<=1200) ? freq : -1;
+}
+// --- Exercises: original D Sing warm-ups. pattern = semitone offsets from the starting note. ---
+const EXERCISES=[
+  {id:'breath-448', name:'Breath support 4-4-8', type:'breathing', inhale:4, hold:4, exhale:8, rounds:3,
+   body:'Breathe in through the nose for 4 counts, hold for 4, then hiss the air out slowly for 8. Shoulders stay down. Use the breathing trainer below, or count it out anywhere.'},
+  {id:'lip-trill', name:'Lip trill scale', type:'pattern', pattern:[0,2,4,5,7,5,4,2,0],
+   body:'Blow air so your lips flap loosely (like a horse) while you sing the scale up and back down. If the trill keeps stopping, you are pushing — use less air, not more.'},
+  {id:'five-note', name:'Five-note scale on “mah”', type:'pattern', pattern:[0,2,4,5,7,7,5,4,2,0],
+   body:'Sing “mah-mah-mah…” up five notes and back. Keep the jaw loose and the sound forward, like calling to someone across the room without shouting.'},
+  {id:'major-arp', name:'Major arpeggio on “doo”', type:'pattern', pattern:[0,4,7,12,7,4,0],
+   body:'Root, third, fifth, octave and back on a soft “doo”. Think of the top note before you sing it — hearing it first is what lands it in tune.'},
+  {id:'minor-arp', name:'Minor arpeggio on “noo”', type:'pattern', pattern:[0,3,7,12,7,3,0],
+   body:'Same shape as the major arpeggio but with the darker minor third. Keep the “n” hum buzzing in the front of your face.'},
+  {id:'octave-jump', name:'Octave jumps', type:'pattern', pattern:[0,12,0,12,0],
+   body:'Low note, high note, low note. Sing the low one, imagine the high one is just the same note wearing a hat, and let it float up — no reaching or squeezing.'},
+  {id:'descend', name:'Descending scale', type:'pattern', pattern:[12,11,9,7,5,4,2,0],
+   body:'Start on the octave and walk all the way down. Descending lines love to sag flat, so think “stay tall” on every step down.'},
+  {id:'pent-hum', name:'Pentatonic hum', type:'pattern', pattern:[0,2,4,7,9,7,4,2,0],
+   body:'Hum with lips closed and teeth slightly apart. You should feel a gentle buzz on your lips and nose. This is the friendliest warm-up there is.'},
+  {id:'staccato-arp', name:'Staccato arpeggio', type:'pattern', pattern:[0,4,7,12], staccato:true,
+   body:'Short, bouncy “ha-ha-ha-ha” notes up the arpeggio, one little belly bounce per note. Light and cheeky, never forced.'},
+  {id:'siren', name:'Siren glide', type:'siren',
+   body:'On an “ng” (the end of the word “sing”), slide smoothly from your starting note up an octave and back down, like a slow siren. No steps, no bumps — one unbroken slide. Listen to the glide, then follow it with the mic on.'}
+];
+function exerciseById(id){ return EXERCISES.find(e=>e.id===id)||null; }
+function exerciseNotes(ex, rootMidi){
+  if(!ex||!Array.isArray(ex.pattern)||!Number.isInteger(rootMidi)) return [];
+  return ex.pattern.map(s=>rootMidi+s);
+}
+// --- Vocal range ---
+const RANGE_MIN=36, RANGE_MAX=84; // C2 .. C6
+function rangeInfo(lowMidi, highMidi){
+  if(!Number.isInteger(lowMidi)||!Number.isInteger(highMidi)) return null;
+  if(lowMidi<RANGE_MIN||highMidi>RANGE_MAX||highMidi<=lowMidi) return null;
+  const span=highMidi-lowMidi;
+  return { low:midiToName(lowMidi), high:midiToName(highMidi), semitones:span,
+           octaves:Math.round((span/12)*10)/10 };
+}
+// Rough guide only, based on the lowest comfortable note. Labelled as a guide in-app.
+function voicePart(lowMidi){
+  if(!Number.isInteger(lowMidi)) return null;
+  if(lowMidi<=41) return 'Bass range (rough guide)';
+  if(lowMidi<=45) return 'Baritone range (rough guide)';
+  if(lowMidi<=50) return 'Tenor range (rough guide)';
+  if(lowMidi<=53) return 'Alto range (rough guide)';
+  if(lowMidi<=57) return 'Mezzo-soprano range (rough guide)';
+  return 'Soprano range (rough guide)';
+}
+// --- Practice streaks ---
+function dayStr(d){ return d.toISOString().slice(0,10); }
+function addDaysStr(s, n){
+  const d=new Date(s+'T00:00:00Z'); if(isNaN(d)) return null;
+  d.setUTCDate(d.getUTCDate()+n);
+  return dayStr(d);
+}
+function computeStreak(days, today){
+  if(!Array.isArray(days)||!days.length) return 0;
+  const set=new Set(days);
+  let cur = set.has(today) ? today : addDaysStr(today,-1);
+  if(!set.has(cur)) return 0;
+  let n=0;
+  while(set.has(cur)){ n++; cur=addDaysStr(cur,-1); }
+  return n;
+}
+function logPracticeDay(days, today){
+  const base=Array.isArray(days)?days.slice():[];
+  if(!base.includes(today)) base.push(today);
+  return base.sort();
+}
+// --- A/B takes ---
+function addTake(takes, slot, entry){
+  const out=(takes&&typeof takes==='object')?Object.assign({},takes):{};
+  if(slot!=='A'&&slot!=='B') return out;
+  if(!entry||typeof entry.date!=='string'||typeof entry.data!=='string'||!entry.data) return out;
+  out[slot]={date:entry.date, data:entry.data};
+  return out;
+}
+function canCompare(takes){
+  return !!(takes&&takes.A&&takes.B&&takes.A.data&&takes.B.data);
+}
+// Breathing phase schedule: flat list of {phase, seconds} for the full session.
+function breathSchedule(ex){
+  if(!ex||ex.type!=='breathing') return [];
+  const out=[];
+  const rounds=ex.rounds||3;
+  for(let r=0;r<rounds;r++){
+    out.push({phase:'Breathe in', seconds:ex.inhale});
+    out.push({phase:'Hold', seconds:ex.hold});
+    out.push({phase:'Hiss out', seconds:ex.exhale});
+  }
+  return out;
+}
+// === LOGIC END ===
+
+function loadJSON(key,fallback){ try{ const v=JSON.parse(localStorage.getItem(key)); return v==null?fallback:v; }catch(e){ return fallback; } }
+let saved=loadJSON('dsing',{});
+let state={ range:(saved.range&&Number.isInteger(saved.range.low))?saved.range:null,
+  days:Array.isArray(saved.days)?saved.days:[], sessions:+(saved.sessions||0),
+  takes:(saved.takes&&typeof saved.takes==='object')?saved.takes:{}, root:+(saved.root||48) };
+function save(){ try{ localStorage.setItem('dsing',JSON.stringify(state)); return true; }catch(e){ return false; } }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function todayStr(){ return dayStr(new Date()); }
+function markPractised(){
+  const before=state.days.length;
+  state.days=logPracticeDay(state.days, todayStr());
+  if(state.days.length!==before){ state.sessions++; save(); }
+  renderStreak();
+}
+function renderStreak(){
+  const st=computeStreak(state.days, todayStr());
+  document.getElementById('streakOut').textContent=
+    st>0 ? ('Practice streak: '+st+' day'+(st===1?'':'s')+' · '+state.sessions+' session'+(state.sessions===1?'':'s')+' logged on this device. Sing a little most days — that is the whole secret.')
+         : 'No practice logged yet — do any exercise below and today counts.';
+}
+let audioCtx=null;
+function ctx(){ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); return audioCtx; }
+function tone(freq, when, dur, type){
+  const ac=ctx(), o=ac.createOscillator(), g=ac.createGain();
+  o.type=type||'sine'; o.frequency.setValueAtTime(freq,when);
+  g.gain.setValueAtTime(0.0001,when);
+  g.gain.exponentialRampToValueAtTime(0.22,when+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,when+dur);
+  o.connect(g); g.connect(ac.destination);
+  o.start(when); o.stop(when+dur+0.05);
+}
+function glideTone(f1, f2, when, dur){
+  const ac=ctx(), o=ac.createOscillator(), g=ac.createGain();
+  o.type='sine';
+  o.frequency.setValueAtTime(f1,when);
+  o.frequency.exponentialRampToValueAtTime(f2,when+dur/2);
+  o.frequency.exponentialRampToValueAtTime(f1,when+dur);
+  g.gain.setValueAtTime(0.0001,when);
+  g.gain.exponentialRampToValueAtTime(0.2,when+0.05);
+  g.gain.exponentialRampToValueAtTime(0.0001,when+dur);
+  o.connect(g); g.connect(ac.destination);
+  o.start(when); o.stop(when+dur+0.05);
+}
+
+// --- Range finder ---
+const lowSel=document.getElementById('lowSel'), highSel=document.getElementById('highSel');
+for(let m=RANGE_MAX;m>=RANGE_MIN;m--){
+  const o1=document.createElement('option'); o1.value=m; o1.textContent=midiToName(m); lowSel.appendChild(o1);
+  const o2=document.createElement('option'); o2.value=m; o2.textContent=midiToName(m); highSel.appendChild(o2);
+}
+lowSel.value=state.range?state.range.low:43;
+highSel.value=state.range?state.range.high:62;
+function renderRange(){
+  const out=document.getElementById('rangeOut');
+  if(!state.range){ out.innerHTML='<p class="note">No range saved yet.</p>'; return; }
+  const info=rangeInfo(state.range.low, state.range.high);
+  if(!info){ out.innerHTML='<p class="note">Saved range looks odd — pick the notes again.</p>'; return; }
+  out.innerHTML='<p>Your comfortable range: <span class="big">'+esc(info.low)+' – '+esc(info.high)+'</span><br>'+
+    info.semitones+' semitones ('+info.octaves+' octaves) · '+esc(voicePart(state.range.low))+'</p>'+
+    '<p class="note">Warm-ups below start wherever you set them — inside this range is the sweet spot.</p>';
+}
+document.getElementById('hearRangeBtn').addEventListener('click',()=>{
+  const t0=ctx().currentTime+0.05;
+  tone(midiToFreq(+lowSel.value), t0, 0.9);
+  tone(midiToFreq(+highSel.value), t0+1.0, 0.9);
+});
+document.getElementById('saveRangeBtn').addEventListener('click',()=>{
+  const info=rangeInfo(+lowSel.value, +highSel.value);
+  const out=document.getElementById('rangeOut');
+  if(!info){ out.innerHTML='<p class="err">The highest note must be above the lowest — check the two picks.</p>'; return; }
+  state.range={low:+lowSel.value, high:+highSel.value}; save(); renderRange();
+});
+let lastSungMidi=null;
+function setFromMic(which){
+  if(lastSungMidi==null){ document.getElementById('micErr').textContent='No sung note heard yet — start the mic in the exercises card and sing a note first.'; return; }
+  if(which==='low') lowSel.value=lastSungMidi; else highSel.value=lastSungMidi;
+  document.getElementById('micErr').textContent='';
+}
+document.getElementById('lowFromMicBtn').addEventListener('click',()=>setFromMic('low'));
+document.getElementById('highFromMicBtn').addEventListener('click',()=>setFromMic('high'));
+document.getElementById('micRangeBtn').addEventListener('click',()=>setFromMic('high'));
+renderRange();
+
+// --- Exercises ---
+const rootSel=document.getElementById('rootSel');
+for(let m=36;m<=60;m++){ const o=document.createElement('option'); o.value=m; o.textContent=midiToName(m); rootSel.appendChild(o); }
+rootSel.value=state.root;
+rootSel.addEventListener('change',()=>{ state.root=+rootSel.value; save(); });
+const exList=document.getElementById('exList');
+EXERCISES.forEach(ex=>{
+  const div=document.createElement('div'); div.className='ex';
+  let btns='';
+  if(ex.type==='pattern') btns='<div class="row"><button class="small" data-listen="'+ex.id+'">Listen</button><button class="small" data-practise="'+ex.id+'">Practise with mic</button></div>';
+  else if(ex.type==='siren') btns='<div class="row"><button class="small" data-glide="'+ex.id+'">Hear the glide</button><button class="small" data-practise="'+ex.id+'">Follow with mic</button></div>';
+  else btns='<p class="note">Use the breathing trainer below for this one.</p>';
+  div.innerHTML='<h3>'+esc(ex.name)+'</h3><p>'+esc(ex.body)+'</p>'+btns;
+  exList.appendChild(div);
+});
+let playTimer=null;
+function stopPlayback(){
+  if(playTimer){ clearTimeout(playTimer); playTimer=null; }
+}
+function playExercise(ex){
+  stopPlayback();
+  const notes=exerciseNotes(ex, +rootSel.value);
+  const step=ex.staccato?0.45:0.65, dur=ex.staccato?0.25:0.55;
+  const t0=ctx().currentTime+0.05;
+  notes.forEach((m,i)=>tone(midiToFreq(m), t0+i*step, dur));
+  markPractised();
+}
+exList.querySelectorAll('button[data-listen]').forEach(b=>b.addEventListener('click',()=>playExercise(exerciseById(b.dataset.listen))));
+exList.querySelectorAll('button[data-glide]').forEach(b=>b.addEventListener('click',()=>{
+  stopPlayback(); glideTone(midiToFreq(+rootSel.value), midiToFreq(+rootSel.value+12), ctx().currentTime+0.05, 3.2); markPractised();
+}));
+
+// --- Mic pitch practice ---
+let micStream=null, micRaf=null, analyser=null;
+let practice=null; // {ex, notes, idx, holdFrames}
+function setPractice(ex){
+  if(!ex){ practice=null; document.getElementById('stopExBtn').disabled=true; return; }
+  if(ex.type==='siren'){ practice={ex:ex, notes:[], idx:0, holdFrames:0, siren:true}; }
+  else practice={ex:ex, notes:exerciseNotes(ex, +rootSel.value), idx:0, holdFrames:0, siren:false};
+  document.getElementById('stopExBtn').disabled=false;
+  showTarget();
+}
+function showTarget(){
+  const out=document.getElementById('pitchOut');
+  if(!practice) return;
+  if(practice.siren){ out.innerHTML='<p>Siren: slide from <strong>'+esc(midiToName(+rootSel.value))+'</strong> up to <strong>'+esc(midiToName(+rootSel.value+12))+'</strong> and back — the readout follows your slide.</p>'; return; }
+  if(practice.idx>=practice.notes.length){ out.innerHTML='<p class="ok"><strong>Exercise complete.</strong> Every note held in tune. Lovely work.</p>'; markPractised(); setPractice(null); return; }
+  const m=practice.notes[practice.idx];
+  out.innerHTML='<p>Note '+(practice.idx+1)+' of '+practice.notes.length+': sing <span class="big">'+esc(midiToName(m))+'</span> and hold it in tune.</p>';
+}
+exList.querySelectorAll('button[data-practise]').forEach(b=>b.addEventListener('click',()=>{
+  setPractice(exerciseById(b.dataset.practise));
+  if(!micStream) startMic();
+}));
+document.getElementById('stopExBtn').addEventListener('click',()=>{ setPractice(null); document.getElementById('pitchOut').innerHTML='<p class="note">Exercise stopped.</p>'; });
+async function startMic(){
+  const err=document.getElementById('micErr'), btn=document.getElementById('micBtn');
+  err.textContent='';
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ err.textContent='This browser does not offer microphone access, so pitch practice cannot run here. Listening to the exercises still works fine.'; return; }
+  try{ micStream=await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch(e){ err.textContent='Microphone was not allowed. Pitch practice needs mic access — allow it in the browser prompt, or just listen to the exercises instead.'; return; }
+  const ac=ctx();
+  const src=ac.createMediaStreamSource(micStream);
+  analyser=ac.createAnalyser(); analyser.fftSize=2048;
+  src.connect(analyser);
+  btn.textContent='Stop mic';
+  const buf=new Float32Array(analyser.fftSize);
+  const dot=document.getElementById('needleDot');
+  const out=document.getElementById('pitchOut');
+  function loop(){
+    micRaf=requestAnimationFrame(loop);
+    analyser.getFloatTimeDomainData(buf);
+    const freq=autoCorrelate(buf, ac.sampleRate);
+    if(freq===-1){ dot.style.left='50%'; return; }
+    const n=freqToNote(freq); if(!n) return;
+    lastSungMidi=n.midi;
+    if(!practice){ out.innerHTML='<p>You are singing <strong>'+esc(n.name)+'</strong> ('+freq.toFixed(1)+' Hz). Pick an exercise to practise against target notes.</p>'; dot.style.left='50%'; return; }
+    if(practice.siren){ out.innerHTML='<p>Sliding… you are at <strong>'+esc(n.name)+'</strong> ('+freq.toFixed(1)+' Hz).</p>'; dot.style.left='50%'; return; }
+    if(practice.idx>=practice.notes.length) return;
+    const targetMidi=practice.notes[practice.idx], targetFreq=midiToFreq(targetMidi);
+    const cents=centsOff(freq, targetFreq);
+    const clamped=Math.max(-50,Math.min(50,cents));
+    dot.style.left=(50+clamped)+'%';
+    const on=isOnPitch(freq, targetFreq, 25);
+    if(on){ practice.holdFrames++; } else practice.holdFrames=0;
+    out.innerHTML='<p>Note '+(practice.idx+1)+' of '+practice.notes.length+': target <strong>'+esc(midiToName(targetMidi))+'</strong> · you: <strong>'+esc(n.name)+'</strong> ('+freq.toFixed(1)+' Hz) — '+
+      (on?'<span class="ok">on pitch ('+cents+' cents) — hold it…</span>':(cents<0?'flat by '+Math.abs(cents)+' cents — lift it a touch.':'sharp by '+cents+' cents — soften it a touch.'))+'</p>';
+    if(practice.holdFrames>=6){ practice.idx++; practice.holdFrames=0; tone(targetFreq, ctx().currentTime+0.02, 0.3); showTarget(); }
+  }
+  loop();
+}
+function stopMic(){
+  if(micRaf) cancelAnimationFrame(micRaf);
+  if(micStream){ micStream.getTracks().forEach(t=>t.stop()); micStream=null; }
+  analyser=null;
+  document.getElementById('micBtn').textContent='Start mic';
+}
+document.getElementById('micBtn').addEventListener('click',()=>{ micStream? stopMic() : startMic(); });
+
+// --- Breathing trainer ---
+let breathTimer=null;
+document.getElementById('breathBtn').addEventListener('click',()=>{
+  const btn=document.getElementById('breathBtn'), phaseEl=document.getElementById('breathPhase'), countEl=document.getElementById('breathCount');
+  if(breathTimer){ clearInterval(breathTimer); breathTimer=null; btn.textContent='Start breathing session'; phaseEl.textContent='Ready'; return; }
+  const sched=breathSchedule(exerciseById('breath-448'));
+  let i=0, left=sched[0].seconds;
+  btn.textContent='Stop';
+  phaseEl.textContent=sched[0].phase+' — '+left;
+  breathTimer=setInterval(()=>{
+    left--;
+    if(left<=0){
+      i++;
+      if(i>=sched.length){
+        clearInterval(breathTimer); breathTimer=null;
+        phaseEl.textContent='Session done';
+        countEl.textContent='Three rounds complete. Notice how much slower your breath is now.';
+        btn.textContent='Start breathing session';
+        markPractised();
+        return;
+      }
+      left=sched[i].seconds;
+    }
+    const round=Math.floor(i/3)+1;
+    phaseEl.textContent=sched[i].phase+' — '+left;
+    countEl.textContent='In 4 · Hold 4 · Out 8 — round '+round+' of 3';
+  },1000);
+});
+
+// --- Record and compare (A/B takes) ---
+let recorder=null, recChunks=[], recSlot=null;
+function renderTakes(){
+  const out=document.getElementById('takeOut');
+  let h='';
+  ['A','B'].forEach(slot=>{
+    const t=state.takes[slot];
+    h+= t ? '<p><span class="tag">Take '+slot+' · '+esc(t.date)+'</span></p><audio controls src="'+t.data+'"></audio>'
+          : '<p class="note">No take '+slot+' yet.</p>';
+  });
+  if(canCompare(state.takes)) h+='<p class="ok">Both takes saved — play A, then B, and hear the difference.</p>';
+  out.innerHTML=h;
+  document.getElementById('recABtn').textContent= state.takes.A? 'Re-record take A' : 'Record take A';
+  document.getElementById('recBBtn').textContent= state.takes.B? 'Re-record take B' : 'Record take B';
+}
+async function toggleRecord(slot){
+  const err=document.getElementById('recErr');
+  err.textContent='';
+  if(recorder){ recorder.stop(); return; }
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==='undefined'){
+    err.textContent='This browser cannot record audio, so the compare tool cannot run here. Everything else in D Sing still works.'; return;
+  }
+  let stream;
+  try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch(e){ err.textContent='Microphone was not allowed, so recording cannot start.'; return; }
+  recSlot=slot; recChunks=[];
+  recorder=new MediaRecorder(stream);
+  recorder.ondataavailable=e=>{ if(e.data&&e.data.size) recChunks.push(e.data); };
+  recorder.onstop=()=>{
+    stream.getTracks().forEach(t=>t.stop());
+    const blob=new Blob(recChunks,{type:recorder.mimeType||'audio/webm'});
+    const reader=new FileReader();
+    reader.onload=()=>{
+      const next=addTake(state.takes, recSlot, {date:todayStr(), data:String(reader.result)});
+      const prev=state.takes; state.takes=next;
+      if(!save()){ state.takes=prev; err.textContent='That take was too large for this device\u2019s storage, so it was not saved. Try a shorter take.'; }
+      recorder=null; renderTakes();
+    };
+    reader.readAsDataURL(blob);
+    document.getElementById('recABtn').textContent='Record take A';
+    document.getElementById('recBBtn').textContent='Record take B';
+  };
+  recorder.start();
+  document.getElementById(slot==='A'?'recABtn':'recBBtn').textContent='Stop recording take '+slot+' (keep it under 30 seconds)';
+  setTimeout(()=>{ if(recorder&&recorder.state==='recording') recorder.stop(); },30000);
+}
+document.getElementById('recABtn').addEventListener('click',()=>toggleRecord('A'));
+document.getElementById('recBBtn').addEventListener('click',()=>toggleRecord('B'));
+renderTakes();
+renderStreak();
+</script>
+</body>
+</html>

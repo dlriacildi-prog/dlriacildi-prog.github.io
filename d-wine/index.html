@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Wine — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800;width:100%} button.small{font-size:13px;padding:8px}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}.ok{color:#8fe388;font-size:14px}
+ .item{border-bottom:1px solid #2e3944;padding:10px 0;font-size:14px;color:#d7dee5}.item:last-child{border-bottom:none}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Wine</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>Your cellar log — plus a drink-next queue</h2>
+ <p>Log every bottle with its producer, vintage, region, price paid and rack spot. D Wine totals your collection from <em>your own</em> entries, flags bottles nearing their drink-by date, and ranks a <strong>drink-next queue</strong> from the drink-by dates you entered — that queue is the +1 extra, and no shop is pushing bottles at you.</p>
+ <p><strong>Honest limit — log only:</strong> there is no label scanning, no market values and no community ratings here. Totals are sums of the prices you paid and entered yourself; your rating is your own. Everything lives on this device only.</p>
+ <p id="stats"></p></div>
+
+ <div class="card"><h2>Drink-now alerts</h2><div id="alerts"></div></div>
+ <div class="card"><h2>Drink-next queue</h2><div id="queue"></div></div>
+
+ <div class="card"><h2>Add / edit a bottle</h2>
+ <label for="fName">Wine name</label><input id="fName" placeholder="e.g. Reserve Shiraz">
+ <div class="row"><div><label for="fProducer">Producer</label><input id="fProducer"></div><div><label for="fVintage">Vintage (year)</label><input id="fVintage" type="number" min="1900" max="2100"></div></div>
+ <div class="row"><div><label for="fRegion">Region</label><input id="fRegion"></div><div><label for="fVarietal">Varietal</label><input id="fVarietal"></div></div>
+ <div class="row"><div><label for="fPrice">Price paid ($)</label><input id="fPrice" type="number" min="0" step="0.01"></div><div><label for="fQty">Quantity</label><input id="fQty" type="number" min="0" step="1" value="1"></div></div>
+ <div class="row"><div><label for="fLoc">Location / rack</label><input id="fLoc" placeholder="e.g. Rack 2, row B"></div><div><label for="fDrinkBy">Drink by (date)</label><input id="fDrinkBy" type="date"></div></div>
+ <label for="fNotes">Tasting notes</label><textarea id="fNotes" rows="2"></textarea>
+ <label for="fRating">Your rating (0–5)</label><input id="fRating" type="number" min="0" max="5" step="0.5">
+ <p id="formMsg"></p>
+ <div class="row"><button class="primary" id="saveBtn" style="width:auto">Save bottle</button><button id="clearBtn">Clear form</button></div></div>
+
+ <div class="card"><h2>Cellar</h2><div id="wineList"></div></div>
+
+ <div class="card"><h2>Cellar breakdown</h2><div id="breakdown"></div></div>
+
+ <div class="card"><h2>Wishlist</h2>
+ <div class="row"><input id="wishInput" placeholder="A wine you want to find"><button id="wishAdd" style="flex:0 0 auto">Add</button></div>
+ <div id="wishList"></div></div>
+
+ <div class="card"><h2>Food-pairing cheat sheet</h2>
+ <p>Our own plain guide: pick a varietal, see the food styles that generally suit it. General guidance only — your palate wins.</p>
+ <label for="pairSel">Varietal</label><select id="pairSel"></select>
+ <div id="pairOut"></div></div>
+
+ <div class="card"><h2>Export</h2><p>Download your whole cellar as CSV or JSON — your data, your file.</p>
+ <div class="row"><button id="expCsv">Export CSV</button><button id="expJson">Export JSON</button></div><p id="expMsg"></p></div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Wine — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+function cleanNum(v,def){ const n=parseFloat(v); return isFinite(n)&&n>=0?n:(def||0); }
+function makeWine(input,id){
+ const w=input||{};
+ return { id: id||w.id||('w'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36)),
+  name:String(w.name||'').trim(), producer:String(w.producer||'').trim(), vintage:parseInt(w.vintage,10)||null,
+  region:String(w.region||'').trim(), varietal:String(w.varietal||'').trim(),
+  price:cleanNum(w.price,0), qty:(function(){ const q=parseFloat(w.qty); return isFinite(q)?Math.max(0,Math.floor(q)):1; })(),
+  location:String(w.location||'').trim(), drinkBy:/^\d{4}-\d{2}-\d{2}$/.test(w.drinkBy||'')?w.drinkBy:'',
+  notes:String(w.notes||'').trim(), rating:Math.min(5,Math.max(0,cleanNum(w.rating,0))) };
+}
+function validateWine(w){ if(!w||!w.name) return 'A wine name is required.'; if(w.vintage&&(w.vintage<1900||w.vintage>2100)) return 'Vintage looks out of range.'; return ''; }
+function cellarTotals(wines){
+ const list=Array.isArray(wines)?wines:[];
+ let bottles=0, value=0, rated=0, ratingSum=0;
+ const byVarietal={}, byRegion={};
+ list.forEach(w=>{ const q=w.qty||0; bottles+=q; value+=(w.price||0)*q; if(w.rating>0){ rated++; ratingSum+=w.rating; }
+  const v=String(w.varietal||'').trim()||'Unspecified'; byVarietal[v]=(byVarietal[v]||0)+q;
+  const r=String(w.region||'').trim()||'Unspecified'; byRegion[r]=(byRegion[r]||0)+q; });
+ return { entries:list.length, bottles:bottles, value:Math.round(value*100)/100, avgRating: rated? Math.round((ratingSum/rated)*100)/100 : 0, rated:rated, byVarietal:byVarietal, byRegion:byRegion };
+}
+function daysUntil(iso,todayIso){ if(!iso) return null; const a=new Date(iso+'T00:00:00Z'), b=new Date((todayIso||new Date().toISOString().slice(0,10))+'T00:00:00Z'); return Math.round((a-b)/86400000); }
+function drinkStatus(w,todayIso){ if(!w||!w.drinkBy||!(w.qty>0)) return 'none'; const d=daysUntil(w.drinkBy,todayIso); if(d<0) return 'overdue'; if(d<=90) return 'soon'; return 'ok'; }
+function drinkAlerts(wines,todayIso){ return (wines||[]).filter(w=>{ const s=drinkStatus(w,todayIso); return s==='overdue'||s==='soon'; })
+ .sort((a,b)=>a.drinkBy<b.drinkBy?-1:a.drinkBy>b.drinkBy?1:0); }
+function drinkNextQueue(wines,todayIso){ return (wines||[]).filter(w=>w.qty>0&&w.drinkBy)
+ .slice().sort((a,b)=>{ const da=daysUntil(a.drinkBy,todayIso), db=daysUntil(b.drinkBy,todayIso); if(da!==db) return da-db; return (b.rating||0)-(a.rating||0); }); }
+function csvEscape(v){ const s=String(v==null?'':v); return /[",\n]/.test(s)? '"'+s.replace(/"/g,'""')+'"' : s; }
+const CSV_HEAD=['name','producer','vintage','region','varietal','price','qty','location','drinkBy','notes','rating'];
+function toCSV(wines){ const rows=[CSV_HEAD.join(',')]; (wines||[]).forEach(w=>rows.push(CSV_HEAD.map(k=>csvEscape(w[k])).join(','))); return rows.join('\n'); }
+function toJSONExport(wines){ return JSON.stringify({app:'D Wine',exported:'on-device',wines:wines||[]},null,2); }
+var PAIRINGS=[
+{varietal:'Shiraz',foods:['grilled lamb','barbecue ribs','peppery steak','aged cheddar'],note:'Bold red fruit and spice stand up to smoky, fatty and peppery food.'},
+{varietal:'Cabernet Sauvignon',foods:['roast beef','lamb chops','mushroom dishes','hard cheeses'],note:'Firm tannins like protein and fat; a classic with red meat.'},
+{varietal:'Merlot',foods:['roast chicken','pork loin','tomato pasta','soft cheeses'],note:'Softer and rounder, an easy match for mid-weight dishes.'},
+{varietal:'Pinot Noir',foods:['duck','salmon','mushroom risotto','charcuterie'],note:'Light body and bright acidity suit delicate and earthy flavours.'},
+{varietal:'Chardonnay',foods:['roast chicken','creamy pasta','lobster','corn dishes'],note:'Fuller white that handles cream, butter and roasted flavours.'},
+{varietal:'Sauvignon Blanc',foods:['goat cheese','green salads','seafood','Thai dishes'],note:'Crisp and herbal; great with greens, herbs and tangy cheese.'},
+{varietal:'Riesling',foods:['spicy Asian dishes','pork','apple desserts','soft cheese'],note:'A touch of sweetness tames chilli heat beautifully.'},
+{varietal:'Pinot Grigio',foods:['light seafood','antipasti','summer salads','sushi'],note:'Light and fresh — keep the food light too.'},
+{varietal:'Rosé',foods:['grilled prawns','salads','picnic food','light curries'],note:'The all-rounder: chilled, dry rosé suits most casual food.'},
+{varietal:'Sparkling Wine',foods:['oysters','fried food','soft cheese','canapés'],note:'Bubbles and acidity cut through salt and fat.'},
+{varietal:'Grenache',foods:['sausages','roast vegetables','paella','barbecue chicken'],note:'Juicy and warm-spiced, great with rustic and grilled food.'},
+{varietal:'Tempranillo',foods:['tapas','chorizo','roast lamb','bean stews'],note:'Savoury and medium-bodied; made for Spanish-style sharing plates.'},
+{varietal:'Malbec',foods:['steak','burgers','empanadas','blue cheese'],note:'Dark fruit and soft tannins love grilled beef.'},
+{varietal:'Zinfandel',foods:['barbecue ribs','spicy wings','pizza','smoked meats'],note:'Big fruit handles sweet barbecue sauces and smoke.'}
+];
+function findPairing(query){
+ const q=String(query==null?'':query).trim().toLowerCase(); if(!q) return null;
+ return PAIRINGS.find(p=>p.varietal.toLowerCase()===q) || PAIRINGS.find(p=>p.varietal.toLowerCase().includes(q)||q.includes(p.varietal.toLowerCase())) || null;
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let wines=loadJSON('dcellar-wines', []); if(!Array.isArray(wines)) wines=[];
+let wishlist=loadJSON('dcellar-wishlist', []); if(!Array.isArray(wishlist)) wishlist=[];
+let editId=null;
+function saveAll(){ try{ localStorage.setItem('dcellar-wines',JSON.stringify(wines)); localStorage.setItem('dcellar-wishlist',JSON.stringify(wishlist)); }catch(e){} }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function money(n){ return '$'+Number(n||0).toFixed(2); }
+function renderStats(){ const t=cellarTotals(wines); document.getElementById('stats').innerHTML='<span class="tag">'+t.entries+' entries</span><span class="tag">'+t.bottles+' bottles</span><span class="tag">Paid total '+money(t.value)+'</span>'+(t.rated?'<span class="tag">Your avg rating '+t.avgRating+'/5</span>':''); }
+function renderAlerts(){ const a=drinkAlerts(wines); document.getElementById('alerts').innerHTML=a.length? a.map(w=>'<div class="item"><strong>'+esc(w.name)+'</strong> — '+(drinkStatus(w)==='overdue'?'<span class="err">past its drink-by date ('+esc(w.drinkBy)+')</span>':'drink by '+esc(w.drinkBy)+' ('+daysUntil(w.drinkBy)+' days)')+'</div>').join('') : '<p>No bottles are overdue or due within 90 days.</p>'; }
+function renderQueue(){ const q=drinkNextQueue(wines); document.getElementById('queue').innerHTML=q.length? q.map((w,i)=>'<div class="item">'+(i+1)+'. <strong>'+esc(w.name)+'</strong>'+(w.vintage?' '+w.vintage:'')+' — drink by '+esc(w.drinkBy)+' · '+esc(w.location||'no rack set')+'</div>').join('') : '<p>Add drink-by dates and the queue ranks what to open next.</p>'; }
+function renderList(){ document.getElementById('wineList').innerHTML=wines.length? wines.map(w=>'<div class="item"><strong>'+esc(w.name)+'</strong>'+(w.vintage?' · '+w.vintage:'')+(w.producer?' · '+esc(w.producer):'')+'<br>'+esc(w.varietal||'')+(w.region?' · '+esc(w.region):'')+' · '+money(w.price)+' × '+w.qty+(w.location?' · '+esc(w.location):'')+(w.drinkBy?' · drink by '+esc(w.drinkBy):'')+(w.rating?' · your rating '+w.rating+'/5':'')+(w.notes?'<br>'+esc(w.notes):'')+'<br><button class="small" data-edit="'+w.id+'">Edit</button> <button class="small" data-drink="'+w.id+'">Drank one</button> <button class="small" data-del="'+w.id+'">Delete</button></div>').join('') : '<p>Your cellar is empty — add your first bottle above.</p>'; }
+function renderWish(){ document.getElementById('wishList').innerHTML=wishlist.map((x,i)=>'<div class="item">'+esc(x)+' <button class="small" data-wishdel="'+i+'">Remove</button></div>').join(''); }
+function breakdownHTML(obj){ const keys=Object.keys(obj||{}).sort((a,b)=>obj[b]-obj[a]); return keys.length? keys.map(k=>'<div class="item">'+esc(k)+': '+obj[k]+' bottle'+(obj[k]===1?'':'s')+'</div>').join('') : '<p>Nothing yet.</p>'; }
+function renderBreakdown(){ const t=cellarTotals(wines); const el=document.getElementById('breakdown'); if(el) el.innerHTML='<p><strong>By varietal</strong></p>'+breakdownHTML(t.byVarietal)+'<p><strong>By region</strong></p>'+breakdownHTML(t.byRegion); }
+function renderPair(){ const sel=document.getElementById('pairSel'); const out=document.getElementById('pairOut'); if(!sel||!out) return; const pr=findPairing(sel.value); out.innerHTML=pr? '<p><strong>'+esc(pr.varietal)+':</strong> '+pr.foods.map(esc).join(', ')+'.</p><p>'+esc(pr.note)+'</p>' : '<p>No guide entry for that varietal yet.</p>'; }
+function renderAll(){ renderStats(); renderAlerts(); renderQueue(); renderList(); renderWish(); renderBreakdown(); renderPair(); }
+function formData(){ return { name:document.getElementById('fName').value, producer:document.getElementById('fProducer').value, vintage:document.getElementById('fVintage').value, region:document.getElementById('fRegion').value, varietal:document.getElementById('fVarietal').value, price:document.getElementById('fPrice').value, qty:document.getElementById('fQty').value, location:document.getElementById('fLoc').value, drinkBy:document.getElementById('fDrinkBy').value, notes:document.getElementById('fNotes').value, rating:document.getElementById('fRating').value }; }
+function clearForm(){ editId=null; ['fName','fProducer','fVintage','fRegion','fVarietal','fPrice','fLoc','fDrinkBy','fNotes','fRating'].forEach(id=>document.getElementById(id).value=''); document.getElementById('fQty').value='1'; }
+document.getElementById('saveBtn').addEventListener('click',()=>{ const w=makeWine(formData(), editId||undefined); const err=validateWine(w); const msg=document.getElementById('formMsg'); if(err){ msg.innerHTML='<span class="err">'+esc(err)+'</span>'; return; } if(editId){ wines=wines.map(x=>x.id===editId?w:x); } else wines.push(w); saveAll(); clearForm(); msg.innerHTML='<span class="ok">Saved on this device.</span>'; renderAll(); });
+document.getElementById('clearBtn').addEventListener('click',clearForm);
+document.getElementById('wineList').addEventListener('click',e=>{ const ed=e.target.closest('button[data-edit]'), dr=e.target.closest('button[data-drink]'), dl=e.target.closest('button[data-del]');
+ if(ed){ const w=wines.find(x=>x.id===ed.dataset.edit); if(!w) return; editId=w.id; document.getElementById('fName').value=w.name; document.getElementById('fProducer').value=w.producer; document.getElementById('fVintage').value=w.vintage||''; document.getElementById('fRegion').value=w.region; document.getElementById('fVarietal').value=w.varietal; document.getElementById('fPrice').value=w.price; document.getElementById('fQty').value=w.qty; document.getElementById('fLoc').value=w.location; document.getElementById('fDrinkBy').value=w.drinkBy; document.getElementById('fNotes').value=w.notes; document.getElementById('fRating').value=w.rating||''; window.scrollTo(0,0); }
+ if(dr){ wines=wines.map(x=>x.id===dr.dataset.drink? Object.assign({},x,{qty:Math.max(0,x.qty-1)}) : x); saveAll(); renderAll(); }
+ if(dl){ wines=wines.filter(x=>x.id!==dl.dataset.del); saveAll(); renderAll(); } });
+document.getElementById('wishAdd').addEventListener('click',()=>{ const v=document.getElementById('wishInput').value.trim(); if(!v) return; wishlist.push(v); document.getElementById('wishInput').value=''; saveAll(); renderWish(); });
+document.getElementById('wishList').addEventListener('click',e=>{ const b=e.target.closest('button[data-wishdel]'); if(!b) return; wishlist.splice(parseInt(b.dataset.wishdel,10),1); saveAll(); renderWish(); });
+function download(name,text,type){ try{ const b=new Blob([text],{type:type}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),500); }catch(err){} document.getElementById('expMsg').innerHTML='<span class="ok">Export prepared: '+esc(name)+'</span>'; }
+document.getElementById('expCsv').addEventListener('click',()=>download('d-wine.csv',toCSV(wines),'text/csv'));
+document.getElementById('expJson').addEventListener('click',()=>download('d-wine.json',toJSONExport(wines),'application/json'));
+(function(){ const sel=document.getElementById('pairSel'); if(sel){ PAIRINGS.forEach(pr=>{ const o=document.createElement('option'); o.textContent=pr.varietal; sel.appendChild(o); }); sel.addEventListener('change',renderPair); } })();
+renderAll();
+</script>
+</body>
+</html>

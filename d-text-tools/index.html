@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Text Tools — free</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px}.logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}.logo sup{font-size:13px;position:absolute;top:3px;right:5px}
+h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+.card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+textarea{min-height:170px;resize:vertical;line-height:1.5}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}button{font-size:15px;padding:11px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+button.primary{background:#ffea00;color:#111;font-weight:800}button.small{font-size:13px;padding:8px}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#12181e;border:1px solid #2e3944;border-radius:10px;padding:10px;text-align:center}.stat b{display:block;font-size:22px;color:#ffea00}.stat span{font-size:12px;color:#aeb9c2}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-bottom:1px solid #2e3944;text-align:left}th{color:#ffea00}
+.ok{color:#8fe388}.over{color:#ff9d7a}.err{color:#ff9d7a;font-size:14px;min-height:18px}
+footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+.d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}a{color:#ffd94d}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Text Tools</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+<div class="card"><h2>Your text</h2>
+<p>Paste your text in below — every tool works on it right here on your device. Nothing is uploaded anywhere: there is no document upload, just paste-in. D Text Tools is a text workbench for counting, converting and cleaning text — a different job from the Big D note and document apps, which are for storing and writing documents.</p>
+<textarea id="textIn" placeholder="Paste or type your text here…"></textarea>
+<div class="row" style="margin-top:8px"><button class="small" id="clearBtn">Clear</button><button class="small" id="copyBtn">Copy text</button><button class="small" id="downloadBtn">Download as .txt</button></div>
+<div class="err" id="msg"></div></div>
+
+<div class="card"><h2>Live counts</h2><div class="statgrid" id="stats"></div>
+<p id="times"></p><p id="readability"></p></div>
+
+<div class="card"><h2>Case converter</h2>
+<div class="row"><button data-case="upper">UPPERCASE</button><button data-case="lower">lowercase</button></div>
+<div class="row" style="margin-top:8px"><button data-case="title">Title Case</button><button data-case="sentence">Sentence case</button></div></div>
+
+<div class="card"><h2>Clean up</h2>
+<div class="row"><button id="spacesBtn">Remove extra spaces</button><button id="dupBtn">Remove duplicate lines</button></div>
+<div class="row" style="margin-top:8px"><button id="sortAscBtn">Sort lines A–Z</button><button id="sortDescBtn">Sort lines Z–A</button></div>
+<div class="row" style="margin-top:8px"><button id="reverseBtn">Reverse text</button><button id="reverseLinesBtn">Reverse line order</button></div></div>
+
+<div class="card"><h2>Find &amp; replace</h2>
+<label for="findIn">Find</label><input id="findIn" type="text">
+<label for="replaceIn">Replace with</label><input id="replaceIn" type="text">
+<label><input type="checkbox" id="caseChk" style="width:auto"> Match case</label>
+<div class="row" style="margin-top:8px"><button class="primary" id="replaceBtn">Replace all</button></div>
+<div class="err" id="frMsg"></div></div>
+
+<div class="card"><h2>Keyword density</h2><p>The most-used words in your text (words of 3+ letters), with each word's share of the total.</p><div id="density">Paste some text to see keyword density.</div></div>
+
+<div class="card"><h2>Platform-limit checker — our extra</h2>
+<p>Paste once and see the same text measured against the character limits for the major social and message formats at a glance.</p><div id="platforms"></div></div>
+
+<p style="font-size:12px;color:#aeb9c2">Honest limits: counts follow the plain rules shown by the numbers — a word is a run of letters/numbers separated by spaces, a sentence ends with . ! or ?. Reading time uses 200 words per minute and speaking time 130 words per minute, so both are estimates. The readability score is the standard Flesch reading-ease estimate. Everything runs on this device only; your text is never sent anywhere.</p>
+</main>
+<footer><div class="banner-slot"><!-- PENDING ADSENSE REACTIVATION -->Banner</div></footer>
+<div class="d-suite-footer">
+<p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+<p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+<p>What app do you want free next?</p>
+<p>We're not here to f spiders</p>
+<p>D Text Tools — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+function countWords(t){ const m=String(t||'').trim().match(/\S+/g); return m?m.length:0; }
+function countChars(t){ return String(t||'').length; }
+function countCharsNoSpaces(t){ return String(t||'').replace(/\s/g,'').length; }
+function countSentences(t){ const m=String(t||'').match(/[^.!?]+[.!?]+/g); if(m) return m.length; return String(t||'').trim()?1:0; }
+function countParagraphs(t){ const parts=String(t||'').split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean); return parts.length; }
+function countLines(t){ const s=String(t||''); return s===''?0:s.split('\n').length; }
+function countSyllables(word){
+ const w=String(word||'').toLowerCase().replace(/[^a-z]/g,''); if(!w) return 0; if(w.length<=3) return 1;
+ const groups=w.replace(/e$/,'').match(/[aeiouy]+/g); return Math.max(1,groups?groups.length:1);
+}
+function textStats(t){
+ const s=String(t||''); const words=countWords(s);
+ const syllables=s.trim()? s.trim().match(/\S+/g).reduce((a,w)=>a+countSyllables(w),0):0;
+ return {words:words,chars:countChars(s),charsNoSpaces:countCharsNoSpaces(s),sentences:countSentences(s),paragraphs:countParagraphs(s),lines:countLines(s),syllables:syllables};
+}
+function readingMinutes(words){ return (+words||0)/200; }
+function speakingMinutes(words){ return (+words||0)/130; }
+function formatMinutes(mins){ const m=+mins||0; if(m<=0) return '0 min'; if(m<1) return 'under 1 min'; return String(Math.round(m*10)/10)+' min'; }
+function fleschScore(stats){
+ if(!stats||!stats.words||!stats.sentences) return null;
+ const score=206.835-1.015*(stats.words/stats.sentences)-84.6*(stats.syllables/stats.words);
+ return Math.round(Math.max(0,Math.min(100,score))*10)/10;
+}
+function fleschLabel(score){ if(score==null) return ''; if(score>=90) return 'Very easy'; if(score>=70) return 'Easy'; if(score>=50) return 'Fairly difficult'; if(score>=30) return 'Difficult'; return 'Very difficult'; }
+function toUpperCaseText(t){ return String(t||'').toUpperCase(); }
+function toLowerCaseText(t){ return String(t||'').toLowerCase(); }
+function toTitleCase(t){ return String(t||'').toLowerCase().replace(/(^|[\s"'(\[{])(\S)/g,(m,p,c)=>p+c.toUpperCase()); }
+function toSentenceCase(t){
+ const s=String(t||'').toLowerCase();
+ return s.replace(/(^\s*[a-z])|([.!?]\s*[a-z])/g,m=>m.toUpperCase());
+}
+function convertCase(t,mode){
+ if(mode==='upper') return toUpperCaseText(t); if(mode==='lower') return toLowerCaseText(t);
+ if(mode==='title') return toTitleCase(t); if(mode==='sentence') return toSentenceCase(t); return String(t||'');
+}
+function removeExtraSpaces(t){
+ return String(t||'').split('\n').map(line=>line.replace(/[ \t]+/g,' ').trim()).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+function removeDuplicateLines(t){
+ const seen={}; const out=[];
+ String(t||'').split('\n').forEach(line=>{ const k=line; if(!seen[k]){ seen[k]=1; out.push(line); } });
+ return out.join('\n');
+}
+function sortLines(t,dir){
+ const lines=String(t||'').split('\n');
+ lines.sort((a,b)=>a.localeCompare(b));
+ if(dir==='desc') lines.reverse();
+ return lines.join('\n');
+}
+function reverseText(t){ return String(t||'').split('').reverse().join(''); }
+function reverseLines(t){ return String(t||'').split('\n').reverse().join('\n'); }
+function findReplace(t,find,repl,matchCase){
+ const s=String(t||''), f=String(find||''); if(!f) return {text:s,count:0};
+ const hay=matchCase?s:s.toLowerCase(); const needle=matchCase?f:f.toLowerCase();
+ let count=0, idx=0, out='';
+ while(true){ const i=hay.indexOf(needle,idx); if(i<0) break; out+=s.slice(idx,i)+String(repl||''); count++; idx=i+f.length; }
+ out+=s.slice(idx);
+ return {text:out,count:count};
+}
+function keywordDensity(t,topN){
+ const words=String(t||'').toLowerCase().match(/[a-z0-9']+/g)||[];
+ const counts={}; let total=0;
+ words.forEach(w=>{ if(w.length>=3){ counts[w]=(counts[w]||0)+1; total++; } });
+ const rows=Object.keys(counts).map(w=>({word:w,count:counts[w],pct: total? Math.round(counts[w]/total*1000)/10 : 0}));
+ rows.sort((a,b)=>b.count-a.count||a.word.localeCompare(b.word));
+ return {total:total,rows:rows.slice(0,topN||10)};
+}
+const PLATFORM_LIMITS=[
+ {name:'X / Twitter post',limit:280},
+ {name:'SMS segment',limit:160},
+ {name:'YouTube title',limit:100},
+ {name:'Instagram caption',limit:2200},
+ {name:'TikTok caption',limit:2200},
+ {name:'LinkedIn post',limit:3000},
+ {name:'Facebook post',limit:63206}
+];
+function platformCheck(t){
+ const n=countChars(t);
+ return PLATFORM_LIMITS.map(p=>({name:p.name,limit:p.limit,chars:n,remaining:p.limit-n,fits:n<=p.limit}));
+}
+// === LOGIC END ===
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+const textIn=document.getElementById('textIn'), msg=document.getElementById('msg');
+function render(){
+ const t=textIn.value, st=textStats(t);
+ const cells=[['Words',st.words],['Characters',st.chars],['No spaces',st.charsNoSpaces],['Sentences',st.sentences],['Paragraphs',st.paragraphs],['Lines',st.lines]];
+ document.getElementById('stats').innerHTML=cells.map(c=>'<div class="stat"><b>'+c[1]+'</b><span>'+c[0]+'</span></div>').join('');
+ document.getElementById('times').innerHTML='Reading time: <strong>'+formatMinutes(readingMinutes(st.words))+'</strong> &middot; Speaking time: <strong>'+formatMinutes(speakingMinutes(st.words))+'</strong>';
+ const fs=fleschScore(st);
+ document.getElementById('readability').textContent= fs==null? 'Readability: paste a full sentence to get a score.' : 'Readability (Flesch reading ease): '+fs+' — '+fleschLabel(fs);
+ const kd=keywordDensity(t,10);
+ document.getElementById('density').innerHTML= kd.total? '<table><tr><th>Word</th><th>Count</th><th>Density</th></tr>'+kd.rows.map(r=>'<tr><td>'+esc(r.word)+'</td><td>'+r.count+'</td><td>'+r.pct+'%</td></tr>').join('')+'</table>' : 'Paste some text to see keyword density.';
+ document.getElementById('platforms').innerHTML='<table><tr><th>Format</th><th>Limit</th><th>Status</th></tr>'+platformCheck(t).map(p=>'<tr><td>'+esc(p.name)+'</td><td>'+p.limit+'</td><td class="'+(p.fits?'ok':'over')+'">'+(p.fits? p.remaining+' characters to spare' : Math.abs(p.remaining)+' over the limit')+'</td></tr>').join('')+'</table>';
+}
+textIn.addEventListener('input',render);
+function apply(fn){ textIn.value=fn(textIn.value); render(); }
+document.querySelectorAll('button[data-case]').forEach(b=>b.addEventListener('click',()=>apply(t=>convertCase(t,b.dataset.case))));
+document.getElementById('spacesBtn').addEventListener('click',()=>apply(removeExtraSpaces));
+document.getElementById('dupBtn').addEventListener('click',()=>apply(removeDuplicateLines));
+document.getElementById('sortAscBtn').addEventListener('click',()=>apply(t=>sortLines(t,'asc')));
+document.getElementById('sortDescBtn').addEventListener('click',()=>apply(t=>sortLines(t,'desc')));
+document.getElementById('reverseBtn').addEventListener('click',()=>apply(reverseText));
+document.getElementById('reverseLinesBtn').addEventListener('click',()=>apply(reverseLines));
+document.getElementById('clearBtn').addEventListener('click',()=>{ textIn.value=''; msg.textContent=''; render(); });
+document.getElementById('copyBtn').addEventListener('click',()=>{ const done=()=>{ msg.textContent='Copied.'; }; if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(textIn.value).then(done,()=>{ textIn.select(); document.execCommand('copy'); done(); }); } else { textIn.select(); document.execCommand('copy'); done(); } });
+document.getElementById('downloadBtn').addEventListener('click',()=>{ const blob=new Blob([textIn.value],{type:'text/plain'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='d-text-tools.txt'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); });
+document.getElementById('replaceBtn').addEventListener('click',()=>{ const f=document.getElementById('findIn').value; const frMsg=document.getElementById('frMsg'); if(!f){ frMsg.textContent='Type something to find first.'; return; } const r=findReplace(textIn.value,f,document.getElementById('replaceIn').value,document.getElementById('caseChk').checked); textIn.value=r.text; frMsg.textContent='Replaced '+r.count+' occurrence'+(r.count===1?'':'s')+'.'; render(); });
+render();
+</script>
+</body>
+</html>

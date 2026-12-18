@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Journal — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ textarea{min-height:110px}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800}
+ button.small{font-size:13px;padding:8px}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .entry{border-bottom:1px solid #2e3944;padding:10px 0}.entry:last-child{border-bottom:none}
+ .entry img{max-width:100%;border-radius:8px;margin-top:6px}
+ .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal button{padding:8px 2px;font-size:13px}.cal button.has{background:#ffea00;color:#111;font-weight:800}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+ @media print{body{background:#fff;color:#111}.card{border-color:#999;background:#fff}h2{color:#111}button,footer,header,.noprint{display:none}}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Journal</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>Private by design — everything unlocked</h2>
+ <p>Unlimited dated entries with a mood tag, free-form tags and a photo, a calendar to browse, search, On This Day, writing streaks, and full export (JSON or readable text) and print. Everything is unlocked from first open, including the full JSON export and the printed-book-style print view. Private by design: no account, entries live on this device only, and no cloud sync is claimed — export regularly to keep your own backup.</p>
+ <p id="stats"></p></div>
+
+ <div class="card"><h2>New entry</h2>
+ <label for="eDate">Date</label><input id="eDate" type="date">
+ <label for="eTitle">Title</label><input id="eTitle" placeholder="Today was…">
+ <label for="eMood">Mood</label><select id="eMood"><option>Great</option><option>Good</option><option>Okay</option><option>Low</option><option>Rough</option></select>
+ <label for="eTags">Tags (comma separated — use tags as journals if you like)</label><input id="eTags" placeholder="work, family">
+ <label for="eBody">Entry</label><textarea id="eBody" placeholder="Write it out… Prompt: what is one small thing worth remembering from today?"></textarea>
+ <label for="ePhoto">Photo (stored on this device only)</label><input id="ePhoto" type="file" accept="image/*">
+ <p id="saveMsg"></p><button class="primary" id="saveBtn" style="width:100%">Save entry</button></div>
+
+ <div class="card"><h2>Calendar</h2><div class="row"><button id="calPrev">‹ Prev</button><p id="calLabel" style="text-align:center"></p><button id="calNext">Next ›</button></div>
+ <div class="cal" id="calGrid"></div><p id="calInfo"></p></div>
+
+ <div class="card"><h2>Search &amp; browse</h2><input id="search" placeholder="Search title, text, mood or tags">
+ <div class="row" style="margin-top:8px"><button class="small" id="exportBtn">Export JSON (full backup)</button><button class="small" id="exportTextBtn">Export readable text</button><button class="small" id="printBtn">Print view</button></div>
+ <div id="onThisDay"></div><div id="list"></div></div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Journal — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+var MOODS=['Great','Good','Okay','Low','Rough'];
+function todayStr(d){ const t=d instanceof Date?d:new Date(); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); }
+function isValidDateStr(s){ if(!/^\d{4}-\d{2}-\d{2}$/.test(String(s||''))) return false; const d=new Date(s+'T00:00:00Z'); return !isNaN(d) && d.toISOString().slice(0,10)===s; }
+function parseTags(s){ if(Array.isArray(s)) return s.map(x=>String(x).trim().toLowerCase()).filter(Boolean); return String(s||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean); }
+function makeEntry(input,id){ const e=input||{}; return {id:String(id||('e'+Date.now())), date:isValidDateStr(e.date)?e.date:todayStr(), title:String(e.title||'').trim(), body:String(e.body||''), mood:MOODS.includes(e.mood)?e.mood:'Okay', tags:parseTags(e.tags), photo:typeof e.photo==='string'?e.photo:''}; }
+function addEntry(entries,entry){ const list=Array.isArray(entries)?entries.slice():[]; list.push(entry); return sortEntries(list); }
+function updateEntry(entries,id,patch){ return (Array.isArray(entries)?entries:[]).map(e=> e.id===id? makeEntry(Object.assign({},e,patch),id):e); }
+function deleteEntry(entries,id){ return (Array.isArray(entries)?entries:[]).filter(e=>e.id!==id); }
+function sortEntries(entries){ return (Array.isArray(entries)?entries.slice():[]).sort((a,b)=> a.date<b.date?1:a.date>b.date?-1:(a.title<b.title?-1:1)); }
+function entriesOnDate(entries,iso){ return (Array.isArray(entries)?entries:[]).filter(e=>e.date===iso); }
+function searchEntries(entries,q){ const needle=String(q||'').trim().toLowerCase(); const list=sortEntries(entries); if(!needle) return list; return list.filter(e=> (e.title+' '+e.body+' '+e.mood+' '+e.date+' '+(e.tags||[]).join(' ')).toLowerCase().includes(needle)); }
+function filterByMood(entries,mood){ return (Array.isArray(entries)?entries:[]).filter(e=>e.mood===mood); }
+function onThisDay(entries,iso){ const md=String(iso||'').slice(5); const yr=String(iso||'').slice(0,4); return sortEntries((Array.isArray(entries)?entries:[]).filter(e=> e.date.slice(5)===md && e.date.slice(0,4)!==yr)); }
+function uniqueDays(entries){ return Array.from(new Set((Array.isArray(entries)?entries:[]).map(e=>e.date))).sort(); }
+function currentStreak(entries,iso){ const days=new Set(uniqueDays(entries)); let streak=0; let cur=iso||todayStr(); if(!days.has(cur)){ const d=new Date(cur+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()-1); cur=d.toISOString().slice(0,10); } while(days.has(cur)){ streak++; const d=new Date(cur+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()-1); cur=d.toISOString().slice(0,10); } return streak; }
+function longestStreak(entries){ const days=uniqueDays(entries); let best=0,run=0,prev=null; days.forEach(day=>{ if(prev){ const d=new Date(prev+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+1); run=d.toISOString().slice(0,10)===day?run+1:1; } else run=1; best=Math.max(best,run); prev=day; }); return best; }
+function calendarDays(year,month){ const first=new Date(Date.UTC(year,month,1)); const startDay=first.getUTCDay(); const dim=new Date(Date.UTC(year,month+1,0)).getUTCDate(); const cells=[]; for(let i=0;i<startDay;i++) cells.push(null); for(let d=1;d<=dim;d++) cells.push(year+'-'+String(month+1).padStart(2,'0')+'-'+String(d).padStart(2,'0')); return cells; }
+function exportJSON(entries){ return JSON.stringify({app:'D Journal',version:1,exported:todayStr(),entries:sortEntries(entries)},null,2); }
+function exportText(entries){ const sorted=(Array.isArray(entries)?entries.slice():[]).sort((a,b)=> a.date<b.date?-1:a.date>b.date?1:0); return sorted.map(e=> e.date+(e.title?' — '+e.title:'')+(e.mood?' ['+e.mood+']':'')+'\n'+e.body+((e.tags&&e.tags.length)?'\nTags: '+e.tags.join(', '):'')).join('\n\n'); }
+function moodCounts(entries){ const c={}; MOODS.forEach(m=>c[m]=0); (Array.isArray(entries)?entries:[]).forEach(e=>{ if(c[e.mood]!=null) c[e.mood]++; }); return c; }
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let entries=loadJSON('djournal',[]); if(!Array.isArray(entries)) entries=[];
+let photoData='', calCursor=new Date(); calCursor.setDate(1);
+function save(){ try{ localStorage.setItem('djournal',JSON.stringify(entries)); }catch(e){ document.getElementById('saveMsg').textContent='Storage full — export a backup, photos take space.'; } }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+document.getElementById('eDate').value=todayStr();
+document.getElementById('ePhoto').addEventListener('change',e=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ photoData=String(r.result||''); }; r.readAsDataURL(f); });
+function renderStats(){ document.getElementById('stats').innerHTML='<span class="tag">'+entries.length+' entries</span><span class="tag">Current streak: '+currentStreak(entries,todayStr())+' day(s)</span><span class="tag">Longest: '+longestStreak(entries)+'</span>'+MOODS.map(m=>'<span class="tag">'+m+': '+moodCounts(entries)[m]+'</span>').join(''); }
+function renderList(){ const q=document.getElementById('search').value; const list=searchEntries(entries,q); document.getElementById('list').innerHTML=list.length? list.map(e=>'<div class="entry"><strong>'+esc(e.date)+' — '+esc(e.title||'Untitled')+'</strong> <span class="tag">'+esc(e.mood)+'</span>'+((e.tags&&e.tags.length)?' '+e.tags.map(tg=>'<span class="tag">#'+esc(tg)+'</span>').join(''):'')+'<p>'+esc(e.body)+'</p>'+(e.photo?'<img alt="Entry photo" src="'+e.photo+'">':'')+'<br><button class="small" data-del="'+esc(e.id)+'">Delete</button></div>').join('') : '<p>No entries match.</p>';
+ const otd=onThisDay(entries,todayStr()); document.getElementById('onThisDay').innerHTML=otd.length? '<h2 style="color:#ffea00;font-size:15px">On this day</h2>'+otd.map(e=>'<div class="entry"><strong>'+esc(e.date)+' — '+esc(e.title||'Untitled')+'</strong><p>'+esc(e.body)+'</p></div>').join('') : ''; }
+function renderCal(){ const y=calCursor.getFullYear(), m=calCursor.getMonth(); document.getElementById('calLabel').textContent=calCursor.toLocaleString('en-AU',{month:'long',year:'numeric'}); const cells=calendarDays(y,m); document.getElementById('calGrid').innerHTML=cells.map(c=> c? '<button data-d="'+c+'" class="'+(entriesOnDate(entries,c).length?'has':'')+'">'+Number(c.slice(8))+'</button>' : '<span></span>').join(''); }
+function renderAll(){ renderStats(); renderList(); renderCal(); }
+document.getElementById('saveBtn').addEventListener('click',()=>{ const e=makeEntry({date:document.getElementById('eDate').value,title:document.getElementById('eTitle').value,body:document.getElementById('eBody').value,mood:document.getElementById('eMood').value,tags:document.getElementById('eTags').value,photo:photoData}); entries=addEntry(entries,e); save(); photoData=''; document.getElementById('ePhoto').value=''; document.getElementById('saveMsg').textContent='Saved on this device.'; renderAll(); });
+document.getElementById('search').addEventListener('input',renderList);
+document.getElementById('list').addEventListener('click',e=>{ const b=e.target.closest('button[data-del]'); if(b){ entries=deleteEntry(entries,b.dataset.del); save(); renderAll(); } });
+document.getElementById('calGrid').addEventListener('click',e=>{ const b=e.target.closest('button[data-d]'); if(b){ document.getElementById('search').value=b.dataset.d; renderList(); document.getElementById('calInfo').textContent=entriesOnDate(entries,b.dataset.d).length+' entr(ies) on '+b.dataset.d; } });
+document.getElementById('calPrev').addEventListener('click',()=>{ calCursor.setMonth(calCursor.getMonth()-1); renderCal(); });
+document.getElementById('calNext').addEventListener('click',()=>{ calCursor.setMonth(calCursor.getMonth()+1); renderCal(); });
+document.getElementById('exportBtn').addEventListener('click',()=>{ const blob=new Blob([exportJSON(entries)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='d-journal-export.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); });
+document.getElementById('exportTextBtn').addEventListener('click',()=>{ const blob=new Blob([exportText(entries)],{type:'text/plain'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='d-journal.txt'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); });
+document.getElementById('printBtn').addEventListener('click',()=>{ window.print(); });
+renderAll();
+</script>
+</body>
+</html>

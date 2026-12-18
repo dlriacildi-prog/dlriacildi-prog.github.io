@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Pray — free</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px}.logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}.logo sup{font-size:13px;position:absolute;top:3px;right:5px}
+h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+.card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+p{margin:6px 0;font-size:14px;line-height:1.5;color:#d7dee5}label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+.row{display:flex;gap:8px}.row>*{flex:1}button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+button.primary{background:#ffea00;color:#111;font-weight:800;width:100%}button.small{font-size:13px;padding:8px}
+.err{color:#ff9d7a;font-size:14px;min-height:18px}.verse{font-size:18px;line-height:1.6;color:#fff;font-style:italic}.ref{color:#ffea00;font-weight:700}
+.tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+.d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}a{color:#ffd94d}
+.done{opacity:.65;text-decoration:line-through}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Pray</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+<div class="card"><h2>Verse of the day</h2><p class="verse" id="verseText"></p><p class="ref" id="verseRef"></p>
+<div class="row"><button class="small" id="favVerseBtn">Save as favourite</button><button class="small" id="reflectBtn">Today's reflection</button></div>
+<div id="reflectionBox"></div>
+<p style="font-size:12px;color:#aeb9c2">Scripture quotations are from the King James Version, which is in the public domain. Reflections are short original texts written for D Pray.</p></div>
+
+<div class="card"><h2>Your streak</h2><div id="streakBox"></div></div>
+
+<div class="card"><h2>My prayer list</h2>
+<label for="prayerText">Add a prayer</label><textarea id="prayerText" rows="2" placeholder="e.g. For my mum's health"></textarea>
+<div class="err" id="prayerErr"></div><button class="primary" id="addPrayerBtn">Add prayer</button>
+<div id="prayerList" style="margin-top:8px"></div></div>
+
+<div class="card"><h2>Gratitude journal</h2>
+<label for="gratText">One thing you are thankful for today</label><textarea id="gratText" rows="2" placeholder="e.g. A quiet morning and a good cup of tea"></textarea>
+<div class="err" id="gratErr"></div><button class="primary" id="addGratBtn">Add to journal</button>
+<div id="gratList" style="margin-top:8px"></div></div>
+
+<div class="card"><h2>Reading plans</h2>
+<label for="planSel">Choose a plan</label><select id="planSel"></select>
+<label for="planDay">Day of the plan</label><input id="planDay" type="number" min="1" value="1">
+<div id="planBox" style="margin-top:8px"></div>
+<button class="small" id="markReadBtn" style="margin-top:8px">Mark today's reading done</button></div>
+
+<div class="card"><h2>Favourite verses</h2><div id="favList">No favourites yet.</div></div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+<p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+<p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+<p>What app do you want free next?</p>
+<p>We're not here to f spiders</p>
+<p>D Pray — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const VERSES=[
+ {ref:'Psalm 46:10',text:'Be still, and know that I am God.'},
+ {ref:'Philippians 4:13',text:'I can do all things through Christ which strengtheneth me.'},
+ {ref:'Isaiah 41:10',text:'Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee.'},
+ {ref:'Psalm 23:1',text:'The LORD is my shepherd; I shall not want.'},
+ {ref:'Proverbs 3:5',text:'Trust in the LORD with all thine heart; and lean not unto thine own understanding.'},
+ {ref:'Joshua 1:9',text:'Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest.'},
+ {ref:'Matthew 11:28',text:'Come unto me, all ye that labour and are heavy laden, and I will give you rest.'},
+ {ref:'Psalm 118:24',text:'This is the day which the LORD hath made; we will rejoice and be glad in it.'},
+ {ref:'Lamentations 3:22-23',text:'It is of the LORD\u2019s mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness.'},
+ {ref:'Romans 8:28',text:'And we know that all things work together for good to them that love God, to them who are the called according to his purpose.'},
+ {ref:'Psalm 19:14',text:'Let the words of my mouth, and the meditation of my heart, be acceptable in thy sight, O LORD, my strength, and my redeemer.'},
+ {ref:'John 3:16',text:'For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.'},
+ {ref:'Psalm 121:1-2',text:'I will lift up mine eyes unto the hills, from whence cometh my help. My help cometh from the LORD, which made heaven and earth.'},
+ {ref:'1 Thessalonians 5:17',text:'Pray without ceasing.'},
+ {ref:'Psalm 34:18',text:'The LORD is nigh unto them that are of a broken heart; and saveth such as be of a contrite spirit.'},
+ {ref:'Isaiah 40:31',text:'But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles.'},
+ {ref:'Micah 6:8',text:'What doth the LORD require of thee, but to do justly, and to love mercy, and to walk humbly with thy God?'},
+ {ref:'Psalm 90:12',text:'So teach us to number our days, that we may apply our hearts unto wisdom.'},
+ {ref:'Matthew 6:34',text:'Take therefore no thought for the morrow: for the morrow shall take thought for the things of itself.'},
+ {ref:'Psalm 27:1',text:'The LORD is my light and my salvation; whom shall I fear?'},
+ {ref:'Hebrews 11:1',text:'Now faith is the substance of things hoped for, the evidence of things not seen.'},
+ {ref:'Psalm 100:4',text:'Enter into his gates with thanksgiving, and into his courts with praise: be thankful unto him, and bless his name.'},
+ {ref:'James 1:5',text:'If any of you lack wisdom, let him ask of God, that giveth to all men liberally, and upbraideth not; and it shall be given him.'},
+ {ref:'Psalm 63:1',text:'O God, thou art my God; early will I seek thee.'},
+ {ref:'Colossians 3:17',text:'And whatsoever ye do in word or deed, do all in the name of the Lord Jesus, giving thanks to God and the Father by him.'},
+ {ref:'Psalm 37:4',text:'Delight thyself also in the LORD; and he shall give thee the desires of thine heart.'},
+ {ref:'John 14:27',text:'Peace I leave with you, my peace I give unto you: not as the world giveth, give I unto you. Let not your heart be troubled, neither let it be afraid.'},
+ {ref:'Psalm 42:11',text:'Hope thou in God: for I shall yet praise him, who is the health of my countenance, and my God.'},
+ {ref:'2 Timothy 1:7',text:'For God hath not given us the spirit of fear; but of power, and of love, and of a sound mind.'},
+ {ref:'Psalm 145:18',text:'The LORD is nigh unto all them that call upon him, to all that call upon him in truth.'},
+ {ref:'Nehemiah 8:10',text:'For the joy of the LORD is your strength.'}
+];
+const REFLECTIONS=[
+ 'A quiet minute with this verse is enough. You do not need the right words — showing up is the prayer.',
+ 'Read the verse out loud once, slowly. Notice which word stays with you, and carry that word through the day.',
+ 'Whatever today holds, you do not have to hold it alone. Pause, breathe, and hand the heavy parts over in prayer.',
+ 'Gratitude and worry rarely fit in the same minute. Spend this one on gratitude, and see what shifts.',
+ 'This verse was kept by people through far harder days than most of us will see. Let their steadiness lend you some of theirs.'
+];
+function hashDateStr(s){ let h=2166136261>>>0; const str=String(s||''); for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } h^=h>>>13; h=Math.imul(h,0x5bd1e995)>>>0; h^=h>>>15; return h>>>0; }
+function verseForDate(dateStr){ if(!VERSES.length) return null; return VERSES[hashDateStr(dateStr)%VERSES.length]; }
+function reflectionForDate(dateStr){ return REFLECTIONS[hashDateStr('r:'+dateStr)%REFLECTIONS.length]; }
+function dateKey(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function isValidDateString(s){ if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; const d=new Date(s+'T00:00:00Z'); return !isNaN(d)&&d.toISOString().slice(0,10)===s; }
+// Reading plans: chapter lists are factual. Psalms: 150 psalms over 30 days (5 a day).
+// Gospels: Matthew 28 + Mark 16 + Luke 24 + John 21 = 89 chapters over 40 days.
+function buildPlans(){
+ const psalms=[]; for(let d=0;d<30;d++){ const chs=[]; for(let k=1;k<=5;k++) chs.push('Psalm '+(d*5+k)); psalms.push(chs); }
+ const gospelChapters=[]; [['Matthew',28],['Mark',16],['Luke',24],['John',21]].forEach(([book,n])=>{ for(let c=1;c<=n;c++) gospelChapters.push(book+' '+c); });
+ const gospels=[]; let idx=0; for(let d=0;d<40;d++){ const per=d<9?3:2; gospels.push(gospelChapters.slice(idx,idx+per)); idx+=per; }
+ return { psalms30:{id:'psalms30',name:'Psalms in 30 days',days:psalms}, gospels40:{id:'gospels40',name:'The Gospels in 40 days',days:gospels} };
+}
+const PLANS=buildPlans();
+function planDay(planId,day){
+ const plan=PLANS[planId]; if(!plan) return null; const n=+day; if(!isFinite(n)||n<1||n>plan.days.length) return null;
+ return {planId,name:plan.name,day:Math.round(n),totalDays:plan.days.length,readings:plan.days[Math.round(n)-1].slice()};
+}
+function validatePrayer(text){ const t=typeof text==='string'?text.trim():''; if(!t) return {ok:false,errors:['write your prayer first'],entry:null}; if(t.length>500) return {ok:false,errors:['keep it under 500 characters'],entry:null}; return {ok:true,errors:[],entry:{text:t,answered:false}}; }
+function validateGratitude(text,dateStr){ const t=typeof text==='string'?text.trim():''; if(!t) return {ok:false,errors:['write one thing you are thankful for'],entry:null}; if(t.length>500) return {ok:false,errors:['keep it under 500 characters'],entry:null}; if(!isValidDateString(dateStr)) return {ok:false,errors:['a real date is needed'],entry:null}; return {ok:true,errors:[],entry:{date:dateStr,text:t}}; }
+function addPrayerToList(list,entry){ return (Array.isArray(list)?list.slice():[]).concat([entry]); }
+function markPrayerAnswered(list,index){ const out=(Array.isArray(list)?list.slice():[]); if(out[index]) out[index]=Object.assign({},out[index],{answered:true}); return out; }
+function removeItem(list,index){ const out=(Array.isArray(list)?list.slice():[]); if(index>=0&&index<out.length) out.splice(index,1); return out; }
+function toggleFavourite(favs,ref){ const out=(Array.isArray(favs)?favs.slice():[]); const i=out.indexOf(ref); if(i>=0) out.splice(i,1); else out.push(ref); return out; }
+function computeStreak(activeDates,todayStr){
+ const days={}; (Array.isArray(activeDates)?activeDates:[]).forEach(d=>{ if(d) days[d]=1; });
+ if(!days[todayStr]) return 0; let streak=0; const d=new Date(todayStr+'T00:00:00');
+ while(days[dateKey(d)]){ streak++; d.setDate(d.getDate()-1); } return streak;
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let state=loadJSON('dpray',{prayers:[],gratitude:[],favs:[],active:[],planProgress:{}});
+['prayers','gratitude','favs','active'].forEach(k=>{ if(!Array.isArray(state[k])) state[k]=[]; });
+if(!state.planProgress||typeof state.planProgress!=='object') state.planProgress={};
+function save(){ try{ localStorage.setItem('dpray',JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function touchToday(){ const t=dateKey(new Date()); if(!state.active.includes(t)){ state.active.push(t); save(); } renderStreak(); }
+const todayStr=dateKey(new Date()); const todaysVerse=verseForDate(todayStr);
+document.getElementById('verseText').textContent='\u201C'+todaysVerse.text+'\u201D';
+document.getElementById('verseRef').textContent=todaysVerse.ref+' (KJV)';
+document.getElementById('reflectBtn').addEventListener('click',()=>{ document.getElementById('reflectionBox').innerHTML='<p>'+esc(reflectionForDate(todayStr))+'</p>'; touchToday(); });
+document.getElementById('favVerseBtn').addEventListener('click',()=>{ state.favs=toggleFavourite(state.favs,todaysVerse.ref); save(); renderFavs(); });
+function renderStreak(){ const st=computeStreak(state.active,todayStr); document.getElementById('streakBox').innerHTML='<p>Current streak: <strong>'+st+' day'+(st===1?'':'s')+'</strong> &middot; '+state.active.length+' active day'+(state.active.length===1?'':'s')+' in total. Add a prayer, a gratitude note, a reflection or a reading to keep it going.</p>'; }
+function renderPrayers(){ const box=document.getElementById('prayerList'); if(!state.prayers.length){ box.innerHTML='<p>No prayers yet. Add your first one above.</p>'; return; }
+ box.innerHTML=state.prayers.map((p,i)=>'<p class="'+(p.answered?'done':'')+'">'+esc(p.text)+(p.answered?' <span class="tag">answered</span>':'')+'<br>'+(p.answered?'':'<button class="small" data-ans="'+i+'">Mark answered</button> ')+'<button class="small" data-delp="'+i+'">Remove</button></p>').join(''); }
+function renderGrat(){ const box=document.getElementById('gratList'); if(!state.gratitude.length){ box.innerHTML='<p>No entries yet.</p>'; return; } box.innerHTML=state.gratitude.slice().reverse().slice(0,20).map(g=>'<p><strong>'+esc(g.date)+'</strong> — '+esc(g.text)+'</p>').join(''); }
+function renderFavs(){ const box=document.getElementById('favList'); if(!state.favs.length){ box.textContent='No favourites yet.'; return; } box.innerHTML=state.favs.map(ref=>{ const v=VERSES.find(x=>x.ref===ref); return v? '<p class="verse" style="font-size:15px">\u201C'+esc(v.text)+'\u201D</p><p class="ref">'+esc(v.ref)+' (KJV)</p>' : ''; }).join(''); }
+document.getElementById('addPrayerBtn').addEventListener('click',()=>{ const v=validatePrayer(document.getElementById('prayerText').value); const err=document.getElementById('prayerErr'); if(!v.ok){ err.textContent=v.errors.join('; '); return; } err.textContent=''; state.prayers=addPrayerToList(state.prayers,v.entry); document.getElementById('prayerText').value=''; save(); touchToday(); renderPrayers(); });
+document.getElementById('prayerList').addEventListener('click',e=>{ const a=e.target.closest('button[data-ans]'), d=e.target.closest('button[data-delp]'); if(a){ state.prayers=markPrayerAnswered(state.prayers,+a.dataset.ans); save(); renderPrayers(); } if(d){ state.prayers=removeItem(state.prayers,+d.dataset.delp); save(); renderPrayers(); } });
+document.getElementById('addGratBtn').addEventListener('click',()=>{ const v=validateGratitude(document.getElementById('gratText').value,todayStr); const err=document.getElementById('gratErr'); if(!v.ok){ err.textContent=v.errors.join('; '); return; } err.textContent=''; state.gratitude.push(v.entry); document.getElementById('gratText').value=''; save(); touchToday(); renderGrat(); });
+const planSel=document.getElementById('planSel'); Object.values(PLANS).forEach(p=>{ const o=document.createElement('option'); o.value=p.id; o.textContent=p.name; planSel.appendChild(o); });
+function renderPlan(){ const day=+document.getElementById('planDay').value||1; const pd=planDay(planSel.value,day); const box=document.getElementById('planBox'); if(!pd){ box.innerHTML='<p>Pick a day between 1 and '+PLANS[planSel.value].days.length+'.</p>'; return; } const done=state.planProgress[pd.planId+':'+pd.day]; box.innerHTML='<p><strong>'+esc(pd.name)+' — day '+pd.day+' of '+pd.totalDays+'</strong>'+(done?' <span class="tag">done</span>':'')+'</p><p>Read: '+pd.readings.map(esc).join(', ')+'</p>'; }
+planSel.addEventListener('change',renderPlan); document.getElementById('planDay').addEventListener('input',renderPlan);
+document.getElementById('markReadBtn').addEventListener('click',()=>{ const day=+document.getElementById('planDay').value||1; const pd=planDay(planSel.value,day); if(!pd) return; state.planProgress[pd.planId+':'+pd.day]=todayStr; save(); touchToday(); renderPlan(); });
+renderStreak(); renderPrayers(); renderGrat(); renderFavs(); renderPlan();
+</script>
+</body>
+</html>

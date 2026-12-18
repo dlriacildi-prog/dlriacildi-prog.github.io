@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Garden — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800;width:100%} button.small{font-size:13px;padding:8px}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}.ok{color:#8fe388;font-size:14px}
+ .item{border-bottom:1px solid #2e3944;padding:8px 0;font-size:14px;color:#d7dee5}.item:last-child{border-bottom:none}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+ .cell{aspect-ratio:1;border:1px solid #3a4753;border-radius:6px;font-size:10px;padding:2px;overflow:hidden;cursor:pointer;background:#12181e;color:#fff;text-align:center}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Garden</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>Veggie-plot planner for Australian zones - free</h2>
+ <p>Scope: the <strong>veggie and edible garden only</strong> - planting calendar, bed planner, task list and harvest log. Houseplant identification and indoor plant care are a different job (that is D Plant's job) and are not in this app.</p>
+ <p><strong>Extra - AU climate-zone calendar:</strong> sowing months are given for Australian tropical, subtropical, temperate and cool zones first, not US zones. Calendar dates are original general guides for this app - your microclimate, soil and seed packet can shift them, so treat windows as a starting point, not a promise.</p></div>
+ <div class="card"><h2>Planting calendar</h2>
+ <div class="row"><div><label>Climate zone</label><select id="calZone"></select></div><div><label>Month</label><select id="calMonth"></select></div></div>
+ <p><button class="primary" id="calBtn">What can I sow?</button></p><div id="calOut"></div>
+ <div id="vegGuide"></div></div>
+ <div class="card"><h2>My plantings + tasks</h2>
+ <div class="row"><div><label>Vegetable</label><select id="pVeg"></select></div><div><label>Date planted</label><input id="pDate" type="date"></div><div><label>Qty</label><input id="pQty" type="number" min="1" value="1"></div></div>
+ <p><button class="primary" id="pAdd">Add planting (builds its task list)</button></p><div id="taskList"></div></div>
+ <div class="card"><h2>Bed planner</h2><p>Pick a crop, then tap cells to assign it. Tap a filled cell with the same crop selected to clear it.</p>
+ <label>Crop for tapped cell</label><select id="bedVeg"></select><div id="bedGrid" style="display:grid;gap:4px"></div></div>
+ <div class="card"><h2>Harvest log</h2>
+ <div class="row"><div><label>Vegetable</label><select id="hVeg"></select></div><div><label>Date</label><input id="hDate" type="date"></div><div><label>Qty</label><input id="hQty" type="number" min="0" step="0.1"></div><div><label>Unit</label><select id="hUnit"><option>kg</option><option>items</option><option>bunches</option></select></div></div>
+ <p><button class="primary" id="hAdd">Add harvest</button></p><p id="hInfo"></p><div id="hList"></div></div>
+
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Garden — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const VEG=[{"name": "Tomato", "spacingCm": 30, "days": 80, "zones": {"tropical": [1, 2, 3, 4, 8, 9, 10, 11, 12], "subtropical": [8, 9, 10, 11, 12, 1, 2], "temperate": [8, 9, 10, 11], "cool": [9, 10, 11]}}, {"name": "Capsicum", "spacingCm": 40, "days": 90, "zones": {"tropical": [9, 10, 11, 12, 1, 2], "subtropical": [9, 10, 11, 12, 1], "temperate": [9, 10, 11, 12], "cool": [10, 11]}}, {"name": "Chilli", "spacingCm": 40, "days": 90, "zones": {"tropical": [9, 10, 11, 12, 1, 2], "subtropical": [9, 10, 11, 12, 1], "temperate": [9, 10, 11, 12], "cool": [10, 11]}}, {"name": "Zucchini", "spacingCm": 90, "days": 50, "zones": {"tropical": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "subtropical": [9, 10, 11, 12, 1, 2, 3], "temperate": [9, 10, 11, 12, 1, 2], "cool": [10, 11, 12, 1]}}, {"name": "Cucumber", "spacingCm": 40, "days": 60, "zones": {"tropical": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "subtropical": [9, 10, 11, 12, 1, 2, 3], "temperate": [9, 10, 11, 12, 1], "cool": [10, 11, 12, 1]}}, {"name": "Pumpkin", "spacingCm": 100, "days": 110, "zones": {"tropical": [9, 10, 11, 12, 1, 2], "subtropical": [9, 10, 11, 12, 1], "temperate": [9, 10, 11, 12], "cool": [10, 11, 12]}}, {"name": "Sweet Corn", "spacingCm": 30, "days": 80, "zones": {"tropical": [10, 11, 12, 1, 2, 3], "subtropical": [9, 10, 11, 12, 1, 2], "temperate": [9, 10, 11, 12, 1], "cool": [10, 11, 12, 1]}}, {"name": "Beans (climbing)", "spacingCm": 15, "days": 65, "zones": {"tropical": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "subtropical": [9, 10, 11, 12, 1, 2, 3], "temperate": [9, 10, 11, 12, 1, 2], "cool": [10, 11, 12, 1, 2]}}, {"name": "Peas", "spacingCm": 10, "days": 70, "zones": {"tropical": [2, 3, 4, 5, 6, 7], "subtropical": [2, 3, 4, 5, 6, 7, 8], "temperate": [3, 4, 5, 6, 7, 8], "cool": [3, 4, 5, 6, 7, 8, 9]}}, {"name": "Lettuce", "spacingCm": 25, "days": 50, "zones": {"tropical": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "subtropical": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "temperate": [1, 2, 3, 4, 5, 8, 9, 10, 11, 12], "cool": [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12]}}, {"name": "Silverbeet", "spacingCm": 30, "days": 55, "zones": {"tropical": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "subtropical": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "temperate": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "cool": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}}, {"name": "Kale", "spacingCm": 40, "days": 60, "zones": {"tropical": [2, 3, 4, 5, 6], "subtropical": [2, 3, 4, 5, 6, 7], "temperate": [2, 3, 4, 5, 6, 7, 8], "cool": [2, 3, 4, 5, 6, 7, 8, 9]}}, {"name": "Carrot", "spacingCm": 5, "days": 75, "zones": {"tropical": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "subtropical": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "temperate": [1, 2, 3, 4, 8, 9, 10, 11, 12], "cool": [1, 2, 3, 4, 5, 8, 9, 10, 11, 12]}}, {"name": "Beetroot", "spacingCm": 10, "days": 65, "zones": {"tropical": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "subtropical": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "temperate": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "cool": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}}, {"name": "Radish", "spacingCm": 5, "days": 30, "zones": {"tropical": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "subtropical": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "temperate": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "cool": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}}, {"name": "Potato", "spacingCm": 30, "days": 100, "zones": {"tropical": [2, 3, 4, 8, 9], "subtropical": [2, 3, 4, 5, 8, 9, 10], "temperate": [8, 9, 10, 11], "cool": [8, 9, 10, 11, 12]}}, {"name": "Sweet Potato", "spacingCm": 40, "days": 120, "zones": {"tropical": [10, 11, 12, 1, 2, 3], "subtropical": [10, 11, 12, 1, 2], "temperate": [10, 11, 12, 1], "cool": [11, 12, 1]}}, {"name": "Onion", "spacingCm": 10, "days": 180, "zones": {"tropical": [3, 4, 5, 6], "subtropical": [3, 4, 5, 6, 7], "temperate": [4, 5, 6, 7], "cool": [4, 5, 6, 7, 8]}}, {"name": "Garlic", "spacingCm": 15, "days": 210, "zones": {"tropical": [3, 4, 5], "subtropical": [3, 4, 5, 6], "temperate": [3, 4, 5, 6], "cool": [3, 4, 5, 6, 7]}}, {"name": "Broccoli", "spacingCm": 40, "days": 80, "zones": {"tropical": [1, 2, 3, 4, 5, 6], "subtropical": [1, 2, 3, 4, 5, 6, 7], "temperate": [2, 3, 4, 5, 6, 7], "cool": [2, 3, 4, 5, 6, 7, 8]}}, {"name": "Cauliflower", "spacingCm": 50, "days": 90, "zones": {"tropical": [1, 2, 3, 4, 5], "subtropical": [1, 2, 3, 4, 5, 6], "temperate": [2, 3, 4, 5, 6], "cool": [2, 3, 4, 5, 6, 7]}}, {"name": "Cabbage", "spacingCm": 40, "days": 85, "zones": {"tropical": [1, 2, 3, 4, 5, 6], "subtropical": [1, 2, 3, 4, 5, 6, 7], "temperate": [2, 3, 4, 5, 6, 7, 8], "cool": [2, 3, 4, 5, 6, 7, 8]}}, {"name": "Eggplant", "spacingCm": 50, "days": 95, "zones": {"tropical": [9, 10, 11, 12, 1, 2], "subtropical": [9, 10, 11, 12, 1], "temperate": [9, 10, 11, 12], "cool": [10, 11, 12]}}, {"name": "Watermelon", "spacingCm": 100, "days": 90, "zones": {"tropical": [9, 10, 11, 12, 1, 2], "subtropical": [9, 10, 11, 12, 1], "temperate": [9, 10, 11, 12], "cool": [10, 11, 12]}}, {"name": "Rockmelon", "spacingCm": 80, "days": 85, "zones": {"tropical": [9, 10, 11, 12, 1, 2], "subtropical": [9, 10, 11, 12, 1], "temperate": [9, 10, 11, 12], "cool": [10, 11, 12]}}, {"name": "Basil", "spacingCm": 25, "days": 60, "zones": {"tropical": [9, 10, 11, 12, 1, 2, 3], "subtropical": [9, 10, 11, 12, 1, 2], "temperate": [9, 10, 11, 12, 1], "cool": [10, 11, 12, 1]}}, {"name": "Parsley", "spacingCm": 20, "days": 75, "zones": {"tropical": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "subtropical": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "temperate": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "cool": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}}, {"name": "Spring Onion", "spacingCm": 5, "days": 60, "zones": {"tropical": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "subtropical": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "temperate": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "cool": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}}, {"name": "Leek", "spacingCm": 15, "days": 120, "zones": {"tropical": [1, 2, 3, 4, 5, 6], "subtropical": [1, 2, 3, 4, 5, 6, 7], "temperate": [2, 3, 4, 5, 6, 7], "cool": [2, 3, 4, 5, 6, 7, 8]}}, {"name": "Celery", "spacingCm": 25, "days": 110, "zones": {"tropical": [9, 10, 11, 12, 1, 2, 3], "subtropical": [8, 9, 10, 11, 12, 1, 2], "temperate": [9, 10, 11, 12, 1, 2], "cool": [9, 10, 11, 12, 1, 2, 3]}}];
+const ZONES=['tropical','subtropical','temperate','cool'];
+function vegByName(n){ return VEG.find(v=>v.name===n)||null; }
+function canSow(name,zone,month){ const v=vegByName(name); if(!v||!v.zones[zone]) return false; return v.zones[zone].includes(month); }
+function sowCalendar(zone,month){ return VEG.filter(v=>canSow(v.name,zone,month)); }
+function addDaysStr(iso,days){ const d=new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+days); return d.toISOString().slice(0,10); }
+function emptyGarden(){ return {plantings:[],bed:{rows:4,cols:6,cells:{}},harvests:[]}; }
+function addPlanting(g,entry){ const gr=g&&Array.isArray(g.plantings)?g:emptyGarden(); const v=vegByName(entry&&entry.veg); if(!v||!entry.date) return gr; gr.plantings.push({veg:v.name,date:String(entry.date),qty:Math.max(1,parseInt(entry.qty,10)||1)}); return gr; }
+function tasksForPlanting(p){
+  const v=vegByName(p.veg); if(!v) return [];
+  return [
+    {task:'Sow / plant '+v.name, date:p.date},
+    {task:'Water '+v.name+' deeply, keep soil moist', date:addDaysStr(p.date,1)},
+    {task:'Thin / space '+v.name+' to '+v.spacingCm+'cm if crowded', date:addDaysStr(p.date,14)},
+    {task:'Feed '+v.name+' with a balanced feed', date:addDaysStr(p.date,28)},
+    {task:'Feed '+v.name+' again', date:addDaysStr(p.date,56)},
+    {task:'Harvest window opens for '+v.name, date:addDaysStr(p.date,v.days)},
+    {task:'Harvest window closing for '+v.name+' - pick remaining crop', date:addDaysStr(p.date,v.days+21)}
+  ];
+}
+function allTasks(g){ const gr=g&&Array.isArray(g.plantings)?g:emptyGarden(); let t=[]; gr.plantings.forEach(p=>{ t=t.concat(tasksForPlanting(p)); }); return t.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0); }
+function setCell(g,r,c,veg){ const gr=g&&g.bed?g:emptyGarden(); if(r<0||c<0||r>=gr.bed.rows||c>=gr.bed.cols) return gr; if(veg&&!vegByName(veg)) return gr; gr.bed.cells[r+'-'+c]=veg||''; return gr; }
+function addHarvest(g,entry){ const gr=g&&Array.isArray(g.harvests)?g:emptyGarden(); if(!entry||!vegByName(entry.veg)) return gr; gr.harvests.push({veg:entry.veg,date:String(entry.date||''),qty:Math.max(0,parseFloat(entry.qty)||0),unit:String(entry.unit||'kg')}); return gr; }
+function harvestTotals(g){ const gr=g&&Array.isArray(g.harvests)?g:emptyGarden(); const by={}; let total=0; gr.harvests.forEach(h=>{ by[h.veg]=(by[h.veg]||0)+h.qty; total+=h.qty; }); return {byVeg:by,totalQty:Math.round(total*100)/100,entries:gr.harvests.length}; }
+
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let g=loadJSON('dgarden',emptyGarden()); if(!g.bed) g=emptyGarden();
+function save(){ try{ localStorage.setItem('dgarden',JSON.stringify(g)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ZONES.forEach(z=>{ const o=document.createElement('option'); o.value=z; o.textContent=z; document.getElementById('calZone').appendChild(o); });
+MN.forEach((m,i)=>{ const o=document.createElement('option'); o.value=i+1; o.textContent=m; document.getElementById('calMonth').appendChild(o); });
+['pVeg','bedVeg','hVeg'].forEach(id=>{ VEG.forEach(v=>{ const o=document.createElement('option'); o.value=v.name; o.textContent=v.name; document.getElementById(id).appendChild(o); }); });
+document.getElementById('vegGuide').innerHTML=VEG.map(v=>'<div class="item"><strong>'+esc(v.name)+'</strong> - spacing '+v.spacingCm+'cm, about '+v.days+' days to harvest</div>').join('');
+document.getElementById('calBtn').addEventListener('click',()=>{ const z=document.getElementById('calZone').value; const m=parseInt(document.getElementById('calMonth').value,10); const list=sowCalendar(z,m); document.getElementById('calOut').innerHTML=list.length? list.map(v=>'<div class="item"><strong>'+esc(v.name)+'</strong> - spacing '+v.spacingCm+'cm, harvest in about '+v.days+' days</div>').join('') : '<p>Nothing in this guide sows in that zone that month - try a different month.</p>'; });
+function renderTasks(){ const t=allTasks(g); document.getElementById('taskList').innerHTML=t.length? t.map(x=>'<div class="item">'+esc(x.date)+' - '+esc(x.task)+'</div>').join('') : '<p>No plantings yet, so no tasks yet.</p>'; }
+document.getElementById('pAdd').addEventListener('click',()=>{ addPlanting(g,{veg:document.getElementById('pVeg').value,date:document.getElementById('pDate').value,qty:document.getElementById('pQty').value}); save(); renderTasks(); });
+function renderBed(){ const grid=document.getElementById('bedGrid'); grid.style.gridTemplateColumns='repeat('+g.bed.cols+',1fr)'; let h=''; for(let r=0;r<g.bed.rows;r++){ for(let c=0;c<g.bed.cols;c++){ const v=g.bed.cells[r+'-'+c]||''; h+='<button class="cell" data-cell="'+r+'-'+c+'">'+esc(v||'.')+'</button>'; } } grid.innerHTML=h; }
+document.getElementById('bedGrid').addEventListener('click',e=>{ const b=e.target.closest('button[data-cell]'); if(!b) return; const parts=b.dataset.cell.split('-'); const r=+parts[0],c=+parts[1]; const veg=document.getElementById('bedVeg').value; if(g.bed.cells[r+'-'+c]===veg){ setCell(g,r,c,''); } else { setCell(g,r,c,veg); } save(); renderBed(); });
+function renderHarvest(){ const t=harvestTotals(g); document.getElementById('hInfo').innerHTML='<span class="tag">Harvest entries: '+t.entries+'</span><span class="tag">Total qty logged: '+t.totalQty+'</span>'; document.getElementById('hList').innerHTML=g.harvests.slice().reverse().map(h=>'<div class="item"><strong>'+esc(h.veg)+'</strong> - '+esc(h.date)+' - '+h.qty+' '+esc(h.unit)+'</div>').join('')||'<p>No harvests yet.</p>'; }
+document.getElementById('hAdd').addEventListener('click',()=>{ addHarvest(g,{veg:document.getElementById('hVeg').value,date:document.getElementById('hDate').value,qty:document.getElementById('hQty').value,unit:document.getElementById('hUnit').value}); save(); renderHarvest(); });
+renderTasks(); renderBed(); renderHarvest();
+
+</script>
+</body>
+</html>

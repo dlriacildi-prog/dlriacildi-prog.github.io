@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Maths — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px} .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none} .logo sup{font-size:13px;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0} .free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px} .card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5} label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ .row{display:flex;gap:8px}.row>*{flex:1} button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer} button.primary{background:#ffea00;color:#111;font-weight:800;width:100%} button.small{font-size:13px;padding:8px}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px} .steps{background:#12181e;border:1px solid #2e3944;border-radius:10px;padding:10px;margin-top:10px;font-size:14px;line-height:1.6;color:#d7dee5;white-space:pre-wrap} .ans{font-size:22px;font-weight:900;color:#ffea00}
+ .warn{border-left:5px solid #ff8c00;padding:8px 10px;background:#1a2027}
+ footer{padding:10px 16px;text-align:center} .banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Maths</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card warn"><h2>Honest limit</h2><p>Type your problem — D Maths doesn't read photos or handwriting.</p><p>Everything you type is solved on this device only. Full worked steps for every solve, unlimited — Photomath Plus paywalls steps; here they are free.</p></div>
+
+ <div class="card"><h2>Expression solver</h2><p>Type an arithmetic expression using + − * / ^, brackets, decimals and sqrt(...). Example: (3+4)*2^3 or sqrt(144)/4</p>
+ <label for="expr">Expression</label><input id="expr" placeholder="e.g. (3+4)*2^3"><div class="err" id="exprErr"></div><button class="primary" id="exprBtn">Solve with steps</button><div id="exprOut"></div></div>
+
+ <div class="card"><h2>Fractions</h2><div class="row"><div><label>First numerator</label><input id="fn1" type="number"></div><div><label>First denominator</label><input id="fd1" type="number"></div></div>
+ <div class="row"><div><label>Operation</label><select id="fop"><option value="add">Add</option><option value="subtract">Subtract</option><option value="multiply">Multiply</option><option value="divide">Divide</option><option value="simplify">Simplify first only</option></select></div><div><label>Second numerator</label><input id="fn2" type="number"></div><div><label>Second denominator</label><input id="fd2" type="number"></div></div>
+ <div class="err" id="fracErr"></div><button class="primary" id="fracBtn">Work it out</button><div id="fracOut"></div></div>
+
+ <div class="card"><h2>Percentages</h2><div class="row"><div><label>Mode</label><select id="pmode"><option value="of">Percent of a number</option><option value="from">What percent is A of B?</option><option value="change">Percent change</option></select></div><div><label>Value A / percent / old</label><input id="pa" type="number" step="any"></div><div><label>Value B / number / new</label><input id="pb" type="number" step="any"></div></div>
+ <div class="err" id="pctErr"></div><button class="primary" id="pctBtn">Work it out</button><div id="pctOut"></div></div>
+
+ <div class="card"><h2>Linear equation: ax + b = c</h2><div class="row"><div><label>a</label><input id="la" type="number" step="any"></div><div><label>b</label><input id="lb" type="number" step="any"></div><div><label>c</label><input id="lc" type="number" step="any"></div></div>
+ <div class="err" id="linErr"></div><button class="primary" id="linBtn">Solve with steps</button><div id="linOut"></div></div>
+
+ <div class="card"><h2>Quadratic equation: ax² + bx + c = 0</h2><div class="row"><div><label>a</label><input id="qa" type="number" step="any"></div><div><label>b</label><input id="qb" type="number" step="any"></div><div><label>c</label><input id="qc" type="number" step="any"></div></div>
+ <div class="err" id="quadErr"></div><button class="primary" id="quadBtn">Solve with steps</button><div id="quadOut"></div></div>
+
+ <div class="card"><h2>Powers, roots &amp; simple interest</h2><div class="row"><div><label>Base / principal</label><input id="pwBase" type="number" step="any"></div><div><label>Exponent / root n / rate %</label><input id="pwExp" type="number" step="any"></div><div><label>Years (interest only)</label><input id="pwYears" type="number" step="any"></div></div>
+ <div class="row" style="margin-top:8px"><button id="powBtn">Power</button><button id="rootBtn">Root</button><button id="intBtn">Simple interest</button></div>
+ <div class="err" id="powErr"></div><div id="powOut"></div></div>
+
+ <div class="card"><h2>Practice quiz</h2><p>Unlimited generated questions. Answer, then check — the working is shown.</p>
+ <button class="primary" id="quizBtn">New question</button><div id="quizQ" style="margin-top:10px"></div>
+ <label for="quizAns">Your answer</label><input id="quizAns" type="number" step="any"><button class="primary" id="quizCheck" style="margin-top:8px">Check answer</button><div id="quizOut"></div>
+ <p id="quizScore"></p></div>
+
+ <div class="card"><h2>History (on this device only)</h2><div id="hist"></div><button class="small" id="clearHist">Clear history</button></div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Maths — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+function fmt(n){ if(typeof n!=='number'||!isFinite(n)) return '—'; if(Number.isInteger(n)) return String(n); return String(Math.round(n*1000000)/1000000); }
+function gcd(a,b){ a=Math.abs(Math.trunc(a)); b=Math.abs(Math.trunc(b)); while(b){ const t=a%b; a=b; b=t; } return a||1; }
+function makeFrac(n,d){ if(!Number.isInteger(n)||!Number.isInteger(d)) return null; if(d===0) return null; if(d<0){n=-n;d=-d;} const g=gcd(n,d); return {n:n/g,d:d/g}; }
+function fracSteps(a,b,op){
+  const A=makeFrac(a&&a.n,a&&a.d), B=b?makeFrac(b.n,b.d):null;
+  if(!A) return {ok:false,error:'first fraction needs whole numbers and a denominator that is not 0',steps:[],result:null};
+  if(op==='simplify'){ const g=gcd(A.n,A.d); const raw={n:a.n,d:a.d}; const gg=gcd(raw.n,raw.d);
+    return {ok:true,result:A,steps:['Start: '+raw.n+'/'+raw.d,'The greatest common divisor of '+Math.abs(raw.n)+' and '+Math.abs(raw.d)+' is '+gg+'.','Divide top and bottom by '+gg+': '+(raw.n/gg)+'/'+(raw.d/gg)+'.','Simplified: '+A.n+'/'+A.d]}; }
+  if(!B) return {ok:false,error:'second fraction needs whole numbers and a denominator that is not 0',steps:[],result:null};
+  let steps=[], result=null;
+  if(op==='add'||op==='subtract'){
+    const lcm=A.d*B.d/gcd(A.d,B.d); const sign=op==='add'?1:-1;
+    steps.push('Use a common denominator: LCM('+A.d+', '+B.d+') = '+lcm+'.');
+    steps.push('Rewrite: '+(A.n*(lcm/A.d))+'/'+lcm+' '+(op==='add'?'+':'−')+' '+(B.n*(lcm/B.d))+'/'+lcm+'.');
+    const num=A.n*(lcm/A.d)+sign*B.n*(lcm/B.d);
+    steps.push((op==='add'?'Add':'Subtract')+' the numerators: '+num+'/'+lcm+'.');
+    result=makeFrac(num,lcm); steps.push('Simplify: '+result.n+'/'+result.d+(result.d!==1?' ≈ '+(Math.round(result.n/result.d*10000)/10000):'')+'.');
+  } else if(op==='multiply'){
+    steps.push('Multiply straight across: ('+A.n+' × '+B.n+') / ('+A.d+' × '+B.d+') = '+(A.n*B.n)+'/'+(A.d*B.d)+'.');
+    result=makeFrac(A.n*B.n,A.d*B.d); steps.push('Simplify: '+result.n+'/'+result.d+'.');
+  } else if(op==='divide'){
+    if(B.n===0) return {ok:false,error:'cannot divide by a zero fraction',steps:[],result:null};
+    steps.push('Flip the second fraction and multiply: '+A.n+'/'+A.d+' × '+B.d+'/'+B.n+'.');
+    result=makeFrac(A.n*B.d,A.d*B.n); steps.push('Multiply and simplify: '+result.n+'/'+result.d+'.');
+  } else return {ok:false,error:'unknown fraction operation',steps:[],result:null};
+  return {ok:true,result:result,steps:steps};
+}
+function percentOf(p,x){ if(!isFinite(p)||!isFinite(x)) return null; return p/100*x; }
+function percentFrom(part,whole){ if(!isFinite(part)||!isFinite(whole)||whole===0) return null; return part/whole*100; }
+function percentChange(oldV,newV){ if(!isFinite(oldV)||!isFinite(newV)||oldV===0) return null; return (newV-oldV)/Math.abs(oldV)*100; }
+function percentSolve(mode,a,b){
+  if(mode==='of'){ const r=percentOf(a,b); if(r===null) return {ok:false,error:'enter two numbers',steps:[],result:null};
+    return {ok:true,result:r,steps:[fmt(a)+'% means '+fmt(a)+' out of 100, or '+fmt(a/100)+'.',fmt(a/100)+' × '+fmt(b)+' = '+fmt(r)+'.','Answer: '+fmt(r)]}; }
+  if(mode==='from'){ const r=percentFrom(a,b); if(r===null) return {ok:false,error:'enter two numbers and B must not be 0',steps:[],result:null};
+    return {ok:true,result:r,steps:['Divide the part by the whole: '+fmt(a)+' ÷ '+fmt(b)+' = '+fmt(a/b)+'.','Multiply by 100 to make a percent: '+fmt(r)+'%.','Answer: '+fmt(r)+'%']}; }
+  if(mode==='change'){ const r=percentChange(a,b); if(r===null) return {ok:false,error:'enter two numbers and the old value must not be 0',steps:[],result:null};
+    return {ok:true,result:r,steps:['Change = new − old = '+fmt(b)+' − '+fmt(a)+' = '+fmt(b-a)+'.','Divide by the old value: '+fmt(b-a)+' ÷ '+fmt(a)+' = '+fmt((b-a)/a)+'.','Multiply by 100: '+fmt(r)+'%. '+(r>=0?'That is an increase.':'That is a decrease.')]}; }
+  return {ok:false,error:'unknown percent mode',steps:[],result:null};
+}
+function solveLinear(a,b,c){
+  if(![a,b,c].every(isFinite)) return {ok:false,error:'enter numbers for a, b and c',steps:[],result:null};
+  if(a===0) return {ok:false,error: b===c?'a is 0, so this is true for every x (infinitely many solutions)':'a is 0 and b ≠ c, so there is no solution',steps:['With a = 0 the x term disappears, leaving '+fmt(b)+' = '+fmt(c)+'.'],result:null};
+  const steps=['Start: '+fmt(a)+'x + '+fmt(b)+' = '+fmt(c)+'.','Subtract '+fmt(b)+' from both sides: '+fmt(a)+'x = '+fmt(c-b)+'.','Divide both sides by '+fmt(a)+': x = '+fmt((c-b)/a)+'.','Check: '+fmt(a)+' × '+fmt((c-b)/a)+' + '+fmt(b)+' = '+fmt(a*((c-b)/a)+b)+', which matches c = '+fmt(c)+'.'];
+  return {ok:true,result:(c-b)/a,steps:steps};
+}
+function solveQuadratic(a,b,c){
+  if(![a,b,c].every(isFinite)) return {ok:false,error:'enter numbers for a, b and c',steps:[],result:null,discriminant:null,kind:null};
+  if(a===0) return {ok:false,error:'a must not be 0 for a quadratic — use the linear solver instead',steps:[],result:null,discriminant:null,kind:null};
+  const disc=b*b-4*a*c; const steps=['Start: '+fmt(a)+'x² + '+fmt(b)+'x + '+fmt(c)+' = 0.','Discriminant D = b² − 4ac = '+fmt(b)+'² − 4 × '+fmt(a)+' × '+fmt(c)+' = '+fmt(disc)+'.'];
+  if(disc>0){ const s=Math.sqrt(disc); const r1=(-b+s)/(2*a), r2=(-b-s)/(2*a);
+    steps.push('D is positive, so there are two different real solutions.','x = (−b ± √D) ÷ 2a = ('+fmt(-b)+' ± '+fmt(s)+') ÷ '+fmt(2*a)+'.','x₁ = '+fmt(r1)+' and x₂ = '+fmt(r2)+'.');
+    return {ok:true,result:[r1,r2],steps:steps,discriminant:disc,kind:'two real'}; }
+  if(disc===0){ const r=-b/(2*a); steps.push('D is zero, so there is one repeated real solution.','x = −b ÷ 2a = '+fmt(r)+'.');
+    return {ok:true,result:[r],steps:steps,discriminant:disc,kind:'one repeated real'}; }
+  const s=Math.sqrt(-disc); const real=-b/(2*a), imag=s/(2*a);
+  steps.push('D is negative, so there are no real solutions. The solutions are complex numbers:','x = '+fmt(real)+' ± '+fmt(Math.abs(imag))+'i (where i is the imaginary unit, √−1).','Plainly: this parabola never crosses the x-axis.');
+  return {ok:true,result:[{real:real,imag:imag},{real:real,imag:-imag}],steps:steps,discriminant:disc,kind:'complex'};
+}
+function powerOf(base,exp){ if(!isFinite(base)||!isFinite(exp)) return null; const v=Math.pow(base,exp); return isFinite(v)?v:null; }
+function nthRoot(x,n){ if(!isFinite(x)||!isFinite(n)||n===0) return null; if(x<0 && Number.isInteger(n) && Math.abs(n)%2===0) return null; const v=Math.sign(x)*Math.pow(Math.abs(x),1/n); return isFinite(v)?v:null; }
+function simpleInterest(p,r,t){ if(![p,r,t].every(isFinite)) return null; return p*(r/100)*t; }
+// Safe expression parser: recursive descent, no dynamic code execution. Grammar: expr=term{(+|-)term}; term=factor{(*|/)factor}; factor=power; power=unary[^power]; unary=[-]primary; primary=number|'('expr')'|'sqrt('expr')'
+function tokenize(s){
+  if(typeof s!=='string'||!s.trim()) return null;
+  const out=[]; let i=0;
+  while(i<s.length){ const ch=s[i];
+    if(ch===' '||ch==='\t'){ i++; continue; }
+    if(/[0-9.]/.test(ch)){ let j=i; while(j<s.length&&/[0-9.]/.test(s[j])) j++; const txt=s.slice(i,j); if((txt.match(/\./g)||[]).length>1) return null; const v=parseFloat(txt); if(!isFinite(v)) return null; out.push({t:'num',v:v}); i=j; continue; }
+    if('+-*/^()'.includes(ch)){ out.push({t:ch}); i++; continue; }
+    if(s.slice(i,i+4)==='sqrt'){ out.push({t:'sqrt'}); i+=4; continue; }
+    return null;
+  }
+  return out;
+}
+function evaluateExpression(input){
+  const tokens=tokenize(input);
+  if(!tokens||!tokens.length) return {ok:false,error:'type a valid expression using numbers, + − * / ^, brackets and sqrt(...)',value:null,steps:[]};
+  let pos=0; const steps=[];
+  function peek(){ return tokens[pos]; }
+  function parseExpr(){ let v=parseTerm(); while(peek()&&(peek().t==='+'||peek().t==='-')){ const op=tokens[pos++].t; const r=parseTerm(); const nv=op==='+'?v+r:v-r; steps.push(fmt(v)+' '+(op==='+'?'+':'−')+' '+fmt(r)+' = '+fmt(nv)); v=nv; } return v; }
+  function parseTerm(){ let v=parseFactor(); while(peek()&&(peek().t==='*'||peek().t==='/')){ const op=tokens[pos++].t; const r=parseFactor(); if(op==='/'&&r===0) throw new Error('division by zero'); const nv=op==='*'?v*r:v/r; steps.push(fmt(v)+' '+(op==='*'?'×':'÷')+' '+fmt(r)+' = '+fmt(nv)); v=nv; } return v; }
+  function parseFactor(){ const base=parseUnary(); if(peek()&&peek().t==='^'){ pos++; const exp=parseFactor(); const nv=Math.pow(base,exp); if(!isFinite(nv)) throw new Error('that power is not a real number'); steps.push(fmt(base)+' ^ '+fmt(exp)+' = '+fmt(nv)); return nv; } return base; }
+  function parseUnary(){ if(peek()&&peek().t==='-'){ pos++; return -parseUnary(); } if(peek()&&peek().t==='+'){ pos++; return parseUnary(); } return parsePrimary(); }
+  function parsePrimary(){ const tk=peek(); if(!tk) throw new Error('expression ended early');
+    if(tk.t==='num'){ pos++; return tk.v; }
+    if(tk.t==='('){ pos++; const v=parseExpr(); if(!peek()||peek().t!==')') throw new Error('missing closing bracket'); pos++; return v; }
+    if(tk.t==='sqrt'){ pos++; if(!peek()||peek().t!=='(') throw new Error('sqrt needs brackets, e.g. sqrt(144)'); pos++; const v=parseExpr(); if(!peek()||peek().t!==')') throw new Error('missing closing bracket'); pos++; if(v<0) throw new Error('sqrt of a negative number is not a real number'); const r=Math.sqrt(v); steps.push('√'+fmt(v)+' = '+fmt(r)); return r; }
+    throw new Error('unexpected token'); }
+  try{ const v=parseExpr(); if(pos!==tokens.length) return {ok:false,error:'could not read the whole expression — check brackets and symbols',value:null,steps:steps};
+    if(!isFinite(v)) return {ok:false,error:'that does not give a finite number',value:null,steps:steps};
+    if(!steps.length) steps.push('That is just the number '+fmt(v)+'.');
+    return {ok:true,error:'',value:v,steps:steps}; }catch(e){ return {ok:false,error:e.message,value:null,steps:steps}; }
+}
+function mulberry32(seed){ let a=seed>>>0; return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function generateQuiz(seed){
+  const rnd=mulberry32(Number.isFinite(seed)?seed:1);
+  const kind=Math.floor(rnd()*4); const A=2+Math.floor(rnd()*18), B=2+Math.floor(rnd()*12);
+  if(kind===0) return {question:'What is '+A+' + '+B+'?',answer:A+B,working:A+' + '+B+' = '+(A+B)};
+  if(kind===1) return {question:'What is '+A+' × '+B+'?',answer:A*B,working:A+' × '+B+' = '+(A*B)};
+  if(kind===2){ const p=[10,20,25,50][Math.floor(rnd()*4)]; return {question:'What is '+p+'% of '+(B*10)+'?',answer:p/100*B*10,working:p+'% = '+(p/100)+'; '+(p/100)+' × '+(B*10)+' = '+(p/100*B*10)}; }
+  const x=1+Math.floor(rnd()*9), a=2+Math.floor(rnd()*5), b=Math.floor(rnd()*10); return {question:'Solve for x: '+a+'x + '+b+' = '+(a*x+b),answer:x,working:'Subtract '+b+': '+a+'x = '+(a*x)+'. Divide by '+a+': x = '+x+'.'};
+}
+function checkQuizAnswer(q,user){ if(!q||!isFinite(user)) return false; return Math.abs(q.answer-user)<1e-9; }
+// === LOGIC END ===
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function loadJSON(k,f){try{const v=JSON.parse(localStorage.getItem(k));return v==null?f:v;}catch(e){return f;}}
+let history=loadJSON('dmaths-history',[]); if(!Array.isArray(history)) history=[];
+let quiz=null, quizAsked=0, quizRight=0;
+function show(outId,res){ const el=document.getElementById(outId); if(!res.ok){ el.innerHTML=''; return; } el.innerHTML='<div class="steps"><span class="ans">'+esc(res.answerText||'')+'</span>\n'+res.steps.map(esc).join('\n')+'</div>'; }
+function record(text){ history.unshift(text); history=history.slice(0,50); try{localStorage.setItem('dmaths-history',JSON.stringify(history));}catch(e){} renderHist(); }
+function renderHist(){ document.getElementById('hist').innerHTML=history.length?history.map(h=>'<p>'+esc(h)+'</p>').join(''):'<p>No solves yet.</p>'; }
+function num(id){ return parseFloat(document.getElementById(id).value); }
+document.getElementById('exprBtn').addEventListener('click',()=>{ const inp=document.getElementById('expr').value; const r=evaluateExpression(inp); document.getElementById('exprErr').textContent=r.ok?'':r.error; if(r.ok){ show('exprOut',{ok:true,answerText:'= '+fmt(r.value),steps:r.steps}); record(inp+' = '+fmt(r.value)); }});
+document.getElementById('fracBtn').addEventListener('click',()=>{ const op=document.getElementById('fop').value; const r=fracSteps({n:num('fn1')|0,d:num('fd1')|0},{n:num('fn2')|0,d:num('fd2')|0},op); document.getElementById('fracErr').textContent=r.ok?'':r.error; if(r.ok) show('fracOut',{ok:true,answerText:r.result.n+'/'+r.result.d,steps:r.steps}); });
+document.getElementById('pctBtn').addEventListener('click',()=>{ const r=percentSolve(document.getElementById('pmode').value,num('pa'),num('pb')); document.getElementById('pctErr').textContent=r.ok?'':r.error; if(r.ok) show('pctOut',{ok:true,answerText:fmt(r.result),steps:r.steps}); });
+document.getElementById('linBtn').addEventListener('click',()=>{ const r=solveLinear(num('la'),num('lb'),num('lc')); document.getElementById('linErr').textContent=r.ok?'':r.error; if(r.ok) show('linOut',{ok:true,answerText:'x = '+fmt(r.result),steps:r.steps}); });
+document.getElementById('quadBtn').addEventListener('click',()=>{ const r=solveQuadratic(num('qa'),num('qb'),num('qc')); document.getElementById('quadErr').textContent=r.ok?'':r.error; if(r.ok) show('quadOut',{ok:true,answerText:r.kind,steps:r.steps}); });
+function powShow(txt,steps){ show('powOut',{ok:true,answerText:txt,steps:steps}); document.getElementById('powErr').textContent=''; }
+document.getElementById('powBtn').addEventListener('click',()=>{ const v=powerOf(num('pwBase'),num('pwExp')); if(v===null){document.getElementById('powErr').textContent='That power is not a real finite number.';return;} powShow(fmt(v),[fmt(num('pwBase'))+' ^ '+fmt(num('pwExp'))+' = '+fmt(v)]); });
+document.getElementById('rootBtn').addEventListener('click',()=>{ const v=nthRoot(num('pwBase'),num('pwExp')); if(v===null){document.getElementById('powErr').textContent='That root is not a real number (even roots of negatives are not real).';return;} powShow(fmt(v),['The '+fmt(num('pwExp'))+'-th root of '+fmt(num('pwBase'))+' is '+fmt(v)+', because '+fmt(v)+' ^ '+fmt(num('pwExp'))+' ≈ '+fmt(num('pwBase'))+'.']); });
+document.getElementById('intBtn').addEventListener('click',()=>{ const v=simpleInterest(num('pwBase'),num('pwExp'),num('pwYears')); if(v===null){document.getElementById('powErr').textContent='Enter principal, rate % and years.';return;} powShow('$'+fmt(v)+' interest',['Interest = principal × rate × time = '+fmt(num('pwBase'))+' × '+(num('pwExp')/100)+' × '+fmt(num('pwYears'))+' = $'+fmt(v)+'.','Total after '+fmt(num('pwYears'))+' years: $'+fmt(num('pwBase')+v)+'.']); });
+document.getElementById('quizBtn').addEventListener('click',()=>{ quiz=generateQuiz(Date.now()%1000000); document.getElementById('quizQ').innerHTML='<p><strong>'+esc(quiz.question)+'</strong></p>'; document.getElementById('quizOut').innerHTML=''; document.getElementById('quizAns').value=''; });
+document.getElementById('quizCheck').addEventListener('click',()=>{ if(!quiz){document.getElementById('quizOut').innerHTML='<p>Tap New question first.</p>';return;} quizAsked++; const ok=checkQuizAnswer(quiz,parseFloat(document.getElementById('quizAns').value)); if(ok) quizRight++; document.getElementById('quizOut').innerHTML='<div class="steps">'+(ok?'Correct! ':'Not quite. ')+esc(quiz.working)+'</div>'; document.getElementById('quizScore').textContent='Score: '+quizRight+' / '+quizAsked; });
+document.getElementById('clearHist').addEventListener('click',()=>{ history=[]; try{localStorage.removeItem('dmaths-history');}catch(e){} renderHist(); });
+renderHist();
+</script>
+</body>
+</html>

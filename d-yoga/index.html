@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Yoga — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800;width:100%} button.small{font-size:13px;padding:8px}
+ .big{font-size:28px;font-weight:900;color:#ffea00;text-align:center;padding:10px 0}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}.ok{color:#8fe388;font-size:14px}
+ .item{border-bottom:1px solid #2e3944;padding:8px 0;font-size:14px;color:#d7dee5}.item:last-child{border-bottom:none}
+ .posefig{background:#12181e;border-radius:10px;text-align:center;padding:6px}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+ @media print{body{background:#fff;color:#000}header,footer,.d-suite-footer,.no-print{display:none!important}.card{border:1px solid #999;background:#fff;color:#000}.card h2,p,.item{color:#000}.posefig{background:#fff}svg line,svg circle{stroke:#000}}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Yoga</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>Every pose and routine unlocked, free</h2>
+ <p>All poses, all ready-made routines and the full custom sequence builder are open from your first open — the paid version paywalls everything past its trial. Build a flow, press play, and the guided player steps you through it with timers and spoken cues. Your practice log and streak live on this device only.</p>
+ <p><strong>General wellness only.</strong> This app is not medical advice and does not diagnose or treat anything. Move gently, breathe normally, and <strong>stop if it hurts</strong>. If you have an injury, are pregnant, or have a health condition, see a professional before practising.</p>
+ <p id="stats"></p></div>
+
+ <div class="card"><h2>Pose library</h2>
+ <div class="row"><div><label for="fDiff">Difficulty</label><select id="fDiff"><option value="">All levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div>
+ <div><label for="fTarget">Target area</label><select id="fTarget"><option value="">All areas</option></select></div></div>
+ <div id="poseList"></div></div>
+
+ <div class="card"><h2>Ready-made routines</h2><div id="routineList"></div></div>
+
+ <div class="card"><h2>Sequence builder</h2>
+ <p>Pick a pose, set a hold time, add it. Then press Play sequence.</p>
+ <div class="row"><div><label for="bPose">Pose</label><select id="bPose"></select></div>
+ <div><label for="bSecs">Hold (seconds)</label><input id="bSecs" type="number" min="5" max="600" step="5" value="30"></div></div>
+ <div class="row" style="margin-top:8px"><button id="bAdd">Add pose</button><button id="bClear">Clear</button></div>
+ <div id="seqList"></div><p id="seqTotal"></p>
+ <button class="primary" id="playBtn">Play sequence</button></div>
+
+ <div class="card" id="genCard"><h2>Routine generator</h2>
+ <p class="no-print">Pick a length, a focus area and your level. The generator builds a fresh routine from the pose library above — a gentle warm-up, a main sequence matched to your focus, and a cool-down — budgeted to about 15% warm-up, 65% main and 20% cool-down. Poses are level-gated: a beginner routine never includes intermediate or advanced poses.</p>
+ <div class="no-print"><div class="row"><div><label for="gDur">Duration (minutes)</label><select id="gDur"><option>10</option><option selected>20</option><option>30</option><option>45</option><option>60</option></select></div>
+ <div><label for="gFocus">Focus area</label><select id="gFocus"><option value="full-body">Full body</option><option value="hips">Hips</option><option value="back">Back</option><option value="legs">Legs</option><option value="core">Core</option><option value="balance">Balance</option><option value="relax">Relaxation</option></select></div>
+ <div><label for="gLevel">Level</label><select id="gLevel"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></div></div>
+ <p class="err" id="genErr"></p>
+ <button class="primary" id="genBtn">Generate routine</button></div>
+ <div id="genView"><p>Nothing generated yet.</p></div></div>
+
+ <div class="card"><h2>Guided player</h2>
+ <div class="posefig" id="playerFig"></div>
+ <div class="big" id="playerName">Nothing playing</div>
+ <p style="text-align:center" id="playerInfo">Build a sequence or pick a routine above.</p>
+ <div class="big" id="playerTimer"></div>
+ <div class="row"><button id="pPause">Pause / resume</button><button id="pStop">Stop</button></div></div>
+
+ <div class="card"><h2>Practice log</h2><div id="logList"></div>
+ <div class="row" style="margin-top:8px"><button class="small" id="logManual">Log 10 minutes today</button></div></div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Yoga — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const POSES=[
+{id:'mountain',name:'Mountain Pose',d:'Beginner',target:'Posture',ins:'Stand with feet together, weight even on both feet. Roll your shoulders back, arms relaxed by your sides, palms forward. Grow tall through the top of your head and breathe slowly.',cau:'Keep knees soft if standing still makes you dizzy; stand near a wall if your balance is unsteady.',fig:'50,16|50,24,50,56;50,36,32,52;50,36,68,52;50,56,36,86;50,56,64,86'},
+{id:'tree',name:'Tree Pose',d:'Beginner',target:'Balance',ins:'Stand tall, shift weight into your left foot. Place the sole of your right foot on your inner left calf or thigh (not the knee). Bring palms together at your chest or raise them overhead. Swap sides.',cau:'Never press the foot into the knee joint. Keep a chair or wall nearby while learning.',fig:'50,14|50,22,50,54;50,32,50,14;50,54,50,88;50,62,68,54'},
+{id:'chair',name:'Chair Pose',d:'Beginner',target:'Legs',ins:'Feet together, bend your knees and sink your hips back as if sitting into a chair. Raise both arms overhead, shoulders away from your ears. Keep your chest lifted and weight in your heels.',cau:'Only sink as deep as your knees allow without pain; keep knees behind toes if that feels better.',fig:'50,16|50,24,44,48;44,34,64,18;44,48,28,62;28,62,30,86;44,48,58,64;58,64,56,86'},
+{id:'warrior1',name:'Warrior I',d:'Beginner',target:'Legs',ins:'Step one foot back about a metre, front knee bent over the ankle, back heel down and foot angled out slightly. Square your hips forward and raise both arms overhead.',cau:'Keep the front knee tracking over the middle toes; shorten the stance if your back heel lifts or your lower back aches.',fig:'48,14|48,22,48,46;48,30,34,14;48,30,62,14;48,46,30,60;30,60,14,58;48,46,62,62;62,62,78,84'},
+{id:'warrior2',name:'Warrior II',d:'Beginner',target:'Legs',ins:'Step wide, turn the front foot out and the back foot slightly in. Bend the front knee over the ankle, stretch both arms out level with your shoulders, and look over your front hand.',cau:'Do not let the front knee collapse inward; ease off the bend if the knee complains.',fig:'50,16|50,24,50,48;50,32,24,32;50,32,76,32;50,48,32,58;32,58,14,56;50,48,66,60;66,60,84,58'},
+{id:'triangle',name:'Triangle Pose',d:'Beginner',target:'Sides',ins:'Step wide, front foot out. Straighten the front leg, reach forward then lower that hand to your shin or a block, other arm reaching up. Open your chest and look up or down as your neck prefers.',cau:'Use a block or rest the hand higher on the leg rather than forcing the reach; avoid locking the front knee.',fig:'50,18|44,26,56,44;56,36,76,20;56,36,40,50;56,44,34,64;34,64,16,62;56,44,72,62;72,62,88,84'},
+{id:'downdog',name:'Downward Dog',d:'Beginner',target:'Back',ins:'From hands and knees, tuck your toes and lift your hips up and back into an inverted V. Hands shoulder-width, fingers spread. Bend your knees a little and let your heels sink toward the floor.',cau:'Come down at once if your wrists or shoulders hurt; keep knees bent generously if your hamstrings are tight.',fig:'30,30|24,38,38,52;38,52,62,34;62,34,78,52;38,52,50,72;50,72,48,88;62,34,80,30'},
+{id:'plank',name:'Plank Pose',d:'Beginner',target:'Core',ins:'Hands under shoulders, step both feet back, body in one straight line from head to heels. Press the floor away, tuck your tailbone slightly and breathe. Drop to knees for an easier version.',cau:'Stop if your lower back sags or aches; the knee version gives the same training with less load.',fig:'22,34|28,40,58,40;28,46,26,62;58,40,84,44;58,46,82,60;28,40,28,54'},
+{id:'cobra',name:'Cobra Pose',d:'Beginner',target:'Back',ins:'Lie face down, hands under your shoulders. Press lightly through your hands and lift your chest, keeping elbows slightly bent and shoulders down. Keep the tops of your feet on the floor.',cau:'Lift only a little if you have any lower-back history; never push into back pain.',fig:'66,58|60,52,38,56;38,56,20,52;38,60,22,68;60,52,72,44'},
+{id:'child',name:"Child's Pose",d:'Beginner',target:'Back',ins:'Kneel, sit your hips back toward your heels, fold forward and stretch your arms out in front, forehead resting down. Breathe into your back and let everything soften.',cau:'Place a cushion between calves and thighs or under your forehead if your knees or ankles are sore.',fig:'30,62|36,56,56,62;36,60,14,68;56,62,74,72;74,72,72,86;56,66,70,62'},
+{id:'bridge',name:'Bridge Pose',d:'Beginner',target:'Glutes',ins:'Lie on your back, knees bent, feet flat and hip-width. Press through your feet and lift your hips, keeping thighs parallel. Roll down slowly to finish.',cau:'Keep your neck still and do not turn your head while hips are up; skip if it pinches your lower back.',fig:'20,66|26,62,48,58;48,58,64,44;64,44,76,60;76,60,88,62;48,62,50,74'},
+{id:'seatedtwist',name:'Seated Twist',d:'Beginner',target:'Spine',ins:'Sit tall with legs extended. Bend your right knee over the left leg, plant the foot. Hug the knee with your left arm and twist gently to the right, looking over your shoulder. Swap sides.',cau:'Twist from a tall spine, never forcing the turn; keep both sitting bones down.',fig:'50,18|50,26,50,52;50,34,66,42;50,34,36,48;50,52,34,56;34,56,18,54;50,52,62,44;62,44,62,64'},
+{id:'boat',name:'Boat Pose',d:'Intermediate',target:'Core',ins:'Sit tall, lean back slightly, lift your feet so shins are parallel to the floor (or legs straight for the full version). Arms reach forward beside your legs. Keep your chest lifted.',cau:'Hold behind your thighs if your back rounds; stop if your lower back strains.',fig:'44,24|46,32,52,52;46,40,66,34;52,52,70,40;70,40,88,36;52,52,68,56;68,56,86,58'},
+{id:'pigeon',name:'Pigeon Pose',d:'Intermediate',target:'Hips',ins:'From hands and knees, bring one shin forward at an angle, other leg straight back. Lower your hips toward the floor and fold forward over the front leg as far as is comfortable.',cau:'This is intense on the front knee — back off or use a cushion under the hip if the knee feels any strain.',fig:'34,44|30,52,48,58;48,58,66,52;30,56,14,64;48,62,64,74;64,74,84,72;48,58,58,68'},
+{id:'eagle',name:'Eagle Pose',d:'Advanced',target:'Balance',ins:'Stand, bend both knees, cross your right thigh over the left and hook the foot behind the calf if you can. Cross your arms in front, elbows bent, palms toward each other. Swap sides.',cau:'Balance challenge — practise beside a wall and skip the leg hook until steady.',fig:'50,14|50,22,50,50;50,30,40,44;50,30,60,44;50,50,42,66;42,66,54,84;50,50,60,64'},
+{id:'crow',name:'Crow Pose',d:'Advanced',target:'Arms',ins:'Squat, hands flat in front, elbows bent into a shelf. Rest your knees high on your upper arms, lean forward slowly and lift one foot, then both, balancing on your hands.',cau:'Advanced arm balance — put a cushion in front of your face, practise low, and skip with wrist injuries.',fig:'42,34|36,40,30,56;30,56,16,64;36,46,52,44;52,44,68,54;52,50,66,64'},
+{id:'dancer',name:"Dancer's Pose",d:'Intermediate',target:'Balance',ins:'Stand, bend one knee and hold that foot behind you. Tip forward from the hips, reaching the free arm forward while the held foot presses back into your hand. Swap sides.',cau:'Hold a wall until steady; keep the standing knee soft and stop if the lower back cramps.',fig:'48,16|48,24,50,48;48,32,68,24;48,32,58,44;50,48,44,72;44,72,42,88;50,48,66,40;66,40,80,48'},
+{id:'halfmoon',name:'Half Moon Pose',d:'Intermediate',target:'Balance',ins:'From Triangle, bend the front knee, place that hand ahead of the foot, straighten the front leg and lift the back leg level with your hips. Top arm reaches up, chest open.',cau:'Use a block under the lower hand and practise against a wall; come out slowly.',fig:'46,22|48,30,52,50;48,38,30,30;48,38,68,26;52,50,50,74;50,74,48,88;52,50,72,44;72,44,90,40'},
+{id:'warrior3',name:'Warrior III',d:'Intermediate',target:'Balance',ins:'Stand on one leg, tip forward from the hips while the other leg lifts behind you until body and lifted leg form one line. Arms by your sides or reaching forward.',cau:'Keep a soft bend in the standing knee; use a wall or chair while learning.',fig:'34,30|40,34,60,36;40,40,22,34;60,36,84,32;46,38,44,62;44,62,42,86'},
+{id:'sideangle',name:'Extended Side Angle',d:'Intermediate',target:'Sides',ins:'From Warrior II, rest your front forearm on the front thigh or hand to the floor, other arm reaching over your ear so your side forms one long line. Look up.',cau:'Rest the arm on the thigh rather than forcing the hand down; keep the front knee over the ankle.',fig:'50,20|46,28,52,46;52,38,72,26;52,46,34,56;34,56,16,54;52,46,68,58;68,58,86,56'},
+{id:'pyramid',name:'Pyramid Pose',d:'Intermediate',target:'Hamstrings',ins:'Step one foot back about a metre, hips square. Straighten both legs and fold forward over the front leg, hands to the floor, a block, or your shin.',cau:'Bend the front knee if hamstrings pull hard; fold only halfway with a flat back if your back is sensitive.',fig:'44,20|46,28,50,48;46,36,34,54;46,36,62,50;50,48,36,62;36,62,20,60;50,48,64,64;64,64,80,86'},
+{id:'staff',name:'Staff Pose',d:'Beginner',target:'Posture',ins:'Sit on the floor with legs straight out in front, feet flexed. Hands beside your hips, fingers forward. Sit as tall as you can, shoulders over hips, and breathe.',cau:'Sit on a folded blanket if your hamstrings or lower back make sitting tall hard.',fig:'50,18|50,26,50,52;50,36,38,52;50,52,72,54;72,54,90,54;50,56,70,58'},
+{id:'seatedfold',name:'Seated Forward Fold',d:'Beginner',target:'Hamstrings',ins:'From Staff Pose, inhale tall, then fold forward from the hips over both legs, reaching for your shins, ankles or feet — wherever you reach without rounding hard.',cau:'Never pull yourself down with force; bend knees a little if your back rounds a lot.',fig:'42,26|44,34,52,50;44,42,64,52;52,50,74,54;74,54,90,54;52,54,72,58'},
+{id:'supinetwist',name:'Supine Twist',d:'Beginner',target:'Spine',ins:'Lie on your back, hug one knee in, then guide it across your body toward the floor. Other arm stretches out to the side. Keep both shoulders down. Swap sides.',cau:'Use a cushion under the crossed knee if it hovers; keep the twist gentle with any back history.',fig:'24,54|30,50,52,52;30,56,14,64;52,52,66,62;66,62,84,60;52,56,64,48'},
+{id:'legsupwall',name:'Legs Up the Wall',d:'Beginner',target:'Legs',ins:'Sit side-on to a wall, swing your legs up it as you lie back, hips close to the wall. Arms rest by your sides. Stay and breathe slowly for a few minutes.',cau:'If hamstrings pull, move your hips a little away from the wall; avoid if advised against inversions.',fig:'78,20|76,28,74,48;74,48,52,52;52,52,30,50;74,54,56,58;30,50,16,52'},
+{id:'corpse',name:'Corpse Pose',d:'Beginner',target:'Relaxation',ins:'Lie on your back, legs apart and feet flopped out, arms by your sides with palms up. Close your eyes and let your whole body go heavy. Breathe naturally.',cau:'Place a cushion under your knees if your lower back is uncomfortable lying flat.',fig:'18,50|24,50,52,50;24,56,10,62;52,50,80,48;52,56,78,60;52,50,68,42'},
+{id:'happybaby',name:'Happy Baby',d:'Beginner',target:'Hips',ins:'Lie on your back, bend your knees toward your chest and hold the outsides of your feet, knees dropping toward your armpits. Rock gently side to side if that feels good.',cau:'Hold your shins or thighs instead if you cannot reach your feet comfortably; keep your head down.',fig:'34,58|40,52,54,46;40,58,26,48;54,46,66,34;66,34,60,20;54,52,70,52;70,52,64,66'},
+{id:'camel',name:'Camel Pose',d:'Advanced',target:'Back',ins:'Kneel hip-width, hands on your lower back. Lift your chest, press hips forward and lean back, reaching one or both hands to your heels only if comfortable. Head back only if your neck is happy.',cau:'Advanced backbend — skip with neck or lower-back problems; keep hands on your back as the full pose if unsure.',fig:'56,16|54,24,48,44;54,32,40,52;48,44,48,64;48,64,34,66;48,64,62,66;54,32,66,44'},
+{id:'bow',name:'Bow Pose',d:'Advanced',target:'Back',ins:'Lie face down, bend your knees and hold your ankles. Press your feet into your hands and lift your chest and thighs off the floor, rocking slightly with your breath.',cau:'Advanced backbend — skip with back, neck or shoulder injuries; lift only a little at first.',fig:'30,44|36,50,54,44;36,54,22,60;54,44,70,54;70,54,84,44;54,50,68,40'},
+{id:'fish',name:'Fish Pose',d:'Intermediate',target:'Chest',ins:'Lie on your back, hands tucked under your hips. Press through your elbows, arch your chest up and rest the top of your head lightly on the floor. Breathe into your open chest.',cau:'Put almost no weight through your head; skip with neck problems and use a cushion between shoulder blades instead.',fig:'50,28|44,36,28,52;28,52,44,58;44,58,72,56;72,56,90,58;44,62,30,68'},
+{id:'headtoknee',name:'Head-to-Knee Pose',d:'Beginner',target:'Hamstrings',ins:'Sit with one leg straight, the other foot against the inner thigh. Turn toward the straight leg and fold forward over it, reaching for shin, ankle or foot.',cau:'Fold only as far as you can with a long spine; bend the straight knee a touch if needed.',fig:'46,22|46,30,50,50;46,38,62,48;50,50,72,54;72,54,90,54;50,50,60,62;60,62,52,72'},
+{id:'standingfold',name:'Standing Forward Fold',d:'Beginner',target:'Hamstrings',ins:'Stand with feet hip-width, bend your knees a little and fold forward from the hips, letting your head and arms hang heavy. Hold opposite elbows and sway gently.',cau:'Keep knees bent if your hamstrings or back are tight; rise slowly to avoid dizziness.',fig:'52,58|50,50,46,30;50,42,36,58;46,30,34,28;34,28,18,30;46,30,58,30;58,30,72,32'},
+{id:'goddess',name:'Goddess Pose',d:'Intermediate',target:'Hips',ins:'Step wide, feet turned out, bend your knees deeply so they track over your toes, hips low. Arms bend up at shoulder height like goal posts. Sink a little deeper with each exhale.',cau:'Do not let knees cave inward; stand higher if your knees or hips protest.',fig:'50,16|50,24,50,44;50,32,32,24;50,32,68,24;50,44,34,56;34,56,26,78;50,44,66,56;66,56,74,78'},
+{id:'catcow',name:'Cat-Cow',d:'Beginner',target:'Spine',ins:'On hands and knees, inhale and drop your belly, lifting chest and tail (cow). Exhale and round your back up, tucking chin and tail (cat). Flow slowly between the two with your breath.',cau:'Keep movements small and pain-free; pad your knees if they are sore.',fig:'28,36|34,42,56,38;34,48,32,64;56,38,76,44;56,44,74,60;34,42,34,54'},
+{id:'lowplank',name:'Forearm Plank',d:'Intermediate',target:'Core',ins:'Forearms on the floor, elbows under shoulders, step back into one straight line from head to heels. Press forearms down, keep hips level and breathe steadily.',cau:'Drop to knees if your lower back sags; stop if shoulders pinch.',fig:'22,40|28,44,58,42;28,50,24,60;58,42,84,46;58,48,82,62;28,44,40,52'}
+];
+const ROUTINES=[
+{id:'morning',name:'Morning Wake-Up',desc:'Gentle energy to start the day.',steps:[['mountain',30],['catcow',45],['standingfold',30],['downdog',45],['warrior1',30],['warrior2',30],['tree',30],['corpse',60]]},
+{id:'desk',name:'Desk Break',desc:'Undo a chair-shaped morning.',steps:[['mountain',20],['standingfold',30],['seatedtwist',30],['staff',30],['seatedfold',40],['fish',30],['catcow',40]]},
+{id:'winddown',name:'Wind-Down',desc:'Slow and quiet before bed.',steps:[['child',60],['catcow',40],['supinetwist',45],['happybaby',40],['legsupwall',90],['corpse',90]]},
+{id:'beginner',name:'Beginner Full Practice',desc:'A complete gentle session.',steps:[['mountain',30],['chair',30],['warrior1',30],['warrior2',30],['triangle',30],['downdog',45],['cobra',30],['bridge',40],['seatedfold',40],['child',60],['corpse',60]]}
+];
+function getPose(id){ return POSES.find(p=>p.id===id)||null; }
+function filterPoses(diff,target){ return POSES.filter(p=>(!diff||p.d===diff)&&(!target||p.target===target)); }
+function poseSVG(pose,size){
+  if(!pose||!pose.fig) return '';
+  const parts=pose.fig.split('|'); const head=parts[0].split(','); const segs=parts[1].split(';');
+  const lines=segs.map(s=>{ const c=s.split(','); return '<line x1="'+c[0]+'" y1="'+c[1]+'" x2="'+c[2]+'" y2="'+c[3]+'" stroke="#ffea00" stroke-width="4" stroke-linecap="round"/>'; }).join('');
+  const sz=size||100;
+  return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 100 100" role="img" aria-label="'+pose.name+'"><circle cx="'+head[0]+'" cy="'+head[1]+'" r="7" fill="none" stroke="#ffea00" stroke-width="4"/>'+lines+'</svg>';
+}
+function buildSequence(items){
+  if(!Array.isArray(items)) return null;
+  const steps=[];
+  for(const it of items){ const p=getPose(it.id); if(!p) return null; const secs=Math.round(Number(it.secs)); if(!(secs>=5&&secs<=600)) return null; steps.push({id:p.id,name:p.name,secs:secs}); }
+  return steps.length?steps:null;
+}
+function sequenceFromRoutine(r){ if(!r) return null; return buildSequence(r.steps.map(s=>({id:s[0],secs:s[1]}))); }
+function totalSeconds(seq){ return (seq||[]).reduce((a,s)=>a+(s.secs||0),0); }
+function formatDuration(secs){ const s=Math.max(0,Math.round(secs||0)); const m=Math.floor(s/60), r=s%60; return m? (r? m+' min '+r+' sec' : m+' min') : s+' sec'; }
+function todayStr(d){ const t=d instanceof Date?d:new Date(); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); }
+function addDaysStr(iso,days){ const d=new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+days); return d.toISOString().slice(0,10); }
+function emptyLog(){ return {entries:[],streak:0,lastDay:'',totalMinutes:0,sessions:0}; }
+function recordPractice(log,dateStr,minutes,label){
+  const l=log&&typeof log==='object'?log:emptyLog(); if(!Array.isArray(l.entries)) l.entries=[];
+  const mins=Math.max(0,Math.round(Number(minutes)||0)); if(mins<=0) return l;
+  const day=dateStr||todayStr();
+  l.entries.push({date:day,minutes:mins,label:String(label||'Practice')});
+  l.totalMinutes=(l.totalMinutes||0)+mins; l.sessions=(l.sessions||0)+1;
+  if(l.lastDay!==day){ l.streak = l.lastDay && addDaysStr(l.lastDay,1)===day ? (l.streak||0)+1 : 1; l.lastDay=day; }
+  return l;
+}
+
+// --- Routine generator (ported: duration/focus/level -> warm-up/main/cool-down, ~15/65/20 budget) ---
+const LEVEL_RANK={beginner:1,intermediate:2,advanced:3};
+const GEN_FOCUS_TARGETS={'full-body':null,'hips':['Hips'],'back':['Back','Spine'],'legs':['Legs','Hamstrings','Glutes'],'core':['Core'],'balance':['Balance'],'relax':['Relaxation']};
+const WARMUP_IDS=['mountain','catcow','staff','standingfold','seatedtwist'];
+const COOLDOWN_IDS=['corpse','legsupwall','child','supinetwist','happybaby','seatedfold'];
+function posePhase(p){ if(WARMUP_IDS.indexOf(p.id)>=0) return 'warmup'; if(COOLDOWN_IDS.indexOf(p.id)>=0) return 'cooldown'; return 'main'; }
+function poseBaseSec(p){ const ph=posePhase(p); return ph==='cooldown'?50:(ph==='warmup'?35:35); }
+function eligiblePoses(focus,level,phase){
+  const rank=LEVEL_RANK[level]||1; const targets=GEN_FOCUS_TARGETS[focus];
+  const pool=POSES.filter(p=>posePhase(p)===phase&&(LEVEL_RANK[p.d.toLowerCase()]||1)<=rank);
+  if(!targets) return pool;
+  const match=pool.filter(p=>targets.indexOf(p.target)>=0);
+  if(phase==='main') return match.length?match:pool;
+  return match.concat(pool.filter(p=>match.indexOf(p)<0));
+}
+const TRANSITION_SEC=5;
+function generateRoutine(opts){
+  if(!opts||typeof opts!=='object') return {ok:false,error:'options missing',routine:null};
+  const durationMin=+opts.durationMin, focus=String(opts.focus||'full-body'), level=String(opts.level||'beginner');
+  if(!isFinite(durationMin)||durationMin<5||durationMin>120) return {ok:false,error:'duration must be 5 to 120 minutes',routine:null};
+  if(LEVEL_RANK[level]==null) return {ok:false,error:'unknown level',routine:null};
+  if(!(focus in GEN_FOCUS_TARGETS)) return {ok:false,error:'unknown focus',routine:null};
+  const target=durationMin*60;
+  const warm=eligiblePoses(focus,level,'warmup'), main=eligiblePoses(focus,level,'main'), cool=eligiblePoses(focus,level,'cooldown');
+  if(!warm.length||!main.length||!cool.length) return {ok:false,error:'not enough poses for that focus and level',routine:null};
+  const seq=[]; let used=0;
+  function add(p,sec){ seq.push({poseId:p.id,name:p.name,holdSec:sec,phase:posePhase(p)}); used+=sec+TRANSITION_SEC; }
+  let wi=0; while(used<target*0.15&&wi<warm.length*3){ add(warm[wi%warm.length],poseBaseSec(warm[wi%warm.length])); wi++; }
+  let mi=0; while(used<target*0.80&&mi<main.length*12){ const p=main[mi%main.length]; add(p,poseBaseSec(p)); mi++; }
+  let ci=0; while(used<target&&ci<cool.length*8){ const p=cool[ci%cool.length]; const room=target-used-TRANSITION_SEC; if(room<15) break; add(p,Math.min(poseBaseSec(p),room)); ci++; }
+  if(seq.length<3) return {ok:false,error:'routine too short',routine:null};
+  const totalSec=seq.reduce((a,s)=>a+s.holdSec,0)+TRANSITION_SEC*(seq.length-1);
+  return {ok:true,error:'',routine:{durationMin:durationMin,focus:focus,level:level,poses:seq,totalSec:totalSec}};
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let log=loadJSON('dyoga',emptyLog()); if(!Array.isArray(log.entries)) log=emptyLog();
+let mySeq=[];
+function save(){ try{ localStorage.setItem('dyoga',JSON.stringify(log)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+const targetSel=document.getElementById('fTarget');
+[...new Set(POSES.map(p=>p.target))].sort().forEach(t=>{ const o=document.createElement('option'); o.textContent=t; targetSel.appendChild(o); });
+const bPose=document.getElementById('bPose');
+POSES.forEach(p=>{ const o=document.createElement('option'); o.value=p.id; o.textContent=p.name; bPose.appendChild(o); });
+function renderStats(){ document.getElementById('stats').innerHTML='<span class="tag">Streak: '+log.streak+' day'+(log.streak===1?'':'s')+'</span><span class="tag">Sessions: '+log.sessions+'</span><span class="tag">Total: '+log.totalMinutes+' min</span><span class="tag">'+POSES.length+' poses free</span>'; }
+function renderPoses(){ const d=document.getElementById('fDiff').value,t=document.getElementById('fTarget').value; const list=filterPoses(d,t);
+ document.getElementById('poseList').innerHTML=list.length? list.map(p=>'<div class="item"><div class="row"><div class="posefig" style="flex:0 0 110px">'+poseSVG(p,100)+'</div><div><strong>'+esc(p.name)+'</strong> <span class="tag">'+esc(p.d)+'</span><span class="tag">'+esc(p.target)+'</span><br>'+esc(p.ins)+'<br><em style="color:#ff9d7a">Take care: '+esc(p.cau)+'</em></div></div></div>').join('') : '<p>No poses match that filter.</p>'; }
+function renderRoutines(){ document.getElementById('routineList').innerHTML=ROUTINES.map(r=>{ const seq=sequenceFromRoutine(r); return '<div class="item"><strong>'+esc(r.name)+'</strong> — '+esc(r.desc)+' <span class="tag">'+formatDuration(totalSeconds(seq))+'</span> <button class="small" data-routine="'+r.id+'">Play</button></div>'; }).join(''); }
+function renderSeq(){ document.getElementById('seqList').innerHTML=mySeq.map((s,i)=>'<div class="item">'+(i+1)+'. '+esc(s.name)+' — '+s.secs+' sec <button class="small" data-rm="'+i+'">Remove</button></div>').join(''); document.getElementById('seqTotal').textContent=mySeq.length? 'Total: '+formatDuration(totalSeconds(mySeq)):''; }
+function renderLog(){ document.getElementById('logList').innerHTML=log.entries.length? log.entries.slice(-8).reverse().map(e=>'<div class="item">'+esc(e.date)+' — '+esc(e.label)+': '+e.minutes+' min</div>').join(''):'<p>No practice logged yet.</p>'; }
+function renderAll(){ renderStats(); renderPoses(); renderRoutines(); renderSeq(); renderLog(); }
+document.getElementById('fDiff').addEventListener('change',renderPoses);
+document.getElementById('fTarget').addEventListener('change',renderPoses);
+document.getElementById('bAdd').addEventListener('click',()=>{ const built=buildSequence([{id:bPose.value,secs:document.getElementById('bSecs').value}]); if(built){ mySeq.push(built[0]); renderSeq(); } });
+document.getElementById('bClear').addEventListener('click',()=>{ mySeq=[]; renderSeq(); });
+document.getElementById('seqList').addEventListener('click',e=>{ const b=e.target.closest('button[data-rm]'); if(b){ mySeq.splice(Number(b.dataset.rm),1); renderSeq(); } });
+document.getElementById('logManual').addEventListener('click',()=>{ recordPractice(log,todayStr(),10,'Manual log'); save(); renderStats(); renderLog(); });
+// player
+let playing=null, playIdx=0, remain=0, timerId=null, paused=false;
+function speak(text){ try{ if(!('speechSynthesis' in window)) return; const u=new SpeechSynthesisUtterance(text); speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} }
+function showStep(){ const step=playing[playIdx]; const pose=getPose(step.id); document.getElementById('playerFig').innerHTML=poseSVG(pose,140); document.getElementById('playerName').textContent=step.name; document.getElementById('playerInfo').textContent='Step '+(playIdx+1)+' of '+playing.length+' — '+esc(pose?pose.ins:''); document.getElementById('playerTimer').textContent=remain+' sec'; speak(step.name+'. '+(pose?pose.ins:'')); }
+function tick(){ if(paused) return; remain--; document.getElementById('playerTimer').textContent=Math.max(0,remain)+' sec'; if(remain===10) speak('Ten seconds left'); if(remain<=0){ playIdx++; if(playIdx>=playing.length){ stopPlayer(true); } else { remain=playing[playIdx].secs; showStep(); } } }
+function startPlayer(seq,label){ if(!seq||!seq.length) return; stopPlayer(false); playing=seq; playIdx=0; remain=seq[0].secs; paused=false; showStep(); timerId=setInterval(tick,1000); playing._label=label; }
+function stopPlayer(done){ if(timerId){ clearInterval(timerId); timerId=null; } if(done&&playing){ const mins=Math.max(1,Math.round(totalSeconds(playing)/60)); recordPractice(log,todayStr(),mins,playing._label||'Sequence'); save(); renderStats(); renderLog(); speak('Practice complete. Well done.'); document.getElementById('playerName').textContent='Practice complete'; document.getElementById('playerInfo').textContent='Logged '+mins+' minutes. Stop if anything hurt — see a professional for injuries.'; document.getElementById('playerTimer').textContent=''; } playing=null; }
+document.getElementById('playBtn').addEventListener('click',()=>{ const seq=buildSequence(mySeq); if(seq) startPlayer(seq,'Custom sequence'); else document.getElementById('playerInfo').textContent='Add at least one pose first.'; });
+document.getElementById('routineList').addEventListener('click',e=>{ const b=e.target.closest('button[data-routine]'); if(!b) return; const r=ROUTINES.find(x=>x.id===b.dataset.routine); startPlayer(sequenceFromRoutine(r), r?r.name:'Routine'); });
+document.getElementById('pPause').addEventListener('click',()=>{ paused=!paused; });
+document.getElementById('pStop').addEventListener('click',()=>{ stopPlayer(false); document.getElementById('playerName').textContent='Stopped'; document.getElementById('playerTimer').textContent=''; });
+
+// generator UI + printable routine card
+let genRoutine=null;
+function renderGen(){
+  const box=document.getElementById('genView');
+  if(!genRoutine){ box.innerHTML='<p>Nothing generated yet.</p>'; return; }
+  box.innerHTML='<p><strong>Generated routine — '+genRoutine.poses.length+' poses, about '+formatDuration(genRoutine.totalSec)+'</strong> <span class="tag">'+esc(genRoutine.focus)+'</span><span class="tag">'+esc(genRoutine.level)+'</span></p>'
+    +genRoutine.poses.map((s,i)=>{ const p=getPose(s.poseId); return '<div class="item"><div class="row"><div class="posefig" style="flex:0 0 110px">'+poseSVG(p,100)+'</div><div><strong>'+(i+1)+'. '+esc(s.name)+'</strong> — hold '+s.holdSec+' sec <span class="tag">'+esc(s.phase)+'</span><br>'+esc(p?p.ins:'')+'</div></div></div>'; }).join('')
+    +'<div class="row no-print" style="margin-top:8px"><button id="genPlay">Play generated routine</button><button id="genPrint">Print routine card</button></div>'
+    +'<p class="no-print">The print button makes a printable routine card — the whole sequence on one page, so you can practise screen-free.</p>';
+  document.getElementById('genPlay').addEventListener('click',()=>{ const seq=buildSequence(genRoutine.poses.map(s=>({id:s.poseId,secs:s.holdSec}))); if(seq) startPlayer(seq,'Generated routine'); });
+  document.getElementById('genPrint').addEventListener('click',()=>{ window.print(); });
+}
+document.getElementById('genBtn').addEventListener('click',()=>{ const res=generateRoutine({durationMin:+document.getElementById('gDur').value,focus:document.getElementById('gFocus').value,level:document.getElementById('gLevel').value}); const err=document.getElementById('genErr'); if(!res.ok){ err.textContent=res.error; return; } err.textContent=''; genRoutine=res.routine; renderGen(); });
+renderAll();
+</script>
+</body>
+</html>

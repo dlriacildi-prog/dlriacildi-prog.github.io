@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Paycheck — free</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px}.logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}.logo sup{font-size:13px;position:absolute;top:3px;right:5px}
+h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+.card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+.row{display:flex;gap:8px}.row>*{flex:1}button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+button.primary{background:#ffea00;color:#111;font-weight:800;width:100%}button.small{font-size:13px;padding:8px}
+.err{color:#ff9d7a;font-size:14px;min-height:18px}.big{font-size:30px;font-weight:900;color:#ffea00}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:5px 0;border-top:1px solid #2e3944}td:last-child{text-align:right;font-weight:700}
+footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+.d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}a{color:#ffd94d}
+input[type=range]{padding:0}
+.warn{background:#2a2410;border:1px solid #ffea00;border-radius:12px;padding:14px}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Paycheck</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+<div class="warn"><h2 style="margin:0 0 8px;font-size:16px;color:#ffea00">ESTIMATE ONLY — read this first</h2>
+<p><strong>This is an estimate, not payroll and not tax advice.</strong> D Paycheck uses the Australian resident tax tables for the <strong>2026–27 financial year</strong> (1 July 2026 – 30 June 2027). Tax rates change — usually every 1 July — so after that date these figures will be out of date. Always check your real payslip and the ATO for your actual tax.</p>
+<p>Simplifications, stated plainly: the Medicare levy low-income shade-in is included, the low income tax offset (LITO) is included, and employer super is estimated at the 12% super guarantee rate. HELP/HECS repayments, the Medicare levy surcharge, salary packaging, deductions and second jobs are <strong>not</strong> included. Everything runs on this device only — nothing is sent anywhere.</p></div>
+
+<div class="card"><h2>Your pay</h2>
+<label for="payMode">How is your pay quoted?</label><select id="payMode">
+<option value="salary">Yearly salary</option><option value="hourly">Hourly rate × hours</option>
+</select>
+<div id="salaryRow"><label for="salary">Gross yearly salary ($, before tax)</label><input id="salary" type="number" min="0" step="100" value="80000"></div>
+<div id="hourlyRow" style="display:none"><div class="row">
+<div><label for="hourlyRate">Hourly rate ($)</label><input id="hourlyRate" type="number" min="0" step="0.5" value="40"></div>
+<div><label for="hoursWeek">Hours per week</label><input id="hoursWeek" type="number" min="0" step="0.5" value="38"></div>
+</div></div>
+<label for="superMode">Super</label><select id="superMode">
+<option value="plus">Salary plus super (super is on top)</option><option value="includes">Package includes super (super comes out of the total)</option>
+</select>
+<label for="cycle">Show my take-home per</label><select id="cycle">
+<option value="week">Week</option><option value="fortnight" selected>Fortnight</option><option value="month">Month</option><option value="year">Year</option>
+</select>
+<button class="primary" id="calc" style="margin-top:10px">Estimate my take-home pay</button>
+<div class="err" id="calcErr"></div>
+<div id="result"></div></div>
+
+<div class="card"><h2>What if… simulator (our extra)</h2>
+<p>See what a change is <em>actually</em> worth after tax, using your own marginal rate from the estimate above — not the headline dollar figure.</p>
+<label for="extraHours">Extra hours per week: <span id="extraHoursVal">0</span></label>
+<input id="extraHours" type="range" min="0" max="20" step="1" value="0">
+<label for="payRise">Pay rise: <span id="payRiseVal">0</span>%</label>
+<input id="payRise" type="range" min="0" max="30" step="1" value="0">
+<div id="whatif"></div>
+<p style="font-size:12px;color:#aeb9c2">For hourly pay, extra hours use your hourly rate. For salary pay, extra hours are valued at your salary divided by your yearly hours at 38 hours a week — a rough guide only, since salaried extra hours may not be paid at all. That is exactly why this is an estimate.</p></div>
+
+<div class="card"><h2>The 2026–27 tables used here</h2>
+<p>Australian resident rates, tax-free threshold claimed: no tax to $18,200; 15% to $45,000; 30% to $135,000; 37% to $190,000; 45% above $190,000. Plus the Medicare levy (2%, shaded in on low incomes) and less the low income tax offset where it applies. Super guarantee: 12%.</p>
+<p><strong>Table year: 2026–27. Rates change — check the ATO for the current year before relying on any figure.</strong></p></div>
+</main>
+<footer><!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on --><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+<p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+<p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+<p>What app do you want free next?</p>
+<p>We're not here to f spiders</p>
+<p>D Paycheck — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const TAX_TABLE_YEAR='2026–27';
+const TAX_BRACKETS=[ // AU resident 2026-27, tax-free threshold claimed; base = tax at bracket floor
+ {floor:0,rate:0,base:0},
+ {floor:18200,rate:0.15,base:0},
+ {floor:45000,rate:0.30,base:4020},
+ {floor:135000,rate:0.37,base:31020},
+ {floor:190000,rate:0.45,base:51370}
+];
+const SUPER_RATE=0.12;
+const MEDICARE_RATE=0.02, MEDICARE_FREE=28011, MEDICARE_FULL=35013;
+function round2(n){ return Math.round((+n||0)*100)/100; }
+function incomeTax(gross){
+ const g=Math.max(0,+gross||0); let b=TAX_BRACKETS[0];
+ for(const br of TAX_BRACKETS){ if(g>=br.floor) b=br; }
+ return round2(b.base+(g-b.floor)*b.rate);
+}
+function lito(gross){
+ const g=Math.max(0,+gross||0);
+ if(g<=37500) return 700;
+ if(g<=45000) return round2(700-(g-37500)*0.05);
+ if(g<66667) return round2(Math.max(0,325-(g-45000)*0.015));
+ return 0;
+}
+function medicareLevy(gross){
+ const g=Math.max(0,+gross||0);
+ if(g<=MEDICARE_FREE) return 0;
+ if(g<MEDICARE_FULL) return round2(Math.min(g*MEDICARE_RATE,(g-MEDICARE_FREE)*0.10));
+ return round2(g*MEDICARE_RATE);
+}
+function marginalRate(gross){
+ const g=Math.max(0,+gross||0); let b=TAX_BRACKETS[0];
+ for(const br of TAX_BRACKETS){ if(g>=br.floor) b=br; }
+ let med=0; if(g>MEDICARE_FREE) med=(g<MEDICARE_FULL)?0.10:MEDICARE_RATE;
+ let litoPhase=0; if(g>37500&&g<=45000) litoPhase=0.05; else if(g>45000&&g<66667) litoPhase=0.015;
+ return round2((b.rate+med+litoPhase)*100)/100;
+}
+function annualGrossFromInput(input){
+ if(!input) return null;
+ if(input.mode==='salary'){ const s=+input.salary; return (isFinite(s)&&s>=0)?round2(s):null; }
+ if(input.mode==='hourly'){ const r=+input.hourlyRate,h=+input.hoursPerWeek; if(!isFinite(r)||!isFinite(h)||r<0||h<0||h>168) return null; return round2(r*h*52); }
+ return null;
+}
+function annualEstimate(input){
+ const total=annualGrossFromInput(input); if(total==null) return null;
+ let salary=total, superAmt=round2(total*SUPER_RATE);
+ if(input.superMode==='includes'){ superAmt=round2(total*SUPER_RATE/(1+SUPER_RATE)); salary=round2(total-superAmt); }
+ const taxRaw=incomeTax(salary); const offset=lito(salary);
+ const tax=round2(Math.max(0,taxRaw-offset)); const levy=medicareLevy(salary);
+ const net=round2(salary-tax-levy);
+ return {grossSalary:salary,super:superAmt,incomeTaxBeforeOffset:taxRaw,lito:offset,incomeTax:tax,medicare:levy,net,marginal:marginalRate(salary),tableYear:TAX_TABLE_YEAR};
+}
+function perPeriod(annual,cycle){
+ const a=+annual||0;
+ if(cycle==='week') return round2(a/52);
+ if(cycle==='fortnight') return round2(a/26);
+ if(cycle==='month') return round2(a/12);
+ return round2(a);
+}
+function whatIf(input,extraHoursPerWeek,risePercent){
+ const base=annualEstimate(input); if(!base) return null;
+ let extraAnnual=0;
+ if(extraHoursPerWeek>0){
+   const hourly=input.mode==='hourly'? +input.hourlyRate : (annualGrossFromInput(input)/(38*52));
+   extraAnnual=round2(hourly*extraHoursPerWeek*52);
+ }
+ const risen=round2((annualGrossFromInput(input)+extraAnnual)*(1+(+risePercent||0)/100));
+ const mod={mode:'salary',salary:risen,superMode:input.superMode};
+ const after=annualEstimate(mod); if(!after) return null;
+ return {base,after,extraAnnual,netGain:round2(after.net-base.net),grossGain:round2(after.grossSalary-base.grossSalary)};
+}
+// === LOGIC END ===
+const $=id=>document.getElementById(id);
+function money(n){ return '$'+(+n).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function currentInput(){ return {mode:$('payMode').value,salary:+$('salary').value,hourlyRate:+$('hourlyRate').value,hoursPerWeek:+$('hoursWeek').value,superMode:$('superMode').value}; }
+$('payMode').addEventListener('change',()=>{ const h=$('payMode').value==='hourly'; $('hourlyRow').style.display=h?'block':'none'; $('salaryRow').style.display=h?'none':'block'; });
+function render(){
+ const input=currentInput(); const est=annualEstimate(input);
+ if(!est){ $('calcErr').textContent='Check those numbers — pay and hours must be sensible numbers.'; $('result').innerHTML=''; $('whatif').innerHTML=''; return; }
+ $('calcErr').textContent='';
+ const cyc=$('cycle').value;
+ $('result').innerHTML='<p class="big">'+money(perPeriod(est.net,cyc))+' <span style="font-size:15px">take-home per '+cyc+'</span></p>'+
+ '<table>'+
+ '<tr><td>Gross salary (a year)</td><td>'+money(est.grossSalary)+'</td></tr>'+
+ '<tr><td>Income tax (after LITO of '+money(est.lito)+')</td><td>− '+money(est.incomeTax)+'</td></tr>'+
+ '<tr><td>Medicare levy</td><td>− '+money(est.medicare)+'</td></tr>'+
+ '<tr><td>Take-home (a year)</td><td>'+money(est.net)+'</td></tr>'+
+ '<tr><td>Take-home per week</td><td>'+money(perPeriod(est.net,'week'))+'</td></tr>'+
+ '<tr><td>Take-home per fortnight</td><td>'+money(perPeriod(est.net,'fortnight'))+'</td></tr>'+
+ '<tr><td>Take-home per month</td><td>'+money(perPeriod(est.net,'month'))+'</td></tr>'+
+ '<tr><td>Employer super (12%, '+(input.superMode==='includes'?'inside your package':'on top of your salary')+')</td><td>'+money(est.super)+'</td></tr>'+
+ '<tr><td>Your marginal rate (approx.)</td><td>'+Math.round(est.marginal*100)+'%</td></tr>'+
+ '</table><p style="font-size:12px;color:#aeb9c2">Estimate only, '+est.tableYear+' tables. Not payroll, not tax advice — check your payslip and the ATO.</p>';
+ renderWhatIf(est);
+ try{ localStorage.setItem('dpaycheck',JSON.stringify(input)); }catch(e){}
+}
+function renderWhatIf(baseEst){
+ const input=currentInput(); const eh=+$('extraHours').value, rise=+$('payRise').value;
+ $('extraHoursVal').textContent=eh; $('payRiseVal').textContent=rise;
+ const w=whatIf(input,eh,rise);
+ if(!w){ $('whatif').innerHTML=''; return; }
+ if(eh===0&&rise===0){ $('whatif').innerHTML='<p>Move a slider to see the after-tax difference.</p>'; return; }
+ $('whatif').innerHTML='<p>Gross goes up by about <strong>'+money(w.grossGain)+'</strong> a year, but take-home goes up by <strong style="color:#ffea00">'+money(w.netGain)+'</strong> a year — about <strong>'+money(perPeriod(w.netGain,'fortnight'))+'</strong> a fortnight. The rest is tax and Medicare at your marginal rate of about '+Math.round(w.base.marginal*100)+'%.</p><p style="font-size:12px;color:#aeb9c2">Estimate only, same tables and limits as above.</p>';
+}
+$('calc').addEventListener('click',render);
+$('cycle').addEventListener('change',render);
+$('extraHours').addEventListener('input',render);
+$('payRise').addEventListener('input',render);
+['salary','hourlyRate','hoursWeek'].forEach(id=>$(id).addEventListener('change',render));
+$('superMode').addEventListener('change',render);
+try{ const saved=JSON.parse(localStorage.getItem('dpaycheck')); if(saved){ $('payMode').value=saved.mode||'salary'; $('salary').value=saved.salary||80000; $('hourlyRate').value=saved.hourlyRate||40; $('hoursWeek').value=saved.hoursPerWeek||38; $('superMode').value=saved.superMode||'plus'; $('payMode').dispatchEvent(new Event('change')); } }catch(e){}
+render();
+</script>
+</body>
+</html>

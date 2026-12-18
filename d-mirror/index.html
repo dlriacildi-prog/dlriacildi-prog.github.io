@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Mirror — free</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px}.logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}.logo sup{font-size:13px;position:absolute;top:3px;right:5px}
+h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+.card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+input,select{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+input[type=range]{padding:0}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}button{font-size:15px;padding:11px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+button.primary{background:#ffea00;color:#111;font-weight:800}button.small{font-size:13px;padding:8px}
+.mirror-wrap{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:3/4;max-height:60vh;margin:0 auto;width:100%}
+.mirror-wrap video,.mirror-wrap img.frozen{width:100%;height:100%;object-fit:cover;display:block}
+.light-ring{position:absolute;inset:0;border-radius:14px;pointer-events:none;border:10px solid rgba(255,255,220,0.9)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:8px}.split img{width:100%;border-radius:10px;background:#000}
+.light-screen{border-radius:12px;min-height:180px;display:flex;align-items:center;justify-content:center;color:#111;font-weight:700;text-align:center;padding:16px}
+.err{color:#ff9d7a;font-size:14px;min-height:18px}
+footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+.d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}a{color:#ffd94d}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Mirror</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+<div class="card"><h2>Your mirror</h2>
+<p>D Mirror is a mirror for <strong>you</strong> — checking your face, hair and makeup with your front camera. That is a different job from D Magnifier, which zooms in on the world around you for reading. Your camera stays on this device: the picture is never uploaded, recorded or sent anywhere.</p>
+<div class="mirror-wrap" id="mirrorWrap">
+<video id="cam" autoplay playsinline muted></video>
+<img id="frozenImg" class="frozen" alt="Frozen mirror frame" style="display:none">
+<div class="light-ring" id="lightRing"></div>
+</div>
+<div class="err" id="camMsg"></div>
+<div class="row" style="margin-top:8px"><button class="primary" id="startBtn">Turn camera on</button><button id="stopBtn">Turn camera off</button></div>
+<div class="row" style="margin-top:8px"><button id="freezeBtn">Freeze frame</button><button id="saveBtn">Save snapshot</button></div>
+<p id="snapMsg" style="font-size:13px;color:#aeb9c2"></p></div>
+
+<div class="card"><h2>Zoom &amp; flip — our extra</h2>
+<label for="zoomRange">Zoom (1× to 3×)</label><input id="zoomRange" type="range" min="1" max="3" step="0.1" value="1">
+<p id="zoomLabel">Zoom: 1.0×</p>
+<label><input type="checkbox" id="flipChk" style="width:auto" checked> True mirror view (flipped, like a real mirror)</label>
+<p>Turn true mirror off to see yourself the way other people — and a camera — see you. Our extra: use the split view below to put the live mirror beside your last saved snapshot and compare a haircut or makeup before and after.</p>
+<label><input type="checkbox" id="splitChk" style="width:auto"> Split view — live mirror beside last snapshot</label>
+<div class="split" id="splitView" style="display:none;margin-top:8px"><div><p style="font-size:12px">Live</p><div class="mirror-wrap" style="aspect-ratio:3/4"><video id="camSplit" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover"></video></div></div><div><p style="font-size:12px">Last snapshot</p><img id="splitImg" alt="Your last saved snapshot"><p id="splitNone" style="font-size:12px;color:#aeb9c2">No snapshot saved yet — save one above first.</p></div></div></div>
+
+<div class="card"><h2>Light for low light</h2>
+<p>A bright ring around the mirror, plus a full screen light, for checking yourself in dim rooms.</p>
+<label for="lightRange">Ring light brightness</label><input id="lightRange" type="range" min="0" max="100" step="5" value="70">
+<label for="warmRange">Light warmth (cool to warm)</label><input id="warmRange" type="range" min="0" max="100" step="5" value="50">
+<div class="light-screen" id="lightScreen" style="margin-top:10px">Screen light — turn brightness up here, and your phone's own brightness up, for a simple light in the dark.</div></div>
+
+<div class="card" id="lightOnlyCard" style="display:none"><h2>Light-only mode</h2>
+<p>The camera is off or permission was not given, so here is the light on its own: a plain bright screen you can use in the dark. You can still use the brightness and warmth sliders above — they drive this panel too. Nothing about the camera was uploaded; there is simply no camera picture to show.</p>
+<div class="light-screen" id="lightOnlyScreen" style="min-height:220px">Light only</div></div>
+
+<p style="font-size:12px;color:#aeb9c2">Honest limits: D Mirror uses your front camera only while you have it turned on, entirely on this device — nothing is uploaded. Zoom here is a digital zoom of the camera picture, so zooming in can look softer. Snapshots are saved by your browser as a download to your own device; D Mirror keeps only your last snapshot in this page while it is open, and keeps nothing after you close it. No skin analysis or beauty scoring is claimed or done.</p>
+</main>
+<footer><div class="banner-slot"><!-- PENDING ADSENSE REACTIVATION -->Banner</div></footer>
+<div class="d-suite-footer">
+<p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+<p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+<p>What app do you want free next?</p>
+<p>We're not here to f spiders</p>
+<p>D Mirror — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+function clampZoom(z){ const n=+z; if(!isFinite(n)) return 1; return Math.round(Math.max(1,Math.min(3,n))*10)/10; }
+function clampPercent(v){ const n=+v; if(!isFinite(n)) return 0; return Math.round(Math.max(0,Math.min(100,n))); }
+function mirrorTransform(zoom,flipped){
+ const z=clampZoom(zoom); const sx=flipped?-z:z;
+ return 'scaleX('+sx+') scaleY('+z+')';
+}
+function lightColor(brightness,warmth){
+ const b=clampPercent(brightness), w=clampPercent(warmth);
+ const alpha=Math.round((0.15+0.85*(b/100))*100)/100;
+ const r=255, g=Math.round(225+30*(1-w/100)), bl=Math.round(180+75*(1-w/100));
+ return 'rgba('+r+','+g+','+bl+','+alpha+')';
+}
+function lightScreenColor(brightness,warmth){
+ const b=clampPercent(brightness), w=clampPercent(warmth);
+ const base=140+Math.round(115*(b/100));
+ const r=base, g=Math.min(255,base-5+Math.round(10*(1-w/100))), bl=Math.min(255,Math.round(base*(0.72+0.28*(1-w/100))));
+ return 'rgb('+r+','+g+','+bl+')';
+}
+function modeForPermission(status){
+ if(status==='granted') return 'camera';
+ if(status==='denied'||status==='error'||status==='unsupported') return 'light-only';
+ return 'idle';
+}
+function createMirrorState(){
+ return {mode:'idle',zoom:1,flipped:true,frozen:false,light:70,warmth:50,hasSnapshot:false,split:false};
+}
+function setZoom(state,z){ state.zoom=clampZoom(z); return state; }
+function setFlipped(state,f){ state.flipped=!!f; return state; }
+function setLight(state,brightness,warmth){ state.light=clampPercent(brightness); state.warmth=clampPercent(warmth); return state; }
+function toggleFreeze(state){
+ if(state.mode!=='camera') return {ok:false,error:'camera is not on'};
+ state.frozen=!state.frozen; return {ok:true,frozen:state.frozen};
+}
+function applyPermission(state,status){
+ state.mode=modeForPermission(status);
+ if(state.mode!=='camera') state.frozen=false;
+ return state;
+}
+function snapshotFilename(date){
+ const d=date instanceof Date? date : new Date();
+ const p=n=>String(n).padStart(2,'0');
+ return 'd-mirror-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'.png';
+}
+function canSaveSnapshot(state){ return !!(state&&(state.mode==='camera')); }
+// === LOGIC END ===
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+let mstate=createMirrorState();
+let stream=null, lastSnapshot=null;
+const cam=document.getElementById('cam'), camSplit=document.getElementById('camSplit'), frozenImg=document.getElementById('frozenImg'), ring=document.getElementById('lightRing'), camMsg=document.getElementById('camMsg');
+function applyVisual(){
+ const tf=mirrorTransform(mstate.zoom,mstate.flipped);
+ cam.style.transform=tf; camSplit.style.transform=tf;
+ ring.style.borderColor=lightColor(mstate.light,mstate.warmth);
+ ring.style.boxShadow='inset 0 0 40px '+lightColor(mstate.light,mstate.warmth);
+ const col=lightScreenColor(mstate.light,mstate.warmth);
+ document.getElementById('lightScreen').style.background=col;
+ document.getElementById('lightOnlyScreen').style.background=col;
+ document.getElementById('zoomLabel').textContent='Zoom: '+mstate.zoom.toFixed(1)+'×';
+}
+function showLightOnly(show){ document.getElementById('lightOnlyCard').style.display=show?'block':'none'; }
+async function startCamera(){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ applyPermission(mstate,'unsupported'); camMsg.textContent='This browser does not offer camera access here, so light-only mode is on instead.'; showLightOnly(true); applyVisual(); return; }
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+  cam.srcObject=stream; camSplit.srcObject=stream;
+  applyPermission(mstate,'granted'); camMsg.textContent='Camera on. The picture stays on this device.'; showLightOnly(false);
+ }catch(e){
+  applyPermission(mstate,'denied'); camMsg.textContent='Camera permission was not given, so light-only mode is on instead — you can still use the light below.'; showLightOnly(true);
+ }
+ applyVisual();
+}
+function stopCamera(){
+ if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
+ cam.srcObject=null; camSplit.srcObject=null; mstate.mode='idle'; mstate.frozen=false; frozenImg.style.display='none'; cam.style.display='block';
+ camMsg.textContent='Camera off.';
+}
+document.getElementById('startBtn').addEventListener('click',startCamera);
+document.getElementById('stopBtn').addEventListener('click',stopCamera);
+document.getElementById('zoomRange').addEventListener('input',e=>{ setZoom(mstate,+e.target.value); applyVisual(); });
+document.getElementById('flipChk').addEventListener('change',e=>{ setFlipped(mstate,e.target.checked); applyVisual(); });
+document.getElementById('lightRange').addEventListener('input',e=>{ setLight(mstate,+e.target.value,mstate.warmth); applyVisual(); });
+document.getElementById('warmRange').addEventListener('input',e=>{ setLight(mstate,mstate.light,+e.target.value); applyVisual(); });
+document.getElementById('freezeBtn').addEventListener('click',()=>{
+ const r=toggleFreeze(mstate);
+ if(!r.ok){ camMsg.textContent='Turn the camera on before freezing a frame.'; return; }
+ if(mstate.frozen){
+  const c=document.createElement('canvas'); c.width=cam.videoWidth||640; c.height=cam.videoHeight||480;
+  const ctx=c.getContext('2d'); ctx.translate(mstate.flipped?c.width:0,0); ctx.scale(mstate.flipped?-1:1,1); ctx.drawImage(cam,0,0,c.width,c.height);
+  frozenImg.src=c.toDataURL('image/png'); frozenImg.style.display='block'; cam.style.display='none';
+  document.getElementById('snapMsg').textContent='Frame frozen. Tap Freeze frame again to go back to live.';
+ } else { frozenImg.style.display='none'; cam.style.display='block'; document.getElementById('snapMsg').textContent='Back to live.'; }
+});
+document.getElementById('saveBtn').addEventListener('click',()=>{
+ if(!canSaveSnapshot(mstate)){ camMsg.textContent='Turn the camera on before saving a snapshot.'; return; }
+ const c=document.createElement('canvas'); c.width=cam.videoWidth||640; c.height=cam.videoHeight||480;
+ const ctx=c.getContext('2d'); ctx.translate(mstate.flipped?c.width:0,0); ctx.scale(mstate.flipped?-1:1,1); ctx.drawImage(cam,0,0,c.width,c.height);
+ lastSnapshot=c.toDataURL('image/png'); mstate.hasSnapshot=true;
+ const a=document.createElement('a'); a.href=lastSnapshot; a.download=snapshotFilename(new Date()); a.click();
+ document.getElementById('splitImg').src=lastSnapshot; document.getElementById('splitNone').style.display='none';
+ document.getElementById('snapMsg').textContent='Snapshot saved to your device downloads. It was not uploaded anywhere.';
+});
+document.getElementById('splitChk').addEventListener('change',e=>{ mstate.split=e.target.checked; document.getElementById('splitView').style.display=mstate.split?'grid':'none'; if(lastSnapshot){ document.getElementById('splitImg').src=lastSnapshot; document.getElementById('splitNone').style.display='none'; } });
+applyVisual();
+</script>
+</body>
+</html>

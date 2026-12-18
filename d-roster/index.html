@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Roster — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800;width:100%} button.small{font-size:13px;padding:8px}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}.ok{color:#8fe388;font-size:14px}
+ table.cal{width:100%;border-collapse:collapse} table.cal th{font-size:11px;color:#aeb9c2;padding:4px}
+ table.cal td{border:1px solid #2e3944;width:14.28%;height:64px;vertical-align:top;padding:3px;font-size:11px;cursor:pointer}
+ td .dnum{font-weight:700;color:#fff;font-size:12px} td.today{outline:2px solid #ffea00}
+ .chip{display:block;border-radius:6px;padding:2px 4px;margin-top:2px;color:#111;font-weight:700;font-size:10px}
+ .note{display:block;color:#ffd94d;font-size:10px;margin-top:2px}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+ @media print{ body{background:#fff;color:#000} header,.no-print{display:none} .card{border-color:#999;background:#fff} td .dnum{color:#000} }
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Roster</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>Your rotating roster, worked out for good</h2>
+ <p>Built for FIFO, mining, nursing and other rotating rosters in Australia. Set your pattern once — 4-on/4-off, 2-2-3 or your own custom cycle — and D Roster repeats it forward indefinitely with the date maths done for you. Pay-period hour tallies are free here. Everything lives on this device only.</p>
+ <p id="periodSummary"></p></div>
+
+ <div class="card no-print"><h2>Pattern setup</h2>
+ <label for="patSel">Pattern</label><select id="patSel"></select>
+ <label for="anchor">Pattern starts on (first day of the cycle)</label><input id="anchor" type="date">
+ <div id="customBox" style="display:none"><label for="customSeq">Custom cycle — one letter per day: D = day, N = night, S = swing, O = off (e.g. DDDDNNNN OOOO without the space)</label><input id="customSeq" placeholder="DDNNOOOO"><p class="err" id="customErr"></p></div>
+ <label for="periodStart">Pay period starts on</label><input id="periodStart" type="date">
+ <label for="periodDays">Pay period length (days)</label><select id="periodDays"><option value="7">7 (weekly)</option><option value="14" selected>14 (fortnightly)</option><option value="28">28</option></select>
+ <button class="primary" id="saveSetup" style="margin-top:10px">Save setup</button><p id="setupMsg"></p></div>
+
+ <div class="card"><h2 id="monthLabel">Month</h2>
+ <div class="row no-print"><button id="prevM">◀ Prev</button><button id="todayM" class="primary" style="width:auto">This month</button><button id="nextM">Next ▶</button><button id="printBtn">Print / export month</button></div>
+ <div id="calBox" style="margin-top:10px"></div>
+ <p style="font-size:12px;color:#aeb9c2">Tap any day to override it (swap, leave, day off) or add a note.</p></div>
+
+ <div class="card no-print"><h2>Day override / note</h2>
+ <label for="ovDate">Date</label><input id="ovDate" type="date">
+ <label for="ovShift">Shift for that day</label><select id="ovShift"><option value="">— use pattern —</option><option value="day">Day</option><option value="night">Night</option><option value="swing">Swing</option><option value="off">Off</option><option value="leave">Leave (annual/sick)</option></select>
+ <label for="ovNote">Note (e.g. swapped with Sam, RDO, sick)</label><input id="ovNote" placeholder="Optional note">
+ <div class="row" style="margin-top:8px"><button class="primary" id="saveOv" style="width:auto">Save override</button><button id="clearOv">Clear override</button></div><p id="ovMsg"></p></div>
+
+ <div class="card"><h2>Honest limits</h2><p>D Roster works out patterns and tallies scheduled hours on this device only. It does not talk to your employer, does not calculate pay, penalty rates or tax, and tallies are the rostered hours for the shifts as set — check your payslip for what was actually paid.</p></div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Roster — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const SHIFT_TYPES = {
+  day:   { name:'Day',   start:'06:00', end:'18:00', colour:'#ffea00' },
+  night: { name:'Night', start:'18:00', end:'06:00', colour:'#7ac7ff' },
+  swing: { name:'Swing', start:'14:00', end:'22:00', colour:'#e39dff' },
+  off:   { name:'Off',   start:'',      end:'',      colour:'#2a343f' },
+  leave: { name:'Leave', start:'',      end:'',      colour:'#8fe388' }
+};
+const PATTERNS = {
+  '4on4off': { name:'4-on / 4-off (2 days, 2 nights, 4 off)', cycle:['day','day','night','night','off','off','off','off'] },
+  '223':     { name:'2-2-3 (Panama, 14-day cycle)', cycle:['day','day','off','off','day','day','day','off','off','day','day','off','off','off'] },
+  '5on2off': { name:'Mon–Fri days (7-day cycle)', cycle:['day','day','day','day','day','off','off'] },
+  'nights':  { name:'Permanent nights (4 on, 3 off)', cycle:['night','night','night','night','off','off','off'] }
+};
+const LETTER_TO_SHIFT = { D:'day', N:'night', S:'swing', O:'off' };
+function pad2(n){ return String(n).padStart(2,'0'); }
+function todayStr(d){ const t=d instanceof Date?d:new Date(); return t.getFullYear()+'-'+pad2(t.getMonth()+1)+'-'+pad2(t.getDate()); }
+function addDaysStr(iso,days){ const d=new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+days); return d.toISOString().slice(0,10); }
+function daysBetween(aIso,bIso){ const a=new Date(aIso+'T00:00:00Z'), b=new Date(bIso+'T00:00:00Z'); return Math.round((b-a)/86400000); }
+function parseCustomCycle(str){
+  if(typeof str!=='string') return null;
+  const s=str.toUpperCase().replace(/[\s,]/g,''); if(!s.length||s.length>62) return null;
+  const out=[]; for(const ch of s){ const v=LETTER_TO_SHIFT[ch]; if(!v) return null; out.push(v); }
+  return out;
+}
+function shiftHours(shiftId){
+  const st=SHIFT_TYPES[shiftId]; if(!st||!st.start||!st.end) return 0;
+  const a=+st.start.slice(0,2)*60+(+st.start.slice(3)), b=+st.end.slice(0,2)*60+(+st.end.slice(3));
+  let d=b-a; if(d<=0) d+=1440; return d/60;
+}
+function shiftForDate(cycle,anchorIso,dateIso,overrides){
+  if(overrides && overrides[dateIso] && overrides[dateIso].shift) return overrides[dateIso].shift;
+  if(!Array.isArray(cycle)||!cycle.length) return 'off';
+  const diff=daysBetween(anchorIso,dateIso);
+  const idx=((diff%cycle.length)+cycle.length)%cycle.length;
+  return cycle[idx];
+}
+function monthGrid(year,month){ // month 1-12; weeks start Monday
+  const first=new Date(Date.UTC(year,month-1,1));
+  const startOffset=(first.getUTCDay()+6)%7; // Mon=0
+  const startIso=addDaysStr(first.toISOString().slice(0,10),-startOffset);
+  const weeks=[];
+  for(let w=0;w<6;w++){ const row=[]; for(let d=0;d<7;d++){ const iso=addDaysStr(startIso,w*7+d); const dt=new Date(iso+'T00:00:00Z'); row.push({ iso:iso, day:dt.getUTCDate(), inMonth:dt.getUTCMonth()===month-1 }); } weeks.push(row); }
+  return weeks;
+}
+function payPeriodFor(dateIso,periodStartIso,periodDays){
+  const len=(typeof periodDays==='number'&&periodDays>0)?periodDays:14;
+  const diff=daysBetween(periodStartIso,dateIso);
+  const k=Math.floor(diff/len);
+  const start=addDaysStr(periodStartIso,k*len);
+  return { start:start, end:addDaysStr(start,len-1), days:len };
+}
+function tallyHours(cycle,anchorIso,fromIso,toIso,overrides){
+  let total=0, shifts=0, byType={};
+  let d=fromIso;
+  while(daysBetween(d,toIso)>=0){
+    const s=shiftForDate(cycle,anchorIso,d,overrides);
+    const h=shiftHours(s); total+=h; if(h>0) shifts++;
+    byType[s]=(byType[s]||0)+h;
+    d=addDaysStr(d,1);
+    if(daysBetween(fromIso,d)>400) break; // safety cap
+  }
+  return { total:Math.round(total*100)/100, shifts:shifts, byType:byType };
+}
+function emptyState(){ return { pattern:'4on4off', custom:'', anchor:todayStr(), periodStart:todayStr(), periodDays:14, overrides:{} }; }
+function activeCycle(state){
+  if(state&&state.pattern==='custom') return parseCustomCycle(state.custom)||[];
+  const p=PATTERNS[state?state.pattern:'']; return p?p.cycle:[];
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let state=loadJSON('droster', emptyState()); if(!state||typeof state!=='object') state=emptyState();
+function save(){ try{ localStorage.setItem('droster', JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+let viewY=new Date().getFullYear(), viewM=new Date().getMonth()+1;
+const patSel=document.getElementById('patSel');
+Object.keys(PATTERNS).forEach(k=>{ const o=document.createElement('option'); o.value=k; o.textContent=PATTERNS[k].name; patSel.appendChild(o); });
+const co=document.createElement('option'); co.value='custom'; co.textContent='Custom cycle builder'; patSel.appendChild(co);
+function syncSetupForm(){
+  patSel.value=state.pattern; document.getElementById('anchor').value=state.anchor;
+  document.getElementById('periodStart').value=state.periodStart; document.getElementById('periodDays').value=String(state.periodDays);
+  document.getElementById('customSeq').value=state.custom||'';
+  document.getElementById('customBox').style.display=state.pattern==='custom'?'':'none';
+}
+patSel.addEventListener('change',()=>{ document.getElementById('customBox').style.display=patSel.value==='custom'?'':'none'; });
+document.getElementById('saveSetup').addEventListener('click',()=>{
+  state.pattern=patSel.value; state.anchor=document.getElementById('anchor').value||todayStr();
+  state.custom=document.getElementById('customSeq').value||'';
+  state.periodStart=document.getElementById('periodStart').value||todayStr();
+  state.periodDays=parseInt(document.getElementById('periodDays').value,10)||14;
+  const err=state.pattern==='custom'&&!parseCustomCycle(state.custom)?'Custom cycle needs only the letters D, N, S, O.':'';
+  document.getElementById('customErr').textContent=err; if(err) return;
+  save(); document.getElementById('setupMsg').innerHTML='<span class="ok">Saved.</span>'; render();
+});
+function render(){
+  const cycle=activeCycle(state);
+  document.getElementById('monthLabel').textContent=MONTHS[viewM-1]+' '+viewY;
+  const weeks=monthGrid(viewY,viewM);
+  let html='<table class="cal"><tr><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr>';
+  weeks.forEach(row=>{ html+='<tr>'; row.forEach(c=>{
+    const s=shiftForDate(cycle,state.anchor,c.iso,state.overrides); const st=SHIFT_TYPES[s];
+    const ov=state.overrides[c.iso];
+    html+='<td data-date="'+c.iso+'" class="'+(c.iso===todayStr()?'today':'')+'" style="'+(c.inMonth?'':'opacity:.35')+'"><span class="dnum">'+c.day+'</span>'+(s!=='off'?'<span class="chip" style="background:'+st.colour+'">'+st.name+(shiftHours(s)?' '+shiftHours(s)+'h':'')+'</span>':'<span class="chip" style="background:#2a343f;color:#aeb9c2">Off</span>')+(ov&&ov.note?'<span class="note">'+esc(ov.note)+'</span>':'')+'</td>';
+  }); html+='</tr>'; });
+  html+='</table>';
+  document.getElementById('calBox').innerHTML=html;
+  const pp=payPeriodFor(todayStr(),state.periodStart,state.periodDays);
+  const t=tallyHours(cycle,state.anchor,pp.start,pp.end,state.overrides);
+  document.getElementById('periodSummary').innerHTML='<span class="tag">This pay period: '+esc(pp.start)+' → '+esc(pp.end)+'</span><span class="tag">'+t.total+' rostered hours</span><span class="tag">'+t.shifts+' shifts</span>'+Object.keys(t.byType).filter(k=>t.byType[k]>0).map(k=>'<span class="tag">'+esc(SHIFT_TYPES[k].name)+': '+t.byType[k]+'h</span>').join('');
+}
+document.getElementById('calBox').addEventListener('click',e=>{ const td=e.target.closest('td[data-date]'); if(!td) return; document.getElementById('ovDate').value=td.dataset.date; const ov=state.overrides[td.dataset.date]; document.getElementById('ovShift').value=ov?ov.shift:''; document.getElementById('ovNote').value=ov?ov.note:''; document.getElementById('ovDate').scrollIntoView({behavior:'smooth'}); });
+document.getElementById('saveOv').addEventListener('click',()=>{
+  const d=document.getElementById('ovDate').value; if(!d){ document.getElementById('ovMsg').textContent='Pick a date first (tap a day).'; return; }
+  const sh=document.getElementById('ovShift').value, note=document.getElementById('ovNote').value.trim();
+  if(!sh&&!note){ delete state.overrides[d]; } else state.overrides[d]={ shift:sh, note:note };
+  save(); document.getElementById('ovMsg').innerHTML='<span class="ok">Saved for '+esc(d)+'.</span>'; render();
+});
+document.getElementById('clearOv').addEventListener('click',()=>{ const d=document.getElementById('ovDate').value; if(d) delete state.overrides[d]; save(); render(); });
+document.getElementById('prevM').addEventListener('click',()=>{ viewM--; if(viewM<1){viewM=12;viewY--;} render(); });
+document.getElementById('nextM').addEventListener('click',()=>{ viewM++; if(viewM>12){viewM=1;viewY++;} render(); });
+document.getElementById('todayM').addEventListener('click',()=>{ const n=new Date(); viewY=n.getFullYear(); viewM=n.getMonth()+1; render(); });
+document.getElementById('printBtn').addEventListener('click',()=>window.print());
+syncSetupForm(); render();
+</script>
+</body>
+</html>

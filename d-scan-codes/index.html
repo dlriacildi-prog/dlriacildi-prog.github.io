@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Scan Codes — free</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:10px;padding:14px 16px}
+  .logo{font-size:42px;font-weight:900;color:#ffea00;line-height:1;position:relative}
+  .logo sup{font-size:14px;position:absolute;top:2px;right:-12px}
+  h1{font-size:20px;margin:0}.free{color:#ffea00;font-weight:700}
+  main{flex:1;padding:16px;max-width:560px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+  video{width:100%;border-radius:12px;background:#000}
+  button{font-size:16px;padding:13px;border-radius:10px;border:2px solid #ffea00;background:#222;color:#fff;cursor:pointer}
+  button.on{background:#ffea00;color:#111;font-weight:800}
+  .row{display:flex;gap:8px}.row button{flex:1}
+  input{font-size:16px;padding:11px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;width:100%}
+  .item{background:#1c1c1c;border:1px solid #333;border-radius:10px;padding:10px;font-size:14px;word-break:break-all}
+  .item b{color:#ffea00}
+  #qrOut{display:flex;justify-content:center;background:#fff;border-radius:12px;padding:12px}
+  .note{font-size:13px;color:#999}
+  footer{padding:10px;text-align:center}.adslot{border:1px dashed #555;color:#888;font-size:12px;padding:10px;border-radius:8px;max-width:520px;margin:0 auto}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Scan Codes</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+  <video id="cam" autoplay playsinline muted></video>
+  <div class="row">
+    <button id="scanBtn">Start scanning</button>
+    <button id="stockBtn">Stock mode: off</button>
+  </div>
+  <div class="row">
+    <button id="flipBtn">Flip camera</button>
+    <button id="photoBtn">Scan from photo</button>
+  </div>
+  <input type="file" id="photoFile" accept="image/*" style="display:none">
+  <input id="manual" placeholder="…or type a code / text and press Enter">
+  <div class="item" id="lastScan">Nothing scanned yet.</div>
+  <div class="row" id="scanActions" style="display:none;flex-wrap:wrap"></div>
+  <div class="row"><button id="torchBtn">Torch: off</button></div>
+  <div class="row"><button id="copyBtn">Copy last scan</button><button id="openBtn">Open if it's a link</button><button id="beepBtn">Beep: on</button></div>
+  <input id="histSearch" placeholder="Search history…">
+  <div class="row"><button id="favFilterBtn">★ Favourites only: off</button></div>
+  <h3 style="margin:4px 0">History</h3>
+  <div id="history" style="display:flex;flex-direction:column;gap:8px"></div>
+  <div class="row">
+    <button id="csvBtn">Download history (CSV)</button>
+    <button id="clearBtn">Clear history</button>
+  </div>
+  <div class="row">
+    <button id="histExportBtn">Export history backup (JSON)</button>
+    <button id="histImportBtn">Import history backup</button>
+  </div>
+  <input type="file" id="histImportFile" accept=".json,application/json" style="display:none">
+  <h3 style="margin:4px 0">Make a QR code</h3>
+  <select id="qrType" style="font-size:16px;padding:11px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;width:100%">
+    <option value="text">Text / link</option>
+    <option value="wifi">Wi-Fi network</option>
+    <option value="contact">Contact card</option>
+    <option value="email">Email</option>
+    <option value="sms">SMS</option>
+    <option value="phone">Phone number</option>
+    <option value="geo">Location</option>
+    <option value="event">Calendar event</option>
+  </select>
+  <input id="qrText" placeholder="Text or link for your QR code">
+  <input id="qrF1" placeholder="" style="display:none">
+  <input id="qrF2" placeholder="" style="display:none">
+  <input id="qrF3" placeholder="" style="display:none">
+  <div class="row">
+    <label style="flex:1;font-size:14px">Code colour <input type="color" id="qrFg" value="#111111" style="width:100%;height:44px;padding:2px"></label>
+    <label style="flex:1;font-size:14px">Background <input type="color" id="qrBg" value="#ffffff" style="width:100%;height:44px;padding:2px"></label>
+  </div>
+  <div class="row">
+    <button id="qrLogoBtn">Add centre logo (optional)</button>
+    <button id="qrLogoClearBtn">Remove logo</button>
+  </div>
+  <input type="file" id="qrLogoFile" accept="image/*" style="display:none">
+  <p class="note" id="qrLogoStatus">No centre logo — plain QR codes scan best.</p>
+  <button id="qrBtn">Make QR code</button>
+  <div id="qrOut"></div>
+  <div class="row"><button id="qrPngBtn">Download QR (PNG)</button><button id="qrSvgBtn">Download QR (SVG)</button><button id="qrShareBtn">Share QR</button></div>
+  <h3 style="margin:4px 0">Make a barcode (Code 128)</h3>
+  <input id="bcText" placeholder="Text or numbers for your barcode">
+  <button id="bcBtn">Make barcode</button>
+  <div id="bcOut" style="background:#fff;border-radius:12px;padding:12px;display:flex;justify-content:center"></div>
+  <div class="row"><button id="bcSvgBtn">Download barcode (SVG)</button></div>
+  <p class="note">Scans are read on your phone. History is stored on your phone only.</p>
+</main>
+<!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+<footer><div class="adslot">Ad</div></footer>
+<!-- PERF (low-end audit): defer both — ZXing and qrcode are only used inside
+     tap handlers, which already handle them being absent. -->
+<script defer src="vendor/zxing-browser.min.js"></script>
+<script defer src="vendor/qrcode.min.js"></script>
+<script>
+let history=[]; try{ const h=JSON.parse(localStorage.getItem('dscancodes')||'[]'); if(Array.isArray(h)) history=h; }catch(e){ history=[]; }
+let beepOn=true, lastValue=''; let stockMode=false, scanning=false, stream=null, detector=null, zxingReader=null, lastCode='', lastTime=0;
+let facing='environment', favOnly=false, audioCtx=null, qrCanvas=null, qrLogoImg=null, lastQr=null, lastBcSvg=null;
+function classifyScan(v){
+  const t=String(v||'').trim();
+  if(/^WIFI:/i.test(t)) return {type:'Wi-Fi code',safe:'Contains Wi-Fi details \u2014 check the network name before joining.'};
+  if(/^mailto:/i.test(t)||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t)) return {type:'Email',safe:''};
+  if(/^tel:/i.test(t)||/^\+\d[\d\s()-]{6,}$/.test(t)) return {type:'Phone number',safe:''};
+  if(/^https:\/\//i.test(t)) return {type:'Web link (https)',safe:'Encrypted link. Still check the site name looks right before signing in or paying.'};
+  if(/^http:\/\//i.test(t)) return {type:'Web link (http)',safe:'Warning: not encrypted (http, not https) \u2014 do not enter passwords or payment details.'};
+  if(/^[^\s]+\.[a-z]{2,}(\/|$)/i.test(t)) return {type:'Looks like a web address without http',safe:'Not opened automatically \u2014 check it carefully first.'};
+  if(/^BEGIN:VCARD/i.test(t)||/^MECARD:/i.test(t)) return {type:'Contact card',safe:''};
+  if(/^sms:/i.test(t)||/^smsto:/i.test(t)) return {type:'SMS',safe:''};
+  if(/^geo:/i.test(t)) return {type:'Location',safe:''};
+  if(/^BEGIN:VEVENT/i.test(t)) return {type:'Calendar event',safe:''};
+  return {type:'Text / product code',safe:''};
+}
+function parseWifi(v){
+  const t=String(v||''); if(!/^WIFI:/i.test(t)) return null;
+  const get=k=>{ const m=t.match(new RegExp(k+':((?:[^;\\\\]|\\\\.)*)','i')); return m?m[1].replace(/\\(.)/g,'$1'):''; };
+  return {ssid:get('S'),password:get('P'),security:get('T')||'WPA'};
+}
+function buildQrPayload(type,main,f1,f2,f3){
+  main=String(main||'').trim(); f1=String(f1||'').trim(); f2=String(f2||'').trim(); f3=String(f3||'').trim();
+  const escW=s=>s.replace(/([\\;,:"'])/g,'\\$1');
+  const escT=s=>s.replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');
+  if(type==='wifi'){ if(!main) return ''; return 'WIFI:T:'+(f2||'WPA')+';S:'+escW(main)+';'+(f1?'P:'+escW(f1)+';':'')+';'; }
+  if(type==='contact'){ if(!main) return ''; let v='BEGIN:VCARD\nVERSION:3.0\nFN:'+escT(main)+'\n'; if(f1) v+='TEL:'+f1+'\n'; if(f2) v+='EMAIL:'+f2+'\n'; if(f3) v+='ORG:'+escT(f3)+'\n'; return v+'END:VCARD'; }
+  if(type==='email'){ if(!main) return ''; const q=[]; if(f1) q.push('subject='+encodeURIComponent(f1)); if(f2) q.push('body='+encodeURIComponent(f2)); return 'mailto:'+main+(q.length?'?'+q.join('&'):''); }
+  if(type==='sms'){ if(!main) return ''; return 'sms:'+main+(f1?'?&body='+encodeURIComponent(f1):''); }
+  if(type==='phone'){ return main?'tel:'+main.replace(/\s+/g,''):''; }
+  if(type==='geo'){ if(!main||!f1) return ''; const la=Number(main),lo=Number(f1); if(!isFinite(la)||!isFinite(lo)||la<-90||la>90||lo<-180||lo>180) return ''; return 'geo:'+main+','+f1; }
+  if(type==='event'){ if(!main) return ''; const d=s=>{ let v=s.replace(/[-:]/g,'').replace(/\.\d+/,''); if(/T\d{4}$/.test(v)) v+='00'; return v; }; let v='BEGIN:VEVENT\nSUMMARY:'+escT(main)+'\n'; if(d(f1)) v+='DTSTART:'+d(f1)+'\n'; if(d(f2)) v+='DTEND:'+d(f2)+'\n'; if(f3) v+='LOCATION:'+escT(f3)+'\n'; return v+'END:VEVENT'; }
+  return main;
+}
+function qrEcLevel(hasLogo){ return hasLogo?'H':'M'; }
+function buildQrSvg(isDark,n,fg,bg){
+  const hex=v=>/^#[0-9a-f]{6}$/i.test(String(v||''))?String(v):null;
+  fg=hex(fg)||'#111111'; bg=hex(bg)||'#ffffff';
+  const cell=10, quiet=4, size=(n+quiet*2)*cell; let d='';
+  for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(isDark(r,c)) d+='M'+((c+quiet)*cell)+','+((r+quiet)*cell)+'h'+cell+'v'+cell+'h-'+cell+'z';
+  return '<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 '+size+' '+size+'"><rect width="100%" height="100%" fill="'+bg+'"/><path d="'+d+'" fill="'+fg+'"/></svg>';
+}
+function cleanHistoryEntry(e){
+  if(!e||typeof e.value!=='string'||!e.value) return null;
+  return {value:e.value,format:typeof e.format==='string'?e.format:'',when:typeof e.when==='string'?e.when:'',count:(Number(e.count)>0?Math.floor(Number(e.count)):1),fav:!!e.fav};
+}
+function serializeHistoryBackup(list){
+  return JSON.stringify({app:'d-scan-codes',version:1,history:(Array.isArray(list)?list:[]).map(cleanHistoryEntry).filter(Boolean)},null,2);
+}
+function parseHistoryBackup(text){
+  let o; try{ o=JSON.parse(String(text||'')); }catch(e){ return null; }
+  const arr=Array.isArray(o)?o:(o&&Array.isArray(o.history)?o.history:null);
+  if(!arr) return null;
+  return arr.map(cleanHistoryEntry).filter(Boolean);
+}
+function mergeHistory(current,imported){
+  const seen=new Set((current||[]).map(h=>h.value+'\n'+h.when));
+  const out=(current||[]).slice(); let added=0;
+  (imported||[]).forEach(e=>{ const k=e.value+'\n'+e.when; if(seen.has(k)) return; seen.add(k); out.push(e); added++; });
+  while(out.length>500){ const idx=out.findIndex(h=>!h.fav); if(idx<0) break; out.splice(idx,1); }
+  return {history:out,added};
+}
+function drawQrLogo(cx,size){
+  if(!qrLogoImg) return false;
+  const box=Math.round(size*0.24), pad=Math.round(size*0.03);
+  const x=Math.round((size-box)/2), y=Math.round((size-box)/2);
+  cx.fillStyle='#ffffff'; cx.fillRect(x-pad,y-pad,box+pad*2,box+pad*2);
+  const iw=qrLogoImg.naturalWidth||box, ih=qrLogoImg.naturalHeight||box, s=Math.min(box/iw,box/ih);
+  const w=Math.max(1,Math.round(iw*s)), h=Math.max(1,Math.round(ih*s));
+  cx.drawImage(qrLogoImg,Math.round((size-w)/2),Math.round((size-h)/2),w,h);
+  return true;
+}
+function save(){ try{ localStorage.setItem('dscancodes',JSON.stringify(history)); }catch(e){} }
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function render(){
+  const q=(document.getElementById('histSearch')?document.getElementById('histSearch').value:'').toLowerCase();
+  let list=history.map((h,i)=>({h,i}));
+  if(favOnly) list=list.filter(x=>x.h.fav);
+  if(q) list=list.filter(x=>String(x.h.value).toLowerCase().includes(q)||String(x.h.format).toLowerCase().includes(q));
+  document.getElementById('history').innerHTML=list.length?list.slice().reverse().map(x=>
+    `<div class="item"><b>${esc(x.h.format)}</b> — ${esc(x.h.value)}<br><small>${esc(x.h.when)}${x.h.count>1?' · counted '+x.h.count+'× in stock mode':''}</small><br><button data-act="fav" data-i="${x.i}">${x.h.fav?'★ Favourited':'☆ Favourite'}</button> <button data-act="copy" data-i="${x.i}">Copy</button> <button data-act="del" data-i="${x.i}">Delete</button></div>`).join(''):'<div class="item">No matches.</div>';
+}
+function renderActions(value){
+  const box=document.getElementById('scanActions'); const t=String(value||'').trim(); const acts=[];
+  const wifi=parseWifi(t);
+  if(wifi&&wifi.password) acts.push({label:'Copy Wi-Fi password',fn:()=>copyText(wifi.password)});
+  if(/^https?:\/\//i.test(t)) acts.push({label:'Open link',fn:()=>window.open(t,'_blank','noopener')});
+  else if(/^[^\s]+\.[a-z]{2,}(\/|$)/i.test(t)&&!/^WIFI:|^MECARD:|^BEGIN:/i.test(t)&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t)) acts.push({label:'Open link',fn:()=>window.open('https://'+t,'_blank','noopener')});
+  if(/^mailto:/i.test(t)||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t)) acts.push({label:'Send email',fn:()=>{ location.href=/^mailto:/i.test(t)?t:'mailto:'+t; }});
+  if(/^tel:/i.test(t)) acts.push({label:'Call number',fn:()=>{ location.href=t; }});
+  else if(/^\+\d[\d\s()-]{6,}$/.test(t)) acts.push({label:'Call number',fn:()=>{ location.href='tel:'+t.replace(/[\s()-]/g,''); }});
+  if(/^sms:/i.test(t)||/^smsto:/i.test(t)) acts.push({label:'Open SMS',fn:()=>{ location.href=t.replace(/^smsto:/i,'sms:'); }});
+  if(/^geo:/i.test(t)){ const c=t.slice(4).split(/[;,?]/)[0]; acts.push({label:'Open in Maps',fn:()=>window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(c),'_blank','noopener')}); }
+  if(/^BEGIN:VCARD/i.test(t)) acts.push({label:'Save contact (.vcf)',fn:()=>downloadBlob(new Blob([t],{type:'text/vcard'}),'contact.vcf')});
+  acts.push({label:'Share result',fn:()=>shareText(t)});
+  acts.push({label:'Copy result',fn:()=>copyText(t)});
+  box.innerHTML=''; acts.forEach(a=>{ const b=document.createElement('button'); b.textContent=a.label; b.style.flex='1 1 40%'; b.addEventListener('click',a.fn); box.appendChild(b); });
+  box.style.display=acts.length?'flex':'none';
+}
+function copyText(s){
+  const done=()=>{ document.getElementById('lastScan').insertAdjacentHTML('beforeend','<br><small>Copied.</small>'); };
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(s).then(done).catch(()=>fallbackCopy(s,done)); } else fallbackCopy(s,done);
+}
+function fallbackCopy(s,done){ try{ const ta=document.createElement('textarea'); ta.value=s; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); }catch(e){} }
+function shareText(s){ if(navigator.share){ navigator.share({text:s}).catch(()=>{}); } else copyText(s); }
+function downloadBlob(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),500); }
+function addScan(value,format){
+  const now=Date.now();
+  if(value===lastCode&&now-lastTime<2500) return; // debounce beeps
+  // Skip-duplicate: in normal mode, holding the camera on the same code must not
+  // spam history with a fresh copy every few seconds. Stock mode still counts up.
+  if(!stockMode&&value===lastCode&&history.length&&history[history.length-1].value===value){
+    lastTime=now; return;
+  }
+  lastCode=value; lastTime=now;
+  if(stockMode){
+    const ex=history.find(h=>h.value===value);
+    if(ex){ ex.count=(ex.count||1)+1; ex.when=new Date().toLocaleString(); }
+    else history.push({value,format,count:1,when:new Date().toLocaleString()});
+  } else history.push({value,format,count:1,when:new Date().toLocaleString()});
+  // Cap at 500, but favourites are never trimmed.
+  while(history.length>500){ const idx=history.findIndex(h=>!h.fav); if(idx<0) break; history.splice(idx,1); }
+  lastValue=value; const cls=classifyScan(value); document.getElementById('lastScan').innerHTML=`<b>${esc(format)}</b> — ${esc(value)}<br><small>${esc(cls.type)}${cls.safe?' · '+esc(cls.safe):''}</small>`;
+  renderActions(value);
+  if(navigator.vibrate) navigator.vibrate(60); if(beepOn){ try{ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); const o=audioCtx.createOscillator(),g=audioCtx.createGain(); o.frequency.value=880; g.gain.value=0.08; o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+0.09);}catch(e){} }
+  save(); render();
+}
+async function startScan(){
+  const video=document.getElementById('cam');
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}});
+  video.srcObject=stream;
+  let bd=null;
+  if('BarcodeDetector' in window){ try{ bd=new BarcodeDetector({formats:['qr_code','ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','data_matrix','pdf417','aztec']}); }catch(e){ bd=null; } }
+  if(bd){
+    detector=bd;
+    scanning=true;
+    (async function loop(){
+      while(scanning){
+        try{ const codes=await detector.detect(video); if(codes.length) addScan(codes[0].rawValue,codes[0].format); }catch(e){}
+        await new Promise(r=>setTimeout(r,250));
+      }
+    })();
+  } else if(window.ZXingBrowser){
+    zxingReader=new ZXingBrowser.BrowserMultiFormatReader();
+    zxingReader.decodeFromVideoElement(video,(res)=>{ if(res) addScan(res.getText(),res.getBarcodeFormat().toString()); });
+    scanning=true;
+  } else {
+    // No scan engine in this browser: don't leave the camera running or the button out of sync.
+    stream.getTracks().forEach(t=>t.stop()); stream=null; video.srcObject=null;
+    document.getElementById('lastScan').textContent='Live scanning is not supported in this browser — use the manual entry box below the camera.';
+    return false;
+  }
+  return true;
+}
+function stopScan(){
+  scanning=false;
+  if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
+  const video=document.getElementById('cam'); if(video) video.srcObject=null;
+  if(zxingReader){ try{zxingReader.reset();}catch(e){} zxingReader=null; }
+  detector=null;
+  torchOn=false; const tb=document.getElementById('torchBtn'); if(tb){ tb.textContent='Torch: off'; tb.classList.remove('on'); }
+  const sb=document.getElementById('scanBtn'); if(sb){ sb.textContent='Start scanning'; sb.classList.remove('on'); }
+}
+document.getElementById('scanBtn').addEventListener('click',async e=>{
+  if(!scanning){ try{ const started=await startScan(); if(started){ e.target.textContent='Stop scanning'; e.target.classList.add('on'); } }catch(err){ document.getElementById('lastScan').textContent='Camera not available.'; } }
+  else { stopScan(); e.target.textContent='Start scanning'; e.target.classList.remove('on'); }
+});
+document.getElementById('stockBtn').addEventListener('click',e=>{
+  stockMode=!stockMode; e.target.textContent='Stock mode: '+(stockMode?'on — same code counts up':'off'); e.target.classList.toggle('on',stockMode);
+});
+document.getElementById('manual').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.value.trim()){ addScan(e.target.value.trim(),'manual'); e.target.value=''; }
+});
+document.getElementById('flipBtn').addEventListener('click',async ()=>{
+  facing=(facing==='environment')?'user':'environment';
+  if(scanning){ stopScan(); try{ const started=await startScan(); if(started){ const sb=document.getElementById('scanBtn'); sb.textContent='Stop scanning'; sb.classList.add('on'); } }catch(err){ document.getElementById('lastScan').textContent='Camera not available.'; } }
+});
+document.getElementById('photoBtn').addEventListener('click',()=>document.getElementById('photoFile').click());
+document.getElementById('photoFile').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
+  const url=URL.createObjectURL(f);
+  try{
+    if('BarcodeDetector' in window){
+      try{ const bmp=await createImageBitmap(f); const d=new BarcodeDetector(); const codes=await d.detect(bmp); if(codes.length){ addScan(codes[0].rawValue,codes[0].format); return; } }catch(err){}
+    }
+    if(window.ZXingBrowser){
+      const reader=new ZXingBrowser.BrowserMultiFormatReader();
+      const res=await reader.decodeFromImageUrl(url);
+      if(res){ addScan(res.getText(),res.getBarcodeFormat().toString()); return; }
+    }
+    document.getElementById('lastScan').textContent='No code found in that photo — try a closer, sharper shot.';
+  }catch(err){ document.getElementById('lastScan').textContent='No code found in that photo — try a closer, sharper shot.'; }
+  finally{ setTimeout(()=>URL.revokeObjectURL(url),500); }
+});
+document.getElementById('favFilterBtn').addEventListener('click',e=>{ favOnly=!favOnly; e.target.textContent='★ Favourites only: '+(favOnly?'on':'off'); e.target.classList.toggle('on',favOnly); render(); });
+document.getElementById('history').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-act]'); if(!b) return;
+  const i=Number(b.dataset.i); const h=history[i]; if(!h) return;
+  if(b.dataset.act==='fav'){ h.fav=!h.fav; save(); render(); }
+  if(b.dataset.act==='copy'){ copyText(h.value); }
+  if(b.dataset.act==='del'){ history.splice(i,1); save(); render(); }
+});
+document.getElementById('csvBtn').addEventListener('click',()=>{
+  const cell=s=>{ let v=String(s); if(/^\s*[=+\-@]/.test(v)||/^[\t\r]/.test(v)) v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; };
+  const csv='when,format,value,count\n'+history.map(h=>[cell(h.when),cell(h.format),cell(h.value),h.count||1].join(',')).join('\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='d-scan-codes-history.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),300);
+});
+document.getElementById('clearBtn').addEventListener('click',()=>{ history=[]; lastCode=''; lastTime=0; lastValue=''; save(); render(); document.getElementById('lastScan').textContent='Nothing scanned yet.'; const sa=document.getElementById('scanActions'); sa.innerHTML=''; sa.style.display='none'; });
+const qrFieldSpec={
+  text:{main:'Text or link for your QR code',fields:[]},
+  wifi:{main:'Network name (SSID)',fields:[['qrF1','Wi-Fi password'],['qrF2','Security: WPA, WEP or nopass']]},
+  contact:{main:'Full name',fields:[['qrF1','Phone number'],['qrF2','Email address'],['qrF3','Organisation (optional)']]},
+  email:{main:'Email address',fields:[['qrF1','Subject (optional)'],['qrF2','Message (optional)']]},
+  sms:{main:'Phone number',fields:[['qrF1','Message (optional)']]},
+  phone:{main:'Phone number',fields:[]},
+  geo:{main:'Latitude (e.g. -26.65)',fields:[['qrF1','Longitude (e.g. 152.9)']]},
+  event:{main:'Event title',fields:[['qrF1','Start — e.g. 2027-03-01T10:00'],['qrF2','End — e.g. 2027-03-01T11:00'],['qrF3','Location (optional)']]}
+};
+function syncQrFields(){
+  const type=document.getElementById('qrType').value; const spec=qrFieldSpec[type]||qrFieldSpec.text;
+  document.getElementById('qrText').placeholder=spec.main;
+  ['qrF1','qrF2','qrF3'].forEach(id=>{ const el=document.getElementById(id); el.style.display='none'; el.value=''; });
+  spec.fields.forEach(([id,ph])=>{ const el=document.getElementById(id); el.placeholder=ph; el.style.display=''; });
+}
+document.getElementById('qrType').addEventListener('change',syncQrFields);
+document.getElementById('qrBtn').addEventListener('click',()=>{
+  const type=document.getElementById('qrType').value;
+  const payload=buildQrPayload(type,document.getElementById('qrText').value,document.getElementById('qrF1').value,document.getElementById('qrF2').value,document.getElementById('qrF3').value);
+  const out=document.getElementById('qrOut'); out.innerHTML=''; qrCanvas=null; lastQr=null;
+  if(!payload){ out.textContent='Fill in the details above first.'; return; }
+  if(!window.qrcode){ out.textContent='QR maker could not load (bundled local file missing).'; return; }
+  try{
+    const qr=qrcode(0,qrEcLevel(!!qrLogoImg)); qr.addData(payload); qr.make();
+    const n=qr.getModuleCount(), quiet=4, size=512, cell=size/(n+quiet*2);
+    const cv=document.createElement('canvas'); cv.width=size; cv.height=size; cv.style.width='100%'; cv.style.maxWidth='320px';
+    const cx=cv.getContext('2d'); cx.fillStyle=document.getElementById('qrBg').value; cx.fillRect(0,0,size,size);
+    cx.fillStyle=document.getElementById('qrFg').value;
+    for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(qr.isDark(r,c)) cx.fillRect(Math.floor((c+quiet)*cell),Math.floor((r+quiet)*cell),Math.ceil(cell),Math.ceil(cell));
+    if(qrLogoImg) drawQrLogo(cx,size);
+    out.appendChild(cv); qrCanvas=cv; lastQr=qr;
+  }catch(err){ out.textContent='That content is too long for one QR code — shorten it and try again.'; }
+});
+document.getElementById('qrPngBtn').addEventListener('click',()=>{ if(qrCanvas) qrCanvas.toBlob(b=>downloadBlob(b,'d-scan-codes-qr.png')); else document.getElementById('qrOut').textContent='Make a QR code first.'; });
+document.getElementById('qrSvgBtn').addEventListener('click',()=>{
+  if(!lastQr){ document.getElementById('qrOut').textContent='Make a QR code first.'; return; }
+  const svg=buildQrSvg((r,c)=>lastQr.isDark(r,c),lastQr.getModuleCount(),document.getElementById('qrFg').value,document.getElementById('qrBg').value);
+  downloadBlob(new Blob([svg],{type:'image/svg+xml'}),'d-scan-codes-qr.svg');
+});
+document.getElementById('qrLogoBtn').addEventListener('click',()=>document.getElementById('qrLogoFile').click());
+document.getElementById('qrLogoFile').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
+  const url=URL.createObjectURL(f); const img=new Image();
+  img.onload=()=>{ qrLogoImg=img; document.getElementById('qrLogoStatus').textContent='Centre logo set: '+f.name+' — QR codes are now made at the strongest error-correction level so they still scan. The logo is in the PNG; the SVG download is modules only.'; if(qrCanvas) document.getElementById('qrBtn').click(); };
+  img.onerror=()=>{ URL.revokeObjectURL(url); document.getElementById('qrLogoStatus').textContent='That image could not be loaded — try a PNG or JPG.'; };
+  img.src=url;
+});
+document.getElementById('qrLogoClearBtn').addEventListener('click',()=>{ qrLogoImg=null; document.getElementById('qrLogoStatus').textContent='No centre logo — plain QR codes scan best.'; if(qrCanvas) document.getElementById('qrBtn').click(); });
+document.getElementById('qrShareBtn').addEventListener('click',()=>{
+  if(!qrCanvas){ document.getElementById('qrOut').textContent='Make a QR code first.'; return; }
+  qrCanvas.toBlob(async b=>{ try{ const file=new File([b],'qr.png',{type:'image/png'}); if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file]}); return; } }catch(e){} downloadBlob(b,'d-scan-codes-qr.png'); });
+});
+document.getElementById('bcBtn').addEventListener('click',()=>{
+  const t=document.getElementById('bcText').value.trim(); const out=document.getElementById('bcOut'); out.innerHTML=''; lastBcSvg=null;
+  if(!t) return;
+  try{
+    if(window.ZXingBrowser&&ZXingBrowser.BrowserCodeSvgWriter){ const w=new ZXingBrowser.BrowserCodeSvgWriter(); const el=w.write(t,280,110); el.setAttribute('style','max-width:100%'); out.appendChild(el); let s=new XMLSerializer().serializeToString(el); if(!/^<svg[^>]*xmlns=/.test(s)) s=s.replace(/^<svg/,'<svg xmlns="http://www.w3.org/2000/svg"'); lastBcSvg=s; }
+    else out.textContent='Barcode maker could not load (bundled local file missing).';
+  }catch(err){ out.textContent='That text cannot be made into a Code 128 barcode — try letters and numbers only.'; }
+});
+document.getElementById('bcSvgBtn').addEventListener('click',()=>{
+  if(lastBcSvg) downloadBlob(new Blob([lastBcSvg],{type:'image/svg+xml'}),'d-scan-codes-barcode.svg');
+  else document.getElementById('bcOut').textContent='Make a barcode first.';
+});
+document.getElementById('histExportBtn').addEventListener('click',()=>{
+  downloadBlob(new Blob([serializeHistoryBackup(history)],{type:'application/json'}),'d-scan-codes-history-backup.json');
+});
+document.getElementById('histImportBtn').addEventListener('click',()=>document.getElementById('histImportFile').click());
+document.getElementById('histImportFile').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
+  let text=''; try{ text=await f.text(); }catch(err){}
+  const parsed=parseHistoryBackup(text);
+  if(!parsed){ document.getElementById('lastScan').textContent='That file is not a D Scan Codes history backup — nothing was imported.'; return; }
+  const merged=mergeHistory(history,parsed); history=merged.history; save(); render();
+  document.getElementById('lastScan').textContent='History backup imported: '+merged.added+' new '+(merged.added===1?'entry':'entries')+' added, duplicates skipped.';
+});
+document.getElementById('histSearch').addEventListener('input',render);
+document.getElementById('beepBtn').addEventListener('click',e=>{ beepOn=!beepOn; e.target.textContent='Beep: '+(beepOn?'on':'off'); });
+document.getElementById('copyBtn').addEventListener('click',()=>{ if(lastValue) copyText(lastValue); else document.getElementById('lastScan').textContent='Nothing to copy yet — scan something first.'; });
+document.getElementById('openBtn').addEventListener('click',()=>{ if(/^https?:\/\//i.test(lastValue)) window.open(lastValue,'_blank','noopener'); else if(/^[^\s]+\.[a-z]{2,}(\/|$)/i.test(lastValue)&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lastValue)) window.open('https://'+lastValue,'_blank','noopener'); else if(lastValue) alert('Last scan is not a web link.'); else document.getElementById('lastScan').textContent='Nothing to open yet — scan something first.'; });
+let torchOn=false;
+document.getElementById('torchBtn').addEventListener('click',async e=>{
+  const track=stream&&stream.getVideoTracks&&stream.getVideoTracks()[0];
+  if(!track||!track.getCapabilities||!track.getCapabilities().torch){ document.getElementById('lastScan').textContent='Torch is not available for the camera in this browser — start scanning first, or use your phone torch.'; return; }
+  try{ torchOn=!torchOn; await track.applyConstraints({advanced:[{torch:torchOn}]}); e.target.textContent='Torch: '+(torchOn?'on':'off'); e.target.classList.toggle('on',torchOn); }catch(err){ document.getElementById('lastScan').textContent='Torch could not be switched on this device.'; }
+});
+syncQrFields();
+render();
+</script>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>We're not here to f spiders</p></div>
+</body>
+</html>

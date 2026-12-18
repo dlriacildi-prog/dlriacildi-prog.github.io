@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Brain — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ input,select{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800}
+ .big{font-size:30px;font-weight:900;color:#ffea00;text-align:center;padding:14px 0;letter-spacing:3px}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}.ok{color:#8fe388;font-size:14px}
+ .bar{height:14px;background:#12181e;border-radius:7px;overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:#ffea00}
+ .pad{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pad button{font-size:26px;padding:22px}
+ .opt{display:block;width:100%;margin:5px 0;text-align:left}
+ .bars{display:flex;align-items:flex-end;gap:3px;height:90px;margin-top:8px}
+ .bar2{flex:1;background:#ffea00;border-radius:3px 3px 0 0;min-height:2px}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+ @media print{body{background:#fff;color:#111}.card{border-color:#999;background:#fff}h2,.big{color:#111}button,footer,header{display:none}}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Brain</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>All training games unlocked — from your first open</h2>
+ <p>Short training games for memory, maths speed, word play and focus — plus bonus games ported in: Number Recall, Word Pairs and a rule-based Odd One Out. Difficulty adapts to how you play, a daily workout mixes the skills, and your scores and progress charts stay on this device only. These are training games for fun and practice — they do not measure IQ and make no medical or cognitive-improvement claims.</p>
+ <p id="stats"></p>
+ <div class="row"><button class="primary" id="dailyBtn">Start today's workout</button><button id="printBtn">Print weekly report</button></div>
+ <p id="dailyInfo"></p></div>
+
+ <div class="card"><h2>Your progress</h2><div id="chart"></div><p id="extraStats"></p><p>Recent rounds — points per round, oldest to newest (last 20):</p><div class="bars" id="historyChart"></div><p id="historyInfo"></p></div>
+
+ <div class="card"><h2>Memory — Sequence Recall</h2><p>Watch the number sequence, then type it back in order. Longer sequences as your level rises.</p>
+ <div class="big" id="memShow">—</div><input id="memInput" placeholder="Type the sequence, e.g. 4 7 2"><p id="memMsg"></p>
+ <div class="row"><button class="primary" id="memStart">Show sequence</button><button id="memCheck">Check</button></div></div>
+
+ <div class="card"><h2>Maths Speed</h2><p>Answer as fast and accurately as you can. Bigger numbers and harder operations as your level rises.</p>
+ <div class="big" id="mathQ">—</div><input id="mathInput" type="number" placeholder="Your answer"><p id="mathMsg"></p>
+ <div class="row"><button class="primary" id="mathNew">New question</button><button id="mathCheck">Check</button></div></div>
+
+ <div class="card"><h2>Word Play — Unscramble</h2><p>Unscramble the letters to make the word. Longer words as your level rises.</p>
+ <div class="big" id="wordShow">—</div><input id="wordInput" placeholder="Type the word"><p id="wordMsg"></p>
+ <div class="row"><button class="primary" id="wordNew">New word</button><button id="wordCheck">Check</button></div></div>
+
+ <div class="card"><h2>Focus — Odd One Out</h2><p>Tap the one symbol that is different, as fast as you can. Bigger grids as your level rises.</p>
+ <div class="pad" id="focusBoard" style="grid-template-columns:repeat(4,1fr)"></div><p id="focusMsg"></p>
+ <button class="primary" id="focusNew" style="width:100%">New round</button></div>
+
+ <div class="card"><h2>Bonus — Number Recall</h2><p>A number flashes up. Remember it and type it back. Longer numbers as your level rises.</p>
+ <div class="big" id="numShow">—</div><input id="numInput" inputmode="numeric" placeholder="Type the number you saw"><p id="numMsg"></p>
+ <div class="row"><button class="primary" id="numStart">Show number</button><button id="numCheck">Check</button></div></div>
+
+ <div class="card"><h2>Bonus — Word Pairs</h2><p>Study the word pairs, then pick each word's partner from four options.</p>
+ <div id="pairStudy"></div><div id="pairQuiz"></div><p id="pairMsg"></p>
+ <button class="primary" id="pairStart" style="width:100%">New study set</button></div>
+
+ <div class="card"><h2>Bonus — Odd One Out (Rules)</h2><p>Four numbers follow a rule — one breaks it. Spot the rule-breaker.</p>
+ <p id="logicInfo"></p><div id="logicBoard"></div><p id="logicMsg"></p>
+ <button class="primary" id="logicNew" style="width:100%">New round</button></div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Brain — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+var SKILLS=['memory','maths','word','focus'];
+var WORDS=['cat','sun','tree','fish','book','star','moon','rain','bird','cake','plant','river','stone','cloud','bridge','garden','market','window','silver','harbour','journey','lantern','meadow','compass','pyramid','blanket','captain','diamond','emerald','festival'];
+function clampLevel(l){ l=Math.round(Number(l)||1); return Math.max(1,Math.min(10,l)); }
+function adjustLevel(level,accuracy){ const l=clampLevel(level); if(accuracy>=0.8) return clampLevel(l+1); if(accuracy<0.5) return clampLevel(l-1); return l; }
+function seededRng(seed){ let s=seed>>>0||1; return function(){ s=(s*1664525+1013904223)>>>0; return s/4294967296; }; }
+function dateSeed(iso){ let h=0; const str=String(iso||''); for(let i=0;i<str.length;i++) h=(h*31+str.charCodeAt(i))>>>0; return h; }
+function genSequence(level,rng){ const r=typeof rng==='function'?rng:Math.random; const len=2+clampLevel(level); const seq=[]; for(let i=0;i<len;i++) seq.push(Math.floor(r()*9)+1); return seq; }
+function checkSequence(seq,input){ if(!Array.isArray(seq)||!Array.isArray(input)||seq.length!==input.length) return false; return seq.every((v,i)=>Number(v)===Number(input[i])); }
+function parseSequenceInput(s){ return String(s||'').trim().split(/[\s,]+/).filter(x=>x!=='').map(Number); }
+function genMath(level,rng){ const r=typeof rng==='function'?rng:Math.random; const l=clampLevel(level); const max=5+l*5; const a=Math.floor(r()*max)+1, b=Math.floor(r()*max)+1; const ops=l<=3?['+','-']:l<=6?['+','-','×']:['+','-','×','÷'];
+ let op=ops[Math.floor(r()*ops.length)]; let x=a,y=b,answer;
+ if(op==='+'){ answer=x+y; } else if(op==='-'){ if(y>x){ const t=x;x=y;y=t; } answer=x-y; }
+ else if(op==='×'){ x=Math.min(x,12); y=Math.min(y,12); answer=x*y; }
+ else { y=Math.max(1,Math.min(y,12)); x=y*(Math.floor(r()*12)+1); answer=x/y; }
+ return {a:x,b:y,op:op,answer:answer,text:x+' '+op+' '+y+' = ?'}; }
+function checkMath(q,input){ return !!q && Number(input)===q.answer; }
+function scramble(word,rng){ const r=typeof rng==='function'?rng:Math.random; const a=String(word).split(''); for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); const t=a[i];a[i]=a[j];a[j]=t; } if(a.join('')===word&&a.length>1){ const t=a[0];a[0]=a[1];a[1]=t; } return a.join(''); }
+function pickWord(level,rng){ const r=typeof rng==='function'?rng:Math.random; const l=clampLevel(level); const pool=WORDS.filter(w=> l<=3? w.length<=4 : l<=6? w.length>=5&&w.length<=6 : w.length>=7); const list=pool.length?pool:WORDS; return list[Math.floor(r()*list.length)]; }
+function checkWord(word,input){ return String(word||'').toLowerCase()===String(input||'').trim().toLowerCase(); }
+function genFocus(level,rng){ const r=typeof rng==='function'?rng:Math.random; const l=clampLevel(level); const size=l<=3?8:l<=6?12:16; const pairs=[['●','○'],['■','□'],['▲','△'],['★','☆']]; const pair=pairs[Math.floor(r()*pairs.length)]; const oddIdx=Math.floor(r()*size); const grid=[]; for(let i=0;i<size;i++) grid.push(i===oddIdx?pair[1]:pair[0]); return {grid:grid,oddIdx:oddIdx,base:pair[0],odd:pair[1]}; }
+function scoreReaction(ms){ const m=Number(ms); if(!isFinite(m)||m<0) return 0; if(m<300) return 100; if(m<500) return 90; if(m<800) return 75; if(m<1200) return 55; if(m<2000) return 35; return 15; }
+function emptyProgress(){ const o={skills:{},history:[],lastDay:'',workouts:0}; SKILLS.forEach(s=>{ o.skills[s]={level:1,played:0,correct:0,points:0}; }); return o; }
+function recordPlay(progress,skill,correct,points,iso){ const p=progress&&progress.skills?progress:emptyProgress(); if(!p.skills[skill]) p.skills[skill]={level:1,played:0,correct:0,points:0}; const s=p.skills[skill]; s.played++; if(correct) s.correct++; s.points+=Math.max(0,Number(points)||0);
+ const acc=s.played? s.correct/s.played:0; if(s.played>=3) s.level=adjustLevel(s.level,acc);
+ p.history.push({day:iso||'',skill:skill,correct:!!correct,points:Math.max(0,Number(points)||0)}); if(p.history.length>500) p.history=p.history.slice(-500); return p; }
+function skillPercent(progress,skill){ const s=progress&&progress.skills?progress.skills[skill]:null; if(!s||!s.played) return 0; return Math.round(100*s.correct/s.played); }
+function dailyWorkout(iso){ const rng=seededRng(dateSeed(iso)); const order=SKILLS.slice(); for(let i=order.length-1;i>0;i--){ const j=Math.floor(rng()*(i+1)); const t=order[i];order[i]=order[j];order[j]=t; } return order; }
+function todayStr(d){ const t=d instanceof Date?d:new Date(); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); }
+// --- Bonus games ported from V1 (another-30), rewritten in V2 style ---
+var EXTRA_SKILLS=['numbers','pairs','logic'];
+var WORD_PAIRS=[['Key','Lock'],['Cup','Saucer'],['Sock','Shoe'],['Pen','Paper'],['Sun','Moon'],['Cat','Mouse'],['Bread','Butter'],['Salt','Pepper'],['King','Queen'],['Doctor','Nurse'],['Rain','Umbrella'],['Book','Page'],['Ship','Anchor'],['Bee','Honey'],['Dog','Bone'],['Fish','Water'],['Tree','Leaf'],['Car','Wheel'],['Egg','Chicken'],['Star','Night'],['Hand','Glove'],['Nose','Smell'],['Clock','Time'],['Fire','Smoke']];
+function numDigitsForLevel(level){ return 3+Math.floor((clampLevel(level)-1)*5/9); }
+function genNumber(level,rng){ const r=typeof rng==='function'?rng:Math.random; const digits=numDigitsForLevel(level); let s=String(1+Math.floor(r()*9)); for(let i=1;i<digits;i++) s+=String(Math.floor(r()*10)); return s; }
+function checkRecall(target,input){ return String(target||'')===String(input||'').replace(/\s+/g,''); }
+function shuffleWith(arr,rng){ const r=typeof rng==='function'?rng:Math.random; const a=(Array.isArray(arr)?arr:[]).slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); const t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function pairCountForLevel(level){ return 2+Math.ceil(clampLevel(level)/2); }
+function genWordStudy(level,rng){ return shuffleWith(WORD_PAIRS,rng).slice(0,Math.min(pairCountForLevel(level),WORD_PAIRS.length)); }
+function genWordQuestion(pair,rng){ const pool=WORD_PAIRS.filter(wp=>wp[1]!==pair[1]); const distract=shuffleWith(pool,rng).slice(0,3).map(wp=>wp[1]); const options=shuffleWith([pair[1]].concat(distract),rng); return {word:pair[0],options:options,answer:pair[1]}; }
+function checkPairAnswer(question,chosen){ return !!question && chosen===question.answer; }
+function isPrime(n){ if(n<2) return false; for(let i=2;i*i<=n;i++) if(n%i===0) return false; return true; }
+var ODD_RULES={ even:{label:'even numbers',test:function(n){ return n%2===0; }}, mult3:{label:'multiples of 3',test:function(n){ return n%3===0; }}, mult5:{label:'multiples of 5',test:function(n){ return n%5===0; }}, prime:{label:'prime numbers',test:function(n){ return isPrime(n); }} };
+function genOddRule(level,rng){ const r=typeof rng==='function'?rng:Math.random; const l=clampLevel(level); const maxN=30+l*22; const keys=Object.keys(ODD_RULES); const rule=keys[Math.floor(r()*keys.length)]; const test=ODD_RULES[rule].test; const good=[],seen={}; let guard=0; while(good.length<4&&guard++<3000){ const n=2+Math.floor(r()*maxN); if(test(n)&&!seen[n]){ seen[n]=1; good.push(n); } } let bad=null; guard=0; while(bad===null&&guard++<3000){ const n=2+Math.floor(r()*maxN); if(!test(n)&&!seen[n]) bad=n; } const items=shuffleWith(good.concat([bad]),r); return {items:items,answerIndex:items.indexOf(bad),rule:rule,ruleLabel:ODD_RULES[rule].label}; }
+function historySeries(progress,skill){ const h=(progress&&Array.isArray(progress.history))?progress.history:[]; return h.filter(e=>!skill||e.skill===skill).map(e=>Math.max(0,Number(e.points)||0)); }
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let progress=loadJSON('dbrain',emptyProgress()); if(!progress.skills) progress=emptyProgress();
+function save(){ try{ localStorage.setItem('dbrain',JSON.stringify(progress)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function skillState(skill){ if(!progress.skills[skill]) progress.skills[skill]={level:1,played:0,correct:0,points:0}; return progress.skills[skill]; }
+function renderStats(){ document.getElementById('stats').innerHTML=SKILLS.map(s=>{ const v=progress.skills[s]; return '<span class="tag">'+s+': Lv '+v.level+' · '+v.points+' pts · '+skillPercent(progress,s)+'%</span>'; }).join(''); document.getElementById('chart').innerHTML=SKILLS.map(s=>'<p style="margin:2px 0">'+s+' — '+skillPercent(progress,s)+'% accuracy</p><div class="bar"><i style="width:'+skillPercent(progress,s)+'%"></i></div>').join(''); document.getElementById('extraStats').innerHTML=EXTRA_SKILLS.map(s=>{ const v=skillState(s); return '<span class="tag">'+s+': Lv '+v.level+' · '+v.points+' pts · '+skillPercent(progress,s)+'%</span>'; }).join(''); const hs=historySeries(progress).slice(-20); const mx=hs.length?Math.max.apply(null,hs):0; document.getElementById('historyChart').innerHTML=hs.map(v=>'<div class="bar2" style="height:'+(mx?Math.max(4,Math.round(v/mx*100)):4)+'%"></div>').join(''); document.getElementById('historyInfo').textContent=progress.history.length+' rounds played on this device. Print the weekly report for a paper copy of your per-skill scores.'; }
+let memSeq=[],mathQ=null,wordCur='',focusCur=null,focusStart=0;
+document.getElementById('memStart').addEventListener('click',()=>{ memSeq=genSequence(progress.skills.memory.level); const el=document.getElementById('memShow'); el.textContent=memSeq.join(' '); document.getElementById('memMsg').textContent='Memorise it…'; setTimeout(()=>{ el.textContent='? ? ?'; },1200+progress.skills.memory.level*300); });
+document.getElementById('memCheck').addEventListener('click',()=>{ const ok=checkSequence(memSeq,parseSequenceInput(document.getElementById('memInput').value)); recordPlay(progress,'memory',ok,ok?10+progress.skills.memory.level:2,todayStr()); save(); document.getElementById('memMsg').innerHTML=ok?'<span class="ok">Correct — full sequence!</span>':'<span class="err">It was: '+esc(memSeq.join(' '))+'</span>'; renderStats(); });
+function newMath(){ mathQ=genMath(progress.skills.maths.level); document.getElementById('mathQ').textContent=mathQ.text; document.getElementById('mathMsg').textContent=''; document.getElementById('mathInput').value=''; }
+document.getElementById('mathNew').addEventListener('click',newMath);
+document.getElementById('mathCheck').addEventListener('click',()=>{ const ok=checkMath(mathQ,document.getElementById('mathInput').value); recordPlay(progress,'maths',ok,ok?10:2,todayStr()); save(); document.getElementById('mathMsg').innerHTML=ok?'<span class="ok">Correct!</span>':'<span class="err">Answer: '+mathQ.answer+'</span>'; renderStats(); });
+function newWord(){ wordCur=pickWord(progress.skills.word.level); document.getElementById('wordShow').textContent=scramble(wordCur); document.getElementById('wordMsg').textContent=''; document.getElementById('wordInput').value=''; }
+document.getElementById('wordNew').addEventListener('click',newWord);
+document.getElementById('wordCheck').addEventListener('click',()=>{ const ok=checkWord(wordCur,document.getElementById('wordInput').value); recordPlay(progress,'word',ok,ok?10:2,todayStr()); save(); document.getElementById('wordMsg').innerHTML=ok?'<span class="ok">Correct!</span>':'<span class="err">Word: '+esc(wordCur)+'</span>'; renderStats(); });
+function newFocus(){ focusCur=genFocus(progress.skills.focus.level); focusStart=Date.now(); document.getElementById('focusMsg').textContent=''; document.getElementById('focusBoard').innerHTML=focusCur.grid.map((g,i)=>'<button data-i="'+i+'">'+g+'</button>').join(''); }
+document.getElementById('focusNew').addEventListener('click',newFocus);
+document.getElementById('focusBoard').addEventListener('click',e=>{ const b=e.target.closest('button[data-i]'); if(!b||!focusCur) return; const ms=Date.now()-focusStart; const ok=Number(b.dataset.i)===focusCur.oddIdx; const pts=ok?Math.round(scoreReaction(ms)/10):0; recordPlay(progress,'focus',ok,pts,todayStr()); save(); document.getElementById('focusMsg').innerHTML=ok?'<span class="ok">Found it in '+ms+' ms — '+scoreReaction(ms)+' focus points.</span>':'<span class="err">That was the common one — try again.</span>'; renderStats(); });
+document.getElementById('dailyBtn').addEventListener('click',()=>{ const w=dailyWorkout(todayStr()); progress.workouts=(progress.workouts||0)+1; progress.lastDay=todayStr(); save(); document.getElementById('dailyInfo').textContent='Today\'s workout order: '+w.join(' → ')+'. Play one round of each above — every game is unlocked.'; });
+document.getElementById('printBtn').addEventListener('click',()=>{ window.print(); });
+// --- Bonus game UI (ported from V1, V2 style) ---
+let numTarget='';
+document.getElementById('numStart').addEventListener('click',()=>{ numTarget=genNumber(skillState('numbers').level); const el=document.getElementById('numShow'); el.textContent=numTarget; document.getElementById('numMsg').textContent='Memorise it…'; setTimeout(()=>{ el.textContent='? ? ?'; },900+numTarget.length*450); });
+document.getElementById('numCheck').addEventListener('click',()=>{ const ok=checkRecall(numTarget,document.getElementById('numInput').value); recordPlay(progress,'numbers',ok,ok?10+skillState('numbers').level:2,todayStr()); save(); document.getElementById('numMsg').innerHTML=ok?'<span class="ok">Correct — full number!</span>':'<span class="err">It was: '+esc(numTarget)+'</span>'; renderStats(); });
+let pairStudy=[],pairQi=0,pairCorrect=0;
+function askPair(){ const quiz=document.getElementById('pairQuiz'); if(pairQi>=pairStudy.length){ quiz.innerHTML='<p>Done — '+pairCorrect+' of '+pairStudy.length+' partners right.</p>'; return; } const q=genWordQuestion(pairStudy[pairQi]); quiz.innerHTML='<p>What pairs with <strong>'+esc(q.word)+'</strong>?</p>'+q.options.map(o=>'<button class="opt" data-o="'+esc(o)+'">'+esc(o)+'</button>').join(''); quiz.querySelectorAll('button[data-o]').forEach(b=>b.addEventListener('click',()=>{ const ok=checkPairAnswer(q,b.dataset.o); if(ok) pairCorrect++; recordPlay(progress,'pairs',ok,ok?10:2,todayStr()); save(); pairQi++; renderStats(); askPair(); })); }
+document.getElementById('pairStart').addEventListener('click',()=>{ pairStudy=genWordStudy(skillState('pairs').level); pairQi=0; pairCorrect=0; document.getElementById('pairMsg').textContent=''; document.getElementById('pairQuiz').innerHTML=''; document.getElementById('pairStudy').innerHTML=pairStudy.map(wp=>'<p style="text-align:center;font-size:18px"><strong>'+esc(wp[0])+'</strong> → '+esc(wp[1])+'</p>').join('')+'<button class="primary" id="pairQuizBtn" style="width:100%">I have studied them — quiz me</button>'; document.getElementById('pairQuizBtn').addEventListener('click',()=>{ document.getElementById('pairStudy').innerHTML=''; askPair(); }); });
+let logicCur=null;
+function newLogic(){ logicCur=genOddRule(skillState('logic').level); document.getElementById('logicMsg').textContent=''; document.getElementById('logicInfo').textContent='Four numbers are '+logicCur.ruleLabel+' — one is not. Tap it.'; document.getElementById('logicBoard').innerHTML=logicCur.items.map((n,i)=>'<button class="opt" data-i="'+i+'">'+n+'</button>').join(''); }
+document.getElementById('logicNew').addEventListener('click',newLogic);
+document.getElementById('logicBoard').addEventListener('click',e=>{ const b=e.target.closest('button[data-i]'); if(!b||!logicCur) return; const ok=Number(b.dataset.i)===logicCur.answerIndex; recordPlay(progress,'logic',ok,ok?10:2,todayStr()); save(); document.getElementById('logicMsg').innerHTML=ok?'<span class="ok">Correct — that one broke the rule.</span>':'<span class="err">That one follows the rule ('+esc(logicCur.ruleLabel)+') — try the next round.</span>'; renderStats(); });
+renderStats(); newMath(); newWord(); newFocus(); newLogic();
+</script>
+</body>
+</html>

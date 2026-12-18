@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Logo — free</title>
+<meta name="description" content="Make a sharp logo for your business in minutes: pick an original mark, add your name, choose colours and export a high-res PNG — free">
+<style>
+:root{--yellow:#ffea00;--green:#3dff2e;--green-dark:#12b76a;--ink:#101400;--paper:#fdfff2;--muted:#5a633f;--card:#ffffff;--line:#dfe8b0}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);font-size:15px}
+header{background:linear-gradient(100deg,var(--yellow),var(--green));border-bottom:4px solid var(--ink);padding:14px 16px}
+header h1{margin:0;font-size:24px}
+.store-link{display:inline-block;margin-bottom:10px;background:var(--ink);color:var(--yellow);font-weight:800;font-size:14px;padding:8px 18px;border-radius:999px;text-decoration:none}
+.free-badge{background:var(--ink);color:var(--yellow);font-size:13px;padding:3px 10px;border-radius:999px;vertical-align:middle}
+#landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 16px;background:linear-gradient(160deg,var(--yellow) 0%,var(--green) 100%)}
+#landing .d-mark{display:inline-flex;align-items:center;justify-content:center;width:84px;height:84px;background:#fffbe6;color:#ffea00;-webkit-text-stroke:2px #111827;position:relative;border:4px solid #101400;border-radius:18px;font-weight:900;font-size:52px;line-height:1}
+#landing .d-mark span{position:absolute;right:6px;bottom:2px;font-size:18px;line-height:1;color:#111827;-webkit-text-stroke:0}
+#landing h1{margin:18px 0 0;font-size:34px}
+#landing .one-line{margin:10px 0 26px;font-size:clamp(16px,4.5vw,20px);font-weight:600}
+body.app-hidden header,body.app-hidden main,body.app-hidden .d-suite-footer{display:none}
+.big-btn{background:var(--ink);color:var(--yellow);border:none;font-size:19px;font-weight:800;padding:16px 34px;border-radius:999px;cursor:pointer;min-height:52px}
+main{max-width:980px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.card h2{margin:0 0 12px;font-size:18px}
+label{font-weight:700;font-size:14px;display:block;margin:10px 0 6px}
+input[type=text]{width:100%;padding:12px;font-size:16px;border:2px solid var(--line);border-radius:10px;min-height:48px}
+select{padding:12px;font-size:16px;border:2px solid var(--line);border-radius:10px;min-height:48px;width:100%;background:#fff}
+.mark-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.mark-btn{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;min-height:56px}
+.mark-btn[aria-pressed="true"]{border-color:var(--ink);background:#fffbe6;box-shadow:0 0 0 2px var(--yellow)}
+.mark-btn svg{width:40px;height:40px;display:block;margin:0 auto}
+.swatch-row{display:flex;flex-wrap:wrap;gap:8px}
+.swatch{border:2px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font-size:14px;font-weight:700;cursor:pointer;min-height:44px}
+.swatch[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--yellow)}
+.swatch i{display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid var(--ink);vertical-align:-3px;margin-right:6px}
+.radio-row{display:flex;flex-wrap:wrap;gap:8px}
+.radio-row label{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:999px;padding:10px 16px;cursor:pointer;margin:0;min-height:44px}
+input[type=color]{width:56px;height:48px;border:2px solid var(--line);border-radius:10px;background:#fff;padding:2px}
+.preview-wrap{display:flex;justify-content:center}
+#previewBox{width:min(420px,90vw);aspect-ratio:1;border:2px solid var(--line);border-radius:14px;overflow:hidden}
+#previewBox.dark{background:#101400}
+#previewBox.light{background:#fdfff2}
+#previewBox.transparent{background:repeating-conic-gradient(#d8d8d8 0% 25%, #ffffff 0% 50%) 0 0/28px 28px}
+.btn{background:var(--green-dark);color:#fff;border:none;font-size:16px;font-weight:800;padding:14px 22px;border-radius:999px;cursor:pointer;min-height:48px}
+.btn.dark-btn{background:var(--ink);color:var(--yellow)}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.note{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body class="app-hidden">
+<section id="landing">
+  <span class="d-mark" aria-hidden="true">D<span>e</span></span>
+  <h1>D Logo</h1>
+  <p class="one-line">Design a sharp logo for your business and export it in high-res PNG.</p>
+  <button class="big-btn" id="enterBtn" type="button">Make my logo</button>
+</section>
+<header>
+  <a class="store-link" href="../">&#8592; D Store</a>
+  <h1>D Logo <span class="free-badge">Free</span></h1>
+</header>
+<main>
+  <section class="card">
+    <h2>1. Pick a mark</h2>
+    <div class="mark-grid" id="markGrid"></div>
+  </section>
+  <section class="card">
+    <h2>2. Your words</h2>
+    <label for="nameInput">Business name</label>
+    <input type="text" id="nameInput" maxlength="40" placeholder="e.g. Sunny Plumbing Co">
+    <label for="taglineInput">Tagline (optional)</label>
+    <input type="text" id="taglineInput" maxlength="60" placeholder="e.g. Fast, fair, local">
+    <label for="fontSelect">Font style</label>
+    <select id="fontSelect"></select>
+  </section>
+  <section class="card">
+    <h2>3. Colours</h2>
+    <div class="swatch-row" id="schemeRow"></div>
+    <label>Or pick your own</label>
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      <span>Mark <input type="color" id="customIcon" value="#12b76a"></span>
+      <span>Words <input type="color" id="customWord" value="#101400"></span>
+      <span>Badge <input type="color" id="customBadge" value="#ffea00"></span>
+    </div>
+  </section>
+  <section class="card">
+    <h2>4. Layout</h2>
+    <div class="radio-row" id="layoutRow">
+      <label><input type="radio" name="layout" value="above"> Icon above</label>
+      <label><input type="radio" name="layout" value="left"> Icon left</label>
+      <label><input type="radio" name="layout" value="badge"> In a badge</label>
+    </div>
+    <label>Preview background</label>
+    <div class="radio-row" id="bgRow">
+      <label><input type="radio" name="pvbg" value="light"> Light</label>
+      <label><input type="radio" name="pvbg" value="dark"> Dark</label>
+      <label><input type="radio" name="pvbg" value="transparent"> Transparent</label>
+    </div>
+  </section>
+  <section class="card">
+    <h2>5. Preview &amp; export</h2>
+    <div class="preview-wrap"><div id="previewBox" class="light"></div></div>
+    <label for="sizeSelect">Export size</label>
+    <select id="sizeSelect">
+      <option value="1024">1024 × 1024 PNG</option>
+      <option value="2048">2048 × 2048 PNG</option>
+    </select>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="transparentChk" style="width:22px;height:22px"> Transparent background</label>
+    <div class="btn-row">
+      <button class="btn" id="exportBtn" type="button">Download logo PNG</button>
+      <button class="btn dark-btn" id="sheetBtn" type="button">Download brand sheet PNG</button>
+    </div>
+    <p class="note">The brand sheet puts your logo in its colour variants with the palette hex codes on one printable sheet.</p>
+  </section>
+  <!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+</main>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>D Logo — part of the Big D system</p><p>We're not here to f spiders</p></div>
+<script>
+'use strict';
+// === LOGIC START ===
+var DL = (function () {
+  var C = '%%C%%'; // mark colour token, replaced at render time
+  function mark(body) { return '<g fill="' + C + '">' + body + '</g>'; }
+  var MARKS = [
+    { id: 'sun', name: 'Sun', body: mark('<circle cx="50" cy="50" r="17"/><rect x="46.5" y="4" width="7" height="16" rx="3"/><rect x="46.5" y="4" width="7" height="16" rx="3" transform="rotate(45 50 50)"/><rect x="46.5" y="4" width="7" height="16" rx="3" transform="rotate(90 50 50)"/><rect x="46.5" y="4" width="7" height="16" rx="3" transform="rotate(135 50 50)"/><rect x="46.5" y="4" width="7" height="16" rx="3" transform="rotate(180 50 50)"/><rect x="46.5" y="4" width="7" height="16" rx="3" transform="rotate(225 50 50)"/><rect x="46.5" y="4" width="7" height="16" rx="3" transform="rotate(270 50 50)"/><rect x="46.5" y="4" width="7" height="16" rx="3" transform="rotate(315 50 50)"/>') },
+    { id: 'wave', name: 'Wave', body: mark('<path d="M0 52 Q25 30 50 52 T100 52 L100 72 Q75 94 50 72 T0 72 Z"/>') },
+    { id: 'bolt', name: 'Bolt', body: mark('<polygon points="56,4 22,54 43,54 37,96 79,42 55,42"/>') },
+    { id: 'star', name: 'Star', body: mark('<polygon points="50,4 61,38 98,38 68,59 79,93 50,72 21,93 32,59 2,38 39,38"/>') },
+    { id: 'heart', name: 'Heart', body: mark('<path d="M50 88 C18 62 10 45 10 31 A20 20 0 0 1 50 23 A20 20 0 0 1 90 31 C90 45 82 62 50 88 Z"/>') },
+    { id: 'leaf', name: 'Leaf', body: mark('<path d="M86 12 C44 16 20 40 16 84 C60 82 84 54 86 12 Z"/><rect x="14" y="78" width="26" height="7" rx="3.5" transform="rotate(-45 27 81)"/>') },
+    { id: 'mountain', name: 'Mountain', body: mark('<polygon points="2,88 38,28 53,52 65,33 98,88"/>') },
+    { id: 'house', name: 'House', body: mark('<polygon points="50,6 98,47 85,47 85,91 63,91 63,63 37,63 37,91 15,91 15,47 2,47"/>') },
+    { id: 'key', name: 'Key', body: mark('<path fill-rule="evenodd" d="M35 19 a17 17 0 1 0 .001 0 Z M35 27 a9 9 0 1 1 -.001 0 Z"/><polygon points="46,46 92,92 100,84 90,74 98,66 78,46 66,58 58,50"/>') },
+    { id: 'crown', name: 'Crown', body: mark('<polygon points="6,76 6,32 30,53 50,24 70,53 94,32 94,76"/><rect x="6" y="82" width="88" height="9" rx="3"/>') },
+    { id: 'gem', name: 'Gem', body: mark('<polygon points="28,13 72,13 97,40 50,95 3,40"/><polygon points="28,13 40,40 50,95 3,40" fill="#ffffff" opacity="0.22"/><polygon points="72,13 60,40 50,95 97,40" fill="#ffffff" opacity="0.22"/>') },
+    { id: 'paw', name: 'Paw', body: mark('<ellipse cx="50" cy="68" rx="19" ry="15"/><circle cx="22" cy="46" r="7.5"/><circle cx="40" cy="35" r="7.5"/><circle cx="60" cy="35" r="7.5"/><circle cx="78" cy="46" r="7.5"/>') },
+    { id: 'fish', name: 'Fish', body: mark('<path d="M99 50 C82 25 45 18 23 33 L7 20 L7 80 L23 67 C45 82 82 75 99 50 Z"/><circle cx="72" cy="44" r="5" fill="#ffffff"/>') },
+    { id: 'shell', name: 'Shell', body: mark('<path d="M50 94 L13 42 A42 42 0 0 1 87 42 Z"/><polygon points="50,94 38,30 45,28" fill="#ffffff" opacity="0.25"/><polygon points="50,94 62,30 55,28" fill="#ffffff" opacity="0.25"/>') },
+    { id: 'palm', name: 'Palm', body: mark('<path d="M45 97 Q49 62 42 33 L53 31 Q59 63 57 97 Z"/>') + '<g stroke="' + C + '" stroke-width="7" fill="none" stroke-linecap="round"><path d="M48 32 Q28 10 6 19"/><path d="M48 32 Q48 5 73 6"/><path d="M48 32 Q70 12 93 23"/><path d="M48 32 Q33 20 29 3"/></g>' },
+    { id: 'cup', name: 'Cup', body: mark('<path d="M20 36 h50 v34 a14 14 0 0 1 -14 14 h-22 a14 14 0 0 1 -14 -14 Z"/><path d="M70 42 h6 a12 12 0 0 1 0 24 h-7 v-9 h7 a5 5 0 0 0 0 -10 h-6 Z"/>') + '<g stroke="' + C + '" stroke-width="6" fill="none" stroke-linecap="round"><path d="M34 24 q4 -6 0 -12"/><path d="M52 24 q4 -6 0 -12"/></g>' },
+    { id: 'scissors', name: 'Scissors', body: mark('<polygon points="18,14 82,74 74,82 12,24"/><polygon points="18,86 82,26 88,34 26,92"/>') + '<g fill="none" stroke="' + C + '" stroke-width="7"><circle cx="24" cy="82" r="9"/><circle cx="24" cy="18" r="9" transform="translate(0,0)"/></g>' },
+    { id: 'hammer', name: 'Hammer', body: '<g fill="' + C + '" transform="rotate(45 50 50)"><rect x="43" y="34" width="14" height="58" rx="6"/><rect x="22" y="12" width="56" height="22" rx="7"/></g>' },
+    { id: 'camera', name: 'Camera', body: mark('<rect x="6" y="29" width="88" height="54" rx="11"/><rect x="35" y="19" width="30" height="11" rx="4"/><path fill-rule="evenodd" d="M50 38 a18 18 0 1 0 .001 0 Z M50 45 a11 11 0 1 1 -.001 0 Z" fill="#ffffff"/>') },
+    { id: 'note', name: 'Music note', body: mark('<ellipse cx="35" cy="76" rx="12" ry="9" transform="rotate(-18 35 76)"/><rect x="44" y="20" width="6" height="55"/><path d="M50 20 Q76 26 68 50 Q61 33 50 31 Z"/>') },
+    { id: 'rocket', name: 'Rocket', body: mark('<path d="M50 3 C67 21 71 45 50 79 C29 45 33 21 50 3 Z"/><polygon points="35,57 21,81 39,74"/><polygon points="65,57 79,81 61,74"/><polygon points="43,79 50,97 57,79"/>') + '<circle cx="50" cy="36" r="8" fill="#ffffff"/>' },
+    { id: 'owl', name: 'Owl', body: mark('<polygon points="22,26 36,10 44,24"/><polygon points="78,26 64,10 56,24"/><ellipse cx="50" cy="55" rx="31" ry="39"/>') + '<circle cx="38" cy="46" r="11" fill="#ffffff"/><circle cx="62" cy="46" r="11" fill="#ffffff"/><circle cx="38" cy="46" r="5" fill="#101400"/><circle cx="62" cy="46" r="5" fill="#101400"/><polygon points="50,56 44,64 56,64" fill="#101400"/>' },
+    { id: 'butterfly', name: 'Butterfly', body: mark('<ellipse cx="31" cy="37" rx="17" ry="11" transform="rotate(-28 31 37)"/><ellipse cx="69" cy="37" rx="17" ry="11" transform="rotate(28 69 37)"/><ellipse cx="33" cy="65" rx="13" ry="9" transform="rotate(28 33 65)"/><ellipse cx="67" cy="65" rx="13" ry="9" transform="rotate(-28 67 65)"/><rect x="45.5" y="26" width="9" height="50" rx="4.5"/>') },
+    { id: 'feather', name: 'Feather', body: mark('<path d="M80 6 C45 13 21 42 18 86 L29 86 C33 57 52 32 80 19 Z"/><rect x="14" y="82" width="24" height="6" rx="3" transform="rotate(-52 26 85)"/>') },
+    { id: 'arrow', name: 'Arrow up', body: mark('<polygon points="28,97 28,61 12,61 50,11 88,61 72,61 72,97"/>') },
+    { id: 'bloom', name: 'Bloom', body: mark('<circle cx="71" cy="50" r="13"/><circle cx="60.5" cy="68.2" r="13"/><circle cx="39.5" cy="68.2" r="13"/><circle cx="29" cy="50" r="13"/><circle cx="39.5" cy="31.8" r="13"/><circle cx="60.5" cy="31.8" r="13"/>') + '<circle cx="50" cy="50" r="9" fill="#ffffff"/>' },
+    { id: 'anchor', name: 'Anchor', body: mark('<path fill-rule="evenodd" d="M50 5 a10 10 0 1 0 .001 0 Z M50 12 a3.5 3.5 0 1 1 -.001 0 Z"/><rect x="45.5" y="22" width="9" height="52"/><rect x="27" y="35" width="46" height="8" rx="3"/><path d="M12 58 Q12 88 44 93 L44 80 Q25 76 23 58 Z"/><path d="M88 58 Q88 88 56 93 L56 80 Q75 76 77 58 Z"/>') }
+  ];
+  var FONTS = [
+    { id: 'bold', name: 'Bold Sans', stack: "800 {s}px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", css: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", weight: 800 },
+    { id: 'serif', name: 'Classic Serif', stack: "700 {s}px Georgia, 'Times New Roman', serif", css: "Georgia, 'Times New Roman', serif", weight: 700 },
+    { id: 'mono', name: 'Mono', stack: "700 {s}px 'Courier New', Courier, monospace", css: "'Courier New', Courier, monospace", weight: 700 },
+    { id: 'display', name: 'Display Black', stack: "900 {s}px 'Arial Black', 'Archivo Black', system-ui, sans-serif", css: "'Arial Black', 'Archivo Black', system-ui, sans-serif", weight: 900 },
+    { id: 'rounded', name: 'Friendly Rounded', stack: "700 {s}px 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif", css: "'Trebuchet MS', 'Segoe UI', system-ui, sans-serif", weight: 700 }
+  ];
+  var SCHEMES = [
+    { id: 'bigd', name: 'Big D Pop', icon: '#12b76a', word: '#101400', badge: '#ffea00' },
+    { id: 'ocean', name: 'Ocean', icon: '#0077b6', word: '#023047', badge: '#caf0f8' },
+    { id: 'sunset', name: 'Sunset', icon: '#e85d04', word: '#370617', badge: '#ffd60a' },
+    { id: 'mono', name: 'Mono Ink', icon: '#101400', word: '#101400', badge: '#fdfff2' },
+    { id: 'berry', name: 'Berry', icon: '#b5179e', word: '#3a0ca3', badge: '#f1c0e8' },
+    { id: 'forest', name: 'Forest', icon: '#2d6a4f', word: '#1b4332', badge: '#d8f3dc' },
+    { id: 'gold', name: 'Gold', icon: '#b8860b', word: '#422006', badge: '#fef9c3' }
+  ];
+  var LAYOUTS = ['above', 'left', 'badge'];
+  var EXPORT_SIZES = [1024, 2048];
+  function byId(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return list[0]; }
+  function markSvg(markId, colour) {
+    var m = byId(MARKS, markId);
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' + m.body.split(C).join(colour) + '</svg>';
+  }
+  function hexToRgb(hex) {
+    var h = String(hex || '').replace('#', '');
+    if (!/^[0-9a-fA-F]{6}$/.test(h)) return null;
+    return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16) };
+  }
+  function luminance(hex) {
+    var rgb = hexToRgb(hex); if (!rgb) return 0;
+    function f(v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+    return 0.2126 * f(rgb.r) + 0.7152 * f(rgb.g) + 0.0722 * f(rgb.b);
+  }
+  function contrastRatio(a, b) {
+    var l1 = luminance(a), l2 = luminance(b);
+    if (l1 < l2) { var t = l1; l1 = l2; l2 = t; }
+    return (l1 + 0.05) / (l2 + 0.05);
+  }
+  function bestTextOn(bg) { return contrastRatio(bg, '#101400') >= contrastRatio(bg, '#fdfff2') ? '#101400' : '#fdfff2'; }
+  function resolveColours(state) {
+    if (state.useCustom) return { icon: state.customIcon, word: state.customWord, badge: state.customBadge };
+    var s = byId(SCHEMES, state.schemeId);
+    return { icon: s.icon, word: s.word, badge: s.badge };
+  }
+  // Pure render geometry for a square canvas of `size` px.
+  function computeLayout(size, layout, hasTagline) {
+    var pad = size * 0.08;
+    var namePx = Math.round(size * 0.105);
+    var tagPx = Math.round(size * 0.048);
+    var gap = size * 0.045;
+    var nameH = namePx * 1.25, tagH = hasTagline ? tagPx * 1.3 : 0;
+    if (layout === 'left') {
+      var isz = size * 0.36;
+      var blockH = nameH + (hasTagline ? gap * 0.6 + tagH : 0);
+      var iy = (size - isz) / 2;
+      var nameBase = (size - blockH) / 2 + namePx;
+      return { layout: 'left', icon: { x: pad, y: iy, size: isz }, name: { x: pad + isz + gap, y: nameBase, px: namePx, align: 'left' }, tagline: hasTagline ? { x: pad + isz + gap, y: nameBase + gap * 0.6 + tagPx, px: tagPx, align: 'left' } : null, badge: null };
+    }
+    if (layout === 'badge') {
+      var r = size * 0.46, cx = size / 2, cy = size / 2;
+      var bIcon = size * 0.30;
+      var total = bIcon + gap + nameH + (hasTagline ? gap * 0.6 + tagH : 0);
+      var top = cy - total / 2;
+      return { layout: 'badge', badge: { cx: cx, cy: cy, r: r }, icon: { x: cx - bIcon / 2, y: top, size: bIcon }, name: { x: cx, y: top + bIcon + gap + namePx, px: namePx, align: 'center' }, tagline: hasTagline ? { x: cx, y: top + bIcon + gap + nameH + gap * 0.6 + tagPx, px: tagPx, align: 'center' } : null };
+    }
+    var iconSize = size * 0.40;
+    var tot = iconSize + gap + nameH + (hasTagline ? gap * 0.7 + tagH : 0);
+    var y0 = (size - tot) / 2;
+    return { layout: 'above', icon: { x: (size - iconSize) / 2, y: y0, size: iconSize }, name: { x: size / 2, y: y0 + iconSize + gap + namePx, px: namePx, align: 'center' }, tagline: hasTagline ? { x: size / 2, y: y0 + iconSize + gap + nameH + gap * 0.7 + tagPx, px: tagPx, align: 'center' } : null, badge: null };
+  }
+  function buildVariants(state) {
+    var col = resolveColours(state);
+    return [
+      { id: 'primary-light', label: 'Primary on light', bg: '#fdfff2', icon: col.icon, word: col.word, badgeBg: null },
+      { id: 'on-dark', label: 'On dark', bg: '#101400', icon: col.icon, word: '#fdfff2', badgeBg: null },
+      { id: 'badge', label: 'Badge', bg: '#fdfff2', icon: col.icon, word: col.word, badgeBg: col.badge },
+      { id: 'mono', label: 'Mono', bg: '#ffffff', icon: '#101400', word: '#101400', badgeBg: null }
+    ];
+  }
+  function paletteOf(state) {
+    var col = resolveColours(state);
+    var seen = {}, out = [];
+    [col.icon, col.word, col.badge, '#101400', '#fdfff2'].forEach(function (h) {
+      var k = String(h).toLowerCase();
+      if (!seen[k]) { seen[k] = 1; out.push(k); }
+    });
+    return out;
+  }
+  function exportPlan(state) {
+    var size = EXPORT_SIZES.indexOf(state.size) >= 0 ? state.size : 1024;
+    return { size: size, transparent: !!state.transparent, layout: computeLayout(size, state.layout, !!(state.tagline && state.tagline.trim())) };
+  }
+  function defaultState() {
+    return { markId: 'sun', name: 'Sunny Side Up', tagline: '', fontId: 'bold', schemeId: 'bigd', useCustom: false, customIcon: '#12b76a', customWord: '#101400', customBadge: '#ffea00', layout: 'above', size: 1024, transparent: false };
+  }
+  function cleanState(raw) {
+    var d = defaultState();
+    if (!raw || typeof raw !== 'object') return d;
+    var out = {};
+    out.markId = byId(MARKS, raw.markId).id;
+    out.name = typeof raw.name === 'string' ? raw.name.slice(0, 40) : d.name;
+    out.tagline = typeof raw.tagline === 'string' ? raw.tagline.slice(0, 60) : '';
+    out.fontId = byId(FONTS, raw.fontId).id;
+    out.schemeId = byId(SCHEMES, raw.schemeId).id;
+    out.useCustom = !!raw.useCustom;
+    out.customIcon = hexToRgb(raw.customIcon) ? raw.customIcon : d.customIcon;
+    out.customWord = hexToRgb(raw.customWord) ? raw.customWord : d.customWord;
+    out.customBadge = hexToRgb(raw.customBadge) ? raw.customBadge : d.customBadge;
+    out.layout = LAYOUTS.indexOf(raw.layout) >= 0 ? raw.layout : 'above';
+    out.size = EXPORT_SIZES.indexOf(raw.size) >= 0 ? raw.size : 1024;
+    out.transparent = !!raw.transparent;
+    return out;
+  }
+  function serialize(state) { return JSON.stringify(cleanState(state)); }
+  function deserialize(json) {
+    try { return cleanState(JSON.parse(json)); } catch (e) { return defaultState(); }
+  }
+  return { MARKS: MARKS, FONTS: FONTS, SCHEMES: SCHEMES, LAYOUTS: LAYOUTS, EXPORT_SIZES: EXPORT_SIZES, byId: byId, markSvg: markSvg, hexToRgb: hexToRgb, luminance: luminance, contrastRatio: contrastRatio, bestTextOn: bestTextOn, resolveColours: resolveColours, computeLayout: computeLayout, buildVariants: buildVariants, paletteOf: paletteOf, exportPlan: exportPlan, defaultState: defaultState, cleanState: cleanState, serialize: serialize, deserialize: deserialize };
+})();
+// === LOGIC END ===
+</script>
+<script>
+'use strict';
+var KEY = 'd-logo:state';
+var state = DL.deserialize(localStorage.getItem(KEY) || '');
+function save() { localStorage.setItem(KEY, DL.serialize(state)); }
+function $(id) { return document.getElementById(id); }
+function fontOf() { return DL.byId(DL.FONTS, state.fontId); }
+function markInner(colour) {
+  var m = DL.byId(DL.MARKS, state.markId);
+  return m.body.split('%%C%%').join(colour);
+}
+function previewSvg(bgMode) {
+  var S = 480;
+  var col = DL.resolveColours(state);
+  var lay = DL.computeLayout(S, state.layout, !!state.tagline.trim());
+  var f = fontOf();
+  var wordCol = bgMode === 'dark' ? '#fdfff2' : col.word;
+  var parts = [];
+  if (state.layout === 'badge') parts.push('<circle cx="' + lay.badge.cx + '" cy="' + lay.badge.cy + '" r="' + lay.badge.r + '" fill="' + col.badge + '"/>');
+  parts.push('<svg x="' + lay.icon.x + '" y="' + lay.icon.y + '" width="' + lay.icon.size + '" height="' + lay.icon.size + '" viewBox="0 0 100 100">' + markInner(col.icon) + '</svg>');
+  var anchor = lay.name.align === 'center' ? 'middle' : 'start';
+  parts.push('<text x="' + lay.name.x + '" y="' + lay.name.y + '" font-size="' + lay.name.px + '" font-weight="' + f.weight + '" fill="' + wordCol + '" text-anchor="' + anchor + '" style="font-family:' + f.css.replace(/'/g, '&#39;') + '">' + escapeXml(state.name || 'Your Name') + '</text>');
+  if (lay.tagline) parts.push('<text x="' + lay.tagline.x + '" y="' + lay.tagline.y + '" font-size="' + lay.tagline.px + '" fill="' + wordCol + '" text-anchor="' + anchor + '" style="font-family:' + f.css.replace(/'/g, '&#39;') + '">' + escapeXml(state.tagline) + '</text>');
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + S + ' ' + S + '" width="100%" height="100%">' + parts.join('') + '</svg>';
+}
+function escapeXml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function render() {
+  document.querySelectorAll('#markGrid .mark-btn').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.id === state.markId ? 'true' : 'false'); });
+  document.querySelectorAll('#schemeRow .swatch').forEach(function (b) { b.setAttribute('aria-pressed', !state.useCustom && b.dataset.id === state.schemeId ? 'true' : 'false'); });
+  $('nameInput').value = state.name; $('taglineInput').value = state.tagline;
+  $('fontSelect').value = state.fontId;
+  $('customIcon').value = state.customIcon; $('customWord').value = state.customWord; $('customBadge').value = state.customBadge;
+  document.querySelectorAll('input[name="layout"]').forEach(function (r) { r.checked = r.value === state.layout; });
+  $('sizeSelect').value = String(state.size);
+  $('transparentChk').checked = !!state.transparent;
+  var bg = document.querySelector('input[name="pvbg"]:checked').value;
+  var box = $('previewBox');
+  box.className = bg;
+  box.innerHTML = previewSvg(bg === 'transparent' ? 'light' : bg);
+  save();
+}
+function drawLogo(ctx, size, opts) {
+  // opts: {bg: colour|null, icon, word, badgeBg, layout, name, tagline, font}
+  return new Promise(function (resolve) {
+    var lay = DL.computeLayout(size, opts.layout, !!opts.tagline);
+    if (opts.bg) { ctx.fillStyle = opts.bg; ctx.fillRect(0, 0, size, size); }
+    if (opts.layout === 'badge' && opts.badgeBg) { ctx.fillStyle = opts.badgeBg; ctx.beginPath(); ctx.arc(lay.badge.cx, lay.badge.cy, lay.badge.r, 0, Math.PI * 2); ctx.fill(); }
+    var svg = DL.markSvg(state.markId, opts.icon);
+    var img = new Image();
+    img.onload = function () {
+      ctx.drawImage(img, lay.icon.x, lay.icon.y, lay.icon.size, lay.icon.size);
+      var f = opts.font;
+      ctx.fillStyle = opts.word;
+      ctx.textAlign = lay.name.align === 'center' ? 'center' : 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.font = f.stack.replace('{s}', lay.name.px);
+      ctx.fillText(opts.name || 'Your Name', lay.name.x, lay.name.y);
+      if (lay.tagline) { ctx.font = f.stack.replace('{s}', lay.tagline.px); ctx.fillText(opts.tagline, lay.tagline.x, lay.tagline.y); }
+      resolve();
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  });
+}
+function download(canvas, filename) {
+  var a = document.createElement('a');
+  a.download = filename; a.href = canvas.toDataURL('image/png'); a.click();
+}
+function buildUI() {
+  var grid = $('markGrid');
+  DL.MARKS.forEach(function (m) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'mark-btn'; b.dataset.id = m.id; b.title = m.name; b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = '<svg viewBox="0 0 100 100">' + m.body.split('%%C%%').join('#101400') + '</svg>';
+    b.addEventListener('click', function () { state.markId = m.id; render(); });
+    grid.appendChild(b);
+  });
+  var fs = $('fontSelect');
+  DL.FONTS.forEach(function (f) { var o = document.createElement('option'); o.value = f.id; o.textContent = f.name; fs.appendChild(o); });
+  var row = $('schemeRow');
+  DL.SCHEMES.forEach(function (s) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'swatch'; b.dataset.id = s.id; b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = '<i style="background:' + s.icon + '"></i>' + s.name;
+    b.addEventListener('click', function () { state.schemeId = s.id; state.useCustom = false; render(); });
+    row.appendChild(b);
+  });
+  $('enterBtn').addEventListener('click', function () { document.body.classList.remove('app-hidden'); render(); });
+  $('nameInput').addEventListener('input', function (e) { state.name = e.target.value; render(); });
+  $('taglineInput').addEventListener('input', function (e) { state.tagline = e.target.value; render(); });
+  fs.addEventListener('change', function (e) { state.fontId = e.target.value; render(); });
+  [['customIcon', 'customIcon'], ['customWord', 'customWord'], ['customBadge', 'customBadge']].forEach(function (pair) {
+    $(pair[0]).addEventListener('input', function (e) { state[pair[1]] = e.target.value; state.useCustom = true; render(); });
+  });
+  document.querySelectorAll('input[name="layout"]').forEach(function (r) { r.addEventListener('change', function () { state.layout = r.value; render(); }); });
+  document.querySelectorAll('input[name="pvbg"]').forEach(function (r) { r.addEventListener('change', render); });
+  document.querySelector('input[name="pvbg"][value="light"]').checked = true;
+  $('sizeSelect').addEventListener('change', function (e) { state.size = parseInt(e.target.value, 10); render(); });
+  $('transparentChk').addEventListener('change', function (e) { state.transparent = e.target.checked; save(); });
+  $('exportBtn').addEventListener('click', function () {
+    var plan = DL.exportPlan(state);
+    var col = DL.resolveColours(state);
+    var canvas = document.createElement('canvas'); canvas.width = plan.size; canvas.height = plan.size;
+    var ctx = canvas.getContext('2d');
+    drawLogo(ctx, plan.size, { bg: plan.transparent ? null : '#fdfff2', icon: col.icon, word: col.word, badgeBg: col.badge, layout: state.layout, name: state.name, tagline: state.tagline.trim(), font: fontOf() }).then(function () { download(canvas, 'd-logo.png'); });
+  });
+  $('sheetBtn').addEventListener('click', function () {
+    var W = 1600, H = 1200;
+    var canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#101400'; ctx.textAlign = 'left'; ctx.font = "800 54px system-ui, sans-serif";
+    ctx.fillText((state.name || 'Your Name') + ' — brand sheet', 60, 84);
+    var variants = DL.buildVariants(state);
+    var cell = 340, gap = 30, x0 = 60, y0 = 130;
+    var jobs = variants.map(function (v, i) {
+      var x = x0 + (i % 2) * (cell + gap), y = y0 + Math.floor(i / 2) * (cell + gap + 44);
+      ctx.fillStyle = v.bg; ctx.fillRect(x, y, cell, cell);
+      ctx.strokeStyle = '#101400'; ctx.lineWidth = 2; ctx.strokeRect(x, y, cell, cell);
+      ctx.fillStyle = '#101400'; ctx.font = "700 26px system-ui, sans-serif"; ctx.fillText(v.label, x, y + cell + 34);
+      var sub = document.createElement('canvas'); sub.width = cell; sub.height = cell;
+      return drawLogo(sub.getContext('2d'), cell, { bg: null, icon: v.icon, word: v.word, badgeBg: v.badgeBg, layout: v.badgeBg ? 'badge' : (state.layout === 'badge' ? 'above' : state.layout), name: state.name, tagline: state.tagline.trim(), font: fontOf() }).then(function () { ctx.drawImage(sub, x, y); });
+    });
+    Promise.all(jobs).then(function () {
+      var pal = DL.paletteOf(state);
+      var py = y0 + 2 * (cell + gap + 44) + 6;
+      ctx.fillStyle = '#101400'; ctx.font = "800 34px system-ui, sans-serif"; ctx.fillText('Palette', 60, py);
+      pal.forEach(function (hex, i) {
+        var x = 60 + i * 250;
+        ctx.fillStyle = hex; ctx.fillRect(x, py + 22, 110, 74);
+        ctx.strokeStyle = '#101400'; ctx.strokeRect(x, py + 22, 110, 74);
+        ctx.fillStyle = '#101400'; ctx.font = "700 26px 'Courier New', monospace"; ctx.fillText(hex, x, py + 128);
+      });
+      download(canvas, 'd-logo-brand-sheet.png');
+    });
+  });
+}
+buildUI();
+if (!localStorage.getItem(KEY)) render();
+</script>
+</body>
+</html>

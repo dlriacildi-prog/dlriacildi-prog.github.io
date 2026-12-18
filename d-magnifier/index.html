@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Magnifier — free</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:10px;padding:14px 16px}
+  .logo{font-size:42px;font-weight:900;color:#ffea00;line-height:1;position:relative}
+  .logo sup{font-size:14px;color:#ff8c00;position:absolute;top:2px;right:-12px}
+  h1{font-size:20px;margin:0}.free{color:#ffea00;font-weight:700}
+  main{flex:1;padding:16px;max-width:560px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+  #wrap{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:4/3;touch-action:none}
+  video,canvas{width:100%;height:100%;object-fit:cover;display:block}
+  canvas{position:absolute;inset:0;display:none}
+  .row{display:flex;gap:8px}.row button{flex:1}
+  button{font-size:18px;padding:16px;border-radius:10px;border:2px solid #ffea00;background:#222;color:#fff;cursor:pointer}
+  button.on{background:#ffea00;color:#111;font-weight:800}
+  label{font-size:15px}
+  input[type=range]{width:100%}
+  #screenLight{display:none;background:#fff;border-radius:10px;height:110px}
+  footer{padding:10px;text-align:center}.adslot{border:1px dashed #555;color:#888;font-size:12px;padding:10px;border-radius:8px;max-width:520px;margin:0 auto}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Magnifier</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+  <div id="wrap"><video id="cam" autoplay playsinline></video><canvas id="frozen"></canvas></div>
+  <div id="screenLight" aria-hidden="true"></div>
+  <div class="row">
+    <button id="zoomOut" aria-label="Zoom out">− Zoom</button>
+    <button id="zoomIn" aria-label="Zoom in">+ Zoom</button>
+  </div>
+  <label>Zoom <span id="zoomVal">2.0×</span> <input type="range" id="zoom" min="1" max="10" step="0.1" value="2" aria-label="Zoom level"></label>
+  <label>Brightness <input type="range" id="bright" min="50" max="200" value="100" aria-label="Brightness"></label>
+  <label>Contrast <input type="range" id="contrast" min="50" max="200" value="100" aria-label="Contrast"></label>
+  <label>View mode
+    <select id="viewMode" style="font-size:16px;padding:10px;border-radius:8px;width:100%">
+      <option value="normal">Normal</option>
+      <option value="contrast">High contrast</option>
+      <option value="bw">Black &amp; white</option>
+      <option value="invert">Inverted (white on black)</option>
+      <option value="yellowblack">Yellow on black</option>
+      <option value="amber">Amber (warm, low glare)</option>
+    </select>
+  </label>
+  <button id="saveBtn">Save snapshot photo (D extra)</button>
+  <div class="row">
+    <button id="shareBtn">Share snapshot</button>
+    <button id="readBtn">Read text aloud</button>
+  </div>
+  <div class="row">
+    <button id="freezeBtn">Freeze</button>
+    <button id="lightBtn">Light</button>
+  </div>
+  <div class="row">
+    <button id="screenLightBtn">Screen light</button>
+    <button id="fullBtn">Full screen</button>
+  </div>
+  <div class="row">
+    <button id="magBtn" class="on">Magnifier</button>
+    <button id="mirrorBtn">Mirror</button>
+  </div>
+  <label style="font-size:16px">Magnify a saved photo instead
+    <input type="file" id="photoInput" accept="image/*" style="display:block;margin-top:6px;font-size:15px">
+  </label>
+  <p style="font-size:13px;color:#999" id="status">Big buttons, no clutter. Pinch or drag on the picture to zoom and move around. Everything stays on your phone.</p>
+</main>
+<footer><!-- PENDING ADSENSE REACTIVATION --><div class="adslot">Ad</div></footer>
+<script>
+let stream=null, track=null, facing='environment', frozen=false, lightOn=false;
+let nativeZoom=false, stillNativeZoom=false, stillZoom=1, panX=0, panY=0, photoMode=false;
+const video=document.getElementById('cam'), canvas=document.getElementById('frozen');
+const still=document.createElement('canvas'); // stored still frame (freeze or imported photo) — zoom/pan redraw from THIS, never the live video
+const statusEl=document.getElementById('status');
+function say(t){ statusEl.textContent=t; }
+async function start(){
+  if(stream) stream.getTracks().forEach(t=>t.stop());
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1080}}});
+    track=stream.getVideoTracks()[0]; video.srcObject=stream;
+    lightOn=false; document.getElementById('lightBtn').classList.remove('on');
+    nativeZoom=false;
+    applyZoom(); // apply the slider's starting zoom (2x) straight away, native or CSS
+    keepAwake();
+  }catch(e){ say('Camera not available on this device.'); }
+}
+async function keepAwake(){
+  try{ if(navigator.wakeLock) await navigator.wakeLock.request('screen'); }catch(e){ /* wake lock is a bonus, never block the app */ }
+}
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&stream) keepAwake(); });
+function currentFilter(){
+  const b=+document.getElementById('bright').value;
+  const c=+document.getElementById('contrast').value;
+  const m=document.getElementById('viewMode').value;
+  let f=`brightness(${b}%)`;
+  if(c!==100) f+=` contrast(${c}%)`;
+  if(m==='contrast') f+=' contrast(160%) saturate(120%)';
+  if(m==='bw') f+=' grayscale(100%) contrast(130%)';
+  if(m==='invert') f+=' invert(100%)';
+  if(m==='yellowblack') f+=' invert(100%) sepia(100%) saturate(500%) hue-rotate(2deg) contrast(130%)';
+  if(m==='amber') f+=' sepia(80%) saturate(250%) hue-rotate(-15deg) contrast(110%)';
+  return f;
+}
+function applyFilter(){
+  const f=currentFilter();
+  video.style.filter=f; canvas.style.filter=f;
+}
+function cssTransform(){
+  const z=+document.getElementById('zoom').value;
+  let t = facing==='user' ? `scale(-${z},${z})` : `scale(${z})`;
+  if(panX||panY) t+=` translate(${-panX*100}%,${-panY*100}%)`; // sign matches cropRect: panX>0 views the right-hand part, so the image itself shifts left
+  return t;
+}
+function applyZoom(){
+  const z=+document.getElementById('zoom').value;
+  document.getElementById('zoomVal').textContent=z.toFixed(1)+'×';
+  clampPan();
+  if(frozen||photoMode){ drawStill(); return; }
+  const caps = track&&track.getCapabilities ? track.getCapabilities() : null;
+  if(track&&caps&&caps.zoom){
+    track.applyConstraints({advanced:[{zoom:z}]})
+      .then(()=>{ nativeZoom=true; video.style.transform = facing==='user' ? 'scale(-1,1)' : ''; })
+      .catch(()=>{ nativeZoom=false; video.style.transform=cssTransform(); });
+  } else { nativeZoom=false; video.style.transform=cssTransform(); }
+}
+function clampPan(){
+  const z=+document.getElementById('zoom').value;
+  const max = z>1 ? (1-1/z)/2 : 0;
+  panX=Math.max(-max,Math.min(max,panX)); panY=Math.max(-max,Math.min(max,panY));
+}
+function cropRect(w,h){
+  const z=+document.getElementById('zoom').value;
+  const useZoom = (frozen||photoMode) ? (stillNativeZoom ? Math.max(1,z/stillZoom) : z) : (nativeZoom?1:z); // a natively-zoomed still is already at stillZoom, so crop only the extra zoom past it (and never wider than the still)
+  const cw=w/useZoom, ch=h/useZoom;
+  return {sx:(w-cw)/2 + panX*w, sy:(h-ch)/2 + panY*h, cw, ch};
+}
+function drawStill(){
+  const w=still.width, h=still.height; if(!w) return;
+  canvas.width=w; canvas.height=h;
+  canvas.style.transform = (frozen&&facing==='user') ? 'scale(-1,1)' : ''; // keep the mirror flip while frozen, like the live preview
+  const r=cropRect(w,h);
+  canvas.getContext('2d').drawImage(still,r.sx,r.sy,r.cw,r.ch,0,0,w,h);
+}
+function captureStill(fromEl,w,h){
+  still.width=w; still.height=h;
+  still.getContext('2d').drawImage(fromEl,0,0,w,h);
+  stillNativeZoom=nativeZoom; stillZoom=+document.getElementById('zoom').value;
+}
+function buildSnapshot(){
+  const src = (frozen||photoMode) ? still : video;
+  const w = (frozen||photoMode) ? still.width : video.videoWidth;
+  const h = (frozen||photoMode) ? still.height : video.videoHeight;
+  if(!w||!h) return null;
+  const out=document.createElement('canvas'); out.width=w; out.height=h;
+  const cx=out.getContext('2d'); cx.filter=currentFilter();
+  if(facing==='user'&&!photoMode){ cx.translate(w,0); cx.scale(-1,1); } // bake the mirror flip in, so the saved shot matches the preview
+  const r=cropRect(w,h);
+  cx.drawImage(src,r.sx,r.sy,r.cw,r.ch,0,0,w,h);
+  return out;
+}
+document.getElementById('bright').addEventListener('input',applyFilter);
+document.getElementById('contrast').addEventListener('input',applyFilter);
+document.getElementById('viewMode').addEventListener('change',applyFilter);
+document.getElementById('saveBtn').addEventListener('click',()=>{
+  const out=buildSnapshot();
+  if(!out){ say('Camera not available — nothing to save yet.'); return; }
+  const a=document.createElement('a'); a.href=out.toDataURL('image/png'); a.download='d-magnifier-snapshot.png'; a.click();
+  say('Snapshot saved to your downloads — zoomed and filtered just as you see it.');
+});
+document.getElementById('shareBtn').addEventListener('click',()=>{
+  const out=buildSnapshot();
+  if(!out){ say('Camera not available — nothing to share yet.'); return; }
+  if(navigator.share&&out.toBlob){
+    out.toBlob(async blob=>{
+      const file=new File([blob],'d-magnifier-snapshot.png',{type:'image/png'});
+      try{ await navigator.share({files:[file]}); say('Snapshot shared.'); }
+      catch(e){ if(e&&e.name!=='AbortError') say('Sharing is not available here — use Save snapshot instead.'); }
+    });
+  } else say('Sharing is not available here — use Save snapshot instead.');
+});
+document.getElementById('readBtn').addEventListener('click',async ()=>{
+  const out=buildSnapshot();
+  if(!out){ say('Camera not available — nothing to read yet.'); return; }
+  if(!('TextDetector' in window)){ say('Text reading needs a browser with built-in text detection — not available on this one yet. Freeze and Save still work.'); return; }
+  try{
+    const det=new window.TextDetector();
+    const blocks=await det.detect(out);
+    const text=blocks.map(b=>b.rawValue).join(' ').trim();
+    if(!text){ say('No text found in this view — try getting closer or adding light.'); return; }
+    say('Reading: '+text);
+    if('speechSynthesis' in window){ speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text)); }
+  }catch(e){ say('Text reading is not available on this device yet.'); }
+});
+document.getElementById('zoom').addEventListener('input',applyZoom);
+function stepZoom(d){
+  const el=document.getElementById('zoom');
+  el.value=Math.max(1,Math.min(10,+el.value+d)).toFixed(1);
+  applyZoom();
+}
+document.getElementById('zoomIn').addEventListener('click',()=>stepZoom(0.5));
+document.getElementById('zoomOut').addEventListener('click',()=>stepZoom(-0.5));
+document.addEventListener('keydown',e=>{
+  if(e.target&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return; // don't fight the slider/select's own keys (arrows would double-step)
+  if(e.key==='+'||e.key==='='||e.key==='ArrowUp'){ stepZoom(0.5); }
+  if(e.key==='-'||e.key==='_'||e.key==='ArrowDown'){ stepZoom(-0.5); }
+});
+document.getElementById('freezeBtn').addEventListener('click',e=>{
+  if(photoMode){ // leave photo mode, back to the live camera
+    photoMode=false; frozen=false; canvas.style.display='none'; e.target.textContent='Freeze'; e.target.classList.remove('on');
+    say('Back to the live camera.'); applyZoom(); return;
+  }
+  if(!frozen && !video.videoWidth){ say('Camera not available — nothing to freeze yet.'); return; }
+  frozen=!frozen;
+  if(frozen){ captureStill(video,video.videoWidth,video.videoHeight); drawStill(); canvas.style.display='block'; e.target.textContent='Unfreeze'; }
+  else { canvas.style.display='none'; e.target.textContent='Freeze'; panX=0; panY=0; applyZoom(); }
+  e.target.classList.toggle('on',frozen);
+});
+document.getElementById('lightBtn').addEventListener('click',async e=>{
+  if(!track){ say('Camera not available — light needs the camera first.'); return; }
+  const caps = track.getCapabilities ? track.getCapabilities() : null;
+  if(caps && caps.torch===false){ say('This camera has no light — try Screen light in Mirror mode.'); return; }
+  const want=!lightOn;
+  try{ await track.applyConstraints({advanced:[{torch:want}]}); lightOn=want; e.target.classList.toggle('on',lightOn); }
+  catch(err){ say('Light not available for this camera.'); }
+});
+document.getElementById('screenLightBtn').addEventListener('click',e=>{
+  const p=document.getElementById('screenLight');
+  const on=p.style.display!=='block';
+  p.style.display=on?'block':'none'; e.target.classList.toggle('on',on);
+  if(on&&facing!=='user') say('Screen light works best in Mirror mode, lighting your face.');
+});
+document.getElementById('fullBtn').addEventListener('click',()=>{
+  const w=document.getElementById('wrap');
+  if(document.fullscreenElement){ document.exitFullscreen().catch(()=>{}); }
+  else if(w.requestFullscreen){ w.requestFullscreen().catch(()=>say('Full screen is not available here.')); }
+  else say('Full screen is not available here.');
+});
+document.getElementById('photoInput').addEventListener('change',e=>{
+  const file=e.target.files&&e.target.files[0]; if(!file) return;
+  const img=new Image();
+  img.onload=()=>{
+    captureStill(img,img.naturalWidth,img.naturalHeight); stillNativeZoom=false;
+    photoMode=true; frozen=false; panX=0; panY=0;
+    drawStill(); canvas.style.display='block';
+    const fb=document.getElementById('freezeBtn'); fb.textContent='Live camera'; fb.classList.add('on');
+    say('Photo loaded — zoom, drag and filters work on it just like the camera.');
+    URL.revokeObjectURL(img.src);
+  };
+  img.onerror=()=>say('That photo could not be opened.');
+  img.src=URL.createObjectURL(file);
+});
+// Pinch to zoom + drag to pan + tap to focus on the preview
+const wrap=document.getElementById('wrap');
+const pointers=new Map(); let pinchDist=0, dragMoved=false, lastX=0, lastY=0;
+wrap.addEventListener('pointerdown',e=>{ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY}); lastX=e.clientX; lastY=e.clientY; dragMoved=false;
+  if(pointers.size===2){ const p=[...pointers.values()]; pinchDist=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y); } });
+wrap.addEventListener('pointermove',e=>{
+  if(!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===2){
+    const p=[...pointers.values()]; const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+    if(pinchDist>0&&d>0){ const el=document.getElementById('zoom'); el.value=Math.max(1,Math.min(10,+el.value*(d/pinchDist))).toFixed(1); applyZoom(); }
+    pinchDist=d; dragMoved=true; return;
+  }
+  const dx=e.clientX-lastX, dy=e.clientY-lastY; lastX=e.clientX; lastY=e.clientY;
+  if(Math.abs(dx)+Math.abs(dy)>2) dragMoved=true;
+  const z=+document.getElementById('zoom').value;
+  if(dragMoved&&z>1){
+    const r=wrap.getBoundingClientRect();
+    panX-=dx/r.width/z; panY-=dy/r.height/z; clampPan();
+    if(frozen||photoMode) drawStill(); else if(!nativeZoom) video.style.transform=cssTransform();
+  }
+});
+async function tapFocus(e){
+  if(dragMoved||!track) return;
+  const caps=track.getCapabilities?track.getCapabilities():null;
+  if(!caps) return;
+  try{
+    const adv={};
+    if(caps.focusMode&&caps.focusMode.includes('single-shot')) adv.focusMode='single-shot';
+    if(caps.pointsOfInterest) { const r=wrap.getBoundingClientRect(); adv.pointsOfInterest=[{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}]; }
+    if(Object.keys(adv).length) await track.applyConstraints({advanced:[adv]});
+  }catch(err){ /* tap focus is best-effort; autofocus keeps running */ }
+}
+wrap.addEventListener('pointerup',e=>{ pointers.delete(e.pointerId); tapFocus(e); });
+wrap.addEventListener('pointercancel',e=>{ pointers.delete(e.pointerId); });
+wrap.addEventListener('wheel',e=>{ e.preventDefault(); stepZoom(e.deltaY<0?0.5:-0.5); },{passive:false});
+document.getElementById('magBtn').addEventListener('click',e=>{ facing='environment'; setMode(e.target); start(); });
+document.getElementById('mirrorBtn').addEventListener('click',e=>{ facing='user'; setMode(e.target); start(); });
+function setMode(btn){ document.querySelectorAll('#magBtn,#mirrorBtn').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); frozen=false; photoMode=false; panX=0; panY=0; canvas.style.display='none'; const fb=document.getElementById('freezeBtn'); fb.textContent='Freeze'; fb.classList.remove('on'); }
+start();
+</script>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>D Magnifier</strong> &mdash; part of the Big D system.</p><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>We're not here to f spiders.</p></div>
+</body>
+</html>

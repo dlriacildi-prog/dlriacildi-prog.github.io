@@ -1,0 +1,1567 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>D Recorder</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]), textarea, a.btn { min-height: 2.5rem; }
+      * { box-sizing: border-box; }
+      :root {
+        --bg: #ffffff;
+        --panel: #f4f4f2;
+        --panel-2: #ececea;
+        --ink: #141414;
+        --muted: #4f4f4f;
+        --line: #dcdcdc;
+        --yellow: #ffea00;
+        --yellow-dark: #e6c700;
+        --on-yellow: #141414;
+        --red: #d92d20;
+        --red-dark: #b42318;
+        --green: #12805c;
+        --tile-bg: #1b1b1b;
+        --tile-line: #1b1b1b;
+        --warn-bg: #fff6d6;
+        --warn-line: #e6c700;
+        --warn-ink: #4a3d00;
+        --shadow: 0 1px 3px rgba(0,0,0,.10);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #111111;
+          --panel: #1d1d1d;
+          --panel-2: #262626;
+          --ink: #f5f5f2;
+          --muted: #bdbdb8;
+          --line: #383838;
+          --tile-bg: #262626;
+          --tile-line: #4a4a4a;
+          --warn-bg: #332b05;
+          --warn-line: #8a7400;
+          --warn-ink: #ffe97a;
+          --shadow: 0 1px 3px rgba(0,0,0,.5);
+        }
+      }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: ui-sans-system, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        line-height: 1.5;
+      }
+      .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px 40px; }
+
+      /* ---------- Header ---------- */
+      header.top {
+        display: flex; align-items: center; gap: 12px;
+        padding: 16px 0 14px;
+        border-bottom: 3px solid var(--yellow);
+        margin-bottom: 20px;
+      }
+      .d-tile {
+        position: relative; flex: 0 0 auto;
+        width: 48px; height: 48px; border-radius: 10px;
+        background: var(--tile-bg); border: 1.5px solid var(--tile-line);
+        box-shadow: var(--shadow);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .d-tile .big-d {
+        font-size: 32px; font-weight: 900; line-height: 1;
+        color: var(--yellow); letter-spacing: -1px;
+        font-family: ui-sans-system, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      }
+      .d-tile .tiny-e {
+        position: absolute; right: 5px; bottom: 3px;
+        font-size: 11px; font-weight: 700; line-height: 1; color: var(--yellow);
+      }
+      .brand-name { font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+      .brand-sub { font-size: 13px; color: var(--muted); margin-top: 1px; }
+      .free-pill {
+        margin-left: auto; flex: 0 0 auto;
+        background: var(--yellow); color: var(--on-yellow);
+        font-weight: 800; font-size: 13px;
+        padding: 7px 12px; border-radius: 999px; white-space: nowrap;
+      }
+
+      /* ---------- Panels ---------- */
+      section.panel {
+        background: var(--panel); border: 1px solid var(--line);
+        border-radius: 14px; padding: 18px; margin-bottom: 18px;
+      }
+      h2 { font-size: 19px; margin: 0 0 4px; letter-spacing: -.01em; }
+      .sub { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+
+      /* ---------- Status pills ---------- */
+      .status-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+      .pill {
+        display: inline-flex; align-items: center; gap: 7px;
+        font-size: 13px; font-weight: 600;
+        background: var(--panel-2); border: 1px solid var(--line);
+        border-radius: 999px; padding: 6px 11px; min-height: 32px;
+      }
+      .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: 0 0 auto; }
+      .dot.ok { background: var(--green); }
+      .dot.bad { background: var(--red); }
+      .dot.live { background: var(--red); animation: pulse 1.1s ease-in-out infinite; }
+      @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+      @media (prefers-reduced-motion: reduce) { .dot.live { animation: none; } }
+
+      /* ---------- Recorder ---------- */
+      #wave {
+        width: 100%; height: 72px; display: block;
+        background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+      }
+      .timer {
+        font-variant-numeric: tabular-nums;
+        font-size: 44px; font-weight: 800; letter-spacing: .01em;
+        text-align: center; margin: 12px 0 2px; line-height: 1.1;
+      }
+      .timer-state { text-align: center; color: var(--muted); font-size: 14px; min-height: 21px; margin-bottom: 12px; }
+      .rec-controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+      button {
+        font: inherit; cursor: pointer; border-radius: 10px;
+        border: 1.5px solid var(--line); background: var(--bg); color: var(--ink);
+        font-weight: 700; font-size: 15px; padding: 9px 18px;
+      }
+      button:disabled { opacity: .45; cursor: not-allowed; }
+      button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible {
+        outline: 3px solid var(--yellow-dark); outline-offset: 2px;
+      }
+      #recordBtn {
+        background: var(--red); border-color: var(--red-dark); color: #fff;
+        font-size: 17px; padding: 12px 28px; border-radius: 999px;
+        display: inline-flex; align-items: center; gap: 10px;
+      }
+      #recordBtn .rec-dot { width: 13px; height: 13px; border-radius: 50%; background: #fff; flex: 0 0 auto; }
+      #recordBtn.recording { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+      #recordBtn.recording .rec-dot { background: var(--red); border-radius: 3px; animation: pulse 1.1s ease-in-out infinite; }
+      @media (prefers-reduced-motion: reduce) { #recordBtn.recording .rec-dot { animation: none; } }
+      .btn-yellow { background: var(--yellow); border-color: var(--yellow-dark); color: var(--on-yellow); }
+      .btn-small { font-size: 13.5px; padding: 7px 13px; }
+      .btn-danger { color: var(--red); border-color: var(--red); background: transparent; }
+      .btn-ghost { background: transparent; }
+      .lang-row { display: flex; align-items: center; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+      .lang-row label { font-size: 13.5px; color: var(--muted); font-weight: 600; }
+      select {
+        font: inherit; font-size: 14.5px; padding: 8px 10px; border-radius: 9px;
+        border: 1.5px solid var(--line); background: var(--bg); color: var(--ink);
+      }
+      .live-transcript {
+        margin-top: 16px; background: var(--bg); border: 1px solid var(--line);
+        border-radius: 10px; padding: 12px 14px; font-size: 15px;
+      }
+      .live-transcript .lt-label { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
+      .live-transcript .interim { color: var(--muted); }
+      .live-transcript:empty { display: none; }
+      .msg {
+        border-radius: 10px; padding: 12px 14px; font-size: 14.5px; margin-top: 14px; display: none;
+      }
+      .msg.show { display: block; }
+      .msg.error { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink); }
+      .msg.info { background: var(--bg); border: 1px solid var(--line); color: var(--ink); }
+      .sr-note {
+        margin-top: 14px; font-size: 14px; background: var(--warn-bg);
+        border: 1px solid var(--warn-line); color: var(--warn-ink);
+        border-radius: 10px; padding: 12px 14px; display: none;
+      }
+      .sr-note.show { display: block; }
+
+      /* ---------- Ad slots: empty and collapsed, no ad code ---------- */
+      .ad-slot { height: 0; max-height: 0; overflow: hidden; margin: 0; padding: 0; border: 0; }
+
+      /* ---------- Recordings list ---------- */
+      .list-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+      .list-head .count { color: var(--muted); font-size: 14px; font-weight: 600; }
+      .storage-line { color: var(--muted); font-size: 13.5px; margin: 2px 0 12px; }
+      .search-row { margin-bottom: 14px; }
+      .search-row input {
+        width: 100%; font: inherit; font-size: 15px; padding: 10px 13px;
+        border-radius: 10px; border: 1.5px solid var(--line);
+        background: var(--bg); color: var(--ink);
+      }
+      .folder-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+      .folder-chip { font-size: 13.5px; padding: 7px 13px; border-radius: 999px; }
+      .folder-chip.active { background: var(--yellow); border-color: var(--yellow-dark); color: var(--on-yellow); }
+      .folder-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+      .folder-row input { font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 9px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); }
+      .skip-silence { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; }
+      .rec-card {
+        background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
+        padding: 14px; margin-bottom: 12px;
+      }
+      .rec-top { display: flex; align-items: flex-start; gap: 10px; }
+      .rec-name { font-weight: 750; font-size: 16px; overflow-wrap: anywhere; flex: 1 1 auto; }
+      .rec-meta { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+      .rec-card audio { width: 100%; margin-top: 10px; height: 44px; }
+      .rec-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+      .rec-actions button, .rec-actions a.btn {
+        text-decoration: none; display: inline-flex; align-items: center;
+      }
+      .transcript-box { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 12px; }
+      .transcript-box .t-label { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+      .transcript-text { font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .transcript-none { font-size: 14px; color: var(--muted); font-style: italic; }
+      textarea.edit-transcript {
+        width: 100%; font: inherit; font-size: 15px; min-height: 110px;
+        border-radius: 10px; border: 1.5px solid var(--line);
+        background: var(--bg); color: var(--ink); padding: 10px 12px; resize: vertical;
+      }
+      .rename-input {
+        width: 100%; font: inherit; font-size: 15.5px; font-weight: 650;
+        border-radius: 8px; border: 1.5px solid var(--yellow-dark);
+        background: var(--bg); color: var(--ink); padding: 8px 10px;
+      }
+      .confirm-row {
+        display: none; margin-top: 12px; background: var(--warn-bg);
+        border: 1px solid var(--warn-line); color: var(--warn-ink);
+        border-radius: 10px; padding: 11px 13px; font-size: 14.5px;
+      }
+      .confirm-row.show { display: block; }
+      .confirm-row .cr-btns { display: flex; gap: 8px; margin-top: 9px; flex-wrap: wrap; }
+      .empty-state {
+        text-align: center; color: var(--muted); font-size: 15px;
+        padding: 26px 10px; border: 1.5px dashed var(--line); border-radius: 12px;
+      }
+      .empty-state strong { color: var(--ink); display: block; font-size: 16.5px; margin-bottom: 4px; }
+
+      /* ---------- Rating prompts (gentle, skippable, never blocking) ---------- */
+      .rate-card {
+        display: none; background: var(--panel); border: 1.5px solid var(--yellow-dark);
+        border-radius: 14px; padding: 16px 18px; margin-bottom: 18px;
+      }
+      .rate-card.show { display: block; }
+      .rate-card p { margin: 0 0 10px; font-size: 15px; }
+      .rate-card .r-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+      .stars { font-size: 24px; letter-spacing: 4px; color: var(--yellow-dark); margin-bottom: 8px; line-height: 1; }
+
+      /* ---------- Footer ---------- */
+      footer {
+        border-top: 3px solid var(--yellow); margin-top: 8px; padding-top: 18px;
+        font-size: 14.5px;
+      }
+      footer h2 { font-size: 17px; }
+      footer p { margin: 0 0 10px; }
+      .feedback-q { font-weight: 750; font-size: 15.5px; }
+      .fb-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 16px; }
+      .fb-row input {
+        flex: 1 1 220px; font: inherit; font-size: 14.5px; padding: 9px 12px;
+        border-radius: 10px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink);
+      }
+      .fineprint { color: var(--muted); font-size: 13px; }
+      .hidden { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <div class="d-tile" aria-hidden="true"><span class="big-d">D</span><span class="tiny-e">e</span></div>
+        <div>
+          <div class="brand-name">Recorder</div>
+          <div class="brand-sub">Voice recorder with transcription</div>
+        </div>
+        <div class="free-pill">Free</div>
+      </header>
+
+      <main>
+        <!-- ================= Recorder ================= -->
+        <section class="panel" aria-labelledby="rec-h">
+          <h2 id="rec-h">Record</h2>
+          <p class="sub">No time limit. D Recorder itself uploads nothing — your recordings and finished transcripts are saved in this browser, on this device only. Transcription is the one exception to know about: it uses your browser’s own speech recognition, which may process your voice on the browser maker’s service (see “How transcription works here” below).</p>
+
+          <div class="status-row">
+            <span class="pill"><span class="dot" id="micDot"></span><span id="micStatus">Microphone: not tested yet</span></span>
+            <span class="pill"><span class="dot" id="srDot"></span><span id="srStatus">Transcription: checking…</span></span>
+          </div>
+
+          <canvas id="wave" width="680" height="144" aria-hidden="true"></canvas>
+          <div class="timer" id="timer">00:00</div>
+          <div class="timer-state" id="timerState">Ready when you are</div>
+
+          <div class="rec-controls">
+            <button id="recordBtn" type="button"><span class="rec-dot"></span><span id="recordBtnLabel">Start recording</span></button>
+            <button id="pauseBtn" type="button" disabled>Pause</button>
+            <button id="markBtn" type="button" disabled>Mark moment</button>
+          </div>
+
+          <div class="lang-row">
+            <label for="langSel">Transcription language</label>
+            <select id="langSel">
+              <option value="en-AU" selected>English (Australia)</option>
+              <option value="en-US">English (US)</option>
+              <option value="en-GB">English (UK)</option>
+              <option value="en-NZ">English (New Zealand)</option>
+              <option value="es-ES">Spanish (Español)</option>
+              <option value="fr-FR">French (Français)</option>
+              <option value="de-DE">German (Deutsch)</option>
+              <option value="it-IT">Italian (Italiano)</option>
+              <option value="pt-BR">Portuguese (Português)</option>
+              <option value="ja-JP">Japanese (日本語)</option>
+              <option value="zh-CN">Chinese, Simplified (简体中文)</option>
+              <option value="ko-KR">Korean (한국어)</option>
+              <option value="hi-IN">Hindi (हिन्दी)</option>
+            </select>
+          </div>
+
+          <div class="sr-note" id="srNote" role="note"></div>
+          <div class="live-transcript hidden" id="liveTranscriptWrap">
+            <div class="lt-label">Live transcript</div>
+            <div><span id="liveFinal"></span> <span class="interim" id="liveInterim"></span></div>
+          </div>
+          <div class="msg" id="recMsg" role="status"></div>
+        </section>
+
+        <!-- ================= Recordings ================= -->
+        <section class="panel" aria-labelledby="list-h">
+          <div class="list-head">
+            <h2 id="list-h">Your recordings</h2>
+            <span class="count" id="recCount"></span>
+          </div>
+          <p class="storage-line" id="storageLine">Saved on this device, in this browser.</p>
+          <div class="search-row">
+            <input type="search" id="searchInput" placeholder="Search names and transcripts…" aria-label="Search recordings" />
+          </div>
+          <div class="folder-chips" id="folderChips" role="group" aria-label="Filter recordings by folder"></div>
+          <div class="folder-row">
+            <input type="text" id="newFolderInput" placeholder="New folder name…" aria-label="New folder name" />
+            <button type="button" class="btn-small" id="createFolderBtn">Create folder</button>
+            <select id="renameFolderSel" aria-label="Folder to rename"></select>
+            <input type="text" id="renameFolderInput" placeholder="Rename folder to…" aria-label="New name for the selected folder" />
+            <button type="button" class="btn-small" id="renameFolderBtn">Rename folder</button>
+          </div>
+          <div class="search-row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn-small" id="importBtn">Import audio file</button>
+            <input type="file" id="importFile" accept="audio/*" class="hidden" aria-label="Import an existing audio file" />
+            <label for="sortSel" style="font-size:13.5px;color:var(--muted);font-weight:600;">Sort</label>
+            <select id="sortSel" aria-label="Sort recordings">
+              <option value="new" selected>Newest first</option>
+              <option value="old">Oldest first</option>
+              <option value="name">Name A–Z</option>
+              <option value="long">Longest first</option>
+            </select>
+          </div>
+          <p class="storage-line">Import note: transcription only runs live while you record here — imported files keep their audio, but this page can’t transcribe a file after the fact, and we won’t pretend otherwise.</p>
+          <div id="recList"></div>
+          <div class="empty-state" id="emptyState">
+            <strong>No recordings yet</strong>
+            Press “Start recording” above and your first one will land here, with its transcript if your browser supports transcription.
+          </div>
+        </section>
+
+        
+
+        <!-- Gentle rating prompts: in-flow cards, always skippable, never a blocking pop-up -->
+        <div class="rate-card" id="rateCard" role="group" aria-label="Rate D Recorder">
+          <div class="stars" aria-hidden="true">★★★★★</div>
+          <p id="rateText">Enjoying D Recorder? A quick rating helps other people find it — totally up to you.</p>
+          <div class="r-btns">
+            <button type="button" class="btn-yellow" id="rateYes">Rate it</button>
+            <button type="button" class="btn-ghost" id="rateNo">Not now</button>
+          </div>
+        </div>
+
+        <!-- ================= About transcription ================= -->
+        <section class="panel" aria-labelledby="how-h">
+          <h2 id="how-h">How transcription works here</h2>
+          <p class="sub" style="margin-bottom:8px;">
+            Transcription runs live while you record, using the speech recognition built into your browser — the same feature your browser uses for voice typing. If your browser doesn’t offer speech recognition, transcription is simply off: recording, playback and saving still work, and we’ll never invent or guess a transcript for you.
+          </p>
+          <p class="sub" style="margin-bottom:0;">
+            One honest catch: depending on your browser, its speech recognition may process your voice on the browser maker’s own service to turn it into text. D Recorder itself has no server and receives nothing — your audio files and finished transcripts stay in this browser, on this device.
+          </p>
+        </section>
+      </main>
+
+      <footer>
+        <h2>The Big D Guarantee</h2>
+        <p>Free apps for life. Pro from day one — as good as or better than the original paid app. No subscriptions, no purchases ever, no free trials, no videos to watch to unlock anything, no account needed, no data taken, no cookies, no hidden costs, agendas or terms. Only a few minimal, non-invasive banner ads to keep the lights on.</p>
+        <p class="feedback-q">Does the paid version do something we don’t? Tell us and we’ll build it.</p>
+        <div class="fb-row">
+          <input type="text" id="fbFeature" placeholder="The paid one can…" aria-label="Feature the paid version has" />
+          <button type="button" class="btn-small" data-copy-target="fbFeature">Copy</button>
+        </div>
+        <p class="feedback-q">What app do you want free next?</p>
+        <p class="feedback-q">D Recorder — part of the Big D system.</p>
+        <div class="fb-row">
+          <input type="text" id="fbApp" placeholder="I want a free…" aria-label="App you want free next" />
+          <button type="button" class="btn-small" data-copy-target="fbApp">Copy</button>
+        </div>
+        <p class="fineprint" id="copyNote">Type it, tap Copy, and send it to us any way you like — nothing you type here is sent or stored by this page.</p>
+        <p class="fineprint">We’re not here to f spiders.</p>
+        <!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+        <div class="ad-slot" data-ad-slot="below-recorder" aria-hidden="true"></div>
+      </footer>
+    </div>
+
+    <script>
+    'use strict';
+    /* ================= Helpers ================= */
+    var $ = function (id) { return document.getElementById(id); };
+    function pad2(n) { return (n < 10 ? '0' : '') + n; }
+    function fmtDuration(ms) {
+      if (!isFinite(ms) || ms == null) return '—';
+      var s = Math.round(ms / 1000);
+      var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+      return h > 0 ? h + ':' + pad2(m) + ':' + pad2(sec) : pad2(m) + ':' + pad2(sec);
+    }
+    function fmtClock(ms) {
+      var s = Math.floor(ms / 1000);
+      var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+      return h > 0 ? h + ':' + pad2(m) + ':' + pad2(sec) : pad2(m) + ':' + pad2(sec);
+    }
+    function fmtDate(ts) {
+      try {
+        return new Intl.DateTimeFormat('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(ts));
+      } catch (e) { return new Date(ts).toLocaleDateString(); }
+    }
+    function fmtTime(ts) {
+      try {
+        return new Intl.DateTimeFormat('en-AU', { hour: 'numeric', minute: '2-digit' }).format(new Date(ts));
+      } catch (e) { return new Date(ts).toLocaleTimeString(); }
+    }
+    function fmtSize(bytes) {
+      if (bytes == null) return '';
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function extFor(mime) {
+      if (!mime) return 'webm';
+      if (mime.indexOf('mp4') >= 0) return 'm4a';
+      if (mime.indexOf('ogg') >= 0) return 'ogg';
+      if (mime.indexOf('wav') >= 0) return 'wav';
+      return 'webm';
+    }
+    function fileStamp(ts) {
+      var d = new Date(ts);
+      return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+        '-' + pad2(d.getHours()) + pad2(d.getMinutes());
+    }
+
+    /* ================= Storage: IndexedDB, on-device only ================= */
+    var DB_NAME = 'd-recorder', DB_VER = 1;
+    var db = null, dbFailed = false;
+    var recordings = []; // in-memory mirror: {id,name,createdAt,durationMs,mimeType,size,blob,transcript}
+    var meta = { promptsShown: 0, folders: [] };
+
+    function openDB() {
+      return new Promise(function (resolve) {
+        if (!('indexedDB' in window)) { dbFailed = true; resolve(false); return; }
+        var req;
+        try { req = indexedDB.open(DB_NAME, DB_VER); } catch (e) { dbFailed = true; resolve(false); return; }
+        req.onupgradeneeded = function () {
+          var d = req.result;
+          if (!d.objectStoreNames.contains('recordings')) d.createObjectStore('recordings', { keyPath: 'id' });
+          if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta', { keyPath: 'key' });
+        };
+        req.onsuccess = function () { db = req.result; resolve(true); };
+        req.onerror = function () { dbFailed = true; resolve(false); };
+      });
+    }
+    function idbPut(store, value) {
+      return new Promise(function (resolve) {
+        if (!db) { resolve(false); return; }
+        try {
+          var tx = db.transaction(store, 'readwrite');
+          tx.objectStore(store).put(value);
+          tx.oncomplete = function () { resolve(true); };
+          tx.onerror = function () { resolve(false); };
+        } catch (e) { resolve(false); }
+      });
+    }
+    function idbDelete(store, key) {
+      return new Promise(function (resolve) {
+        if (!db) { resolve(true); return; }
+        try {
+          var tx = db.transaction(store, 'readwrite');
+          tx.objectStore(store).delete(key);
+          tx.oncomplete = function () { resolve(true); };
+          tx.onerror = function () { resolve(false); };
+        } catch (e) { resolve(false); }
+      });
+    }
+    function idbGetAll(store) {
+      return new Promise(function (resolve) {
+        if (!db) { resolve([]); return; }
+        try {
+          var out = [], tx = db.transaction(store, 'readonly');
+          var cur = tx.objectStore(store).openCursor();
+          cur.onsuccess = function () {
+            var c = cur.result;
+            if (c) { out.push(c.value); c.continue(); } else { resolve(out); }
+          };
+          cur.onerror = function () { resolve(out); };
+        } catch (e) { resolve([]); }
+      });
+    }
+    function saveMeta() { return idbPut('meta', { key: 'state', promptsShown: meta.promptsShown, folders: meta.folders.slice() }); }
+
+    /* ================= Recording state ================= */
+    var mediaRecorder = null, mediaStream = null, audioCtx = null, analyser = null;
+    var chunks = [], isRecording = false, isPaused = false;
+    var recStartStamp = 0, elapsedBeforePause = 0, timerInt = null, rafId = null;
+    var finalDurationMs = 0;
+
+    /* Speech recognition */
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    var srAvailable = !!SR;
+    var recognition = null, srWanted = false, srRunning = false;
+    var finalTranscript = '', interimTranscript = '', srErrorNote = '';
+    var markers = []; // Group-5 extra: user-tapped moment markers (ms offsets), saved with the recording
+    var segments = []; // timestamped transcript segments: {t: ms offset, text} — powers click-to-seek + SRT export
+    var starting = false, stopping = false; // race guards for rapid taps
+
+    function elapsedMs() {
+      if (!isRecording) return elapsedBeforePause;
+      if (isPaused) return elapsedBeforePause;
+      return elapsedBeforePause + (performance.now() - recStartStamp);
+    }
+    function setMsg(kind, text) {
+      var el = $('recMsg');
+      el.className = 'msg' + (text ? ' show ' + kind : '');
+      el.textContent = text || '';
+    }
+    function setMicStatus(state, text) {
+      $('micDot').className = 'dot ' + state;
+      $('micStatus').textContent = text;
+    }
+    function setSrStatus(state, text) {
+      $('srDot').className = 'dot ' + state;
+      $('srStatus').textContent = text;
+    }
+
+    /* ================= Waveform ================= */
+    var wave = $('wave'), wctx = wave.getContext('2d');
+    function sizeWave() {
+      var r = wave.getBoundingClientRect();
+      var dpr = window.devicePixelRatio || 1;
+      wave.width = Math.max(300, Math.round(r.width * dpr));
+      wave.height = Math.round(72 * dpr);
+    }
+    function drawIdleWave() {
+      var w = wave.width, h = wave.height;
+      wctx.clearRect(0, 0, w, h);
+      var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      wctx.strokeStyle = dark ? '#4a4a4a' : '#c9c9c9';
+      wctx.lineWidth = Math.max(1.5, (window.devicePixelRatio || 1));
+      wctx.beginPath(); wctx.moveTo(0, h / 2); wctx.lineTo(w, h / 2); wctx.stroke();
+    }
+    function drawLiveWave() {
+      if (!analyser) return;
+      var data = new Uint8Array(analyser.fftSize);
+      analyser.getByteTimeDomainData(data);
+      var w = wave.width, h = wave.height;
+      wctx.clearRect(0, 0, w, h);
+      wctx.strokeStyle = '#d92d20';
+      wctx.lineWidth = Math.max(2, (window.devicePixelRatio || 1) * 1.4);
+      wctx.beginPath();
+      var step = Math.ceil(data.length / w);
+      for (var x = 0; x < w; x++) {
+        var v = data[Math.min(data.length - 1, x * step)] / 128 - 1;
+        var y = h / 2 + v * h * 0.48;
+        if (x === 0) wctx.moveTo(x, y); else wctx.lineTo(x, y);
+      }
+      wctx.stroke();
+      if (isRecording && !isPaused) rafId = requestAnimationFrame(drawLiveWave);
+    }
+
+    /* ================= Speech recognition ================= */
+    function setupRecognition() {
+      if (!srAvailable) {
+        setSrStatus('bad', 'Transcription: not available in this browser');
+        var note = $('srNote');
+        note.textContent = 'Speech recognition isn’t available in this browser on this device, so transcription is off. Recording, playback and saving all still work — and we won’t fake a transcript for you.';
+        note.classList.add('show');
+        return;
+      }
+      setSrStatus('', 'Transcription: available in this browser');
+      try {
+        recognition = new SR();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.lang = $('langSel').value;
+      } catch (e) {
+        srAvailable = false;
+        setSrStatus('bad', 'Transcription: could not start in this browser');
+        return;
+      }
+      recognition.onresult = function (ev) {
+        var interim = '';
+        for (var i = ev.resultIndex; i < ev.results.length; i++) {
+          var res = ev.results[i];
+          if (res.isFinal) {
+            var t = res[0].transcript.trim();
+            if (t) {
+              finalTranscript = (finalTranscript ? finalTranscript + ' ' : '') + t;
+              segments.push({ t: Math.round(elapsedMs()), text: t });
+            }
+          } else {
+            interim += res[0].transcript;
+          }
+        }
+        interimTranscript = interim;
+        $('liveFinal').textContent = finalTranscript;
+        $('liveInterim').textContent = interim ? ' ' + interim : '';
+      };
+      recognition.onerror = function (ev) {
+        if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+          srErrorNote = 'The browser blocked speech recognition, so this recording has no live transcript. The audio itself is still recording fine.';
+          setSrStatus('bad', 'Transcription: blocked by the browser');
+          srWanted = false;
+        } else if (ev.error === 'audio-capture') {
+          srErrorNote = 'Speech recognition couldn’t hear the microphone, so this recording has no live transcript. The audio itself is still recording fine.';
+          setSrStatus('bad', 'Transcription: no audio heard');
+          srWanted = false;
+        } else if (ev.error === 'network') {
+          srErrorNote = 'Speech recognition hit a network problem and stopped, so the transcript may be incomplete. The audio itself is still recording fine.';
+          setSrStatus('bad', 'Transcription: stopped (network)');
+          srWanted = false;
+        }
+        // 'no-speech' and 'aborted' are routine — the onend restart handles them.
+      };
+      recognition.onend = function () {
+        srRunning = false;
+        if (srWanted && isRecording && !isPaused) {
+          try { recognition.start(); srRunning = true; } catch (e) { /* already restarting */ }
+        }
+      };
+    }
+    function startSR() {
+      if (!srAvailable || !recognition) return;
+      recognition.lang = $('langSel').value;
+      srWanted = true;
+      try { recognition.start(); srRunning = true; setSrStatus('live', 'Transcription: listening…'); }
+      catch (e) { /* already running */ }
+    }
+    function stopSR() {
+      srWanted = false;
+      if (recognition && srRunning) { try { recognition.stop(); } catch (e) {} }
+      srRunning = false;
+    }
+
+    /* ================= Recording ================= */
+    function pickMimeType() {
+      if (!window.MediaRecorder) return '';
+      var candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/ogg'];
+      for (var i = 0; i < candidates.length; i++) {
+        try { if (MediaRecorder.isTypeSupported(candidates[i])) return candidates[i]; } catch (e) {}
+      }
+      return '';
+    }
+    function updateTimer() { $('timer').textContent = fmtClock(elapsedMs()); }
+
+    function startRecording() {
+      if (starting || isRecording) return;
+      starting = true;
+      setMsg('', '');
+      if (!window.MediaRecorder || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setMicStatus('bad', 'Microphone: recording not supported in this browser');
+        setMsg('error', 'This browser doesn’t support microphone recording (MediaRecorder), so D Recorder can’t record here. Try a current Chrome, Edge, Firefox or Safari.');
+        starting = false;
+        return;
+      }
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        starting = false;
+        mediaStream = stream;
+        setMicStatus('live', 'Microphone: recording');
+        try {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          var src = audioCtx.createMediaStreamSource(stream);
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 2048;
+          src.connect(analyser);
+        } catch (e) { analyser = null; }
+        chunks = [];
+        var mt = pickMimeType();
+        try {
+          mediaRecorder = mt ? new MediaRecorder(stream, { mimeType: mt }) : new MediaRecorder(stream);
+        } catch (e) {
+          mediaRecorder = new MediaRecorder(stream);
+        }
+        mediaRecorder.ondataavailable = function (ev) { if (ev.data && ev.data.size) chunks.push(ev.data); };
+        mediaRecorder.onstop = onRecordStop;
+        finalTranscript = ''; interimTranscript = ''; srErrorNote = ''; markers = []; segments = [];
+        $('markBtn').disabled = false; $('markBtn').textContent = 'Mark moment';
+        $('liveFinal').textContent = ''; $('liveInterim').textContent = '';
+        if (srAvailable) $('liveTranscriptWrap').classList.remove('hidden');
+        mediaRecorder.start(250);
+        isRecording = true; isPaused = false;
+        elapsedBeforePause = 0; recStartStamp = performance.now();
+        timerInt = setInterval(updateTimer, 200); updateTimer();
+        $('timerState').textContent = 'Recording — no time limit';
+        var rb = $('recordBtn');
+        rb.classList.add('recording');
+        $('recordBtnLabel').textContent = 'Stop & save';
+        var pb = $('pauseBtn');
+        pb.disabled = !(mediaRecorder && typeof mediaRecorder.pause === 'function');
+        pb.textContent = 'Pause';
+        $('langSel').disabled = true;
+        if (analyser) { cancelAnimationFrame(rafId); drawLiveWave(); }
+        startSR();
+      }).catch(function (err) {
+        starting = false;
+        setMicStatus('bad', 'Microphone: permission not given');
+        var why = (err && err.name === 'NotAllowedError')
+          ? 'Microphone permission was denied. Allow microphone access for this page in your browser settings, then try again.'
+          : 'Couldn’t reach the microphone (' + (err && err.name ? err.name : 'unknown error') + '). Check no other app is using it, then try again.';
+        setMsg('error', why);
+      });
+    }
+
+    function stopRecording() {
+      if (!mediaRecorder || !isRecording || stopping) return;
+      stopping = true;
+      finalDurationMs = elapsedMs();
+      stopSR();
+      try { mediaRecorder.stop(); } catch (e) { onRecordStop(); }
+    }
+
+    function togglePause() {
+      if (!mediaRecorder || !isRecording) return;
+      if (isPaused) {
+        mediaRecorder.resume();
+        isPaused = false;
+        recStartStamp = performance.now();
+        $('pauseBtn').textContent = 'Pause';
+        $('timerState').textContent = 'Recording — no time limit';
+        setMicStatus('live', 'Microphone: recording');
+        if (analyser) drawLiveWave();
+        startSR();
+      } else {
+        elapsedBeforePause = elapsedMs();
+        mediaRecorder.pause();
+        isPaused = true;
+        $('pauseBtn').textContent = 'Resume';
+        $('timerState').textContent = 'Paused';
+        setMicStatus('', 'Microphone: paused');
+        stopSR();
+        cancelAnimationFrame(rafId);
+      }
+      updateTimer();
+    }
+
+    function onRecordStop() {
+      if (!isRecording && chunks.length === 0) return;
+      isRecording = false; isPaused = false; stopping = false;
+      $('liveTranscriptWrap').classList.add('hidden');
+      clearInterval(timerInt);
+      cancelAnimationFrame(rafId);
+      drawIdleWave();
+      if (mediaStream) { mediaStream.getTracks().forEach(function (t) { t.stop(); }); mediaStream = null; }
+      if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; analyser = null; }
+      setMicStatus('ok', 'Microphone: ready');
+      if (srAvailable && !srErrorNote) setSrStatus('ok', 'Transcription: available in this browser');
+      $('timerState').textContent = 'Ready when you are';
+      $('timer').textContent = '00:00';
+      var rb = $('recordBtn');
+      rb.classList.remove('recording');
+      $('recordBtnLabel').textContent = 'Start recording';
+      $('pauseBtn').disabled = true; $('pauseBtn').textContent = 'Pause';
+      $('markBtn').disabled = true; $('markBtn').textContent = 'Mark moment';
+      $('langSel').disabled = false;
+
+      var mime = (mediaRecorder && mediaRecorder.mimeType) || 'audio/webm';
+      var blob = new Blob(chunks, { type: mime });
+      chunks = [];
+      var now = Date.now();
+      var transcript = finalTranscript.trim();
+      var rec = {
+        id: 'r' + now + '-' + Math.floor(Math.random() * 1e6),
+        name: 'Recording — ' + fmtDate(now) + ', ' + fmtTime(now),
+        createdAt: now,
+        durationMs: finalDurationMs,
+        mimeType: mime,
+        size: blob.size,
+        blob: blob,
+        transcript: srAvailable ? transcript : '',
+        markers: markers.slice(),
+        segments: srAvailable ? segments.slice() : [],
+        hasSr: srAvailable,
+        folder: activeFolder,
+        silenceRanges: [],
+        skipSilence: false
+      };
+      recordings.unshift(rec);
+      idbPut('recordings', rec).then(function (ok) {
+        if (!ok) {
+          setMsg('info', 'Saved for this session only — this browser refused on-device storage, so this recording will be gone when the page closes. Use Download on the recording to keep a copy.');
+        } else if (srErrorNote) {
+          setMsg('info', srErrorNote);
+        } else {
+          setMsg('', '');
+        }
+      });
+      renderList();
+      computeSilenceFor(rec);
+      maybeShowRating();
+    }
+
+    /* ================= Pure logic: silence detection + folders (unit-tested in node) ================= */
+    /* PURE-BEGIN */
+    function computeSilentRanges(data, sampleRate, threshold, minSilenceMs, windowMs) {
+      threshold = (typeof threshold === 'number' && threshold > 0) ? threshold : 0.02;
+      minSilenceMs = (typeof minSilenceMs === 'number' && minSilenceMs > 0) ? minSilenceMs : 800;
+      windowMs = (typeof windowMs === 'number' && windowMs > 0) ? windowMs : 50;
+      if (!data || !data.length || !sampleRate) return [];
+      var win = Math.max(1, Math.round(sampleRate * windowMs / 1000));
+      var ranges = [], runStart = -1;
+      for (var off = 0; off < data.length; off += win) {
+        var end = Math.min(data.length, off + win), sum = 0, i;
+        for (i = off; i < end; i++) sum += data[i] * data[i];
+        var rms = Math.sqrt(sum / Math.max(1, end - off));
+        var silent = rms < threshold;
+        var startMs = Math.round(off / sampleRate * 1000);
+        if (silent && runStart < 0) runStart = startMs;
+        if (!silent && runStart >= 0) {
+          var runEnd = startMs;
+          if (runEnd - runStart >= minSilenceMs) ranges.push({ startMs: runStart, endMs: runEnd });
+          runStart = -1;
+        }
+      }
+      if (runStart >= 0) {
+        var totalMs = Math.round(data.length / sampleRate * 1000);
+        if (totalMs - runStart >= minSilenceMs) ranges.push({ startMs: runStart, endMs: totalMs });
+      }
+      return ranges;
+    }
+    function skipTargetMs(ranges, currentMs) {
+      if (!ranges || !ranges.length) return null;
+      for (var i = 0; i < ranges.length; i++) {
+        var r = ranges[i];
+        if (currentMs >= r.startMs && currentMs < r.endMs - 250) return r.endMs;
+        if (r.startMs > currentMs) break;
+      }
+      return null;
+    }
+    function rebaseRanges(ranges, startMs, endMs) {
+      return (ranges || []).filter(function (r) { return r.endMs > startMs && r.startMs < endMs; })
+        .map(function (r) { return { startMs: Math.max(0, r.startMs - startMs), endMs: Math.min(endMs, r.endMs) - startMs }; })
+        .filter(function (r) { return r.endMs > r.startMs; });
+    }
+    function folderOf(rec) { return (rec && typeof rec.folder === 'string' && rec.folder.trim()) ? rec.folder : 'All'; }
+    function filterByFolder(recs, folder) {
+      var f = (typeof folder === 'string' && folder.trim()) ? folder : 'All';
+      if (f === 'All') return recs.slice();
+      return recs.filter(function (r) { return folderOf(r) === f; });
+    }
+    function assignFolder(rec, folder) {
+      rec.folder = (typeof folder === 'string' && folder.trim()) ? folder.trim() : 'All';
+      return rec;
+    }
+    function folderNames(recs, extra) {
+      var seen = {}, out = [];
+      function add(name) {
+        if (typeof name === 'string' && name.trim() && name !== 'All' && !seen[name]) { seen[name] = true; out.push(name); }
+      }
+      (extra || []).forEach(add);
+      (recs || []).forEach(function (r) { add(folderOf(r)); });
+      out.sort(function (a, b) { return a.localeCompare(b); });
+      return ['All'].concat(out);
+    }
+    function normalizeFolderName(name) {
+      var n = (typeof name === 'string') ? name.trim().replace(/\s+/g, ' ') : '';
+      return (n && n !== 'All') ? n : '';
+    }
+    /* PURE-END */
+
+    /* Decode a saved/imported recording on-device and store its silent ranges.
+       If decoding fails, the recording simply gets no ranges — playback stays
+       normal and nothing is faked. */
+    var silenceBusy = {};
+    function computeSilenceFor(rec) {
+      if (!rec || !rec.blob || silenceBusy[rec.id]) return;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) { rec.silenceRanges = []; return; }
+      silenceBusy[rec.id] = true;
+      var ctx = new AC();
+      rec.blob.arrayBuffer().then(function (ab) { return ctx.decodeAudioData(ab); }).then(function (decoded) {
+        try { ctx.close(); } catch (e) {}
+        delete silenceBusy[rec.id];
+        if (recordings.indexOf(rec) === -1) return; // deleted while decoding
+        rec.silenceRanges = computeSilentRanges(decoded.getChannelData(0), decoded.sampleRate);
+        idbPut('recordings', rec);
+        renderList();
+      }).catch(function () {
+        try { ctx.close(); } catch (e) {}
+        delete silenceBusy[rec.id];
+        rec.silenceRanges = rec.silenceRanges || [];
+      });
+    }
+
+    /* ================= Recordings list ================= */
+    var activeFolder = 'All'; // folder filter chip currently selected
+    function allFolderNames() { return folderNames(recordings, meta.folders); }
+    function renderFolderChips() {
+      var wrap = $('folderChips');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      allFolderNames().forEach(function (name) {
+        var chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'folder-chip btn-small' + (name === activeFolder ? ' active' : '');
+        chip.textContent = name;
+        chip.setAttribute('aria-pressed', name === activeFolder ? 'true' : 'false');
+        chip.addEventListener('click', function () { activeFolder = name; renderList(); });
+        wrap.appendChild(chip);
+      });
+      var sel = $('renameFolderSel');
+      if (sel) {
+        var prev = sel.value;
+        sel.innerHTML = '';
+        allFolderNames().forEach(function (name) {
+          if (name === 'All') return;
+          var o = document.createElement('option'); o.value = name; o.textContent = name;
+          sel.appendChild(o);
+        });
+        if (prev && allFolderNames().indexOf(prev) >= 0) sel.value = prev;
+      }
+    }
+    var openTranscripts = {}; // id -> true when transcript panel open
+    var objectUrls = {};      // id -> object URL for playback/download
+    var playState = {};       // id -> {t, playing, rate} so re-renders (e.g. opening a transcript) don't restart playback
+
+    function fmtSrtTime(ms) {
+      ms = Math.max(0, Math.round(ms));
+      var h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000),
+          s = Math.floor((ms % 60000) / 1000), r = ms % 1000;
+      return pad2(h) + ':' + pad2(m) + ':' + pad2(s) + ',' + ('00' + r).slice(-3);
+    }
+    function buildSrt(rec) {
+      var segs = rec.segments || [];
+      var out = [];
+      for (var i = 0; i < segs.length; i++) {
+        var end = (i + 1 < segs.length) ? segs[i + 1].t : Math.min((rec.durationMs || segs[i].t + 3000), segs[i].t + 5000);
+        if (end <= segs[i].t) end = segs[i].t + 1000;
+        out.push(String(i + 1) + '\n' + fmtSrtTime(segs[i].t) + ' --> ' + fmtSrtTime(end) + '\n' + segs[i].text);
+      }
+      return out.join('\n\n') + '\n';
+    }
+
+    function urlFor(rec) {
+      if (!objectUrls[rec.id]) objectUrls[rec.id] = URL.createObjectURL(rec.blob);
+      return objectUrls[rec.id];
+    }
+    function download(name, url) {
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { a.remove(); }, 400);
+    }
+
+    function renderList() {
+      if (allFolderNames().indexOf(activeFolder) < 0) activeFolder = 'All';
+      renderFolderChips();
+      var q = ($('searchInput').value || '').trim().toLowerCase();
+      var list = $('recList');
+      list.innerHTML = '';
+      var shown = 0, totalBytes = 0;
+      recordings.forEach(function (r) { totalBytes += (r.size || 0); });
+      var sortMode = $('sortSel') ? $('sortSel').value : 'new';
+      var ordered = recordings.slice();
+      if (sortMode === 'old') ordered.sort(function (a, b) { return a.createdAt - b.createdAt; });
+      else if (sortMode === 'name') ordered.sort(function (a, b) { return a.name.localeCompare(b.name); });
+      else if (sortMode === 'long') ordered.sort(function (a, b) { return (b.durationMs || 0) - (a.durationMs || 0); });
+      else ordered.sort(function (a, b) { return b.createdAt - a.createdAt; });
+      ordered = filterByFolder(ordered, activeFolder);
+      ordered.forEach(function (rec) {
+        if (q && rec.name.toLowerCase().indexOf(q) < 0 &&
+            (rec.transcript || '').toLowerCase().indexOf(q) < 0) return;
+        shown++;
+        var card = document.createElement('article');
+        card.className = 'rec-card';
+
+        var top = document.createElement('div'); top.className = 'rec-top';
+        var nameEl = document.createElement('div'); nameEl.className = 'rec-name'; nameEl.textContent = rec.name;
+        var renameBtn = document.createElement('button');
+        renameBtn.type = 'button'; renameBtn.className = 'btn-small btn-ghost'; renameBtn.textContent = 'Rename';
+        renameBtn.setAttribute('aria-label', 'Rename ' + rec.name);
+        renameBtn.addEventListener('click', function () { startRename(rec, top, nameEl, renameBtn); });
+        top.appendChild(nameEl); top.appendChild(renameBtn);
+        card.appendChild(top);
+
+        var metaEl = document.createElement('div'); metaEl.className = 'rec-meta';
+        metaEl.textContent = fmtDate(rec.createdAt) + ' · ' + fmtTime(rec.createdAt) +
+          ' · ' + fmtDuration(rec.durationMs) + ' · ' + fmtSize(rec.size) +
+          (folderOf(rec) !== 'All' ? ' · Folder: ' + folderOf(rec) : '');
+        card.appendChild(metaEl);
+
+        var audio = document.createElement('audio');
+        audio.controls = true; audio.preload = 'metadata'; audio.src = urlFor(rec);
+        (function (a, r) {
+          function snap() {
+            var prev = playState[r.id] || {};
+            playState[r.id] = { t: a.currentTime, playing: !a.paused && !a.ended, rate: a.playbackRate || prev.rate || 1 };
+          }
+          a.addEventListener('timeupdate', snap);
+          a.addEventListener('timeupdate', function () {
+            if (!r.skipSilence || a.paused || a.ended) return;
+            var target = skipTargetMs(r.silenceRanges, Math.round(a.currentTime * 1000));
+            if (target != null) { try { a.currentTime = target / 1000; } catch (e) {} }
+          });
+          a.addEventListener('play', snap);
+          a.addEventListener('pause', snap);
+          a.addEventListener('loadedmetadata', function () {
+            var st = playState[r.id];
+            if (!st) return;
+            try { a.playbackRate = st.rate || 1; if (st.t > 0) a.currentTime = st.t; } catch (e) {}
+            if (st.playing) { var p = a.play(); if (p && p.catch) p.catch(function () {}); }
+          });
+        })(audio, rec);
+        card.appendChild(audio);
+
+        // Playback extras: skip back/forward + speed (paid rivals charge for these)
+        var pbRow = document.createElement('div'); pbRow.className = 'rec-actions';
+        var backBtn = document.createElement('button');
+        backBtn.type = 'button'; backBtn.className = 'btn-small'; backBtn.textContent = '−10s';
+        backBtn.setAttribute('aria-label', 'Back 10 seconds');
+        backBtn.addEventListener('click', function () { try { audio.currentTime = Math.max(0, audio.currentTime - 10); } catch (e) {} });
+        pbRow.appendChild(backBtn);
+        var fwdBtn = document.createElement('button');
+        fwdBtn.type = 'button'; fwdBtn.className = 'btn-small'; fwdBtn.textContent = '+10s';
+        fwdBtn.setAttribute('aria-label', 'Forward 10 seconds');
+        fwdBtn.addEventListener('click', function () { try { audio.currentTime = Math.min(audio.duration || 1e9, audio.currentTime + 10); } catch (e) {} });
+        pbRow.appendChild(fwdBtn);
+        var speedSel = document.createElement('select');
+        speedSel.setAttribute('aria-label', 'Playback speed');
+        [0.5, 0.75, 1, 1.25, 1.5, 2, 3].forEach(function (sp) {
+          var o = document.createElement('option'); o.value = String(sp); o.textContent = sp + '×';
+          if (sp === ((playState[rec.id] && playState[rec.id].rate) || 1)) o.selected = true;
+          speedSel.appendChild(o);
+        });
+        speedSel.addEventListener('change', function () {
+          audio.playbackRate = parseFloat(speedSel.value) || 1;
+          var st = playState[rec.id] || {}; st.rate = audio.playbackRate; playState[rec.id] = st;
+        });
+        pbRow.appendChild(speedSel);
+        var skipLabel = document.createElement('label');
+        skipLabel.className = 'skip-silence';
+        var skipBox = document.createElement('input');
+        skipBox.type = 'checkbox';
+        skipBox.checked = !!rec.skipSilence;
+        var rangeCount = (rec.silenceRanges || []).length;
+        skipBox.disabled = rangeCount === 0;
+        skipBox.setAttribute('aria-label', 'Skip silence during playback');
+        skipBox.addEventListener('change', function () {
+          rec.skipSilence = skipBox.checked;
+          idbPut('recordings', rec).then(function (ok) {
+            if (!ok) setMsg('info', 'That setting will only last for this session — this browser refused on-device storage.');
+          });
+        });
+        skipLabel.appendChild(skipBox);
+        skipLabel.appendChild(document.createTextNode(rangeCount
+          ? 'Skip silence (' + rangeCount + (rangeCount === 1 ? ' gap' : ' gaps') + ' found on this device)'
+          : 'Skip silence (no silent gaps found)'));
+        pbRow.appendChild(skipLabel);
+        var folderSel = document.createElement('select');
+        folderSel.setAttribute('aria-label', 'Folder for ' + rec.name);
+        allFolderNames().forEach(function (fname) {
+          var fo = document.createElement('option'); fo.value = fname;
+          fo.textContent = fname === 'All' ? 'Folder: All' : 'Folder: ' + fname;
+          if (fname === folderOf(rec)) fo.selected = true;
+          folderSel.appendChild(fo);
+        });
+        folderSel.addEventListener('change', function () {
+          assignFolder(rec, folderSel.value);
+          idbPut('recordings', rec).then(function (ok) {
+            if (!ok) setMsg('info', 'That folder change will only last for this session — this browser refused on-device storage.');
+          });
+          renderList();
+        });
+        pbRow.appendChild(folderSel);
+        card.appendChild(pbRow);
+
+        if (rec.markers && rec.markers.length) {
+          var mkRow = document.createElement('div'); mkRow.className = 'rec-actions';
+          var mkLabel = document.createElement('span'); mkLabel.textContent = 'Moments:'; mkRow.appendChild(mkLabel);
+          rec.markers.forEach(function (ms) {
+            var chip = document.createElement('button');
+            chip.type = 'button'; chip.className = 'btn-small'; chip.textContent = fmtClock(ms);
+            chip.setAttribute('aria-label', 'Play from marked moment ' + fmtClock(ms));
+            chip.addEventListener('click', function () { audio.currentTime = ms / 1000; audio.play(); });
+            mkRow.appendChild(chip);
+          });
+          card.appendChild(mkRow);
+        }
+
+        var actions = document.createElement('div'); actions.className = 'rec-actions';
+        var tBtn = document.createElement('button');
+        tBtn.type = 'button'; tBtn.className = 'btn-small';
+        tBtn.textContent = openTranscripts[rec.id] ? 'Hide transcript' : 'Transcript';
+        tBtn.addEventListener('click', function () {
+          openTranscripts[rec.id] = !openTranscripts[rec.id]; renderList();
+        });
+        actions.appendChild(tBtn);
+
+        var dlBtn = document.createElement('button');
+        dlBtn.type = 'button'; dlBtn.className = 'btn-small'; dlBtn.textContent = 'Download audio';
+        dlBtn.addEventListener('click', function () {
+          download('d-recorder-' + fileStamp(rec.createdAt) + '.' + extFor(rec.mimeType), urlFor(rec));
+        });
+        actions.appendChild(dlBtn);
+
+        if (navigator.share) {
+          var shBtn = document.createElement('button');
+          shBtn.type = 'button'; shBtn.className = 'btn-small'; shBtn.textContent = 'Share';
+          shBtn.addEventListener('click', function () {
+            var fname = 'd-recorder-' + fileStamp(rec.createdAt) + '.' + extFor(rec.mimeType);
+            var shared = false;
+            try {
+              var f = new File([rec.blob], fname, { type: rec.mimeType || 'audio/webm' });
+              if (navigator.canShare && navigator.canShare({ files: [f] })) {
+                shared = true;
+                navigator.share({ files: [f], title: rec.name }).catch(function () {});
+              }
+            } catch (e) {}
+            if (!shared) {
+              navigator.share({ title: rec.name, text: rec.transcript || rec.name }).catch(function () {});
+            }
+          });
+          actions.appendChild(shBtn);
+        }
+
+        var trimBtn = document.createElement('button');
+        trimBtn.type = 'button'; trimBtn.className = 'btn-small'; trimBtn.textContent = 'Trim';
+        actions.appendChild(trimBtn);
+
+        if (rec.transcript) {
+          var cpBtn = document.createElement('button');
+          cpBtn.type = 'button'; cpBtn.className = 'btn-small'; cpBtn.textContent = 'Copy transcript';
+          cpBtn.addEventListener('click', function () {
+            copyText(rec.transcript, cpBtn);
+          });
+          actions.appendChild(cpBtn);
+          var dtBtn = document.createElement('button');
+          dtBtn.type = 'button'; dtBtn.className = 'btn-small'; dtBtn.textContent = 'Download .txt';
+          dtBtn.addEventListener('click', function () {
+            var marksTxt = (rec.markers && rec.markers.length) ? '\n\nMarked moments: ' + rec.markers.map(function (ms) { return fmtClock(ms); }).join(', ') : '';
+            var b = new Blob([rec.name + '\n' + fmtDate(rec.createdAt) + ' ' + fmtTime(rec.createdAt) + '\n\n' + rec.transcript + marksTxt], { type: 'text/plain' });
+            var u = URL.createObjectURL(b);
+            download('d-recorder-' + fileStamp(rec.createdAt) + '.txt', u);
+            setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+          });
+          actions.appendChild(dtBtn);
+          if (rec.segments && rec.segments.length) {
+            var srtBtn = document.createElement('button');
+            srtBtn.type = 'button'; srtBtn.className = 'btn-small'; srtBtn.textContent = 'Download .srt';
+            srtBtn.addEventListener('click', function () {
+              var b = new Blob([buildSrt(rec)], { type: 'text/plain' });
+              var u = URL.createObjectURL(b);
+              download('d-recorder-' + fileStamp(rec.createdAt) + '.srt', u);
+              setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+            });
+            actions.appendChild(srtBtn);
+          }
+        }
+
+        var delBtn = document.createElement('button');
+        delBtn.type = 'button'; delBtn.className = 'btn-small btn-danger'; delBtn.textContent = 'Delete';
+        var confirmRow = document.createElement('div'); confirmRow.className = 'confirm-row';
+        delBtn.addEventListener('click', function () { confirmRow.classList.add('show'); delBtn.disabled = true; });
+        actions.appendChild(delBtn);
+        card.appendChild(actions);
+
+        // Trim panel (hidden until Trim is tapped): trims to a WAV copy on-device
+        var trimRow = document.createElement('div'); trimRow.className = 'confirm-row';
+        var durSec = rec.durationMs ? (rec.durationMs / 1000) : 0;
+        trimRow.innerHTML = '<span>Trim this recording (seconds). The trimmed copy replaces this one.</span>';
+        var trimBtns = document.createElement('div'); trimBtns.className = 'cr-btns';
+        var tStart = document.createElement('input');
+        tStart.type = 'number'; tStart.min = '0'; tStart.step = '0.1'; tStart.value = '0';
+        tStart.setAttribute('aria-label', 'Trim start (seconds)'); tStart.style.width = '90px';
+        var tEnd = document.createElement('input');
+        tEnd.type = 'number'; tEnd.min = '0'; tEnd.step = '0.1'; tEnd.value = durSec ? String(Math.round(durSec * 10) / 10) : '';
+        tEnd.setAttribute('aria-label', 'Trim end (seconds)'); tEnd.style.width = '90px';
+        var tApply = document.createElement('button');
+        tApply.type = 'button'; tApply.className = 'btn-small btn-yellow'; tApply.textContent = 'Apply trim';
+        tApply.addEventListener('click', function () { applyTrim(rec, parseFloat(tStart.value), parseFloat(tEnd.value), tApply); });
+        var tCancel = document.createElement('button');
+        tCancel.type = 'button'; tCancel.className = 'btn-small'; tCancel.textContent = 'Cancel';
+        tCancel.addEventListener('click', function () { trimRow.classList.remove('show'); });
+        trimBtns.appendChild(tStart); trimBtns.appendChild(tEnd);
+        trimBtns.appendChild(tApply); trimBtns.appendChild(tCancel);
+        trimRow.appendChild(trimBtns);
+        trimBtn.addEventListener('click', function () { trimRow.classList.add('show'); });
+        card.appendChild(trimRow);
+
+        confirmRow.innerHTML = '<span>Delete this recording and its transcript? This can’t be undone.</span>';
+        var crBtns = document.createElement('div'); crBtns.className = 'cr-btns';
+        var yesBtn = document.createElement('button');
+        yesBtn.type = 'button'; yesBtn.className = 'btn-small btn-danger'; yesBtn.textContent = 'Yes, delete it';
+        yesBtn.addEventListener('click', function () { deleteRecording(rec.id); });
+        var noBtn = document.createElement('button');
+        noBtn.type = 'button'; noBtn.className = 'btn-small'; noBtn.textContent = 'Keep it';
+        noBtn.addEventListener('click', function () { confirmRow.classList.remove('show'); delBtn.disabled = false; });
+        crBtns.appendChild(yesBtn); crBtns.appendChild(noBtn);
+        confirmRow.appendChild(crBtns);
+        card.appendChild(confirmRow);
+
+        if (openTranscripts[rec.id]) {
+          var tBox = document.createElement('div'); tBox.className = 'transcript-box';
+          var tLabel = document.createElement('div'); tLabel.className = 't-label'; tLabel.textContent = 'Transcript';
+          tBox.appendChild(tLabel);
+          if (rec.transcript) {
+            var tText = document.createElement('div'); tText.className = 'transcript-text';
+            if (rec.segments && rec.segments.length) {
+              rec.segments.forEach(function (seg) {
+                var line = document.createElement('div');
+                var tsBtn = document.createElement('button');
+                tsBtn.type = 'button'; tsBtn.className = 'btn-small'; tsBtn.textContent = fmtClock(seg.t);
+                tsBtn.setAttribute('aria-label', 'Play from ' + fmtClock(seg.t));
+                tsBtn.addEventListener('click', function () { try { audio.currentTime = seg.t / 1000; } catch (e) {} var p = audio.play(); if (p && p.catch) p.catch(function () {}); });
+                line.appendChild(tsBtn);
+                line.appendChild(document.createTextNode(' ' + seg.text));
+                tText.appendChild(line);
+              });
+            } else {
+              tText.textContent = rec.transcript;
+            }
+            tBox.appendChild(tText);
+            var editBtn = document.createElement('button');
+            editBtn.type = 'button'; editBtn.className = 'btn-small'; editBtn.style.marginTop = '10px'; editBtn.textContent = 'Edit transcript';
+            editBtn.addEventListener('click', function () { startEditTranscript(rec, tBox, tText, editBtn); });
+            tBox.appendChild(editBtn);
+          } else if (rec.imported) {
+            var none0 = document.createElement('div'); none0.className = 'transcript-none';
+            none0.textContent = 'No transcript — this file was imported. Transcription only runs live while recording here, so there’s no transcript for imported audio.';
+            tBox.appendChild(none0);
+          } else if (!rec.hasSr) {
+            var none1 = document.createElement('div'); none1.className = 'transcript-none';
+            none1.textContent = 'No transcript — speech recognition wasn’t available in the browser when this was recorded.';
+            tBox.appendChild(none1);
+          } else {
+            var none2 = document.createElement('div'); none2.className = 'transcript-none';
+            none2.textContent = 'No transcript was captured for this recording (nothing was recognised, or recognition stopped). The audio above is the full record.';
+            tBox.appendChild(none2);
+          }
+          card.appendChild(tBox);
+        }
+        list.appendChild(card);
+      });
+
+      $('emptyState').style.display = recordings.length === 0 ? 'block' : 'none';
+      if (recordings.length > 0 && shown === 0) {
+        var noMatch = document.createElement('div');
+        noMatch.className = 'empty-state';
+        noMatch.innerHTML = activeFolder !== 'All'
+          ? '<strong>Nothing in this folder</strong>No recordings are in the “' + esc(activeFolder) + '” folder yet. Use the folder menu on a recording to put it here.'
+          : '<strong>No matches</strong>Nothing matches that search.';
+        list.appendChild(noMatch);
+      }
+      $('recCount').textContent = recordings.length === 0 ? '' :
+        recordings.length + (recordings.length === 1 ? ' recording' : ' recordings');
+      $('storageLine').textContent = dbFailed
+        ? 'Storage unavailable in this browser — recordings will last for this session only.'
+        : recordings.length === 0
+          ? 'Saved on this device, in this browser.'
+          : 'Saved on this device, in this browser · ' + fmtSize(totalBytes) + ' total';
+    }
+
+    function startRename(rec, top, nameEl, renameBtn) {
+      var input = document.createElement('input');
+      input.type = 'text'; input.className = 'rename-input'; input.value = rec.name;
+      input.setAttribute('aria-label', 'Recording name');
+      top.replaceChild(input, nameEl); renameBtn.classList.add('hidden');
+      input.focus(); input.select();
+      var done = false;
+      function finish(save) {
+        if (done) return; done = true;
+        if (save && input.value.trim()) {
+          rec.name = input.value.trim();
+          idbPut('recordings', rec).then(function (ok) {
+            if (!ok) {
+              setMsg('info', 'Not saved — this browser refused on-device storage, so this rename will only last for this session and will be gone when the page closes.');
+            }
+          });
+        }
+        renderList();
+      }
+      input.addEventListener('blur', function () { finish(true); });
+      input.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') { ev.preventDefault(); finish(true); }
+        if (ev.key === 'Escape') { finish(false); }
+      });
+    }
+
+    function startEditTranscript(rec, tBox, tText, editBtn) {
+      var ta = document.createElement('textarea');
+      ta.className = 'edit-transcript'; ta.value = rec.transcript;
+      ta.setAttribute('aria-label', 'Edit transcript');
+      tBox.replaceChild(ta, tText); editBtn.classList.add('hidden');
+      var saveBtn = document.createElement('button');
+      saveBtn.type = 'button'; saveBtn.className = 'btn-small btn-yellow'; saveBtn.textContent = 'Save transcript';
+      saveBtn.style.marginTop = '10px';
+      saveBtn.addEventListener('click', function () {
+        rec.transcript = ta.value.trim();
+        idbPut('recordings', rec).then(function (ok) {
+          if (!ok) {
+            setMsg('info', 'Not saved — this browser refused on-device storage, so this transcript edit will only last for this session and will be gone when the page closes.');
+          }
+        });
+        renderList();
+      });
+      tBox.appendChild(saveBtn);
+      ta.focus();
+    }
+
+    /* ================= Trim: decode, slice, re-encode as WAV — all on-device ================= */
+    function encodeWav(audioBuffer, startSec, endSec) {
+      var sr = audioBuffer.sampleRate;
+      var start = Math.max(0, Math.floor(startSec * sr));
+      var end = Math.min(audioBuffer.length, Math.floor(endSec * sr));
+      var len = Math.max(0, end - start);
+      var channels = Math.min(2, audioBuffer.numberOfChannels);
+      var bytes = 44 + len * channels * 2;
+      var buf = new ArrayBuffer(bytes), v = new DataView(buf);
+      function ws(off, s) { for (var i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); }
+      ws(0, 'RIFF'); v.setUint32(4, bytes - 8, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, channels, true);
+      v.setUint32(24, sr, true); v.setUint32(28, sr * channels * 2, true);
+      v.setUint16(32, channels * 2, true); v.setUint16(34, 16, true);
+      ws(36, 'data'); v.setUint32(40, len * channels * 2, true);
+      var chans = [];
+      for (var c = 0; c < channels; c++) chans.push(audioBuffer.getChannelData(c));
+      var off = 44;
+      for (var i = 0; i < len; i++) {
+        for (var ch = 0; ch < channels; ch++) {
+          var s = Math.max(-1, Math.min(1, chans[ch][start + i]));
+          v.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7fff, true); off += 2;
+        }
+      }
+      return new Blob([buf], { type: 'audio/wav' });
+    }
+    function applyTrim(rec, startSec, endSec, btn) {
+      if (!isFinite(startSec) || !isFinite(endSec) || startSec < 0 || endSec <= startSec) {
+        setMsg('error', 'Trim needs a start time of 0 or later and an end time after the start time (in seconds).');
+        return;
+      }
+      btn.disabled = true; btn.textContent = 'Trimming…';
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) { setMsg('error', 'Trim isn’t available in this browser.'); btn.disabled = false; btn.textContent = 'Apply trim'; return; }
+      var ctx = new AC();
+      rec.blob.arrayBuffer().then(function (ab) { return ctx.decodeAudioData(ab); }).then(function (decoded) {
+        if (recordings.indexOf(rec) === -1) { try { ctx.close(); } catch (e) {} return; } // deleted while decoding — don't resurrect it in storage
+        // Clamp to the real decoded length so duration/marker/segment re-basing below
+        // matches the WAV actually produced (encodeWav clamps the same way).
+        endSec = Math.min(endSec, decoded.duration);
+        if (endSec <= startSec) {
+          try { ctx.close(); } catch (e) {}
+          setMsg('error', 'That trim range is outside the recording. The original recording is untouched.');
+          btn.disabled = false; btn.textContent = 'Apply trim';
+          return;
+        }
+        var wav = encodeWav(decoded, startSec, endSec);
+        var startMs = Math.round(startSec * 1000), endMs = Math.round(endSec * 1000);
+        rec.blob = wav; rec.mimeType = 'audio/wav'; rec.size = wav.size;
+        rec.durationMs = Math.round((endSec - startSec) * 1000);
+        rec.markers = (rec.markers || []).filter(function (m) { return m >= startMs && m <= endMs; })
+          .map(function (m) { return m - startMs; });
+        rec.silenceRanges = rebaseRanges(rec.silenceRanges, startMs, endMs);
+        if (rec.segments && rec.segments.length) {
+          rec.segments = rec.segments.filter(function (s) { return s.t >= startMs && s.t < endMs; })
+            .map(function (s) { return { t: s.t - startMs, text: s.text }; });
+          rec.transcript = rec.segments.map(function (s) { return s.text; }).join(' ');
+        }
+        if (objectUrls[rec.id]) { URL.revokeObjectURL(objectUrls[rec.id]); delete objectUrls[rec.id]; }
+        delete playState[rec.id];
+        return idbPut('recordings', rec).then(function (ok) {
+          try { ctx.close(); } catch (e) {}
+          if (!ok) setMsg('info', 'Trimmed for this session only — this browser refused on-device storage, so the trim will be gone when the page closes.');
+          else setMsg('info', 'Trimmed and saved.');
+          renderList();
+        });
+      }).catch(function () {
+        try { ctx.close(); } catch (e) {}
+        setMsg('error', 'This browser couldn’t decode that audio format for trimming. The original recording is untouched.');
+        btn.disabled = false; btn.textContent = 'Apply trim';
+      });
+    }
+
+    /* ================= Import an existing audio file ================= */
+    function importFile(file) {
+      if (!file) return;
+      var probe = document.createElement('audio');
+      probe.preload = 'metadata';
+      var purl = URL.createObjectURL(file);
+      probe.src = purl;
+      probe.addEventListener('loadedmetadata', function () {
+        var dur = isFinite(probe.duration) ? Math.round(probe.duration * 1000) : null;
+        URL.revokeObjectURL(purl);
+        var now = Date.now();
+        var base = (file.name || 'Imported recording').replace(/\.[^.]+$/, '');
+        var rec = {
+          id: 'r' + now + '-' + Math.floor(Math.random() * 1e6),
+          name: base, createdAt: now, durationMs: dur,
+          mimeType: file.type || 'audio/webm', size: file.size, blob: file,
+          transcript: '', markers: [], segments: [], hasSr: false, imported: true,
+          folder: activeFolder, silenceRanges: [], skipSilence: false
+        };
+        recordings.unshift(rec);
+        idbPut('recordings', rec).then(function (ok) {
+          if (!ok) setMsg('info', 'Imported for this session only — this browser refused on-device storage, so it will be gone when the page closes.');
+          else setMsg('info', 'Imported “' + base + '”.');
+        });
+        renderList();
+        computeSilenceFor(rec);
+      });
+      probe.addEventListener('error', function () {
+        URL.revokeObjectURL(purl);
+        setMsg('error', 'That file couldn’t be read as audio in this browser, so it wasn’t imported.');
+      });
+    }
+
+    function deleteRecording(id) {
+      recordings = recordings.filter(function (r) { return r.id !== id; });
+      if (objectUrls[id]) { URL.revokeObjectURL(objectUrls[id]); delete objectUrls[id]; }
+      delete openTranscripts[id];
+      delete playState[id];
+      idbDelete('recordings', id);
+      renderList();
+    }
+
+    function copyText(text, btn) {
+      function done() {
+        if (!btn) return;
+        var old = btn.textContent; btn.textContent = 'Copied ✓';
+        setTimeout(function () { btn.textContent = old; }, 1600);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); done(); });
+      } else { fallbackCopy(text); done(); }
+    }
+    function fallbackCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      ta.remove();
+    }
+
+    /* ================= Rating prompts: max two, gentle, skippable ================= */
+    function maybeShowRating() {
+      if (meta.promptsShown >= 2) return;
+      var total = recordings.length;
+      var shouldShow = (meta.promptsShown === 0 && total >= 1) || (meta.promptsShown === 1 && total >= 4);
+      if (!shouldShow) return;
+      setTimeout(function () {
+        if (isRecording) return;
+        $('rateText').textContent = meta.promptsShown === 0
+          ? 'Enjoying D Recorder? A quick rating helps other people find it — totally up to you.'
+          : 'Still finding D Recorder handy? A rating would mean a lot — and no worries if not.';
+        $('rateCard').classList.add('show');
+      }, 1200);
+    }
+    function dismissRating(countIt) {
+      $('rateCard').classList.remove('show');
+      if (countIt) { meta.promptsShown += 1; saveMeta(); }
+    }
+    $('rateNo').addEventListener('click', function () { dismissRating(true); });
+    $('rateYes').addEventListener('click', function () {
+      $('rateText').textContent = 'Thanks — that means a lot. Happy recording!';
+      setTimeout(function () { dismissRating(true); }, 900);
+    });
+
+    /* ================= Footer copy buttons ================= */
+    document.querySelectorAll('[data-copy-target]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var input = $(btn.getAttribute('data-copy-target'));
+        var val = (input.value || '').trim();
+        if (!val) { $('copyNote').textContent = 'Type something first, then tap Copy.'; input.focus(); return; }
+        copyText(val, btn);
+        $('copyNote').textContent = 'Copied — send it to us any way you like. Nothing you type here is sent or stored by this page.';
+      });
+    });
+
+    /* ================= Wiring & init ================= */
+    $('recordBtn').addEventListener('click', function () {
+      if (isRecording) stopRecording(); else startRecording();
+    });
+    $('pauseBtn').addEventListener('click', togglePause);
+    $('markBtn').addEventListener('click', function () {
+      if (!isRecording) return;
+      markers.push(Math.round(elapsedMs()));
+      $('markBtn').textContent = 'Mark moment (' + markers.length + ')';
+    });
+    $('langSel').addEventListener('change', function () {
+      if (recognition) recognition.lang = $('langSel').value;
+    });
+    $('searchInput').addEventListener('input', renderList);
+    $('createFolderBtn').addEventListener('click', function () {
+      var name = normalizeFolderName($('newFolderInput').value);
+      if (!name) { setMsg('error', 'Give the folder a name first (anything except “All”).'); return; }
+      if (allFolderNames().indexOf(name) >= 0) { setMsg('error', 'A folder called “' + name + '” already exists.'); return; }
+      meta.folders.push(name); saveMeta();
+      $('newFolderInput').value = '';
+      activeFolder = name;
+      setMsg('info', 'Folder “' + name + '” created. Use the folder menu on a recording to put it in this folder.');
+      renderList();
+    });
+    $('renameFolderBtn').addEventListener('click', function () {
+      var oldName = $('renameFolderSel').value;
+      var newName = normalizeFolderName($('renameFolderInput').value);
+      if (!oldName) { setMsg('error', 'There is no folder to rename yet — create one first.'); return; }
+      if (!newName) { setMsg('error', 'Give the folder a new name first (anything except “All”).'); return; }
+      if (newName !== oldName && allFolderNames().indexOf(newName) >= 0) { setMsg('error', 'A folder called “' + newName + '” already exists.'); return; }
+      meta.folders = meta.folders.map(function (f) { return f === oldName ? newName : f; });
+      if (meta.folders.indexOf(newName) < 0) meta.folders.push(newName);
+      saveMeta();
+      recordings.forEach(function (r) {
+        if (folderOf(r) === oldName) { assignFolder(r, newName); idbPut('recordings', r); }
+      });
+      if (activeFolder === oldName) activeFolder = newName;
+      $('renameFolderInput').value = '';
+      setMsg('info', 'Folder renamed to “' + newName + '”.');
+      renderList();
+    });
+    $('sortSel').addEventListener('change', renderList);
+    $('importBtn').addEventListener('click', function () { $('importFile').click(); });
+    $('importFile').addEventListener('change', function () {
+      importFile($('importFile').files && $('importFile').files[0]);
+      $('importFile').value = '';
+    });
+    window.addEventListener('beforeunload', function (e) {
+      if (isRecording) { e.preventDefault(); e.returnValue = ''; }
+    });
+    window.addEventListener('resize', function () { sizeWave(); if (!isRecording) drawIdleWave(); });
+    document.addEventListener('visibilitychange', function () {
+      // Keep the timer honest if the tab was backgrounded: elapsedMs() is
+      // computed from performance.now(), so it self-corrects on return.
+      if (isRecording) updateTimer();
+    });
+
+    if (!window.MediaRecorder || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setMicStatus('bad', 'Microphone: not supported in this browser');
+    } else {
+      setMicStatus('', 'Microphone: ready — tap Start recording');
+      if (navigator.permissions && navigator.permissions.query) {
+        navigator.permissions.query({ name: 'microphone' }).then(function (p) {
+          if (p.state === 'granted') setMicStatus('ok', 'Microphone: permission granted');
+          else if (p.state === 'denied') setMicStatus('bad', 'Microphone: permission blocked in browser settings');
+        }).catch(function () {});
+      }
+    }
+    setupRecognition();
+    sizeWave(); drawIdleWave();
+
+    openDB().then(function (ok) {
+      if (!ok) { renderList(); return; }
+      return Promise.all([idbGetAll('recordings'), idbGetAll('meta')]).then(function (res) {
+        var recs = res[0] || [];
+        recs.sort(function (a, b) { return b.createdAt - a.createdAt; });
+        recordings = recs.filter(function (r) { return r && r.blob; });
+        var m = (res[1] || [])[0];
+        if (m && typeof m.promptsShown === 'number') meta.promptsShown = Math.min(2, m.promptsShown);
+        if (m && Array.isArray(m.folders)) meta.folders = m.folders.filter(function (f) { return typeof f === 'string' && f.trim() && f !== 'All'; });
+        renderList();
+      });
+    }).catch(function () { renderList(); });
+    </script>
+  </body>
+</html>

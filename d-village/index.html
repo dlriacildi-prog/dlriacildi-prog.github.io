@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Village — free</title>
+<meta name="description" content="Spin the reels, earn coins and build your own Aussie beach town village by village — no real money, no purchases, just the game, free">
+<style>
+:root{--yellow:#ffea00;--green:#3dff2e;--green-dark:#12b76a;--ink:#101400;--paper:#fdfff2;--muted:#5a633f;--card:#ffffff;--line:#dfe8b0}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);font-size:15px}
+header{background:linear-gradient(100deg,var(--yellow),var(--green));border-bottom:4px solid var(--ink);padding:14px 16px}
+header h1{margin:0;font-size:24px}
+.store-link{display:inline-block;margin-bottom:10px;background:var(--ink);color:var(--yellow);font-weight:800;font-size:14px;padding:8px 18px;border-radius:999px;text-decoration:none}
+.free-badge{background:var(--ink);color:var(--yellow);font-size:13px;padding:3px 10px;border-radius:999px;vertical-align:middle}
+#landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 16px;background:linear-gradient(160deg,var(--yellow) 0%,var(--green) 100%)}
+#landing .d-mark{display:inline-flex;align-items:center;justify-content:center;width:84px;height:84px;background:#fffbe6;color:#ffea00;-webkit-text-stroke:2px #111827;position:relative;border:4px solid #101400;border-radius:18px;font-weight:900;font-size:52px;line-height:1}
+#landing .d-mark span{position:absolute;right:6px;bottom:2px;font-size:18px;line-height:1;color:#111827;-webkit-text-stroke:0}
+#landing h1{margin:18px 0 0;font-size:34px}
+#landing .one-line{margin:10px 0 26px;font-size:clamp(16px,4.5vw,20px);font-weight:600}
+body.app-hidden header,body.app-hidden main,body.app-hidden .d-suite-footer{display:none}
+.big-btn{background:var(--ink);color:var(--yellow);border:none;font-size:19px;font-weight:800;padding:16px 34px;border-radius:999px;cursor:pointer;min-height:52px}
+main{max-width:980px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.card h2{margin:0 0 12px;font-size:18px}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stat{flex:1 1 100px;background:#fffbe6;border:2px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:13px;color:var(--muted);font-weight:700}
+.reels{display:flex;gap:10px;justify-content:center;margin:8px 0 14px}
+.reel{width:96px;height:96px;border:3px solid var(--ink);border-radius:16px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.reel svg{width:44px;height:44px}
+.reel span{font-size:13px;font-weight:800}
+.reel.win{box-shadow:0 0 0 4px var(--yellow);background:#fffbe6}
+.btn{background:var(--green-dark);color:#fff;border:none;font-size:17px;font-weight:800;padding:14px 26px;border-radius:999px;cursor:pointer;min-height:52px}
+.btn:disabled{background:#a9b39a;cursor:not-allowed}
+.btn.dark-btn{background:var(--ink);color:var(--yellow)}
+.btn.small{font-size:14px;padding:10px 16px;min-height:44px}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#spinMsg{text-align:center;font-weight:700;font-size:16px;min-height:24px;margin:6px 0}
+#raidMsg{text-align:center;color:var(--muted);font-size:14px;min-height:20px}
+.building{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;flex-wrap:wrap}
+.building .nm{font-weight:800;flex:1 1 140px}
+.pips{letter-spacing:3px;font-size:16px}
+.map-row{display:flex;flex-wrap:wrap;gap:8px}
+.town{flex:1 1 150px;border:2px solid var(--line);border-radius:12px;padding:10px;background:#fff}
+.town b{display:block;font-size:15px}
+.town .bar{height:10px;background:#eef3d8;border-radius:99px;overflow:hidden;margin-top:6px}
+.town .bar i{display:block;height:100%;background:var(--green-dark)}
+.town.locked{opacity:.55}
+.note{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body class="app-hidden">
+<section id="landing">
+  <span class="d-mark" aria-hidden="true">D<span>e</span></span>
+  <h1>D Village</h1>
+  <p class="one-line">Spin the reels, stack coins and build your own Aussie beach town.</p>
+  <button class="big-btn" id="enterBtn" type="button">Start building</button>
+</section>
+<header>
+  <a class="store-link" href="../">&#8592; D Store</a>
+  <h1>D Village <span class="free-badge">Free</span></h1>
+</header>
+<main>
+  <section class="card">
+    <div class="stats">
+      <div class="stat"><b id="coinsVal">0</b><span>Coins</span></div>
+      <div class="stat"><b id="energyVal">0</b><span>Energy <span id="refillVal"></span></span></div>
+      <div class="stat"><b id="shieldsVal">0</b><span>Shields</span></div>
+      <div class="stat"><b id="spinsVal">0</b><span>Spins</span></div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>The reels</h2>
+    <div class="reels" id="reels"></div>
+    <p id="spinMsg">Hit spin — each spin costs 1 energy.</p>
+    <p id="raidMsg"></p>
+    <div class="btn-row">
+      <button class="btn" id="spinBtn" type="button">SPIN</button>
+      <button class="btn dark-btn" id="dailyBtn" type="button">Daily bonus wheel</button>
+    </div>
+    <p class="note" id="dailyMsg" style="text-align:center"></p>
+  </section>
+  <section class="card">
+    <h2 id="villageTitle">Village</h2>
+    <div id="buildings"></div>
+    <p class="note">Finish every building to its top level to complete the village and unlock the next town.</p>
+  </section>
+  <section class="card">
+    <h2>Town map</h2>
+    <div class="map-row" id="mapRow"></div>
+    <div class="btn-row" style="margin-top:14px;justify-content:flex-start">
+      <button class="btn small dark-btn" id="resetBtn" type="button">Reset game</button>
+    </div>
+  </section>
+  <!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+</main>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>D Village — part of the Big D system</p><p>We're not here to f spiders</p></div>
+<script>
+'use strict';
+// === LOGIC START ===
+var DV = (function () {
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  var SYMBOLS = ['coin', 'shield', 'energy', 'bonus', 'attack'];
+  var STRIP = ['coin', 'coin', 'coin', 'coin', 'coin', 'coin', 'coin', 'coin', 'shield', 'shield', 'shield', 'energy', 'energy', 'energy', 'bonus', 'bonus', 'attack', 'attack', 'attack', 'attack'];
+  var MAX_ENERGY = 50, MAX_SHIELDS = 3, MAX_LEVEL = 3;
+  var REFILL_MS = 5 * 60 * 1000; // 1 energy every 5 minutes
+  var START_COINS = 600, START_ENERGY = 30;
+  var RAID_EVERY = 7; // a simulated rival raid lands every 7th spin
+  function spinReels(rng) {
+    var out = [];
+    for (var i = 0; i < 3; i++) out.push(STRIP[Math.floor(rng() * STRIP.length)]);
+    return out;
+  }
+  function raidLoot(villageIdx) { return 250 + villageIdx * 80; }
+  function evaluateSpin(reels, villageIdx) {
+    var counts = {};
+    reels.forEach(function (s) { counts[s] = (counts[s] || 0) + 1; });
+    for (var i = 0; i < SYMBOLS.length; i++) {
+      var s = SYMBOLS[i];
+      if (counts[s] === 3) {
+        if (s === 'coin') return { kind: 'coins3', coins: 400 + villageIdx * 100, energy: 0, shields: 0, raidOut: false, label: 'Three coins — jackpot!' };
+        if (s === 'shield') return { kind: 'shield3', coins: 40, energy: 0, shields: 2, raidOut: false, label: 'Three shields — village protected!' };
+        if (s === 'energy') return { kind: 'energy3', coins: 0, energy: 8, shields: 0, raidOut: false, label: 'Three energy — bonus spins fuel!' };
+        if (s === 'bonus') return { kind: 'bonus3', coins: 900 + villageIdx * 150, energy: 0, shields: 0, raidOut: false, label: 'Three bonus — treasure haul!' };
+        return { kind: 'attack3', coins: raidLoot(villageIdx), energy: 0, shields: 0, raidOut: true, label: 'Three attacks — you raided a rival town!' };
+      }
+    }
+    if (counts.coin === 2) return { kind: 'coin2', coins: 90, energy: 0, shields: 0, raidOut: false, label: 'Coin pair — nice!' };
+    if (counts.shield === 2) return { kind: 'shield2', coins: 0, energy: 0, shields: 1, raidOut: false, label: 'Shield pair — +1 shield' };
+    if (counts.energy === 2) return { kind: 'energy2', coins: 0, energy: 3, shields: 0, raidOut: false, label: 'Energy pair — +3 energy' };
+    if (counts.bonus === 2) return { kind: 'bonus2', coins: 150, energy: 0, shields: 0, raidOut: false, label: 'Bonus pair — bonus coins!' };
+    if (counts.attack === 2) return { kind: 'attack2', coins: 60, energy: 0, shields: 0, raidOut: false, label: 'Attack pair — small raid!' };
+    return { kind: 'none', coins: 0, energy: 0, shields: 0, raidOut: false, label: 'No win — spin again!' };
+  }
+  function buildVillages() {
+    var data = [
+      ['Sunny Cove', ['Surf Shack', 'Ice Cream Van', 'Lifeguard Tower', 'Beach Kiosk', 'Boardwalk']],
+      ['Palm Bay', ['Palm Cabana', 'Fish and Chip Shop', 'Jetty', 'Beach Bar', 'Surf School']],
+      ['Coral Point', ['Coral Cottage', 'Dive Shop', 'Lighthouse Path', 'Marina', 'Seafood Shack']],
+      ['Dune Town', ['Dune House', 'Bakery', 'Lookout', 'Caravan Park', 'Pier Games Arcade']],
+      ['Lighthouse Bay', ['Lighthouse', 'Cliff Cafe', 'Harbour Wall', 'Ferry Dock', 'Beacon Cottages']]
+    ];
+    return data.map(function (v, vi) {
+      return {
+        name: v[0],
+        buildings: v[1].map(function (name, bi) {
+          var base = (50 + 30 * bi) * (vi + 1);
+          return { name: name, costs: [base, Math.round(base * 2.2), Math.round(base * 4.8)] };
+        })
+      };
+    });
+  }
+  var VILLAGES = buildVillages();
+  function emptyLevels() { return VILLAGES.map(function (v) { return v.buildings.map(function () { return 0; }); }); }
+  function newState(now) {
+    return { coins: START_COINS, energy: START_ENERGY, shields: 0, village: 0, levels: emptyLevels(), spins: 0, lastRefill: now, lastDaily: null };
+  }
+  function applyRefill(state, now) {
+    if (state.energy >= MAX_ENERGY) { state.lastRefill = now; return 0; }
+    var gained = Math.floor((now - state.lastRefill) / REFILL_MS);
+    if (gained <= 0) return 0;
+    state.energy = Math.min(MAX_ENERGY, state.energy + gained);
+    state.lastRefill = state.energy >= MAX_ENERGY ? now : state.lastRefill + gained * REFILL_MS;
+    return gained;
+  }
+  function msToNextEnergy(state, now) {
+    if (state.energy >= MAX_ENERGY) return 0;
+    var elapsed = (now - state.lastRefill) % REFILL_MS;
+    return REFILL_MS - elapsed;
+  }
+  function resolveIncomingRaid(state, rng) {
+    var loss = 120 + state.village * 60 + Math.floor(rng() * 80);
+    if (state.shields > 0) { state.shields -= 1; return { blocked: true, lost: 0 }; }
+    var lost = Math.min(state.coins, loss);
+    state.coins -= lost;
+    return { blocked: false, lost: lost };
+  }
+  function doSpin(state, rng, now) {
+    applyRefill(state, now);
+    if (state.energy < 1) return { ok: false, reason: 'energy' };
+    state.energy -= 1;
+    state.spins += 1;
+    var reels = spinReels(rng);
+    var pay = evaluateSpin(reels, state.village);
+    state.coins += pay.coins;
+    state.energy = Math.min(MAX_ENERGY, state.energy + pay.energy);
+    state.shields = Math.min(MAX_SHIELDS, state.shields + pay.shields);
+    var raid = null;
+    if (state.spins % RAID_EVERY === 0) raid = resolveIncomingRaid(state, rng);
+    return { ok: true, reels: reels, payout: pay, raid: raid };
+  }
+  function villageComplete(state, vIdx) {
+    return state.levels[vIdx].every(function (l) { return l >= MAX_LEVEL; });
+  }
+  function unlockedVillage(state) {
+    var u = 0;
+    while (u < VILLAGES.length - 1 && villageComplete(state, u)) u++;
+    // if every village is complete, stay on the last one
+    if (villageComplete(state, VILLAGES.length - 1)) return VILLAGES.length - 1;
+    return u;
+  }
+  function canAccess(state, vIdx) { return vIdx >= 0 && vIdx <= unlockedVillage(state); }
+  function buildingCost(vIdx, bIdx, level) {
+    if (level >= MAX_LEVEL) return null;
+    return VILLAGES[vIdx].buildings[bIdx].costs[level];
+  }
+  function buy(state, vIdx, bIdx) {
+    if (!canAccess(state, vIdx)) return { ok: false, reason: 'locked' };
+    var level = state.levels[vIdx][bIdx];
+    if (level >= MAX_LEVEL) return { ok: false, reason: 'maxed' };
+    var cost = buildingCost(vIdx, bIdx, level);
+    if (state.coins < cost) return { ok: false, reason: 'coins', cost: cost };
+    state.coins -= cost;
+    state.levels[vIdx][bIdx] = level + 1;
+    var completed = villageComplete(state, vIdx);
+    state.village = unlockedVillage(state);
+    return { ok: true, cost: cost, newLevel: level + 1, villageCompleted: completed };
+  }
+  function progress(state) {
+    var per = VILLAGES.map(function (v, vi) {
+      var got = state.levels[vi].reduce(function (a, b) { return a + b; }, 0);
+      return Math.round(100 * got / (v.buildings.length * MAX_LEVEL));
+    });
+    var total = per.reduce(function (a, b) { return a + b; }, 0);
+    return { perVillage: per, overall: Math.round(total / VILLAGES.length), completedCount: VILLAGES.filter(function (_, vi) { return villageComplete(state, vi); }).length };
+  }
+  var WHEEL = [
+    { type: 'coins', amount: 150, label: '150 coins' },
+    { type: 'energy', amount: 5, label: '5 energy' },
+    { type: 'coins', amount: 300, label: '300 coins' },
+    { type: 'shields', amount: 1, label: '1 shield' },
+    { type: 'coins', amount: 75, label: '75 coins' },
+    { type: 'energy', amount: 10, label: '10 energy' },
+    { type: 'coins', amount: 500, label: '500 coins' },
+    { type: 'shields', amount: 2, label: '2 shields' }
+  ];
+  function dateSeed(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function toDateStr(now) { return new Date(now).toISOString().slice(0, 10); }
+  function dailyIndex(dateStr) { return Math.floor(mulberry32(dateSeed(dateStr))() * WHEEL.length); }
+  function claimDaily(state, dateStr) {
+    if (state.lastDaily === dateStr) return { ok: false, reason: 'claimed' };
+    var idx = dailyIndex(dateStr);
+    var prize = WHEEL[idx];
+    if (prize.type === 'coins') state.coins += prize.amount;
+    if (prize.type === 'energy') state.energy = Math.min(MAX_ENERGY, state.energy + prize.amount);
+    if (prize.type === 'shields') state.shields = Math.min(MAX_SHIELDS, state.shields + prize.amount);
+    state.lastDaily = dateStr;
+    return { ok: true, index: idx, prize: prize };
+  }
+  function cleanState(raw, now) {
+    var s = newState(now);
+    if (!raw || typeof raw !== 'object') return s;
+    if (Number.isFinite(raw.coins)) s.coins = Math.max(0, Math.floor(raw.coins));
+    if (Number.isFinite(raw.energy)) s.energy = Math.min(MAX_ENERGY, Math.max(0, Math.floor(raw.energy)));
+    if (Number.isFinite(raw.shields)) s.shields = Math.min(MAX_SHIELDS, Math.max(0, Math.floor(raw.shields)));
+    if (Number.isFinite(raw.spins)) s.spins = Math.max(0, Math.floor(raw.spins));
+    if (Number.isFinite(raw.lastRefill)) s.lastRefill = raw.lastRefill;
+    if (typeof raw.lastDaily === 'string' || raw.lastDaily === null) s.lastDaily = raw.lastDaily;
+    if (Array.isArray(raw.levels)) {
+      for (var v = 0; v < VILLAGES.length; v++) {
+        if (!Array.isArray(raw.levels[v])) continue;
+        for (var b = 0; b < VILLAGES[v].buildings.length; b++) {
+          var lv = raw.levels[v][b];
+          if (Number.isFinite(lv)) s.levels[v][b] = Math.min(MAX_LEVEL, Math.max(0, Math.floor(lv)));
+        }
+      }
+    }
+    s.village = unlockedVillage(s);
+    return s;
+  }
+  function serialize(state) { return JSON.stringify(state); }
+  function deserialize(json, now) {
+    try { return cleanState(JSON.parse(json), now); } catch (e) { return newState(now); }
+  }
+  return { mulberry32: mulberry32, SYMBOLS: SYMBOLS, STRIP: STRIP, MAX_ENERGY: MAX_ENERGY, MAX_SHIELDS: MAX_SHIELDS, MAX_LEVEL: MAX_LEVEL, REFILL_MS: REFILL_MS, START_COINS: START_COINS, START_ENERGY: START_ENERGY, RAID_EVERY: RAID_EVERY, spinReels: spinReels, raidLoot: raidLoot, evaluateSpin: evaluateSpin, VILLAGES: VILLAGES, newState: newState, applyRefill: applyRefill, msToNextEnergy: msToNextEnergy, resolveIncomingRaid: resolveIncomingRaid, doSpin: doSpin, villageComplete: villageComplete, unlockedVillage: unlockedVillage, canAccess: canAccess, buildingCost: buildingCost, buy: buy, progress: progress, WHEEL: WHEEL, dateSeed: dateSeed, toDateStr: toDateStr, dailyIndex: dailyIndex, claimDaily: claimDaily, cleanState: cleanState, serialize: serialize, deserialize: deserialize };
+})();
+// === LOGIC END ===
+</script>
+<script>
+'use strict';
+var KEY = 'd-village:state';
+var state = DV.deserialize(localStorage.getItem(KEY) || '', Date.now());
+var lastReels = ['coin', 'shield', 'energy'];
+var ART = {
+  coin: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#ffd60a" stroke="#101400" stroke-width="5"/><circle cx="50" cy="50" r="27" fill="none" stroke="#101400" stroke-width="4"/><text x="50" y="63" font-size="34" font-weight="900" text-anchor="middle" fill="#101400">$</text></svg>',
+  shield: '<svg viewBox="0 0 100 100"><path d="M50 6 L88 20 V48 C88 72 72 88 50 96 C28 88 12 72 12 48 V20 Z" fill="#12b76a" stroke="#101400" stroke-width="5"/></svg>',
+  energy: '<svg viewBox="0 0 100 100"><polygon points="56,4 22,54 43,54 37,96 79,42 55,42" fill="#ffea00" stroke="#101400" stroke-width="4"/></svg>',
+  bonus: '<svg viewBox="0 0 100 100"><polygon points="50,4 61,38 98,38 68,59 79,93 50,72 21,93 32,59 2,38 39,38" fill="#e85d04" stroke="#101400" stroke-width="4"/></svg>',
+  attack: '<svg viewBox="0 0 100 100"><g stroke="#101400" stroke-width="7" stroke-linecap="round"><line x1="22" y1="18" x2="78" y2="82"/><line x1="78" y1="18" x2="22" y2="82"/></g><circle cx="22" cy="18" r="9" fill="#b5179e"/><circle cx="78" cy="18" r="9" fill="#b5179e"/></svg>'
+};
+var NAMES = { coin: 'Coins', shield: 'Shield', energy: 'Energy', bonus: 'Bonus', attack: 'Attack' };
+function $(id) { return document.getElementById(id); }
+function save() { localStorage.setItem(KEY, DV.serialize(state)); }
+function fmtMs(ms) { var s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function render() {
+  DV.applyRefill(state, Date.now());
+  $('coinsVal').textContent = state.coins.toLocaleString();
+  $('energyVal').textContent = state.energy + '/' + DV.MAX_ENERGY;
+  $('refillVal').textContent = state.energy >= DV.MAX_ENERGY ? '(full)' : '(+1 in ' + fmtMs(DV.msToNextEnergy(state, Date.now())) + ')';
+  $('shieldsVal').textContent = state.shields + '/' + DV.MAX_SHIELDS;
+  $('spinsVal').textContent = state.spins;
+  $('spinBtn').disabled = state.energy < 1;
+  var reelsEl = $('reels');
+  reelsEl.innerHTML = '';
+  lastReels.forEach(function (s) {
+    var d = document.createElement('div');
+    d.className = 'reel';
+    d.innerHTML = ART[s] + '<span>' + NAMES[s] + '</span>';
+    reelsEl.appendChild(d);
+  });
+  var v = state.village;
+  $('villageTitle').textContent = 'Village ' + (v + 1) + ': ' + DV.VILLAGES[v].name;
+  var bw = $('buildings');
+  bw.innerHTML = '';
+  DV.VILLAGES[v].buildings.forEach(function (b, bi) {
+    var lv = state.levels[v][bi];
+    var row = document.createElement('div');
+    row.className = 'building';
+    var pips = '';
+    for (var i = 0; i < DV.MAX_LEVEL; i++) pips += i < lv ? '●' : '○';
+    var cost = DV.buildingCost(v, bi, lv);
+    row.innerHTML = '<span class="nm">' + b.name + '</span><span class="pips">' + pips + '</span>';
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'btn small';
+    if (cost === null) { btn.textContent = 'Max level'; btn.disabled = true; }
+    else { btn.textContent = (lv === 0 ? 'Build' : 'Upgrade') + ' — ' + cost.toLocaleString() + ' coins'; btn.disabled = state.coins < cost; }
+    btn.addEventListener('click', function () {
+      var r = DV.buy(state, v, bi);
+      if (r.ok) {
+        $('spinMsg').textContent = b.name + ' now level ' + r.newLevel + '!' + (r.villageCompleted ? ' Village complete — next town unlocked!' : '');
+        state.village = DV.unlockedVillage(state);
+      }
+      save(); render();
+    });
+    row.appendChild(btn);
+    bw.appendChild(row);
+  });
+  var prog = DV.progress(state);
+  var map = $('mapRow');
+  map.innerHTML = '';
+  DV.VILLAGES.forEach(function (vv, vi) {
+    var d = document.createElement('div');
+    var locked = !DV.canAccess(state, vi);
+    d.className = 'town' + (locked ? ' locked' : '');
+    d.innerHTML = '<b>' + (vi + 1) + '. ' + vv.name + (locked ? ' (locked)' : '') + '</b><span>' + prog.perVillage[vi] + '% built</span><div class="bar"><i style="width:' + prog.perVillage[vi] + '%"></i></div>';
+    map.appendChild(d);
+  });
+  var today = DV.toDateStr(Date.now());
+  $('dailyBtn').disabled = state.lastDaily === today;
+  $('dailyBtn').textContent = state.lastDaily === today ? 'Daily bonus claimed' : 'Daily bonus wheel';
+  save();
+}
+$('enterBtn').addEventListener('click', function () { document.body.classList.remove('app-hidden'); render(); });
+$('spinBtn').addEventListener('click', function () {
+  var r = DV.doSpin(state, Math.random, Date.now());
+  if (!r.ok) { $('spinMsg').textContent = 'Out of energy — it refills over time.'; render(); return; }
+  lastReels = r.reels;
+  $('spinMsg').textContent = r.payout.label + (r.payout.coins ? ' +' + r.payout.coins + ' coins' : '') + (r.payout.energy ? ' +' + r.payout.energy + ' energy' : '') + (r.payout.shields ? ' +' + r.payout.shields + ' shield(s)' : '');
+  $('raidMsg').textContent = r.raid ? (r.raid.blocked ? 'A rival town raided you — your shield blocked it!' : 'A rival town raided you and took ' + r.raid.lost + ' coins!') : '';
+  save(); render();
+});
+$('dailyBtn').addEventListener('click', function () {
+  var r = DV.claimDaily(state, DV.toDateStr(Date.now()));
+  $('dailyMsg').textContent = r.ok ? 'Daily wheel landed on segment ' + (r.index + 1) + ': ' + r.prize.label + '!' : 'Already claimed today — come back tomorrow.';
+  save(); render();
+});
+$('resetBtn').addEventListener('click', function () {
+  if (confirm('Reset the whole game back to the start?')) { state = DV.newState(Date.now()); lastReels = ['coin', 'shield', 'energy']; $('spinMsg').textContent = 'Fresh start — good luck, builder!'; save(); render(); }
+});
+setInterval(render, 30000);
+render();
+</script>
+</body>
+</html>

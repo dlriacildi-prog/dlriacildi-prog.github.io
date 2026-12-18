@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D Star Planner — free</title><meta name="description" content="Plan stargazing evenings with moon phase, meteor showers and a best-night scorer free">
+<style>
+:root{--yellow:#ffea00;--green:#3dff2e;--green-dark:#12b76a;--ink:#101400;--paper:#fdfff2;--muted:#5a633f;--card:#ffffff;--line:#dfe8b0}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--paper);color:var(--ink);font-size:16px}
+header{background:linear-gradient(100deg,var(--yellow),var(--green));border-bottom:4px solid var(--ink);padding:14px 16px}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px}
+h1{font-size:28px;margin:6px 0}h2{font-size:20px;margin:0 0 10px}h3{font-size:17px}
+input,select,textarea{font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;width:100%;margin:4px 0 10px;background:#fff}
+button,.big-btn{min-height:48px;padding:12px 20px;border-radius:999px;border:2px solid var(--ink);background:var(--yellow);font-weight:800;font-size:16px;cursor:pointer}
+button.alt{background:#fff}button.green{background:var(--green)}
+label{font-weight:700;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+.item{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;background:#fdfff2}
+.badge{display:inline-block;background:var(--ink);color:var(--yellow);padding:3px 10px;border-radius:999px;font-size:14px;font-weight:700}
+.flag{background:#ffe1e1;border:1px solid #c00;padding:8px;border-radius:8px;margin:4px 0}
+.ok{background:#e6ffe6;padding:8px;border-radius:8px;margin:4px 0}
+.store-link{display:inline-block;background:var(--ink);color:var(--yellow);font-weight:800;font-size:14px;padding:8px 18px;border-radius:999px;text-decoration:none}
+#landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 16px;background:linear-gradient(160deg,var(--yellow) 0%,var(--green) 100%)}
+#landing .d-mark{display:inline-flex;align-items:center;justify-content:center;width:84px;height:84px;background:#fffbe6;color:#ffea00;-webkit-text-stroke:2px #111827;position:relative;border:4px solid #101400;border-radius:18px;font-weight:900;font-size:52px;line-height:1}
+#landing .d-mark span{position:absolute;right:6px;bottom:2px;font-size:18px;line-height:1;color:#111827;-webkit-text-stroke:0}
+#landing h1{margin:18px 0 0}#landing .one-line{margin:10px 0 26px;font-size:clamp(16px,4.5vw,20px);font-weight:600}
+body.app-hidden header,body.app-hidden main,body.app-hidden .d-suite-footer{display:none}
+.bigcount{font-size:72px;font-weight:900;text-align:center;line-height:1}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left}
+</style></head>
+<body class="app-hidden">
+<section id="landing"><span class="d-mark" aria-hidden="true">D<span>e</span></span><h1>D Star Planner</h1><p class="one-line">Plan dark-sky nights around the Moon, showers and sunset.</p><button class="big-btn" id="enterBtn" type="button">Open D Star Planner</button></section>
+<header><div class="wrap"><a class="store-link" href="../">&larr; D Store</a><h1>D Star Planner <span class="badge">Free</span></h1></div></header>
+<main class="wrap">
+
+<section class="card"><h2>Plan an evening</h2><label>Date</label><input type="date" id="planDate"><label>Latitude (e.g. -25.8 for southern Queensland, 51.5 for London)</label><input type="number" step="0.1" id="planLat" value="-25.8"><button class="green" id="planBtn" type="button">Plan this evening</button><div id="planOut"></div></section>
+<section class="card"><h2>Best night this week</h2><button id="bestBtn" type="button">Rank the next 7 evenings</button><div id="bestOut"></div></section>
+<section class="card"><h2>Meteor showers</h2><div id="showerTable"></div></section>
+<section class="card"><h2>Seasonal notes — what to look for</h2><label>Month (1–12)</label><input type="number" id="noteMonth" min="1" max="12" value="12"><button class="alt" id="noteBtn" type="button">Show notes</button><div id="noteOut"></div></section>
+<section class="card"><h2>Observation log</h2><label>Date</label><input type="date" id="logDate"><label>Target</label><input id="logTarget" placeholder="e.g. Jupiter"><label>Conditions</label><input id="logCond" placeholder="e.g. Clear, light breeze"><label>Notes</label><textarea id="logNotes"></textarea><button id="logAdd" type="button">Add log entry</button><div id="logList"></div></section>
+
+<!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+</main>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>D Star Planner — part of the Big D system</p><p>We're not here to f spiders</p></div>
+<script>
+// === LOGIC START ===
+
+const SYNODIC=29.530588853;
+function parseD(s){const p=String(s).split('-').map(Number);return Date.UTC(p[0],p[1]-1,p[2]);}
+function fmtD(ms){return new Date(ms).toISOString().slice(0,10);}
+function moonPhase(dateStr){const known=Date.UTC(2000,0,6,18,14);const days=(parseD(dateStr)-known)/86400000;let frac=((days%SYNODIC)+SYNODIC)%SYNODIC/SYNODIC;const illum=Math.round((1-Math.cos(2*Math.PI*frac))/2*1000)/10;const names=['New Moon','Waxing Crescent','First Quarter','Waxing Gibbous','Full Moon','Waning Gibbous','Last Quarter','Waning Crescent'];const idx=Math.floor(((frac*8)+0.5))%8;return{age:Math.round(frac*SYNODIC*10)/10,fraction:Math.round(frac*1000)/1000,illumination:illum,phaseName:names[idx]};}
+function sunsetApprox(dateStr,lat){lat=Number(lat);if(isNaN(lat))return null;const d=new Date(parseD(dateStr));const start=Date.UTC(d.getUTCFullYear(),0,0);const doy=Math.floor((parseD(dateStr)-start)/86400000);const decl=-23.44*Math.cos(2*Math.PI*(doy+10)/365);const latR=lat*Math.PI/180,declR=decl*Math.PI/180;let cosH=(Math.cos(90.833*Math.PI/180)-Math.sin(latR)*Math.sin(declR))/(Math.cos(latR)*Math.cos(declR));if(cosH<-1)return{dayLengthHours:24,sunsetHour:null,polar:'midnight sun',declination:Math.round(decl*10)/10};if(cosH>1)return{dayLengthHours:0,sunsetHour:null,polar:'polar night',declination:Math.round(decl*10)/10};const H=Math.acos(cosH)*180/Math.PI;const dayLen=2*H/15;return{dayLengthHours:Math.round(dayLen*100)/100,sunsetHour:Math.round((12+dayLen/2)*100)/100,polar:null,declination:Math.round(decl*10)/10};}
+function formatHour(h){if(h===null||h===undefined)return '—';let hh=Math.floor(h),mm=Math.round((h-hh)*60);if(mm===60){hh++;mm=0}return String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');}
+const SHOWERS=[{name:'Quadrantids',month:1,day:3,zhr:60,radiant:'Boötes'},{name:'Lyrids',month:4,day:22,zhr:18,radiant:'Lyra'},{name:'Eta Aquariids',month:5,day:5,zhr:50,radiant:'Aquarius'},{name:'Delta Aquariids',month:7,day:30,zhr:25,radiant:'Aquarius'},{name:'Perseids',month:8,day:12,zhr:100,radiant:'Perseus'},{name:'Draconids',month:10,day:8,zhr:10,radiant:'Draco'},{name:'Orionids',month:10,day:21,zhr:20,radiant:'Orion'},{name:'Leonids',month:11,day:17,zhr:15,radiant:'Leo'},{name:'Geminids',month:12,day:13,zhr:120,radiant:'Gemini'},{name:'Ursids',month:12,day:22,zhr:10,radiant:'Ursa Minor'}];
+function showerBonus(dateStr){const d=new Date(parseD(dateStr));let best=0,bestName=null;SHOWERS.forEach(s=>{const peak=Date.UTC(d.getUTCFullYear(),s.month-1,s.day);const diff=Math.abs(parseD(dateStr)-peak)/86400000;let b=0;if(diff<1)b=20;else if(diff<=3)b=10;else if(diff<=7)b=4;if(b>best){best=b;bestName=s.name}});return{bonus:best,shower:bestName};}
+function bestNightScore(dateStr){const illum=moonPhase(dateStr).illumination;const sb=showerBonus(dateStr);let score=Math.round(100-illum*0.8+sb.bonus);if(score<0)score=0;if(score>100)score=100;return{date:dateStr,score:score,illumination:illum,shower:sb.shower,showerBonus:sb.bonus};}
+function rankNext7(startStr){const out=[];for(let i=0;i<7;i++){out.push(bestNightScore(fmtD(parseD(startStr)+i*86400000)))}out.sort((a,b)=>b.score-a.score);return out;}
+function seasonalNotes(month){const notes={1:'Orion and Taurus dominate; Geminids tail early month.',2:'Orion high early evening; Leo rises late.',3:'Leo and Virgo rise; Orion sets earlier.',4:'Lyrids late month; Virgo high.',5:'Eta Aquariids before dawn; Scorpius rises late.',6:'Scorpius and Sagittarius — Milky Way core season (southern view best).',7:'Sagittarius and Scorpius high; Delta Aquariids late month.',8:'Perseids peak; Milky Way overhead in the south.',9:'Pegasus rises; Perseids tail.',10:'Orionids; Pegasus and Andromeda high.',11:'Leonids; Taurus and Pleiades prominent.',12:'Geminids peak; Orion returns in the evening.'};return notes[month]||'';}
+function eveningPlan(dateStr,lat){const moon=moonPhase(dateStr);const sun=sunsetApprox(dateStr,lat);const sb=showerBonus(dateStr);return{date:dateStr,moon:moon,sunset:sun,shower:sb.shower,score:bestNightScore(dateStr).score,notes:seasonalNotes(new Date(parseD(dateStr)).getUTCMonth()+1)};}
+function addLogEntry(list,e){if(!e||!e.date||!e.target||!String(e.target).trim())return null;const entry={date:e.date,target:String(e.target).trim(),conditions:e.conditions||'',notes:e.notes||''};return list.concat([entry]);}
+function deleteLogEntry(list,i){return list.filter((_,x)=>x!==i);}
+
+// === LOGIC END ===
+
+const LS='d-d-star-planner:log';let log=[];try{log=JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){log=[]}
+function saveLog(){localStorage.setItem(LS,JSON.stringify(log))}
+function renderLog(){document.getElementById('logList').innerHTML=log.map((e,i)=>'<div class="item"><strong>'+e.date+' — '+e.target+'</strong><br>'+e.conditions+'<br>'+e.notes+' <button class="alt" data-del="'+i+'" type="button">Delete</button></div>').join('')||'<p>No entries yet.</p>';document.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{log=deleteLogEntry(log,Number(b.getAttribute('data-del')));saveLog();renderLog();}));}
+document.getElementById('showerTable').innerHTML='<table><tr><th>Shower</th><th>Peak</th><th>Rate/hr</th><th>Radiant</th></tr>'+SHOWERS.map(s=>'<tr><td>'+s.name+'</td><td>'+s.month+'/'+s.day+'</td><td>'+s.zhr+'</td><td>'+s.radiant+'</td></tr>').join('')+'</table>';
+document.getElementById('planBtn').addEventListener('click',()=>{const d=document.getElementById('planDate').value;const lat=Number(document.getElementById('planLat').value);if(!d)return;const p=eveningPlan(d,lat);document.getElementById('planOut').innerHTML='<p><span class="badge">Score '+p.score+'/100</span></p><p>Moon: <strong>'+p.moon.phaseName+'</strong> — '+p.moon.illumination+'% lit, age '+p.moon.age+' days</p><p>Sunset (approx, local solar time): <strong>'+(p.sunset.polar?p.sunset.polar:formatHour(p.sunset.sunsetHour))+'</strong> — day length '+p.sunset.dayLengthHours+' h</p><p>Shower: '+(p.shower||'none near peak')+'</p><p>'+p.notes+'</p>';});
+document.getElementById('bestBtn').addEventListener('click',()=>{const d=document.getElementById('planDate').value||new Date().toISOString().slice(0,10);const r=rankNext7(d);document.getElementById('bestOut').innerHTML=r.map(x=>'<div class="item"><strong>'+x.date+'</strong> — score '+x.score+'/100, moon '+x.illumination+'% lit'+(x.shower?', '+x.shower:'')+'</div>').join('');});
+document.getElementById('noteBtn').addEventListener('click',()=>{document.getElementById('noteOut').innerHTML='<p>'+seasonalNotes(Number(document.getElementById('noteMonth').value))+'</p>';});
+document.getElementById('logAdd').addEventListener('click',()=>{const nl=addLogEntry(log,{date:document.getElementById('logDate').value,target:document.getElementById('logTarget').value,conditions:document.getElementById('logCond').value,notes:document.getElementById('logNotes').value});if(nl){log=nl;saveLog();renderLog();}});
+renderLog();
+
+document.getElementById('enterBtn').addEventListener('click',function(){document.getElementById('landing').style.display='none';document.body.classList.remove('app-hidden');});
+</script></body></html>

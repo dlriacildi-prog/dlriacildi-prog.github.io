@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Birthdays — free</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px}.logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}.logo sup{font-size:13px;position:absolute;top:3px;right:5px}
+h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+.card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:90px}button{font-size:15px;padding:11px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+button.primary{background:#ffea00;color:#111;font-weight:800}button.small{font-size:13px;padding:7px 9px}
+.err{color:#ff9d7a;font-size:14px;min-height:18px}.tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+.person{background:#12181e;border:1px solid #2e3944;border-left:5px solid #ffea00;border-radius:10px;padding:10px;margin-top:8px}
+.person h3{margin:0 0 4px;font-size:15px}.days{font-size:22px;font-weight:900;color:#ffea00}
+footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+.d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}a{color:#ffd94d}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Birthdays</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+<div class="card"><h2>Coming up</h2><div id="upcoming">No people yet — add someone below.</div></div>
+
+<div class="card"><h2>Add a person or date</h2>
+<label for="pName">Name</label><input id="pName" maxlength="60">
+<div class="row"><div><label for="pDate">Date</label><input id="pDate" type="date"></div>
+<div><label for="pType">Type</label><select id="pType"><option value="birthday">Birthday</option><option value="anniversary">Anniversary</option><option value="custom">Custom yearly date</option></select></div></div>
+<label><input type="checkbox" id="pNoYear" style="width:auto"> Year not known / not needed</label>
+<label for="pLead">Remind me this many days before (for the calendar export)</label><input id="pLead" type="number" min="0" max="90" value="7">
+<label for="pNotes">Notes</label><textarea id="pNotes" rows="2" maxlength="500"></textarea>
+<label for="pGift">Gift ideas (kept across years)</label><textarea id="pGift" rows="2" maxlength="500"></textarea>
+<label for="pLastGift">What I gave last year (so nobody gets the same present twice)</label><input id="pLastGift" maxlength="200">
+<button class="primary" id="addPerson" style="width:100%;margin-top:8px">Add</button>
+<div class="err" id="addErr"></div></div>
+
+<div class="card"><h2>Everyone</h2><div id="allList">No people yet.</div></div>
+
+<div class="card"><h2>Calendar reminders (.ics export)</h2>
+<p>Honest reminder route: this web app cannot send push notifications while it is closed. Export a calendar file instead — it puts a yearly reminder, with your lead time, into your own calendar app, and that reminder works even if you never open D Birthdays again.</p>
+<button class="primary" id="expIcs" style="width:100%">Export .ics calendar file</button>
+<div class="row" style="margin-top:8px"><button id="expJson">Export backup .json</button><button id="impBtn">Import backup</button></div>
+<input id="impFile" type="file" accept=".json,application/json" style="display:none">
+<div class="err" id="expMsg"></div></div>
+
+<p style="font-size:12px;color:#aeb9c2">Everything is stored on this device only. No account, nothing uploaded. A 29 February birthday is celebrated on 28 February in non-leap years — the app says so on the card when it applies.</p>
+</main>
+<footer><div class="banner-slot">Banner<!-- PENDING ADSENSE REACTIVATION --></div></footer>
+<div class="d-suite-footer">
+<p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+<p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+<p>What app do you want free next?</p>
+<p>We're not here to f spiders</p>
+<p>D Birthdays — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const TYPES={birthday:'Birthday',anniversary:'Anniversary',custom:'Custom'};
+let _uid=1; function uid(p){ return p+'-'+(_uid++)+'-'+Math.floor(Math.random()*1e6); }
+function cleanStr(s,max){ return typeof s==='string'? s.trim().slice(0,max||200) : ''; }
+function isLeap(y){ return (y%4===0&&y%100!==0)||y%400===0; }
+function daysInMonth(y,m){ return [31,isLeap(y)?29:28,31,30,31,30,31,31,30,31,30,31][m-1]; }
+function parseDateStr(str){
+ if(typeof str!=='string') return null; const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(str); if(!m) return null;
+ const y=+m[1],mo=+m[2],d=+m[3];
+ if(mo<1||mo>12||d<1||d>daysInMonth(y,mo)) return null;
+ return {year:y,month:mo,day:d};
+}
+function validatePerson(p){
+ if(!p||typeof p!=='object') return {ok:false,errors:['person missing'],person:null};
+ const errs=[]; const name=cleanStr(p.name,60); if(!name) errs.push('person needs a name');
+ const type=TYPES[p.type]?p.type:'birthday';
+ let year=null,month=null,day=null;
+ if(p.noYear){ month=+p.month; day=+p.day; if(!(month>=1&&month<=12)) errs.push('pick a month'); if(!(day>=1&&day<=daysInMonth(2000,month||1))) errs.push('pick a valid day'); }
+ else { const d=parseDateStr(p.date); if(!d) errs.push('pick a valid date'); else { year=d.year; month=d.month; day=d.day; } }
+ const lead=+p.leadDays; const leadDays=isFinite(lead)? Math.max(0,Math.min(90,Math.round(lead))) : 7;
+ return errs.length?{ok:false,errors:errs,person:null}:{ok:true,errors:[],person:{id:p.id||uid('pe'),name,type,year,month,day,notes:cleanStr(p.notes,500),giftIdeas:cleanStr(p.giftIdeas,500),lastGift:cleanStr(p.lastGift,200),leadDays}};
+}
+function dateUTC(y,m,d){ return Date.UTC(y,m-1,d); }
+function observedInYear(person,year){
+ // A 29 Feb date is observed on 28 Feb in non-leap years.
+ let d=person.day; if(person.month===2&&d===29&&!isLeap(year)) d=28;
+ return {year,month:person.month,day:d,shifted:d!==person.day};
+}
+function nextOccurrence(person,today){
+ // today: {year,month,day}. Returns the observed date of the next occurrence, on or after today.
+ let occ=observedInYear(person,today.year);
+ if(dateUTC(occ.year,occ.month,occ.day) < dateUTC(today.year,today.month,today.day)) occ=observedInYear(person,today.year+1);
+ return occ;
+}
+function daysUntil(person,today){
+ const occ=nextOccurrence(person,today);
+ return Math.round((dateUTC(occ.year,occ.month,occ.day)-dateUTC(today.year,today.month,today.day))/86400000);
+}
+function ageTurning(person,today){
+ if(person.year==null) return null;
+ const occ=nextOccurrence(person,today); return occ.year-person.year;
+}
+function turningLabel(person,today){
+ const n=ageTurning(person,today); if(n==null) return '';
+ if(person.type==='anniversary') return 'Celebrating '+n+' year'+(n===1?'':'s');
+ if(person.type==='birthday') return 'Turning '+n;
+ return n+' years on';
+}
+function sortUpcoming(people,today){
+ return (Array.isArray(people)?people.slice():[]).map(p=>({person:p,next:nextOccurrence(p,today),days:daysUntil(p,today),turning:ageTurning(p,today)})).sort((a,b)=>a.days-b.days||a.person.name.localeCompare(b.person.name));
+}
+function fmtDate(o){ return o.day+'/'+o.month+'/'+o.year; }
+function icsEscape(s){ return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n'); }
+function icsDate(o){ return ''+o.year+String(o.month).padStart(2,'0')+String(o.day).padStart(2,'0'); }
+function buildICS(people,today,stamp){
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Big D//D Birthdays//EN','CALSCALE:GREGORIAN'];
+ (Array.isArray(people)?people:[]).forEach(p=>{
+  const occ=nextOccurrence(p,today); const label=(TYPES[p.type]||'Birthday')+': '+p.name+(p.year!=null?' (turning '+(occ.year-p.year)+')':'');
+  lines.push('BEGIN:VEVENT','UID:'+p.id+'@dbirthdays.local','DTSTAMP:'+(stamp||'20260101T000000Z'),'DTSTART;VALUE=DATE:'+icsDate(occ),'RRULE:FREQ=YEARLY','SUMMARY:'+icsEscape(label));
+  if(p.notes) lines.push('DESCRIPTION:'+icsEscape(p.notes));
+  if(p.leadDays>0) lines.push('BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-P'+p.leadDays+'D','DESCRIPTION:'+icsEscape(label),'END:VALARM');
+  lines.push('END:VEVENT');
+ });
+ lines.push('END:VCALENDAR'); return lines.join('\r\n')+'\r\n';
+}
+function serializePeople(people){ return JSON.stringify({app:'d-birthdays',version:1,people},null,2); }
+function parsePeople(json){
+ try{ const o=JSON.parse(json); const arr=o&&Array.isArray(o.people)?o.people:(Array.isArray(o)?o:null); if(!arr) return null;
+  const out=[]; arr.forEach(p=>{ const v=validatePerson(p&&p.year==null?{...p,noYear:true,month:p.month,day:p.day}:{...p,date:p&&p.year!=null?(''+p.year+'-'+String(p.month).padStart(2,'0')+'-'+String(p.day).padStart(2,'0')):p&&p.date}); if(v.ok) out.push(v.person); });
+  return out;
+ }catch(e){ return null; }
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+let people=loadJSON('dbirthdays',[]); if(!Array.isArray(people)) people=[];
+function save(){ try{ localStorage.setItem('dbirthdays',JSON.stringify(people)); }catch(e){} }
+const $=id=>document.getElementById(id);
+function todayObj(){ const d=new Date(); return {year:d.getFullYear(),month:d.getMonth()+1,day:d.getDate()}; }
+function personCard(p,today,showDays){
+ const s=sortUpcoming([p],today)[0]; const when=s.days===0?'Today!':s.days===1?'Tomorrow':'in '+s.days+' days';
+ const leapNote=(p.month===2&&p.day===29)?' <span class="tag">29 Feb \u2192 28 Feb in non-leap years</span>':'';
+ return '<div class="person"><h3>'+esc(p.name)+' <span class="tag">'+esc(TYPES[p.type]||'Birthday')+'</span>'+leapNote+'</h3>'
+  +(showDays?'<div class="days">'+esc(when)+'</div>':'')
+  +'<p>Next: <strong>'+fmtDate(s.next)+'</strong>'+(s.turning!=null?' &middot; '+esc(turningLabel(p,today)):'')+'<br>Lead time: '+p.leadDays+' day'+(p.leadDays===1?'':'s')+' before</p>'
+  +(p.giftIdeas?'<p>Gift ideas: '+esc(p.giftIdeas)+'</p>':'')+(p.lastGift?'<p>Gave last year: '+esc(p.lastGift)+'</p>':'')+(p.notes?'<p>'+esc(p.notes)+'</p>':'')
+  +'<button class="small" data-del="'+esc(p.id)+'">Remove</button></div>';
+}
+function render(){ const today=todayObj(); const sorted=sortUpcoming(people,today);
+ $('upcoming').innerHTML=sorted.length? sorted.slice(0,5).map(s=>personCard(s.person,today,true)).join('') : 'No people yet — add someone below.';
+ $('allList').innerHTML=sorted.length? sorted.map(s=>personCard(s.person,today,false)).join('') : 'No people yet.'; }
+$('addPerson').addEventListener('click',()=>{ const noYear=$('pNoYear').checked; let month=null,day=null;
+ if(noYear){ const d=parseDateStr($('pDate').value); if(d){ month=d.month; day=d.day; } }
+ const v=validatePerson({name:$('pName').value,type:$('pType').value,date:$('pDate').value,noYear,month,day,leadDays:$('pLead').value,notes:$('pNotes').value,giftIdeas:$('pGift').value,lastGift:$('pLastGift').value});
+ if(!v.ok){ $('addErr').textContent=v.errors.join('; '); return; } $('addErr').textContent='';
+ people.push(v.person); $('pName').value=$('pNotes').value=$('pGift').value=$('pLastGift').value=''; save(); render(); });
+document.addEventListener('click',e=>{ const b=e.target.closest('button[data-del]'); if(!b) return; people=people.filter(p=>p.id!==b.dataset.del); save(); render(); });
+function download(name,text,type){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
+$('expIcs').addEventListener('click',()=>{ if(!people.length){ $('expMsg').textContent='Add at least one person first.'; return; } $('expMsg').textContent=''; download('d-birthdays.ics',buildICS(people,todayObj()),'text/calendar'); });
+$('expJson').addEventListener('click',()=>{ download('d-birthdays-backup.json',serializePeople(people),'application/json'); });
+$('impBtn').addEventListener('click',()=>$('impFile').click());
+$('impFile').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ const arr=parsePeople(String(r.result)); if(!arr){ $('expMsg').textContent='That file could not be read as a D Birthdays backup.'; return; } people=arr; save(); render(); $('expMsg').textContent='Imported '+arr.length+' people.'; }; r.readAsText(f); });
+render();
+</script>
+</body>
+</html>

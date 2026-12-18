@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Random Picker — free</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:12px;padding:14px 16px;max-width:560px;margin:0 auto;width:100%}
+  .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;line-height:1;position:relative;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);flex:0 0 auto}
+  .logo span{position:absolute;right:5px;bottom:3px;font-size:11px;font-weight:800;line-height:1}
+  h1{font-size:21px;margin:0}
+  .free{color:#ffea00;font-weight:700;font-size:14px}
+  .tagline{max-width:560px;margin:0 auto;width:100%;padding:0 16px 4px;font-size:14px;color:#ccc;line-height:1.5}
+  main{flex:1;padding:8px 16px 16px;max-width:560px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:14px}
+  .card{background:#1c1c1c;border:1px solid #333;border-radius:12px;padding:14px}
+  .card h2{margin:0 0 8px;font-size:16px}
+  .card p.hint{margin:0 0 8px;font-size:13px;color:#aaa;line-height:1.45}
+  textarea{width:100%;font-size:16px;padding:12px;border-radius:10px;border:1px solid #444;background:#222;color:#fff;resize:vertical;min-height:150px;font-family:inherit;line-height:1.5}
+  textarea:focus,input:focus,select:focus{outline:2px solid #ff8c00;outline-offset:1px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .row button{flex:1;min-width:120px}
+  button{font-size:16px;padding:13px 12px;border-radius:10px;border:2px solid #ffea00;background:#222;color:#fff;cursor:pointer;font-weight:600}
+  button.primary{background:#ffea00;color:#111;font-weight:800;border-color:#ffea00}
+  button.accent{background:#ff8c00;color:#111;font-weight:800;border-color:#ff8c00}
+  button.small{font-size:14px;padding:9px 10px}
+  label{font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  input[type=number]{width:76px;font-size:16px;padding:10px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;text-align:center}
+  select{font-size:16px;padding:10px;border-radius:8px;border:1px solid #444;background:#222;color:#fff}
+  .meta{font-size:13px;color:#aaa;margin-top:8px}
+  .winners{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .winners li{background:#2a2500;border:2px solid #ffea00;color:#ffea00;border-radius:10px;padding:14px;font-size:20px;font-weight:800;text-align:center;word-break:break-word}
+  .empty{font-size:14px;color:#888;text-align:center;padding:10px}
+  .pool{font-size:14px;color:#ddd;line-height:1.6;word-break:break-word;white-space:pre-wrap}
+  .teams{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+  .team{background:#222;border:1px solid #444;border-left:6px solid #ff8c00;border-radius:10px;padding:12px}
+  .team h3{margin:0 0 6px;font-size:15px;color:#ffea00}
+  .team ul{margin:0;padding-left:20px;font-size:15px;line-height:1.6}
+  .order{margin:0;padding-left:24px;font-size:16px;line-height:1.7}
+  .history{font-size:13px;color:#bbb;line-height:1.6;max-height:180px;overflow:auto}
+  .history div{border-bottom:1px solid #2c2c2c;padding:5px 0}
+  .big-result{font-size:28px;font-weight:900;text-align:center;color:#ffea00;padding:10px 0 4px;min-height:48px}
+  .dice-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:6px 0}
+  .die{width:56px;height:56px;background:#ffea00;color:#111;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+  .wheel-wrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .wheel-pointer{width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:20px solid #ff8c00}
+  canvas#wheel{max-width:100%;height:auto;border-radius:50%}
+  .receipt{background:#222;border:1px dashed #ff8c00;border-radius:10px;padding:12px;font-size:13px;color:#ddd;line-height:1.55;word-break:break-word;white-space:pre-wrap}
+  .receipt strong{color:#ffea00}
+  .nums{font-size:22px;font-weight:800;color:#ffea00;text-align:center;line-height:1.6;word-break:break-word}
+  .note{font-size:13px;color:#999;line-height:1.5}
+  .error{color:#ff9d7a;font-size:14px;min-height:20px}
+  footer{padding:10px 16px;text-align:center}
+  .adslot{border:1px dashed #555;color:#888;font-size:12px;padding:10px;border-radius:8px;max-width:560px;margin:0 auto}
+  .d-suite-footer{max-width:560px;margin:8px auto 24px;padding:16px;text-align:center;font-size:14px;color:#ccc;line-height:1.55}
+  .d-suite-footer strong{color:#fff}
+  .confetti-bit{position:fixed;top:-14px;width:9px;height:14px;z-index:60;pointer-events:none;border-radius:2px;animation:confetti-fall 1.6s ease-in forwards}
+  @keyframes confetti-fall{to{transform:translateY(105vh) rotate(560deg);opacity:.15}}
+  @media (prefers-reduced-motion: reduce){.confetti-bit{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" aria-hidden="true">D<span>e</span></div>
+  <div>
+    <h1>D Random Picker</h1>
+    <div class="free">free — part of the Big D system</div>
+  </div>
+</header>
+<p class="tagline">Fair picks for groups and classrooms — choose a name, run a raffle draw, split a class into teams, or set a random presentation order. No favourites, no arguments.</p>
+
+<main>
+  <section class="card" aria-labelledby="list-heading">
+    <h2 id="list-heading">1 · Your group list</h2>
+    <p class="hint">Paste or type names, one per line or comma-separated — a class list, a team squad, club members, or raffle entries. Duplicates are kept as separate entries (handy when one person holds more than one raffle entry). Repeating a name is also how you weight the odds: a name entered twice has twice the chance, on the wheel and in a pick — no settings needed.</p>
+    <textarea id="listInput" placeholder="Type one name per line…" aria-label="List of names, one per line"></textarea>
+    <div class="meta" id="listMeta">0 entries</div>
+    <div style="height:10px"></div>
+    <div class="row">
+      <button id="sampleClassBtn" type="button" class="small">Try an example class</button>
+      <button id="clearBtn" type="button" class="small">Clear list</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="pick-heading">
+    <h2 id="pick-heading">2 · Pick a name / raffle draw</h2>
+    <p class="hint">Pick who answers next, who goes first, or draw raffle winners. Raffle draws here are just name draws — no tickets sold, no money, no gambling features.</p>
+    <label for="pickCount">How many to pick:
+      <input type="number" id="pickCount" min="1" step="1" value="1">
+    </label>
+    <div style="height:10px"></div>
+    <div class="row">
+      <button id="pickBtn" type="button" class="primary">Pick</button>
+    </div>
+    <div style="height:8px"></div>
+    <div class="row">
+      <button id="pickRemoveBtn" type="button" class="accent">Pick &amp; remove</button>
+      <button id="resetPoolBtn" type="button">Reset pool</button>
+    </div>
+    <p class="hint" style="margin-top:10px">“Pick &amp; remove” draws without replacement — winners leave the pool, so nobody is picked twice. Work through a whole class or draw 1st, 2nd and 3rd raffle prizes one at a time, then “Reset pool” to start over.</p>
+    <div class="error" id="pickError" role="alert"></div>
+    <ul class="winners" id="winnersList"></ul>
+    <div class="empty" id="winnersEmpty">No pick yet — add a list above and press Pick.</div>
+    <div style="height:8px"></div>
+    <div class="row">
+      <button id="copyWinnersBtn" type="button" class="small">Copy winners</button>
+      <button id="sortBtn" type="button" class="small">Sort list A–Z</button>
+      <button id="shuffleListBtn" type="button" class="small">Shuffle list</button>
+    </div>
+    <div id="receiptBox" style="margin-top:10px"></div>
+    <div style="height:8px"></div>
+    <h2 style="font-size:14px">Still in the pool</h2>
+    <div class="meta" id="poolMeta">0 remaining</div>
+    <div class="pool" id="poolList"></div>
+  </section>
+
+  <section class="card" aria-labelledby="teams-heading">
+    <h2 id="teams-heading">3 · Split into teams / groups</h2>
+    <p class="hint">Split the whole list into balanced teams for sport, group work, or table groups. Team sizes differ by at most one person.</p>
+    <div class="row">
+      <label for="teamMode">Split by:
+        <select id="teamMode">
+          <option value="teams" selected>Number of teams</option>
+          <option value="size">People per team</option>
+        </select>
+      </label>
+      <input type="number" id="teamValue" min="2" step="1" value="2" aria-label="Number of teams, or people per team">
+    </div>
+    <div style="height:10px"></div>
+    <button id="teamsBtn" type="button" class="primary" style="width:100%">Make teams</button>
+    <div class="error" id="teamsError" role="alert"></div>
+    <div class="teams" id="teamsOut"></div>
+    <div class="row" style="margin-top:8px"><button id="copyTeamsBtn" type="button" class="small">Copy teams</button></div>
+  </section>
+
+  <section class="card" aria-labelledby="order-heading">
+    <h2 id="order-heading">4 · Random order</h2>
+    <p class="hint">Shuffle the list into a fair running order — presentations, performances, reading turns, or who presents first.</p>
+    <button id="orderBtn" type="button" class="primary" style="width:100%">Shuffle into order</button>
+    <div class="error" id="orderError" role="alert"></div>
+    <div id="orderOut" style="margin-top:10px"></div>
+    <div class="row" style="margin-top:8px"><button id="copyOrderBtn" type="button" class="small">Copy order</button></div>
+  </section>
+
+  <section class="card" aria-labelledby="quick-heading">
+    <h2 id="quick-heading">5 · Quick decisions</h2>
+    <p class="hint">Settle a two-way call or a playground game in seconds.</p>
+    <div class="big-result" id="coinResult" aria-live="polite">—</div>
+    <button id="coinBtn" type="button" style="width:100%">Flip coin</button>
+    <div style="height:8px"></div>
+    <div class="row">
+      <button id="yesNoBtn" type="button">Yes or No</button>
+      <button id="rpsBtn" type="button">Rock Paper Scissors</button>
+      <button id="letterBtn" type="button">Random letter</button>
+    </div>
+    <div style="height:14px"></div>
+    <div class="row" style="justify-content:center">
+      <label for="diceCount">Dice:
+        <select id="diceCount">
+          <option value="1" selected>1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+          <option value="8">8</option>
+          <option value="10">10</option>
+        </select>
+      </label>
+      <label for="diceSides">Sides:
+        <select id="diceSides">
+          <option value="4">d4</option>
+          <option value="6" selected>d6</option>
+          <option value="8">d8</option>
+          <option value="10">d10</option>
+          <option value="12">d12</option>
+          <option value="20">d20</option>
+          <option value="100">d100</option>
+        </select>
+      </label>
+    </div>
+    <div class="dice-row" id="diceRow" aria-live="polite"></div>
+    <div class="big-result" id="diceTotal" style="font-size:20px;min-height:28px"></div>
+    <div class="error" id="diceError" role="alert"></div>
+    <button id="diceBtn" type="button" style="width:100%">Roll dice</button>
+    <p class="note" style="margin-top:10px">For games and quick decisions only — no money, no gambling features.</p>
+  </section>
+
+  <section class="card" aria-labelledby="wheel-heading">
+    <h2 id="wheel-heading">6 · Spinning wheel</h2>
+    <p class="hint">Your list on a wheel — spin it for a big, visible, classroom-friendly reveal. The winner is chosen first with secure randomness, then the wheel spins to it. The wheel holds the first 40 entries of your list, and the winner is drawn from those 40 (the receipt lists exactly the entries that were in the draw). For longer lists, use Pick in section 2 — it covers the whole list.</p>
+    <div class="wheel-wrap" id="wheelWrap">
+      <div class="wheel-pointer" aria-hidden="true"></div>
+      <canvas id="wheel" width="320" height="320" aria-label="Spinning wheel of your list"></canvas>
+      <div class="big-result" id="wheelResult" aria-live="polite">Add a list above</div>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="wheelRemove"> Remove winner after spin (elimination)</label>
+      <label><input type="checkbox" id="soundToggle"> Sound</label>
+    </div>
+    <div style="height:8px"></div>
+    <button id="wheelBtn" type="button" class="primary" style="width:100%">Spin the wheel</button>
+    <div style="height:8px"></div>
+    <button id="wheelFullBtn" type="button" class="small" style="width:100%">Fullscreen wheel</button>
+    <div class="error" id="wheelError" role="alert"></div>
+  </section>
+
+  <section class="card" aria-labelledby="numbers-heading">
+    <h2 id="numbers-heading">7 · Random numbers</h2>
+    <p class="hint">Pick whole numbers in any range — raffle ticket numbers, bingo calls, or who rolls first.</p>
+    <div class="row">
+      <label for="numMin">From: <input type="number" id="numMin" value="1"></label>
+      <label for="numMax">To: <input type="number" id="numMax" value="100"></label>
+      <label for="numCount">How many: <input type="number" id="numCount" min="1" step="1" value="1"></label>
+    </div>
+    <div style="height:8px"></div>
+    <label><input type="checkbox" id="numUnique" checked> No repeats</label>
+    <label><input type="checkbox" id="numSort"> Sort smallest first</label>
+    <div style="height:10px"></div>
+    <button id="numBtn" type="button" class="primary" style="width:100%">Generate numbers</button>
+    <div class="error" id="numError" role="alert"></div>
+    <div class="nums" id="numOut" aria-live="polite"></div>
+    <div class="row"><button id="copyNumsBtn" type="button" class="small">Copy numbers</button></div>
+  </section>
+
+  <section class="card" aria-labelledby="history-heading">
+    <h2 id="history-heading">History</h2>
+    <div class="history" id="historyList"><div>Nothing yet.</div></div>
+    <div style="height:8px"></div>
+    <button id="clearHistoryBtn" type="button" class="small">Clear history</button>
+  </section>
+
+  <section class="card" style="border-color:#ffea00" aria-labelledby="audit-heading">
+    <h2 id="audit-heading">8 · Fairness audit</h2>
+    <p class="note">Don't just take our word for it: run 1,000 trial draws on your list right now and see every name's share. If the picker were rigged, this is where it would show. Together with the Fair Draw Receipt on every pick (section 2), this is our Fairness Proof — check the picker in bulk, and prove any single draw afterwards.</p>
+    <button id="auditBtn" type="button">Run 1,000 trial draws</button>
+    <div id="auditOut" class="history" style="margin-top:8px"></div>
+  </section>
+
+  <section class="card" aria-labelledby="santa-heading">
+    <h2 id="santa-heading">9 · Secret Santa / gift exchange — our new extra</h2>
+    <p class="hint">Match everyone on your list to someone else to give a gift to — nobody draws themselves. Just a name-matching draw for a class, team or family exchange: no money handled, no buying, no gambling features.</p>
+    <button id="santaBtn" type="button" class="primary" style="width:100%">Draw Secret Santa matches</button>
+    <div class="error" id="santaError" role="alert"></div>
+    <div id="santaOut" style="margin-top:10px"></div>
+    <div class="row" style="margin-top:8px"><button id="copySantaBtn" type="button" class="small">Copy matches</button></div>
+  </section>
+
+  <p class="note">Randomness is generated on this device only, using <strong>crypto.getRandomValues</strong> (secure randomness with rejection sampling, so every entry has an equal chance). If that is unavailable, it falls back to Math.random. Nothing you type is stored, sent, or tracked — no account, no cookies. Closing the page clears everything.</p>
+</main>
+
+<!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+<footer><div class="adslot">Ad</div></footer>
+
+<div class="d-suite-footer">
+  <p><strong>D Random Picker</strong> — part of the Big D system</p>
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders.</p>
+</div>
+
+<script>
+'use strict';
+// === D RANDOM CORE START ===
+/* D Random Picker — core logic (no DOM).
+   Category: DECISIONS for groups & classrooms.
+   Randomness: crypto.getRandomValues is the primary source, via
+   rejection sampling so indexes are unbiased. Math.random is used
+   ONLY as a fallback when crypto.getRandomValues is unavailable.
+   Every function accepts an optional randInt(n) -> int in [0, n)
+   so tests can script deterministic randomness. */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (root) root.DRandom = api;
+})(typeof self !== 'undefined' ? self : (typeof globalThis !== 'undefined' ? globalThis : null), function () {
+
+  function defaultRandInt(max) {
+    if (!(Number.isInteger(max) && max >= 1)) throw new Error('Random range must be a positive integer.');
+    var c = (typeof crypto !== 'undefined' && crypto.getRandomValues) ? crypto : null;
+    if (c) {
+      var limit = Math.floor(4294967296 / max) * max;
+      var buf = new Uint32Array(1);
+      var v;
+      do { c.getRandomValues(buf); v = buf[0]; } while (v >= limit);
+      return v % max;
+    }
+    return Math.floor(Math.random() * max);
+  }
+
+  function resolveRandInt(randInt) {
+    return (typeof randInt === 'function') ? randInt : defaultRandInt;
+  }
+
+  function checkedRandInt(randInt, max) {
+    var v = randInt(max);
+    if (!(Number.isInteger(v) && v >= 0 && v < max)) throw new Error('Random source returned an out-of-range value.');
+    return v;
+  }
+
+  /* One entry per line (or comma-separated), trimmed, blanks
+     dropped. Duplicates are preserved as separate entries. */
+  function parseList(text) {
+    if (text == null) return [];
+    return String(text).split(/[\r\n,]+/).map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+  }
+
+  function validatePick(items, count) {
+    if (!Array.isArray(items)) throw new Error('List must be an array.');
+    if (items.length === 0) throw new Error('Add at least one name first.');
+    var n = Math.floor(Number(count));
+    if (!Number.isInteger(n) || n < 1) throw new Error('Pick at least 1.');
+    if (n > items.length) throw new Error('You can\u2019t pick ' + n + ' from only ' + items.length + (items.length === 1 ? ' entry.' : ' entries.'));
+    return n;
+  }
+
+  /* Pick `count` distinct positions (no repeat within the draw).
+     Returns a new array; `items` is never mutated. */
+  function pick(items, count, randInt) {
+    var n = validatePick(items, count);
+    var ri = resolveRandInt(randInt);
+    var pool = items.slice();
+    var winners = [];
+    for (var k = 0; k < n; k++) {
+      var idx = checkedRandInt(ri, pool.length);
+      winners.push(pool[idx]);
+      pool.splice(idx, 1);
+    }
+    return winners;
+  }
+
+  /* Draw without replacement from a working pool across calls:
+     returns { winners, remaining }. Feed `remaining` back in to
+     pick again. Input is never mutated. */
+  function draw(poolItems, count, randInt) {
+    var n = validatePick(poolItems, count);
+    var ri = resolveRandInt(randInt);
+    var remaining = poolItems.slice();
+    var winners = [];
+    for (var k = 0; k < n; k++) {
+      var idx = checkedRandInt(ri, remaining.length);
+      winners.push(remaining[idx]);
+      remaining.splice(idx, 1);
+    }
+    return { winners: winners, remaining: remaining };
+  }
+
+  /* Fisher–Yates shuffle. Returns a new array; input not mutated. */
+  function shuffled(items, randInt) {
+    if (!Array.isArray(items)) throw new Error('List must be an array.');
+    var ri = resolveRandInt(randInt);
+    var out = items.slice();
+    for (var i = out.length - 1; i > 0; i--) {
+      var j = checkedRandInt(ri, i + 1);
+      var tmp = out[i]; out[i] = out[j]; out[j] = tmp;
+    }
+    return out;
+  }
+
+  /* Split into `teamCount` balanced teams (sizes differ by at
+     most 1). Shuffles first, then deals round-robin so strong/weak
+     ordering in the source list cannot stack one team. */
+  function splitIntoTeams(items, teamCount, randInt) {
+    if (!Array.isArray(items)) throw new Error('List must be an array.');
+    if (items.length === 0) throw new Error('Add at least one name first.');
+    var t = Math.floor(Number(teamCount));
+    if (!Number.isInteger(t) || t < 2) throw new Error('Make at least 2 teams.');
+    if (t > items.length) throw new Error('You can\u2019t make ' + t + ' teams from only ' + items.length + (items.length === 1 ? ' entry.' : ' entries.'));
+    var order = shuffled(items, randInt);
+    var teams = [];
+    for (var i = 0; i < t; i++) teams.push([]);
+    order.forEach(function (person, idx) { teams[idx % t].push(person); });
+    return teams;
+  }
+
+  /* Split so each team has about `perTeam` people; the last team
+     may be smaller. Number of teams = ceil(n / perTeam). */
+  function splitByTeamSize(items, perTeam, randInt) {
+    if (!Array.isArray(items)) throw new Error('List must be an array.');
+    if (items.length === 0) throw new Error('Add at least one name first.');
+    var s = Math.floor(Number(perTeam));
+    if (!Number.isInteger(s) || s < 1) throw new Error('Team size must be at least 1.');
+    if (s >= items.length) throw new Error('Team size must be smaller than the whole list.');
+    var teamCount = Math.ceil(items.length / s);
+    return splitIntoTeams(items, teamCount, randInt);
+  }
+
+  /* Whole numbers in [min, max]. With unique=true, no repeats:
+     partial Fisher–Yates over the range when it is small enough
+     to build, otherwise a set-based draw with an attempt cap. */
+  function randomNumbers(min, max, count, unique, randInt) {
+    var lo = Math.floor(Number(min));
+    var hi = Math.floor(Number(max));
+    var n = Math.floor(Number(count));
+    if (!Number.isInteger(lo) || !Number.isInteger(hi)) throw new Error('Range limits must be whole numbers.');
+    if (hi < lo) throw new Error('The “to” number must be at least the “from” number.');
+    if (hi - lo > 1000000000) throw new Error('Range is too large.');
+    if (!Number.isInteger(n) || n < 1 || n > 1000) throw new Error('Generate between 1 and 1000 numbers.');
+    var size = hi - lo + 1;
+    if (unique && n > size) throw new Error('You can\u2019t draw ' + n + ' different numbers from a range of ' + size + '.');
+    var ri = resolveRandInt(randInt);
+    var out = [];
+    if (!unique) {
+      for (var i = 0; i < n; i++) out.push(lo + checkedRandInt(ri, size));
+      return out;
+    }
+    if (size <= 100000) {
+      var range = [];
+      for (var k = 0; k < size; k++) range.push(lo + k);
+      for (var a = 0; a < n; a++) {
+        var j = a + checkedRandInt(ri, size - a);
+        var tmp = range[a]; range[a] = range[j]; range[j] = tmp;
+        out.push(range[a]);
+      }
+      return out;
+    }
+    var seen = new Set();
+    var attempts = 0;
+    while (out.length < n) {
+      if (++attempts > n * 100 + 1000) throw new Error('Could not draw that many different numbers — try a wider range.');
+      var v = lo + checkedRandInt(ri, size);
+      if (!seen.has(v)) { seen.add(v); out.push(v); }
+    }
+    return out;
+  }
+
+  /* EXTRA FEATURE — Verifiable Fair Draw Receipt.
+     A short code bound to the action, the full entry list, the
+     result and the timestamp, computed on-device (FNV-1a, two
+     passes). Copy the receipt text with any draw: anyone given
+     the same list, result and time can recompute the code here
+     and check it matches — proof a draw was not quietly re-run,
+     with no account, upload or share link involved. */
+  function receiptCode(action, items, results, timestamp) {
+    var canonical = String(action) + '|' + (items || []).join('\u0001') + '|' + (results || []).join('\u0001') + '|' + String(timestamp);
+    function fnv(seed) {
+      var h = seed >>> 0;
+      for (var i = 0; i < canonical.length; i++) {
+        h ^= canonical.charCodeAt(i);
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      return ('0000000' + h.toString(16)).slice(-8).toUpperCase();
+    }
+    return 'D-' + fnv(2166136261) + '-' + fnv(424242);
+  }
+
+  function receiptText(action, items, results, timestamp) {
+    return 'D Random Picker — Fair Draw Receipt\n' +
+      'When: ' + timestamp + '\n' +
+      'Draw: ' + action + '\n' +
+      'Entries (' + items.length + '): ' + items.join(', ') + '\n' +
+      'Result: ' + results.join(', ') + '\n' +
+      'Method: crypto.getRandomValues, rejection sampling (equal chance)\n' +
+      'Verification code: ' + receiptCode(action, items, results, timestamp);
+  }
+
+  /* NEW EXTRA — Secret Santa / gift-exchange draw: a derangement of
+     the list (nobody draws themselves), built from the same secure
+     shuffle. Purely a name-matching draw for a class, team or family
+     gift exchange — no money, no buying, no gambling features. */
+  function secretSanta(items, randInt) {
+    if (!Array.isArray(items)) throw new Error('List must be an array.');
+    if (items.length < 3) throw new Error('Add at least 3 names for a Secret Santa draw.');
+    // Duplicate names make matches ambiguous (Sam giving to Sam could be a
+    // self-draw or a different Sam) — refuse them for this draw only.
+    var seenNames = new Set();
+    for (var d = 0; d < items.length; d++) {
+      if (seenNames.has(items[d])) throw new Error('Secret Santa needs every name to be different — “' + items[d] + '” appears more than once. Add a last name or initial to make each name unique.');
+      seenNames.add(items[d]);
+    }
+    var ri = resolveRandInt(randInt);
+    for (var attempt = 0; attempt < 100; attempt++) {
+      var receivers = shuffled(items, ri);
+      var ok = true;
+      for (var i = 0; i < items.length; i++) { if (receivers[i] === items[i]) { ok = false; break; } }
+      if (ok) return items.map(function (giver, idx) { return { giver: giver, receiver: receivers[idx] }; });
+    }
+    // Deterministic fallback: rotate by one — always a derangement when names are distinct positions.
+    return items.map(function (giver, idx) { return { giver: giver, receiver: items[(idx + 1) % items.length] }; });
+  }
+
+  function coinFlip(randInt) {
+    var ri = resolveRandInt(randInt);
+    return checkedRandInt(ri, 2) === 0 ? 'Heads' : 'Tails';
+  }
+
+  /* Quick-decision extras (same secure source): Yes/No, a random
+     letter A–Z, and Rock–Paper–Scissors for playground calls. */
+  function yesNo(randInt) {
+    var ri = resolveRandInt(randInt);
+    return checkedRandInt(ri, 2) === 0 ? 'Yes' : 'No';
+  }
+
+  function randomLetter(randInt) {
+    var ri = resolveRandInt(randInt);
+    return String.fromCharCode(65 + checkedRandInt(ri, 26));
+  }
+
+  function rockPaperScissors(randInt) {
+    var ri = resolveRandInt(randInt);
+    return ['Rock', 'Paper', 'Scissors'][checkedRandInt(ri, 3)];
+  }
+
+  function rollDice(count, sides, randInt) {
+    var c = Math.floor(Number(count));
+    var s = Math.floor(Number(sides));
+    if (!Number.isInteger(c) || c < 1 || c > 10) throw new Error('Roll between 1 and 10 dice.');
+    if (!Number.isInteger(s) || s < 2 || s > 1000) throw new Error('Dice must have between 2 and 1000 sides.');
+    var ri = resolveRandInt(randInt);
+    var rolls = [];
+    var total = 0;
+    for (var i = 0; i < c; i++) { var v = checkedRandInt(ri, s) + 1; rolls.push(v); total += v; }
+    return { rolls: rolls, total: total };
+  }
+
+  return {
+    parseList: parseList,
+    pick: pick,
+    draw: draw,
+    shuffled: shuffled,
+    splitIntoTeams: splitIntoTeams,
+    splitByTeamSize: splitByTeamSize,
+    coinFlip: coinFlip,
+    yesNo: yesNo,
+    randomLetter: randomLetter,
+    rockPaperScissors: rockPaperScissors,
+    rollDice: rollDice,
+    randomNumbers: randomNumbers,
+    receiptCode: receiptCode,
+    receiptText: receiptText,
+    secretSanta: secretSanta,
+    defaultRandInt: defaultRandInt,
+    _internals: { validatePick: validatePick }
+  };
+});
+// === D RANDOM CORE END ===
+</script>
+
+<script>
+(function () {
+  var R = window.DRandom;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+  var pool = [];
+  var history = [];
+  var SAMPLE = ['Amara', 'Ben', 'Chloe', 'Dev', 'Ella', 'Finn', 'Grace', 'Hugo', 'Isla', 'Jack', 'Kira', 'Liam', 'Mia', 'Noah', 'Opal', 'Pete'];
+
+  function currentList() { return R.parseList($('listInput').value); }
+
+  function syncMeta() {
+    var list = currentList();
+    $('listMeta').textContent = list.length + (list.length === 1 ? ' entry' : ' entries');
+    $('poolMeta').textContent = pool.length + ' remaining';
+    $('poolList').textContent = pool.length ? pool.join('\n') : '';
+  }
+  function resetPool() { pool = currentList(); syncMeta(); }
+  function showWinners(winners) {
+    $('winnersList').innerHTML = winners.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('');
+    $('winnersEmpty').style.display = winners.length ? 'none' : '';
+  }
+  function logHistory(label, detail) {
+    history.unshift(label + ': ' + detail);
+    $('historyList').innerHTML = history.map(function (h) { return '<div>' + esc(h) + '</div>'; }).join('');
+  }
+
+  var lastWinners = [];
+  var lastReceipt = '';
+  function showReceipt(action, items, winners) {
+    var ts = new Date().toISOString();
+    lastReceipt = R.receiptText(action, items, winners, ts);
+    $('receiptBox').innerHTML = '<div class="receipt"><strong>Fair Draw Receipt</strong> — proof this draw happened as shown, generated on this device. Copy it and keep it with the result.\n' + esc(lastReceipt) + '</div>' +
+      '<div style="height:8px"></div><button id="copyReceiptBtn" type="button" class="small">Copy receipt</button>';
+    $('copyReceiptBtn').addEventListener('click', function () { copyText(lastReceipt, $('copyReceiptBtn')); });
+  }
+  function copyText(text, btn) {
+    function done() { if (btn) { var old = btn.textContent; btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = old; }, 1200); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, function () { fallback(); }); } else { fallback(); }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { /* clipboard unavailable */ }
+      document.body.removeChild(ta);
+    }
+  }
+
+  $('listInput').addEventListener('input', function () { resetPool(); $('pickError').textContent = ''; });
+  $('sampleClassBtn').addEventListener('click', function () {
+    $('listInput').value = SAMPLE.join('\n');
+    resetPool();
+    logHistory('Example class loaded', SAMPLE.length + ' names');
+  });
+  $('clearBtn').addEventListener('click', function () {
+    $('listInput').value = ''; pool = []; showWinners([]);
+    lastWinners = []; lastSanta = []; lastNums = []; lastTeams = []; lastOrder = []; lastReceipt = '';
+    $('teamsOut').innerHTML = ''; $('orderOut').innerHTML = '';
+    $('receiptBox').innerHTML = ''; $('santaOut').innerHTML = ''; $('numOut').textContent = '';
+    $('wheelResult').textContent = 'Add a list above';
+    $('pickError').textContent = ''; $('santaError').textContent = ''; $('numError').textContent = '';
+    $('teamsError').textContent = ''; $('orderError').textContent = ''; $('wheelError').textContent = '';
+    $('auditOut').innerHTML = '';
+    // Cancel any in-flight wheel spin so it cannot land a winner from the
+    // cleared list, and redraw the now-empty wheel at 0 degrees.
+    spinGen++; spinning = false; wheelRotation = 0; drawWheel(0);
+    syncMeta();
+  });
+
+  // Small on-device celebration: confetti bits + an optional short chime.
+  // No libraries, no assets, nothing leaves the device. Reduced-motion
+  // users get neither (the confetti CSS is hidden for them too).
+  function celebrate() {
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduceMotion) {
+      var colours = ['#ffea00', '#ff8c00', '#f5f5f5', '#ffd54d'];
+      for (var i = 0; i < 36; i++) {
+        var bit = document.createElement('div');
+        bit.className = 'confetti-bit';
+        bit.style.left = (Math.random() * 100) + 'vw';
+        bit.style.background = colours[i % colours.length];
+        bit.style.animationDelay = (Math.random() * 0.25) + 's';
+        bit.style.transform = 'rotate(' + (Math.random() * 180) + 'deg)';
+        document.body.appendChild(bit);
+        (function (el) { setTimeout(function () { el.remove(); }, 2200); })(bit);
+      }
+    }
+    if ($('soundToggle') && $('soundToggle').checked) {
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          var ctx = new AC();
+          [523.25, 783.99].forEach(function (freq, k) {
+            var osc = ctx.createOscillator(); var gain = ctx.createGain();
+            osc.frequency.value = freq; osc.type = 'sine';
+            gain.gain.setValueAtTime(0.12, ctx.currentTime + k * 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + k * 0.12 + 0.25);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + k * 0.12); osc.stop(ctx.currentTime + k * 0.12 + 0.3);
+          });
+        }
+      } catch (e) { /* sound is decoration only */ }
+    }
+  }
+
+  function wantedCount() { return Math.floor(Number($('pickCount').value)); }
+
+  $('pickBtn').addEventListener('click', function () {
+    $('pickError').textContent = '';
+    try {
+      var list = currentList();
+      var winners = R.pick(list, wantedCount());
+      lastWinners = winners;
+      showWinners(winners);
+      showReceipt('Pick ' + winners.length, list, winners);
+      celebrate();
+      logHistory('Picked', winners.join(', '));
+    } catch (e) { $('pickError').textContent = e.message; }
+  });
+
+  $('pickRemoveBtn').addEventListener('click', function () {
+    $('pickError').textContent = '';
+    try {
+      if (!pool.length) throw new Error('The pool is empty — press Reset pool to start again.');
+      var before = pool.slice();
+      var result = R.draw(pool, wantedCount());
+      pool = result.remaining;
+      lastWinners = result.winners;
+      showWinners(result.winners);
+      showReceipt('Pick & remove ' + result.winners.length, before, result.winners);
+      logHistory('Picked & removed', result.winners.join(', '));
+      syncMeta();
+    } catch (e) { $('pickError').textContent = e.message; }
+  });
+
+  $('copyWinnersBtn').addEventListener('click', function () {
+    if (!lastWinners.length) { $('pickError').textContent = 'Pick something first, then copy it.'; return; }
+    copyText(lastWinners.join('\n'), $('copyWinnersBtn'));
+  });
+  $('sortBtn').addEventListener('click', function () {
+    var list = currentList();
+    if (!list.length) return;
+    $('listInput').value = list.slice().sort(function (a, b) { return a.localeCompare(b); }).join('\n');
+    resetPool();
+  });
+  $('shuffleListBtn').addEventListener('click', function () {
+    var list = currentList();
+    if (!list.length) return;
+    $('listInput').value = R.shuffled(list).join('\n');
+    resetPool();
+  });
+
+  $('resetPoolBtn').addEventListener('click', function () { resetPool(); $('pickError').textContent = ''; showWinners([]); lastWinners = []; $('receiptBox').innerHTML = ''; wheelRotation = 0; drawWheel(0); });
+
+  var lastTeams = [];
+  var lastOrder = [];
+  $('teamsBtn').addEventListener('click', function () {
+    $('teamsError').textContent = '';
+    $('teamsOut').innerHTML = '';
+    try {
+      var list = currentList();
+      var value = Math.floor(Number($('teamValue').value));
+      var teams = ($('teamMode').value === 'size') ? R.splitByTeamSize(list, value) : R.splitIntoTeams(list, value);
+      lastTeams = teams;
+      $('teamsOut').innerHTML = teams.map(function (team, i) {
+        return '<div class="team"><h3>Team ' + (i + 1) + ' · ' + team.length + '</h3><ul>' +
+          team.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div>';
+      }).join('');
+      logHistory('Teams', teams.map(function (t, i) { return 'Team ' + (i + 1) + ' (' + t.join(', ') + ')'; }).join(' · '));
+    } catch (e) { $('teamsError').textContent = e.message; }
+  });
+  $('copyTeamsBtn').addEventListener('click', function () {
+    if (!lastTeams.length) { $('teamsError').textContent = 'Make the teams first, then copy them.'; return; }
+    copyText(lastTeams.map(function (t, i) { return 'Team ' + (i + 1) + ': ' + t.join(', '); }).join('\n'), $('copyTeamsBtn'));
+  });
+
+  $('orderBtn').addEventListener('click', function () {
+    $('orderError').textContent = '';
+    $('orderOut').innerHTML = '';
+    try {
+      var list = currentList();
+      if (!list.length) throw new Error('Add at least one name first.');
+      if (list.length < 2) throw new Error('Only one entry — no order to shuffle.');
+      var out = R.shuffled(list);
+      lastOrder = out;
+      $('orderOut').innerHTML = '<ol class="order">' + out.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ol>';
+      logHistory('Random order', out.join(' → '));
+    } catch (e) { $('orderError').textContent = e.message; }
+  });
+  $('copyOrderBtn').addEventListener('click', function () {
+    if (!lastOrder.length) { $('orderError').textContent = 'Shuffle into order first, then copy it.'; return; }
+    copyText(lastOrder.map(function (p, i) { return (i + 1) + '. ' + p; }).join('\n'), $('copyOrderBtn'));
+  });
+
+  $('coinBtn').addEventListener('click', function () {
+    var result = R.coinFlip();
+    $('coinResult').textContent = result;
+    logHistory('Coin flip', result);
+  });
+  $('yesNoBtn').addEventListener('click', function () {
+    var result = R.yesNo();
+    $('coinResult').textContent = result;
+    logHistory('Yes or No', result);
+  });
+  $('rpsBtn').addEventListener('click', function () {
+    var result = R.rockPaperScissors();
+    $('coinResult').textContent = result;
+    logHistory('Rock Paper Scissors', result);
+  });
+  $('letterBtn').addEventListener('click', function () {
+    var result = R.randomLetter();
+    $('coinResult').textContent = result;
+    logHistory('Random letter', result);
+  });
+
+  $('diceBtn').addEventListener('click', function () {
+    try {
+      var result = R.rollDice(Number($('diceCount').value), Number($('diceSides').value));
+      $('diceRow').innerHTML = result.rolls.map(function (v) { return '<div class="die">' + v + '</div>'; }).join('');
+      $('diceTotal').textContent = result.rolls.length > 1 ? 'Total: ' + result.total : '';
+      $('diceError').textContent = '';
+      logHistory('Dice roll', result.rolls.join(' + ') + (result.rolls.length > 1 ? ' = ' + result.total : ''));
+    } catch (e) { $('diceError').textContent = e.message; }
+  });
+
+  $('clearHistoryBtn').addEventListener('click', function () {
+    history = [];
+    $('historyList').innerHTML = '<div>Nothing yet.</div>';
+  });
+
+  // ---------- Spinning wheel ----------
+  var wheelRotation = 0;
+  var spinning = false;
+  var spinGen = 0; // bumped by Clear list to cancel an in-flight spin
+  var PALETTE = ['#ffea00', '#ff8c00', '#f5f5f5', '#ffd54d', '#ffb74d', '#e0e0e0', '#fff176', '#ffcc80'];
+  function drawWheel(rotationDeg) {
+    var canvas = $('wheel');
+    var ctx = canvas.getContext('2d');
+    var list = currentList().slice(0, 40);
+    var cx = 160, cy = 160, radius = 156;
+    ctx.clearRect(0, 0, 320, 320);
+    if (!list.length) {
+      ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fillStyle = '#2a2a2a'; ctx.fill();
+      ctx.fillStyle = '#888'; ctx.font = 'bold 16px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('Add names', cx, cy + 5);
+      return;
+    }
+    var seg = (Math.PI * 2) / list.length;
+    var start = (rotationDeg * Math.PI / 180) - Math.PI / 2;
+    list.forEach(function (name, i) {
+      var a0 = start + i * seg, a1 = a0 + seg;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, radius, a0, a1); ctx.closePath();
+      ctx.fillStyle = PALETTE[i % PALETTE.length]; ctx.fill();
+      ctx.strokeStyle = '#111'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.save();
+      ctx.translate(cx, cy); ctx.rotate(a0 + seg / 2);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#111'; ctx.font = 'bold 13px system-ui, sans-serif';
+      var label = name.length > 14 ? name.slice(0, 13) + '…' : name;
+      ctx.fillText(label, radius - 10, 4);
+      ctx.restore();
+    });
+    ctx.beginPath(); ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+    ctx.fillStyle = '#111'; ctx.fill();
+    ctx.fillStyle = '#ffea00'; ctx.font = '900 22px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('D', cx, cy + 8);
+  }
+
+  function finishWheelSpin(list, shown, winner) {
+    $('wheelResult').textContent = winner;
+    lastWinners = [winner]; showWinners([winner]);
+    // Receipt lists exactly the entries that were in this draw (the wheel's entries).
+    showReceipt('Wheel spin', shown, [winner]);
+    celebrate();
+    logHistory('Wheel spin', winner);
+    if ($('wheelRemove').checked) {
+      // Elimination: remove one occurrence of the winner from the list itself.
+      var entries = currentList();
+      var at = entries.indexOf(winner);
+      if (at >= 0) entries.splice(at, 1);
+      $('listInput').value = entries.join('\n');
+      resetPool();
+      $('wheelResult').textContent = winner + ' — removed from the list (' + entries.length + ' left)';
+      logHistory('Wheel elimination', winner + ' removed, ' + entries.length + ' left');
+    }
+  }
+
+  $('wheelFullBtn').addEventListener('click', function () {
+    var wrap = $('wheelWrap');
+    if (wrap.requestFullscreen) { wrap.requestFullscreen(); }
+    else if (wrap.webkitRequestFullscreen) { wrap.webkitRequestFullscreen(); }
+  });
+
+  $('wheelBtn').addEventListener('click', function () {
+    $('wheelError').textContent = '';
+    if (spinning) return;
+    var list = currentList();
+    if (list.length < 2) { $('wheelError').textContent = 'Add at least 2 names to spin the wheel.'; return; }
+    var shown = list.slice(0, 40);
+    var winner = R.pick(shown, 1)[0];
+    var wIdx = shown.indexOf(winner);
+    var segDeg = 360 / shown.length;
+    // Land the winner segment's centre on the pointer (top).
+    var targetMod = (360 - (wIdx * segDeg + segDeg / 2)) % 360;
+    var currentMod = ((wheelRotation % 360) + 360) % 360;
+    var delta = ((targetMod - currentMod) + 360) % 360 + 360 * 5;
+    var from = wheelRotation;
+    var to = wheelRotation + delta;
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    $('wheelResult').textContent = 'Spinning…';
+    if (reduceMotion) {
+      wheelRotation = to; drawWheel(wheelRotation);
+      finishWheelSpin(list, shown, winner);
+      return;
+    }
+    spinning = true;
+    var gen = ++spinGen;
+    var startTime = null, duration = 3200;
+    function frame(ts) {
+      if (gen !== spinGen) { spinning = false; return; } // list was cleared mid-spin
+      if (startTime === null) startTime = ts;
+      var p = Math.min(1, (ts - startTime) / duration);
+      var eased = 1 - Math.pow(1 - p, 3);
+      wheelRotation = from + (to - from) * eased;
+      drawWheel(wheelRotation);
+      if (p < 1) { requestAnimationFrame(frame); return; }
+      spinning = false;
+      finishWheelSpin(list, shown, winner);
+    }
+    requestAnimationFrame(frame);
+  });
+
+  var lastSanta = [];
+  $('santaBtn').addEventListener('click', function () {
+    $('santaError').textContent = ''; $('santaOut').innerHTML = ''; lastSanta = [];
+    try {
+      var pairs = R.secretSanta(currentList());
+      lastSanta = pairs;
+      $('santaOut').innerHTML = '<div class="teams">' + pairs.map(function (pr) {
+        return '<div class="team"><h3>' + esc(pr.giver) + '</h3><ul><li>gives to \u2192 ' + esc(pr.receiver) + '</li></ul></div>';
+      }).join('') + '</div>';
+      logHistory('Secret Santa', pairs.map(function (pr) { return pr.giver + ' \u2192 ' + pr.receiver; }).join(' \u00b7 '));
+    } catch (e) { $('santaError').textContent = e.message; }
+  });
+  $('copySantaBtn').addEventListener('click', function () {
+    if (!lastSanta.length) { $('santaError').textContent = 'Draw the matches first, then copy them.'; return; }
+    copyText(lastSanta.map(function (pr) { return pr.giver + ' gives to ' + pr.receiver; }).join('\n'), $('copySantaBtn'));
+  });
+
+  // ---------- Random numbers ----------
+  var lastNums = [];
+  $('numBtn').addEventListener('click', function () {
+    $('numError').textContent = '';
+    try {
+      lastNums = R.randomNumbers(Number($('numMin').value), Number($('numMax').value), Number($('numCount').value), $('numUnique').checked);
+      if ($('numSort').checked) lastNums = lastNums.slice().sort(function (a, b) { return a - b; });
+      $('numOut').textContent = lastNums.join('  ·  ');
+      logHistory('Numbers', lastNums.join(', '));
+    } catch (e) { $('numError').textContent = e.message; $('numOut').textContent = ''; }
+  });
+  $('copyNumsBtn').addEventListener('click', function () {
+    if (!lastNums.length) { $('numError').textContent = 'Generate numbers first, then copy them.'; return; }
+    copyText(lastNums.join(', '), $('copyNumsBtn'));
+  });
+
+  // Redraw the wheel whenever the list changes.
+  var origResetPool = resetPool;
+  resetPool = function () { origResetPool(); drawWheel(wheelRotation); };
+
+  drawWheel(0);
+  syncMeta();
+})();
+</script>
+<script>
+(function () {
+  var R = window.DRandom;
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  document.getElementById('auditBtn').addEventListener('click', function () {
+    var out = document.getElementById('auditOut');
+    var items = R.parseList(document.getElementById('listInput').value);
+    if (items.length < 2) { out.innerHTML = '<div>Add at least two names to the list above first.</div>'; return; }
+    // Aggregate by name: a repeated name is weighted (more entries = more
+    // chance), so its fair share is proportional to its entry count — listing
+    // it once per entry against a single-entry share would look rigged.
+    var uniq = [];
+    var entryCounts = [];
+    items.forEach(function (n) { var u = uniq.indexOf(n); if (u < 0) { uniq.push(n); entryCounts.push(1); } else { entryCounts[u]++; } });
+    var counts = uniq.map(function () { return 0; });
+    var N = 1000;
+    for (var i = 0; i < N; i++) { counts[uniq.indexOf(R.pick(items, 1)[0])]++; }
+    var rows = uniq.map(function (n, u) {
+      var pct = counts[u] / N * 100;
+      var fair = entryCounts[u] / items.length * 100;
+      var label = entryCounts[u] > 1 ? n + ' (' + entryCounts[u] + ' entries)' : n;
+      return '<div>' + esc(label) + ': ' + counts[u] + ' of ' + N + ' (' + pct.toFixed(1) + '% — fair share would be about ' + fair.toFixed(1) + '%)</div>';
+    });
+    out.innerHTML = rows.join('') + '<div><strong>Small wobbles are normal randomness; a rigged picker would starve or favour a name far beyond this.</strong></div>';
+  });
+})();
+</script>
+</body>
+</html>

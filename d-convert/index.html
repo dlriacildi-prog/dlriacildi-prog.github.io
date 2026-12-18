@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Convert — free</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:10px;padding:14px 16px}
+  .logo{font-size:42px;font-weight:900;color:#ffea00;line-height:1;position:relative}
+  .logo sup{font-size:14px;position:absolute;top:2px;right:-12px}
+  h1{font-size:20px;margin:0}.free{color:#ffea00;font-weight:700}
+  main{flex:1;padding:16px;max-width:520px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+  .tabs{display:flex;gap:8px}.tabs button{flex:1}
+  button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222;color:#fff;cursor:pointer}
+  button.on{background:#ffea00;color:#111;font-weight:800}
+  select,input{font-size:17px;padding:12px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;width:100%}
+  .row{display:flex;gap:8px}.row>*{flex:1}
+  .result{font-size:30px;font-weight:800;color:#ffea00;text-align:center;min-height:40px}
+  #calcDisp{background:#1c1c1c;border:1px solid #333;border-radius:10px;padding:16px;font-size:30px;text-align:right;min-height:70px;word-break:break-all}
+  .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .panel{display:none}.panel.show{display:block}
+  footer{padding:10px;text-align:center}.adslot{border:1px dashed #555;color:#888;font-size:12px;padding:10px;border-radius:8px;max-width:520px;margin:0 auto}
+  .chip{display:flex;gap:6px}.chip button{font-size:14px;padding:8px}
+  .chip .go{flex:1;text-align:left}.chip .del{flex:0 0 44px;color:#ff8a80;border-color:#ff8a80}
+  .small{font-size:13px;color:#bbb;text-align:center;min-height:16px}
+  label{font-size:13px;color:#bbb;display:block;margin-bottom:4px}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Convert</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+  <div class="tabs"><button data-t="conv" class="on">Converter</button><button data-t="calc">Calculator</button></div>
+  <div class="panel show" id="p-conv">
+    <label for="search">Search units (e.g. mile, psi, hex)</label>
+    <input id="search" type="text" placeholder="Search units…" autocomplete="off">
+    <div id="searchOut" style="display:flex;flex-direction:column;gap:6px;margin-top:6px"></div>
+    <div style="height:8px"></div>
+    <label for="cat">Category</label>
+    <select id="cat"></select>
+    <div style="height:8px"></div>
+    <label for="val">Value — you can type sums too, like 1/2 or 3*4</label>
+    <input id="val" type="text" inputmode="decimal" placeholder="Enter a number" value="1">
+    <div style="height:8px"></div>
+    <div class="row"><select id="from" aria-label="Convert from"></select><select id="to" aria-label="Convert to"></select></div>
+    <div style="height:8px"></div>
+    <div class="result" id="out"></div>
+    <div class="small" id="note"></div>
+    <button id="copyBtn" style="width:100%">Copy result</button>
+    <div style="height:8px"></div>
+    <button id="swap" style="width:100%">Swap units</button>
+    <div style="height:8px"></div>
+    <button id="favBtn" style="width:100%">☆ Pin this conversion as a favourite</button>
+    <div id="favList" style="display:flex;flex-direction:column;gap:6px;margin-top:6px"></div>
+    <div id="histWrap" style="margin-top:10px">
+      <div style="font-weight:800;color:#ffea00;margin-bottom:6px">Recent conversions</div>
+      <div id="histList" style="display:flex;flex-direction:column;gap:6px"></div>
+    </div>
+    <div style="height:10px"></div>
+    <div style="border:1px solid #ffea00;border-radius:10px;padding:10px">
+      <div style="font-weight:800;color:#ffea00;margin-bottom:6px">See it in every unit</div>
+      <div id="allOut" style="font-size:15px;line-height:1.7"></div>
+    </div>
+  </div>
+  <div class="panel" id="p-calc">
+    <div id="calcDisp">0</div>
+    <div style="height:8px"></div>
+    <div class="keys" id="keys"></div>
+    <div style="height:8px"></div>
+    <button id="calcUse" style="width:100%">Use result in converter</button>
+    <div class="small" style="margin-top:6px">Tip: your keyboard works here too — Enter for =, Esc to clear.</div>
+  </div>
+</main>
+<!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+<footer><div class="adslot">Ad</div></footer>
+<script>
+const UNITS={
+ 'Length':{mm:0.001,cm:0.01,m:1,km:1000,in:0.0254,ft:0.3048,yd:0.9144,mi:1609.344,'nmi':1852,'µm':0.000001,nm:0.000000001,AU:149597870700,'light year':9460730472580800},
+ 'Weight':{g:0.001,kg:1,oz:0.028349523125,lb:0.45359237,st:6.35029318,t:1000,mg:0.000001,'carat':0.0002},
+ 'Volume':{ml:0.001,L:1,'cm³':0.001,'m³':1000,'in³':0.016387064,'ft³':28.316846592,'gal (US)':3.785411784,'gal (UK)':4.54609,'fl oz (US)':0.0295735296,'fl oz (UK)':0.0284130625,'pint (US)':0.473176473,'pint (UK)':0.56826125,'quart (US)':0.946352946,'quart (UK)':1.1365225},
+ 'Cooking volume':{ml:0.001,L:1,'tsp (US)':0.00492892159,'tsp (metric)':0.005,'tbsp (US)':0.0147867648,'tbsp (metric)':0.015,'fl oz (US)':0.0295735296,'cup (US)':0.2365882365,'cup (metric)':0.25,'pint (US)':0.473176473},
+ 'Cooking weight':{g:0.001,kg:1,oz:0.028349523125,lb:0.45359237},
+ 'Area':{'mm²':0.000001,'cm²':0.0001,'m²':1,'km²':1000000,'in²':0.00064516,'ft²':0.09290304,'yd²':0.83612736,'mi²':2589988.110336,acre:4046.8564224,ha:10000},
+ 'Speed':{'km/h':1,'mph':1.609344,'m/s':3.6,'ft/s':1.09728,'knots':1.852},
+ 'Data':{bit:0.000000125,B:0.000001,KB:0.001,MB:1,GB:1000,TB:1000000,PB:1000000000,KiB:0.001024,MiB:1.048576,GiB:1073.741824,TiB:1099511.627776},
+ 'Time':{ms:0.001,s:1,min:60,h:3600,day:86400,week:604800,'month (avg)':2629746,'year (avg)':31556952},
+ 'Pressure':{Pa:1,kPa:1000,bar:100000,atm:101325,psi:6894.757293,mmHg:133.322387,'inHg':3386.388157},
+ 'Energy':{J:1,kJ:1000,cal:4.184,kcal:4184,Wh:3600,kWh:3600000,BTU:1055.055853,'ft·lb':1.35581795},
+ 'Power':{W:1,kW:1000,hp:745.699872,'BTU/h':0.29307107},
+ 'Torque':{'N·m':1,'lb·ft':1.35581795,'kgf·m':9.80665},
+ 'Angle':{deg:1,rad:57.29577951,grad:0.9,turn:360},
+ 'Force':{N:1,kN:1000,lbf:4.448221615,kgf:9.80665,dyn:0.00001,'kip':4448.221615},
+ 'Density':{'kg/m³':1,'g/cm³':1000,'g/L':1,'lb/ft³':16.01846337,'lb/gal (US)':119.8264273},
+ 'Flow':{'L/s':1,'L/min':0.0166666667,'m³/s':1000,'m³/h':0.277777778,'ft³/s':28.31684659,'gal/min (US)':0.0630901964},
+ 'Frequency':{Hz:1,kHz:1000,MHz:1000000,GHz:1000000000,rpm:0.0166666667},
+ 'Acceleration':{'m/s²':1,'km/h²':0.0000771605,'ft/s²':0.3048,'g (standard)':9.80665,'Gal':0.01},
+ 'Electric current':{mA:0.001,A:1,kA:1000},
+ 'Voltage':{mV:0.001,V:1,kV:1000}
+};
+const TEMP={ '°C':v=>v, '°F':v=>(v-32)*5/9, 'K':v=>v-273.15 };
+const TEMP_TO={ '°C':v=>v, '°F':v=>v*9/5+32, 'K':v=>v+273.15 };
+/* Fuel economy is non-linear: everything goes through L/100km. */
+const FUEL_UNITS=['L/100km','km/L','mpg (US)','mpg (UK)'];
+const FUEL_TO_BASE={ 'L/100km':v=>v, 'km/L':v=>100/v, 'mpg (US)':v=>235.214583/v, 'mpg (UK)':v=>282.480936/v };
+const FUEL_FROM_BASE={ 'L/100km':v=>v, 'km/L':v=>100/v, 'mpg (US)':v=>235.214583/v, 'mpg (UK)':v=>282.480936/v };
+const BASE_UNITS=['Dec','Bin','Oct','Hex'];
+const BASE_RADIX={Dec:10,Bin:2,Oct:8,Hex:16};
+const CURR_UNITS=['AUD','USD','EUR','GBP','NZD','JPY','CAD','CHF','CNY','INR','SGD','HKD','KRW','THB','IDR','MYR','PHP','ZAR','AED','SEK'];
+const SPECIAL=['Temperature','Fuel economy','Number base','Currency'];
+const catSel=document.getElementById('cat'), fromSel=document.getElementById('from'), toSel=document.getElementById('to'), valEl=document.getElementById('val'), noteEl=document.getElementById('note');
+Object.keys(UNITS).concat(SPECIAL).forEach(c=>{ const o=document.createElement('option'); o.textContent=c; catSel.appendChild(o); });
+function unitsFor(c){ if(c==='Temperature') return Object.keys(TEMP); if(c==='Fuel economy') return FUEL_UNITS; if(c==='Number base') return BASE_UNITS; if(c==='Currency') return CURR_UNITS; return Object.keys(UNITS[c]); }
+function fillUnits(){
+  const c=catSel.value; const units=unitsFor(c);
+  fromSel.innerHTML=''; toSel.innerHTML='';
+  units.forEach(u=>{ fromSel.add(new Option(u)); toSel.add(new Option(u)); });
+  toSel.selectedIndex=units.length>1?1:0;
+  if(c==='Currency'){ fromSel.value='AUD'; toSel.value='USD'; }
+  valEl.inputMode=(c==='Number base')?'text':'decimal';
+  convert();
+}
+function fmt(n){ if(typeof n!=='number'||!isFinite(n)) return String(n); if(n!==0&&(Math.abs(n)>=1e15||Math.abs(n)<1e-6)) return n.toExponential(4); const s=parseFloat(n.toFixed(6)); return s.toLocaleString('en-AU',{maximumFractionDigits:6}); }
+/* Converter input accepts plain numbers and simple sums (1/2, 3*4, (2+3)/4) — digits and operators only. */
+function parseValue(raw){
+  const s=String(raw).trim(); if(s==='') return NaN;
+  if(/^[0-9.+\-*/() ]+$/.test(s)){ try{ const r=Function('"use strict";return('+s+')')(); return (typeof r==='number'&&isFinite(r))?r:NaN; }catch(e){ return NaN; } }
+  return NaN;
+}
+function parseBase(raw,radix){
+  let s=String(raw).trim().replace(/\s+/g,''); let neg=false;
+  if(s.startsWith('-')){ neg=true; s=s.slice(1); }
+  if(s===''||!/^[0-9a-fA-F]+$/.test(s)) return null;
+  try{ let v=0n; const R=BigInt(radix); for(const ch of s){ const d=parseInt(ch,16); if(isNaN(d)||d>=radix) return null; v=v*R+BigInt(d); } return neg?-v:v; }catch(e){ return null; }
+}
+let lastResult=null, lastText='';
+function setOut(text){ document.getElementById('out').textContent=text; lastText=text; }
+function convert(){
+  const c=catSel.value; const all=document.getElementById('allOut'); noteEl.textContent='';
+  if(c==='Number base'){
+    const v=parseBase(valEl.value,BASE_RADIX[fromSel.value]);
+    if(v===null){ setOut(''); if(all) all.innerHTML=''; lastResult=null; updateFavBtn(); return; }
+    const r=v.toString(BASE_RADIX[toSel.value]).toUpperCase();
+    lastResult=r; setOut(valEl.value.trim()+' '+fromSel.value+' = '+r+' '+toSel.value);
+    if(all) all.innerHTML=BASE_UNITS.map(u=>valEl.value.trim()+' '+fromSel.value+' = <strong>'+v.toString(BASE_RADIX[u]).toUpperCase()+'</strong> '+u).join('<br>');
+    saveState(); updateFavBtn(); return;
+  }
+  const v=parseValue(valEl.value);
+  if(isNaN(v)){ setOut(''); if(all) all.innerHTML=''; lastResult=null; updateFavBtn(); return; }
+  if(c==='Currency'){ convertCurrency(v); return; }
+  let r;
+  if(c==='Temperature') r=TEMP_TO[toSel.value](TEMP[fromSel.value](v));
+  else if(c==='Fuel economy'){ if(v===0){ setOut(''); if(all) all.innerHTML=''; lastResult=null; updateFavBtn(); return; } r=FUEL_FROM_BASE[toSel.value](FUEL_TO_BASE[fromSel.value](v)); }
+  else r=v*UNITS[c][fromSel.value]/UNITS[c][toSel.value];
+  lastResult=r; setOut(fmt(v)+' '+fromSel.value+' = '+fmt(r)+' '+toSel.value);
+  if(c==='Temperature'&&TEMP[fromSel.value](v)<-273.15-1e-9) noteEl.textContent='Note: that is below absolute zero (−273.15 °C), which is not physically possible.';
+  if(all){
+    if(c==='Temperature'){ all.innerHTML=Object.keys(TEMP).map(u=>fmt(v)+' '+fromSel.value+' = <strong>'+fmt(TEMP_TO[u](TEMP[fromSel.value](v)))+'</strong> '+u).join('<br>'); }
+    else if(c==='Fuel economy'){ all.innerHTML=FUEL_UNITS.map(u=>fmt(v)+' '+fromSel.value+' = <strong>'+fmt(FUEL_FROM_BASE[u](FUEL_TO_BASE[fromSel.value](v)))+'</strong> '+u).join('<br>'); }
+    else { const base=v*UNITS[c][fromSel.value]; all.innerHTML=Object.keys(UNITS[c]).map(u=>fmt(v)+' '+fromSel.value+' = <strong>'+fmt(base/UNITS[c][u])+'</strong> '+u).join('<br>'); }
+  }
+  saveState(); updateFavBtn();
+}
+/* --- Currency: live rates from the free Frankfurter feed (European Central Bank reference rates, no account, no key).
+       Nothing is faked: if the feed cannot be reached, the app says so and every other category keeps working offline. --- */
+let currCache={base:null,rates:null,date:''};
+async function convertCurrency(v){
+  const from=fromSel.value, to=toSel.value, all=document.getElementById('allOut');
+  setOut('Getting live rate…');
+  try{
+    if(currCache.base!==from){
+      const res=await fetch('https://api.frankfurter.app/latest?from='+encodeURIComponent(from));
+      if(!res.ok) throw new Error('feed');
+      const j=await res.json(); currCache={base:from,rates:j.rates,date:j.date||''};
+    }
+    const rate=(to===from)?1:currCache.rates[to];
+    if(typeof rate!=='number') throw new Error('rate');
+    const r=v*rate; lastResult=r;
+    setOut(fmt(v)+' '+from+' = '+fmt(r)+' '+to);
+    noteEl.textContent='Live rate from the European Central Bank reference feed'+(currCache.date?', dated '+currCache.date:'')+'. Indicative only — banks and exchanges charge their own spread.';
+    if(all){ const majors=['AUD','USD','EUR','GBP','NZD','JPY'].filter(u=>u!==from); all.innerHTML=majors.map(u=>{ const rt=(u===from)?1:currCache.rates[u]; return typeof rt==='number'?fmt(v)+' '+from+' = <strong>'+fmt(v*rt)+'</strong> '+u:''; }).filter(Boolean).join('<br>'); }
+  }catch(e){
+    lastResult=null; setOut('Currency needs an internet connection for live rates.');
+    noteEl.textContent='No rate was loaded, so nothing is shown rather than a made-up number. Every other category works offline.';
+    if(all) all.innerHTML='';
+  }
+  saveState(); updateFavBtn();
+}
+catSel.addEventListener('change',fillUnits);
+[fromSel,toSel].forEach(s=>s.addEventListener('change',()=>{ convert(); recordHistory(); }));
+valEl.addEventListener('input',convert);
+valEl.addEventListener('change',recordHistory);
+document.getElementById('swap').addEventListener('click',()=>{ const i=fromSel.selectedIndex; fromSel.selectedIndex=toSel.selectedIndex; toSel.selectedIndex=i; convert(); recordHistory(); });
+document.getElementById('copyBtn').addEventListener('click',async()=>{ const b=document.getElementById('copyBtn'); if(!lastText){ b.textContent='Nothing to copy yet'; setTimeout(()=>b.textContent='Copy result',1500); return; } try{ await navigator.clipboard.writeText(lastText); b.textContent='Copied ✓'; }catch(e){ b.textContent='Copy not available here'; } setTimeout(()=>b.textContent='Copy result',1500); });
+/* --- Search: jump straight to a unit without scrolling category lists --- */
+const searchEl=document.getElementById('search'), searchOut=document.getElementById('searchOut');
+searchEl.addEventListener('input',()=>{
+  const q=searchEl.value.trim().toLowerCase(); searchOut.innerHTML=''; if(q.length<2) return;
+  const hits=[];
+  Object.keys(UNITS).concat(SPECIAL).forEach(c=>unitsFor(c).forEach(u=>{ if(u.toLowerCase().includes(q)||c.toLowerCase().includes(q)) hits.push({c,u}); }));
+  hits.slice(0,8).forEach(h=>{ const b=document.createElement('button'); b.style.cssText='font-size:14px;padding:8px;text-align:left'; b.textContent=h.c+': '+h.u; b.addEventListener('click',()=>{ catSel.value=h.c; fillUnits(); fromSel.value=h.u; convert(); searchOut.innerHTML=''; searchEl.value=''; }); searchOut.appendChild(b); });
+});
+/* --- Remember the last category and units used (this device only) --- */
+function saveState(){ try{ localStorage.setItem('dconvert-state',JSON.stringify({cat:catSel.value,from:fromSel.value,to:toSel.value})); }catch(e){} }
+function restoreState(){ try{ const s=JSON.parse(localStorage.getItem('dconvert-state')||'null'); if(!s||!s.cat) return; if(![...catSel.options].some(o=>o.value===s.cat)) return; catSel.value=s.cat; fillUnits(); if(unitsFor(s.cat).includes(s.from)) fromSel.value=s.from; if(unitsFor(s.cat).includes(s.to)) toSel.value=s.to; convert(); }catch(e){} }
+/* --- Favourites: pinned conversions, stored on this device only. Tap again to unpin. --- */
+function loadFavs(){ try{ const f=JSON.parse(localStorage.getItem('dconvert-favs')||'[]'); return Array.isArray(f)?f:[]; }catch(e){ return []; } }
+function saveFavs(f){ try{ localStorage.setItem('dconvert-favs',JSON.stringify(f)); }catch(e){} }
+function favKey(f){ return f.cat+'|'+f.from+'|'+f.to; }
+function addFav(list,f){ const k=favKey(f); if(list.some(x=>favKey(x)===k)) return list; return list.concat([f]).slice(-12); }
+function currentFav(){ return {cat:catSel.value,from:fromSel.value,to:toSel.value}; }
+function isFav(){ const k=favKey(currentFav()); return loadFavs().some(x=>favKey(x)===k); }
+function updateFavBtn(){ document.getElementById('favBtn').textContent=isFav()?'★ Pinned — tap to unpin':'☆ Pin this conversion as a favourite'; }
+function renderFavs(){ const el=document.getElementById('favList'); if(!el) return; const f=loadFavs(); el.innerHTML=''; f.forEach((x,i)=>{ const wrap=document.createElement('div'); wrap.className='chip'; const go=document.createElement('button'); go.className='go'; go.textContent='★ '+x.cat+': '+x.from+' → '+x.to; go.addEventListener('click',()=>{ catSel.value=x.cat; fillUnits(); fromSel.value=x.from; toSel.value=x.to; convert(); }); const del=document.createElement('button'); del.className='del'; del.textContent='✕'; del.setAttribute('aria-label','Remove favourite'); del.addEventListener('click',()=>{ const l=loadFavs(); l.splice(i,1); saveFavs(l); renderFavs(); updateFavBtn(); }); wrap.appendChild(go); wrap.appendChild(del); el.appendChild(wrap); }); }
+document.getElementById('favBtn').addEventListener('click',()=>{ const cur=currentFav(); if(isFav()){ saveFavs(loadFavs().filter(x=>favKey(x)!==favKey(cur))); } else { saveFavs(addFav(loadFavs(),cur)); } renderFavs(); updateFavBtn(); });
+/* --- Recent conversions history (this device only) --- */
+function loadHist(){ try{ const h=JSON.parse(localStorage.getItem('dconvert-hist')||'[]'); return Array.isArray(h)?h:[]; }catch(e){ return []; } }
+function recordHistory(){ if(!lastText||lastText.startsWith('Getting live rate')) return; const h=loadHist().filter(x=>x.text!==lastText); h.unshift({cat:catSel.value,from:fromSel.value,to:toSel.value,val:valEl.value,text:lastText}); try{ localStorage.setItem('dconvert-hist',JSON.stringify(h.slice(0,8))); }catch(e){} renderHist(); }
+function renderHist(){ const el=document.getElementById('histList'); if(!el) return; el.innerHTML=''; loadHist().forEach(x=>{ const b=document.createElement('button'); b.style.cssText='font-size:14px;padding:8px;text-align:left'; b.textContent=x.text; b.addEventListener('click',()=>{ catSel.value=x.cat; fillUnits(); fromSel.value=x.from; toSel.value=x.to; valEl.value=x.val; convert(); }); el.appendChild(b); }); }
+renderFavs();
+renderHist();
+fillUnits();
+restoreState();
+// Calculator
+let expr='';
+const disp=document.getElementById('calcDisp');
+const KEYS=['C','(',')','/','7','8','9','*','4','5','6','-','1','2','3','+','0','.','⌫','=','%','±','π','00'];
+function calcPress(k){
+  if(expr==='Error'&&k!=='C') expr=''; // don't append digits/operators onto an error
+  if(k==='C'){ expr=''; }
+  else if(k==='⌫'){ expr=expr.slice(0,-1); }
+  else if(k==='±'){ expr=expr.startsWith('-')?expr.slice(1):(expr?'-('+expr+')':''); }
+  else if(k==='π'){ expr+='3.141592653589793'; }
+  else if(k==='='){ if(expr==='') return; try{ const safe=expr.replace(/%/g,'/100'); const r=Function('"use strict";return('+safe+')')(); expr=(typeof r==='number'&&isFinite(r))?String(parseFloat(r.toFixed(10))):'Error'; }catch(e){ expr='Error'; } }
+  else expr+=k;
+  disp.textContent=expr||'0';
+}
+KEYS.forEach(k=>{ const b=document.createElement('button'); b.textContent=k; b.addEventListener('click',()=>calcPress(k)); document.getElementById('keys').appendChild(b); });
+document.getElementById('calcUse').addEventListener('click',()=>{ if(expr&&expr!=='Error'&&expr!=='0'){ valEl.value=expr; document.querySelector('[data-t="conv"]').click(); convert(); } });
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('p-calc').classList.contains('show')) return;
+  if(/^[0-9.+\-*/()%]$/.test(e.key)) calcPress(e.key);
+  else if(e.key==='Enter'){ e.preventDefault(); calcPress('='); }
+  else if(e.key==='Backspace') calcPress('⌫');
+  else if(e.key==='Escape') calcPress('C');
+});
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));
+  document.getElementById('p-'+b.dataset.t).classList.add('show');
+}));
+</script>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p><a href="mailto:dicegamblingtechnologies@gmail.com?subject=What%20app%20do%20you%20want%20free%20next%3F" style="color:#ffea00">What app do you want free next?</a></p><p>We're not here to f spiders.</p></div>
+</body>
+</html>

@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Colour Picker — free</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+  .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:inset 0 0 0 2px rgba(0,0,0,.18);flex:0 0 auto}
+  .logo sup{font-size:13px;position:absolute;top:3px;right:5px;font-weight:800}
+  h1{font-size:20px;margin:0}
+  .free{color:#ffea00;font-weight:700}
+  .accent{color:#ff8c00}
+  main{flex:1;padding:0 16px 16px;max-width:560px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+  .card{background:#1c1c1c;border:1px solid #333;border-radius:12px;padding:14px}
+  .card h2{margin:0 0 10px;font-size:16px}
+  #preview{height:120px;border-radius:10px;border:1px solid #444}
+  input[type=color]{width:100%;height:56px;border:none;background:none;padding:0;cursor:pointer}
+  input[type=text]{width:100%;font-size:16px;padding:10px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;text-transform:uppercase}
+  input[type=range]{width:100%;accent-color:#ff8c00}
+  label{font-size:13px;color:#ccc;display:block;margin-top:8px}
+  .value-row{display:flex;gap:8px;flex-wrap:wrap}
+  .value-btn{flex:1;min-width:140px;font-size:15px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222;color:#fff;cursor:pointer;font-family:ui-monospace,monospace;word-break:break-all}
+  .value-btn small{display:block;color:#aaa;font-family:system-ui,sans-serif;font-size:11px;margin-bottom:4px}
+  button{font-size:15px;padding:11px;border-radius:10px;border:2px solid #ffea00;background:#222;color:#fff;cursor:pointer}
+  button.primary{background:#ffea00;color:#111;font-weight:800;width:100%}
+  .swatches{display:flex;flex-wrap:wrap;gap:8px}
+  .swatch{width:48px;height:48px;border-radius:8px;border:2px solid #444;cursor:pointer;position:relative;padding:0}
+  .swatch-del{position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;background:#111;color:#fff;border:1px solid #888;font-size:12px;line-height:1;padding:0}
+  .palette-row{margin-bottom:12px}
+  .palette-row h3{margin:0 0 6px;font-size:14px;color:#ddd}
+  .palette-row .hex{font-size:10px;text-align:center;color:#ccc;margin-top:3px;font-family:ui-monospace,monospace}
+  .pal-item{display:flex;flex-direction:column;align-items:center}
+  .msg{min-height:20px;font-size:13px;color:#ffea00}
+  footer{padding:10px 16px;text-align:center}
+  .adslot{border:1px dashed #555;color:#888;font-size:12px;padding:10px;border-radius:8px;max-width:520px;margin:0 auto}
+  .guarantee{max-width:560px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#ccc}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">D<sup>e</sup></div>
+  <div><h1>D Colour Picker</h1><div class="free">free — part of the Big D system</div></div>
+</header>
+<main>
+  <div class="card">
+    <div id="preview" aria-label="Colour preview"></div>
+    <div style="height:10px"></div>
+    <input type="color" id="nativePicker" value="#ff8c00" aria-label="Pick a colour">
+    <label for="hexInput">HEX — or paste rgb(), hsl(), hsv() or cmyk()</label>
+    <input type="text" id="hexInput" value="#FF8C00" maxlength="42" spellcheck="false" autocomplete="off">
+    <div class="msg" id="msg" role="status"></div>
+  </div>
+
+  <div class="card">
+    <h2>Sliders</h2>
+    <label>Red (R) <span id="rVal"></span></label>
+    <input type="range" id="rSlider" min="0" max="255" value="255">
+    <label>Green (G) <span id="gVal"></span></label>
+    <input type="range" id="gSlider" min="0" max="255" value="140">
+    <label>Blue (B) <span id="bVal"></span></label>
+    <input type="range" id="bSlider" min="0" max="255" value="0">
+    <label>Hue (H) <span id="hVal"></span></label>
+    <input type="range" id="hSlider" min="0" max="360" value="33">
+    <label>Saturation (S) <span id="sVal"></span></label>
+    <input type="range" id="sSlider" min="0" max="100" value="100">
+    <label>Lightness (L) <span id="lVal"></span></label>
+    <input type="range" id="lSlider" min="0" max="100" value="50">
+  </div>
+
+  <div class="card">
+    <h2>Values — tap to copy</h2>
+    <div class="value-row">
+      <button class="value-btn" id="copyHex"><small>HEX</small><span></span></button>
+      <button class="value-btn" id="copyRgb"><small>RGB</small><span></span></button>
+      <button class="value-btn" id="copyHsl"><small>HSL</small><span></span></button>
+      <button class="value-btn" id="copyHsv"><small>HSV</small><span></span></button>
+      <button class="value-btn" id="copyCmyk"><small>CMYK (print)</small><span></span></button>
+    </div>
+    <div style="height:10px"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button id="randomBtn" style="flex:1;min-width:140px">Random colour</button>
+      <button id="eyeBtn" style="flex:1;min-width:140px">Pick from screen</button>
+    </div>
+    <p style="font-size:12px;color:#aaa;margin:8px 0 0">“Pick from screen” uses your browser's eyedropper where available — if it is not available, use “Pick from a photo” below instead.</p>
+    <div style="height:10px"></div>
+    <p id="colourName" style="font-size:14px;color:#ccc;margin:10px 0 0"></p>
+    <div style="height:10px"></div>
+    <button class="primary" id="saveBtn">Save this colour</button>
+  </div>
+
+  <div class="card">
+    <h2>Built for colour work</h2>
+    <p style="font-size:14px;color:#ccc;margin:0">Designers: lift exact HEX/RGB/HSL values for screens and print briefs. Tradies &amp; painters: build and save colour schemes for a job, then pull the values back up on site. App &amp; brand work: save your brand colours as swatches and spin matching palettes from them. This is the colour-values tool — layouts and artwork live in D Design Maker.</p>
+  </div>
+
+  <div class="card">
+    <h2>Palettes</h2>
+    <div id="palettes"></div>
+    <p style="font-size:13px;color:#aaa;margin:0">Tap a palette colour to use it. Tap its HEX label to copy it.</p>
+    <div style="height:10px"></div>
+    <button id="cssBtn" style="width:100%">Copy all palettes as CSS variables</button>
+    <div style="height:8px"></div>
+    <button id="dlCssBtn" style="width:100%">Download palettes + saved swatches (.css file)</button>
+  </div>
+
+  <div class="card">
+    <h2>Palette generator</h2>
+    <p style="font-size:14px;color:#ccc;margin:0 0 10px">Spin up a fresh five-colour palette. Lock the colours you like, spin again for the rest — or press the space bar. Tap a colour to use it, tap its HEX label to copy it.</p>
+    <div class="swatches" id="genSlots"></div>
+    <div style="height:10px"></div>
+    <button class="primary" id="genBtn">Generate new palette</button>
+    <div style="height:10px"></div>
+    <div id="genPreview" style="border-radius:10px;padding:14px;border:1px solid #444">
+      <div id="genPrevTitle" style="font-size:17px;font-weight:800">Palette preview</div>
+      <div id="genPrevText" style="font-size:13px;margin:4px 0 10px">See the palette working as a heading, body text and a button.</div>
+      <button id="genPrevBtn" style="border:none;font-weight:700">Sample button</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Gradient maker</h2>
+    <p style="font-size:14px;color:#ccc;margin:0 0 10px">Blend your current colour into a second colour and copy the CSS gradient for a website, poster or app background.</p>
+    <div id="gradPreview" style="height:80px;border-radius:10px;border:1px solid #444"></div>
+    <label for="gradPicker">Second colour</label>
+    <input type="color" id="gradPicker" value="#ffea00" aria-label="Pick the second gradient colour">
+    <label>Direction <span id="gradAngleVal">90°</span></label>
+    <input type="range" id="gradAngle" min="0" max="360" value="90">
+    <div style="height:8px"></div>
+    <button id="gradSwapBtn" style="width:100%">Swap colours</button>
+    <div style="height:8px"></div>
+    <button id="gradCopyBtn" style="width:100%">Copy gradient CSS</button>
+  </div>
+
+  <div class="card">
+    <h2>Saved swatches</h2>
+    <div class="swatches" id="saved"></div>
+    <p id="savedEmpty" style="font-size:13px;color:#aaa">No saved colours yet.</p>
+  </div>
+
+  <div class="card">
+    <h2>Recent colours</h2>
+    <div class="swatches" id="recent"></div>
+    <p id="recentEmpty" style="font-size:13px;color:#aaa">Colours you pick will show up here.</p>
+  </div>
+
+  <div class="card">
+    <h2>Pick from a photo</h2>
+    <p style="font-size:14px;color:#ccc;margin:0 0 10px">Choose a photo and D Colour Picker pulls out its main colours on this device — the photo never leaves your phone. Tap the photo to lift the exact colour at that spot.</p>
+    <input type="file" id="photoInput" accept="image/*" aria-label="Choose a photo to pick colours from">
+    <div style="height:10px"></div>
+    <canvas id="photoCanvas" style="max-width:100%;border-radius:10px;border:1px solid #444;display:none"></canvas>
+    <div style="height:10px"></div>
+    <div class="swatches" id="photoPalette"></div>
+    <p id="photoMsg" style="font-size:13px;color:#aaa;margin:8px 0 0">No photo chosen yet.</p>
+  </div>
+
+  <div class="card">
+    <h2>Contrast checker — our extra</h2>
+    <p style="font-size:14px;color:#ccc;margin:0 0 10px">Can people actually read text in your current colour on a background? Pick a background and get the WCAG contrast ratio and AA / AAA grades — handy for signs, shirts, apps and websites.</p>
+    <label for="bgPicker">Background colour</label>
+    <input type="color" id="bgPicker" value="#111111" aria-label="Pick a background colour">
+    <div class="row" style="display:flex;gap:8px;margin-top:8px">
+      <button id="bgBlack" style="flex:1">Black background</button>
+      <button id="bgWhite" style="flex:1">White background</button>
+    </div>
+    <div id="contrastOut" style="font-size:15px;margin-top:12px;line-height:1.6" aria-live="polite"></div>
+  </div>
+  <div class="card">
+    <h2>Colour-blind preview — our new extra</h2>
+    <p style="font-size:14px;color:#ccc;margin:0 0 10px">See roughly how your current colour may look to someone with colour-vision deficiency, so a sign, shirt or chart does not rely on a difference they cannot see. A guide only — not a medical test.</p>
+    <div id="visionOut" style="display:flex;gap:8px;flex-wrap:wrap" aria-live="polite"></div>
+    <p style="font-size:12px;color:#aaa;margin:8px 0 0">Tap a simulated colour to use it. Pair this with the contrast checker above for text.</p>
+  </div>
+</main>
+<!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+<footer><div class="adslot">Ad</div></footer>
+<div class="guarantee">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p>
+  <p>D Colour Picker — part of the Big D system</p>
+  <p>We're not here to f spiders.</p>
+</div>
+
+<script>
+/* LOGIC START */
+'use strict';
+function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+function round255(v) { return clamp(Math.round(v), 0, 255); }
+function normalizeHue(h) { return ((h % 360) + 360) % 360; }
+
+function hexToRgb(hex) {
+  if (typeof hex !== 'string') return null;
+  let s = hex.trim().replace(/^#/, '');
+  if (/^[0-9a-fA-F]{3}$/.test(s)) s = s.split('').map(c => c + c).join('');
+  if (!/^[0-9a-fA-F]{6}$/.test(s)) return null;
+  return {
+    r: parseInt(s.slice(0, 2), 16),
+    g: parseInt(s.slice(2, 4), 16),
+    b: parseInt(s.slice(4, 6), 16)
+  };
+}
+function rgbToHex(r, g, b) {
+  const p = v => round255(v).toString(16).padStart(2, '0');
+  return ('#' + p(r) + p(g) + p(b)).toUpperCase();
+}
+function rgbToHsl(r, g, b) {
+  r = clamp(r, 0, 255) / 255; g = clamp(g, 0, 255) / 255; b = clamp(b, 0, 255) / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  if (max === min) return { h: 0, s: 0, l: Math.round(l * 100) };
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h;
+  if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+  else if (max === g) h = (b - r) / d + 2;
+  else h = (r - g) / d + 4;
+  return { h: Math.round(h * 60) % 360, s: Math.round(s * 100), l: Math.round(l * 100) };
+}
+function hslToRgb(h, s, l) {
+  h = normalizeHue(h) / 360; s = clamp(s, 0, 100) / 100; l = clamp(l, 0, 100) / 100;
+  if (s === 0) { const v = round255(l * 255); return { r: v, g: v, b: v }; }
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  function hue2rgb(t) {
+    if (t < 0) t += 1; if (t > 1) t -= 1;
+    if (t < 1 / 6) return p + (q - p) * 6 * t;
+    if (t < 1 / 2) return q;
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+    return p;
+  }
+  return { r: round255(hue2rgb(h + 1 / 3) * 255), g: round255(hue2rgb(h) * 255), b: round255(hue2rgb(h - 1 / 3) * 255) };
+}
+function hexToHsl(hex) { const rgb = hexToRgb(hex); return rgb ? rgbToHsl(rgb.r, rgb.g, rgb.b) : null; }
+function hslToHex(h, s, l) { const rgb = hslToRgb(h, s, l); return rgbToHex(rgb.r, rgb.g, rgb.b); }
+function rgbToHsv(r, g, b) {
+  r = clamp(r, 0, 255) / 255; g = clamp(g, 0, 255) / 255; b = clamp(b, 0, 255) / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  let h = 0;
+  if (d !== 0) {
+    if (max === r) h = 60 * (((g - b) / d) % 6);
+    else if (max === g) h = 60 * ((b - r) / d + 2);
+    else h = 60 * ((r - g) / d + 4);
+  }
+  return { h: Math.round(normalizeHue(h)), s: Math.round((max === 0 ? 0 : d / max) * 100), v: Math.round(max * 100) };
+}
+function hsvToRgb(h, s, v) {
+  h = normalizeHue(h); s = clamp(s, 0, 100) / 100; v = clamp(v, 0, 100) / 100;
+  const c = v * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = v - c;
+  let rp = 0, gp = 0, bp = 0;
+  if (h < 60) { rp = c; gp = x; } else if (h < 120) { rp = x; gp = c; } else if (h < 180) { gp = c; bp = x; }
+  else if (h < 240) { gp = x; bp = c; } else if (h < 300) { rp = x; bp = c; } else { rp = c; bp = x; }
+  return { r: round255((rp + m) * 255), g: round255((gp + m) * 255), b: round255((bp + m) * 255) };
+}
+function hexToHsv(hex) { const rgb = hexToRgb(hex); return rgb ? rgbToHsv(rgb.r, rgb.g, rgb.b) : null; }
+function hsvToHex(h, s, v) { const rgb = hsvToRgb(h, s, v); return rgbToHex(rgb.r, rgb.g, rgb.b); }
+function rgbToCmyk(r, g, b) {
+  const rp = clamp(r, 0, 255) / 255, gp = clamp(g, 0, 255) / 255, bp = clamp(b, 0, 255) / 255;
+  const k = 1 - Math.max(rp, gp, bp);
+  if (k >= 1) return { c: 0, m: 0, y: 0, k: 100 };
+  const f = v => Math.round(((1 - v - k) / (1 - k)) * 100);
+  return { c: f(rp), m: f(gp), y: f(bp), k: Math.round(k * 100) };
+}
+function hexToCmyk(hex) { const rgb = hexToRgb(hex); return rgb ? rgbToCmyk(rgb.r, rgb.g, rgb.b) : null; }
+function cmykToRgb(c, m, y, k) {
+  const f = v => clamp(v, 0, 100) / 100; c = f(c); m = f(m); y = f(y); k = f(k);
+  return { r: round255(255 * (1 - c) * (1 - k)), g: round255(255 * (1 - m) * (1 - k)), b: round255(255 * (1 - y) * (1 - k)) };
+}
+function formatRgb(rgb) { return 'rgb(' + round255(rgb.r) + ', ' + round255(rgb.g) + ', ' + round255(rgb.b) + ')'; }
+function formatHsl(hsl) { return 'hsl(' + normalizeHue(Math.round(hsl.h)) + ', ' + clamp(Math.round(hsl.s), 0, 100) + '%, ' + clamp(Math.round(hsl.l), 0, 100) + '%)'; }
+function formatHsv(hsv) { return 'hsv(' + normalizeHue(Math.round(hsv.h)) + ', ' + clamp(Math.round(hsv.s), 0, 100) + '%, ' + clamp(Math.round(hsv.v), 0, 100) + '%)'; }
+function formatCmyk(cmyk) { const p = v => clamp(Math.round(v), 0, 100); return 'cmyk(' + p(cmyk.c) + '%, ' + p(cmyk.m) + '%, ' + p(cmyk.y) + '%, ' + p(cmyk.k) + '%)'; }
+function parseColour(str) {
+  if (typeof str !== 'string') return null;
+  const s = str.trim();
+  const rgb = hexToRgb(s); if (rgb) return rgbToHex(rgb.r, rgb.g, rgb.b);
+  let m = s.match(/^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/i);
+  if (m) { const v = [+m[1], +m[2], +m[3]]; return v.every(x => x <= 255) ? rgbToHex(v[0], v[1], v[2]) : null; }
+  m = s.match(/^hsl\(\s*(\d{1,3})\s*,\s*(\d{1,3})%\s*,\s*(\d{1,3})%\s*\)$/i);
+  if (m) { const v = [+m[1], +m[2], +m[3]]; return (v[1] <= 100 && v[2] <= 100) ? hslToHex(v[0], v[1], v[2]) : null; }
+  m = s.match(/^hsv\(\s*(\d{1,3})\s*,\s*(\d{1,3})%\s*,\s*(\d{1,3})%\s*\)$/i);
+  if (m) { const v = [+m[1], +m[2], +m[3]]; return (v[1] <= 100 && v[2] <= 100) ? hsvToHex(v[0], v[1], v[2]) : null; }
+  m = s.match(/^cmyk\(\s*(\d{1,3})%\s*,\s*(\d{1,3})%\s*,\s*(\d{1,3})%\s*,\s*(\d{1,3})%\s*\)$/i);
+  if (m) { const v = [+m[1], +m[2], +m[3], +m[4]]; if (!v.every(x => x <= 100)) return null; const rgb = cmykToRgb(v[0], v[1], v[2], v[3]); return rgbToHex(rgb.r, rgb.g, rgb.b); }
+  // Plain colour names from the built-in basic list (e.g. "dark orange", "gray", "fuchsia").
+  const wanted = s.toLowerCase().replace(/\s+/g, ' ');
+  for (const pair of BASIC_COLOURS) {
+    const aliases = pair[0].toLowerCase().split('/').map(x => x.trim().replace(/\s+/g, ' '));
+    if (pair[0].toLowerCase() === 'grey') aliases.push('gray');
+    if (aliases.includes(wanted)) return pair[1];
+  }
+  return null;
+}
+function rotateHue(hex, deg) { const hsl = hexToHsl(hex); if (!hsl) return null; return hslToHex(hsl.h + deg, hsl.s, hsl.l); }
+function complementary(hex) { const c = rotateHue(hex, 180); return c ? [hexToRgb(hex) ? rgbToHex(...Object.values(hexToRgb(hex))) : null, c] : null; }
+function analogous(hex) { if (!hexToRgb(hex)) return null; return [rotateHue(hex, -30), rgbToHex(...Object.values(hexToRgb(hex))), rotateHue(hex, 30)]; }
+function triadic(hex) { if (!hexToRgb(hex)) return null; return [rgbToHex(...Object.values(hexToRgb(hex))), rotateHue(hex, 120), rotateHue(hex, 240)]; }
+function shades(hex) {
+  const rgb = hexToRgb(hex); if (!rgb) return null;
+  return [0, 0.2, 0.4, 0.6, 0.8].map(t => rgbToHex(rgb.r * (1 - t), rgb.g * (1 - t), rgb.b * (1 - t)));
+}
+function tints(hex) {
+  const rgb = hexToRgb(hex); if (!rgb) return null;
+  return [0, 0.2, 0.4, 0.6, 0.8].map(t => rgbToHex(rgb.r + (255 - rgb.r) * t, rgb.g + (255 - rgb.g) * t, rgb.b + (255 - rgb.b) * t));
+}
+function splitComplementary(hex) { if (!hexToRgb(hex)) return null; const base = rgbToHex(...Object.values(hexToRgb(hex))); return [base, rotateHue(hex, 150), rotateHue(hex, 210)]; }
+function tetradic(hex) { if (!hexToRgb(hex)) return null; const base = rgbToHex(...Object.values(hexToRgb(hex))); return [base, rotateHue(hex, 90), rotateHue(hex, 180), rotateHue(hex, 270)]; }
+function monochromatic(hex) {
+  const hsl = hexToHsl(hex); if (!hsl) return null;
+  return [20, 35, 50, 65, 80].map(l => hslToHex(hsl.h, hsl.s, l));
+}
+function tones(hex) {
+  const rgb = hexToRgb(hex); if (!rgb) return null;
+  return [0, 0.2, 0.4, 0.6, 0.8].map(t => rgbToHex(rgb.r + (128 - rgb.r) * t, rgb.g + (128 - rgb.g) * t, rgb.b + (128 - rgb.b) * t));
+}
+function gradientCss(hexA, hexB, angleDeg) {
+  const a = parseColour(hexA), b = parseColour(hexB);
+  if (!a || !b) return null;
+  const ang = ((Math.round(Number(angleDeg) || 0) % 360) + 360) % 360;
+  return 'linear-gradient(' + ang + 'deg, ' + a + ', ' + b + ')';
+}
+function randomColourHex() { return rgbToHex(Math.floor(Math.random() * 256), Math.floor(Math.random() * 256), Math.floor(Math.random() * 256)); }
+function palettes(hex) {
+  if (!hexToRgb(hex)) return null;
+  return { complementary: complementary(hex), analogous: analogous(hex), triadic: triadic(hex), splitComplementary: splitComplementary(hex), tetradic: tetradic(hex), monochromatic: monochromatic(hex), shades: shades(hex), tints: tints(hex), tones: tones(hex) };
+}
+function addUnique(list, hex, max) {
+  const norm = parseColour(hex); if (!norm) return Array.isArray(list) ? list.slice() : [];
+  const out = [norm].concat((Array.isArray(list) ? list : []).filter(x => parseColour(x) !== norm));
+  return out.slice(0, max || 12);
+}
+
+const BASIC_COLOURS = [
+  ['Black', '#000000'], ['White', '#FFFFFF'], ['Grey', '#808080'], ['Silver', '#C0C0C0'],
+  ['Red', '#FF0000'], ['Dark red', '#8B0000'], ['Maroon', '#800000'], ['Orange', '#FFA500'],
+  ['Dark orange', '#FF8C00'], ['Yellow', '#FFFF00'], ['Bright yellow', '#FFEA00'], ['Gold', '#FFD700'],
+  ['Lime', '#00FF00'], ['Green', '#008000'], ['Dark green', '#006400'], ['Olive', '#808000'],
+  ['Teal', '#008080'], ['Aqua / cyan', '#00FFFF'], ['Sky blue', '#87CEEB'], ['Blue', '#0000FF'],
+  ['Navy', '#000080'], ['Purple', '#800080'], ['Magenta / fuchsia', '#FF00FF'], ['Pink', '#FFC0CB'],
+  ['Hot pink', '#FF69B4'], ['Brown', '#A52A2A'], ['Chocolate', '#D2691E'], ['Tan', '#D2B48C'],
+  ['Cream', '#FFFDD0'], ['Ivory', '#FFFFF0'], ['Beige', '#F5F5DC'], ['Lavender', '#E6E6FA'],
+  ['Violet', '#EE82EE'], ['Indigo', '#4B0082'], ['Turquoise', '#40E0D0'], ['Coral', '#FF7F50'],
+  ['Salmon', '#FA8072'], ['Khaki', '#F0E68C'], ['Mint', '#98FF98'], ['Peach', '#FFDAB9']
+];
+function nearestColourName(hex) {
+  const rgb = hexToRgb(hex); if (!rgb) return null;
+  let best = null;
+  for (const pair of BASIC_COLOURS) {
+    const c = hexToRgb(pair[1]);
+    const d = (rgb.r - c.r) ** 2 + (rgb.g - c.g) ** 2 + (rgb.b - c.b) ** 2;
+    if (!best || d < best.distance) best = { name: pair[0], hex: pair[1], distance: d };
+  }
+  return best;
+}
+function relativeLuminance(hex) {
+  const rgb = hexToRgb(hex); if (!rgb) return null;
+  const f = v => { v = clamp(v, 0, 255) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  return 0.2126 * f(rgb.r) + 0.7152 * f(rgb.g) + 0.0722 * f(rgb.b);
+}
+function contrastRatio(hexA, hexB) {
+  const la = relativeLuminance(hexA), lb = relativeLuminance(hexB);
+  if (la == null || lb == null) return null;
+  const hi = Math.max(la, lb), lo = Math.min(la, lb);
+  return Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100;
+}
+function contrastGrades(ratio) {
+  if (typeof ratio !== 'number' || !isFinite(ratio)) return null;
+  return { aaNormal: ratio >= 4.5, aaLarge: ratio >= 3, aaaNormal: ratio >= 7, aaaLarge: ratio >= 4.5 };
+}
+function bestTextColour(bgHex) {
+  if (!hexToRgb(bgHex)) return null;
+  return contrastRatio(bgHex, '#000000') >= contrastRatio(bgHex, '#FFFFFF') ? '#000000' : '#FFFFFF';
+}
+// Extract the most common colours from flat RGBA pixel data (e.g. canvas ImageData.data).
+// Colours are bucketed to 5 bits per channel and averaged inside each bucket; near-transparent pixels are skipped.
+function extractPaletteFromPixels(data, maxColours) {
+  if (!data || typeof data.length !== 'number') return [];
+  const buckets = {};
+  for (let i = 0; i + 3 < data.length; i += 4) {
+    if (data[i + 3] < 125) continue;
+    const key = ((data[i] >> 3) << 10) | ((data[i + 1] >> 3) << 5) | (data[i + 2] >> 3);
+    if (!buckets[key]) buckets[key] = { r: 0, g: 0, b: 0, n: 0 };
+    const bk = buckets[key]; bk.r += data[i]; bk.g += data[i + 1]; bk.b += data[i + 2]; bk.n++;
+  }
+  return Object.values(buckets)
+    .sort((a, b) => b.n - a.n)
+    .slice(0, maxColours || 6)
+    .map(bk => rgbToHex(bk.r / bk.n, bk.g / bk.n, bk.b / bk.n));
+}
+// Colour-vision simulation (standard Machado-style approximation matrices) — a guide only, not a medical test.
+const COLOUR_VISION_MATRICES = {
+  protanopia: [0.567, 0.433, 0, 0.558, 0.442, 0, 0, 0.242, 0.758],
+  deuteranopia: [0.625, 0.375, 0, 0.7, 0.3, 0, 0, 0.3, 0.7],
+  tritanopia: [0.95, 0.05, 0, 0, 0.433, 0.567, 0, 0.475, 0.525]
+};
+function simulateColourVision(hex, type) {
+  const rgb = hexToRgb(hex); const m = COLOUR_VISION_MATRICES[type];
+  if (!rgb || !m) return null;
+  return rgbToHex(
+    m[0] * rgb.r + m[1] * rgb.g + m[2] * rgb.b,
+    m[3] * rgb.r + m[4] * rgb.g + m[5] * rgb.b,
+    m[6] * rgb.r + m[7] * rgb.g + m[8] * rgb.b
+  );
+}
+function colourVisionSimulations(hex) {
+  if (!hexToRgb(hex)) return null;
+  return { protanopia: simulateColourVision(hex, 'protanopia'), deuteranopia: simulateColourVision(hex, 'deuteranopia'), tritanopia: simulateColourVision(hex, 'tritanopia') };
+}
+function paletteToCss(hexes) {
+  const list = (Array.isArray(hexes) ? hexes : []).map(parseColour).filter(Boolean);
+  if (!list.length) return '';
+  return ':root {\n' + list.map((hex, i) => '  --colour-' + (i + 1) + ': ' + hex + ';').join('\n') + '\n}';
+}
+const ColourLogic = { clamp, normalizeHue, hexToRgb, rgbToHex, rgbToHsl, hslToRgb, hexToHsl, hslToHex, rgbToHsv, hsvToRgb, hexToHsv, hsvToHex, rgbToCmyk, hexToCmyk, cmykToRgb, formatRgb, formatHsl, formatHsv, formatCmyk, parseColour, rotateHue, complementary, analogous, triadic, splitComplementary, tetradic, monochromatic, shades, tints, tones, gradientCss, palettes, addUnique, BASIC_COLOURS, nearestColourName, relativeLuminance, contrastRatio, contrastGrades, bestTextColour, extractPaletteFromPixels, paletteToCss, randomColourHex, simulateColourVision, colourVisionSimulations, COLOUR_VISION_MATRICES };
+if (typeof module !== 'undefined' && module.exports) module.exports = ColourLogic;
+/* LOGIC END */
+</script>
+
+<script>
+(function () {
+  const L = ColourLogic;
+  let current = '#FF8C00';
+  let hslOverride = null; // remembers the chosen hue while the colour is a grey (hue is undefined at 0% saturation)
+  let fromHsl = false;
+  function loadJSON(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; } }
+  let saved = loadJSON('dcolourpicker-saved', []); if (!Array.isArray(saved)) saved = [];
+  let recent = loadJSON('dcolourpicker-recent', []); if (!Array.isArray(recent)) recent = [];
+  saved = saved.map(L.parseColour).filter(Boolean);
+  recent = recent.map(L.parseColour).filter(Boolean);
+  function persist() { try { localStorage.setItem('dcolourpicker-saved', JSON.stringify(saved)); localStorage.setItem('dcolourpicker-recent', JSON.stringify(recent)); } catch (e) {} }
+  function say(t) { document.getElementById('msg').textContent = t || ''; }
+  function copyText(text, el) {
+    function done() { say('Copied ' + text); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(function () { fallback(); });
+    else fallback();
+    function fallback() { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { say(text); } ta.remove(); }
+  }
+  function renderSwatches(elId, emptyId, list, deletable) {
+    const el = document.getElementById(elId); el.innerHTML = '';
+    document.getElementById(emptyId).style.display = list.length ? 'none' : '';
+    list.forEach(function (hex, i) {
+      const b = document.createElement('button'); b.className = 'swatch'; b.style.background = hex; b.title = hex; b.setAttribute('aria-label', 'Use colour ' + hex);
+      b.addEventListener('click', function () { setColour(hex, true); });
+      if (deletable) {
+        const d = document.createElement('span'); d.className = 'swatch-del'; d.textContent = '×'; d.title = 'Delete ' + hex;
+        d.addEventListener('click', function (e) { e.stopPropagation(); saved.splice(i, 1); persist(); renderAll(false); });
+        b.appendChild(d);
+      }
+      el.appendChild(b);
+    });
+  }
+  function renderPalettes() {
+    const p = L.palettes(current); const wrap = document.getElementById('palettes'); wrap.innerHTML = '';
+    [['Complementary', p.complementary], ['Analogous', p.analogous], ['Triadic', p.triadic], ['Split-complementary', p.splitComplementary], ['Tetradic (square)', p.tetradic], ['Monochromatic', p.monochromatic], ['Shades', p.shades], ['Tints', p.tints], ['Tones', p.tones]].forEach(function (pair) {
+      const row = document.createElement('div'); row.className = 'palette-row';
+      const h = document.createElement('h3'); h.textContent = pair[0]; row.appendChild(h);
+      const sw = document.createElement('div'); sw.className = 'swatches';
+      pair[1].forEach(function (hex) {
+        const item = document.createElement('div'); item.className = 'pal-item';
+        const b = document.createElement('button'); b.className = 'swatch'; b.style.background = hex; b.title = hex;
+        b.addEventListener('click', function () { setColour(hex, true); });
+        const lab = document.createElement('button'); lab.className = 'hex'; lab.style.background = 'none'; lab.style.border = 'none'; lab.style.padding = '0'; lab.textContent = hex;
+        lab.addEventListener('click', function () { copyText(hex, null); });
+        item.appendChild(b); item.appendChild(lab); sw.appendChild(item);
+      });
+      row.appendChild(sw); wrap.appendChild(row);
+    });
+  }
+  function renderAll(pushRecent) {
+    const rgb = L.hexToRgb(current), hsl = L.hexToHsl(current);
+    document.getElementById('preview').style.background = current;
+    document.getElementById('nativePicker').value = current.toLowerCase();
+    document.getElementById('hexInput').value = current;
+    document.getElementById('rSlider').value = rgb.r; document.getElementById('gSlider').value = rgb.g; document.getElementById('bSlider').value = rgb.b;
+    const dispH = (hslOverride && hsl.s === 0) ? hslOverride.h : hsl.h;
+    document.getElementById('hSlider').value = dispH; document.getElementById('sSlider').value = hsl.s; document.getElementById('lSlider').value = hsl.l;
+    document.getElementById('rVal').textContent = rgb.r; document.getElementById('gVal').textContent = rgb.g; document.getElementById('bVal').textContent = rgb.b;
+    document.getElementById('hVal').textContent = dispH + '°'; document.getElementById('sVal').textContent = hsl.s + '%'; document.getElementById('lVal').textContent = hsl.l + '%';
+    document.querySelector('#copyHex span').textContent = current;
+    document.querySelector('#copyRgb span').textContent = L.formatRgb(rgb);
+    document.querySelector('#copyHsl span').textContent = L.formatHsl(hsl);
+    document.querySelector('#copyHsv span').textContent = L.formatHsv(L.hexToHsv(current));
+    document.querySelector('#copyCmyk span').textContent = L.formatCmyk(L.hexToCmyk(current));
+    if (pushRecent) { recent = L.addUnique(recent, current, 12); persist(); }
+    renderSwatches('saved', 'savedEmpty', saved, true);
+    renderSwatches('recent', 'recentEmpty', recent, false);
+    renderPalettes();
+  }
+  function setColour(hex, pushRecent) { const n = L.parseColour(hex); if (!n) { say('That colour value is not valid.'); return; } if (!fromHsl) hslOverride = null; current = n; say(''); renderAll(pushRecent); }
+  document.getElementById('nativePicker').addEventListener('input', function (e) { setColour(e.target.value, false); });
+  document.getElementById('nativePicker').addEventListener('change', function (e) { setColour(e.target.value, true); });
+  document.getElementById('hexInput').addEventListener('change', function (e) { setColour(e.target.value, true); });
+  document.getElementById('hexInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); setColour(e.target.value, true); e.target.blur(); } });
+  ['r', 'g', 'b'].forEach(function (k) {
+    document.getElementById(k + 'Slider').addEventListener('input', function () {
+      const rgb = L.hexToRgb(current);
+      rgb[k] = +document.getElementById(k + 'Slider').value;
+      setColour(L.rgbToHex(rgb.r, rgb.g, rgb.b), false);
+    });
+    document.getElementById(k + 'Slider').addEventListener('change', function () { renderAll(true); });
+  });
+  ['h', 's', 'l'].forEach(function (k) {
+    document.getElementById(k + 'Slider').addEventListener('input', function () {
+      if (!hslOverride) hslOverride = L.hexToHsl(current);
+      hslOverride[k] = +document.getElementById(k + 'Slider').value;
+      fromHsl = true;
+      setColour(L.hslToHex(hslOverride.h, hslOverride.s, hslOverride.l), false);
+      fromHsl = false;
+    });
+    document.getElementById(k + 'Slider').addEventListener('change', function () { renderAll(true); });
+  });
+  document.getElementById('copyHex').addEventListener('click', function () { copyText(current, this); });
+  document.getElementById('copyRgb').addEventListener('click', function () { copyText(L.formatRgb(L.hexToRgb(current)), this); });
+  document.getElementById('copyHsl').addEventListener('click', function () { copyText(L.formatHsl(L.hexToHsl(current)), this); });
+  document.getElementById('copyHsv').addEventListener('click', function () { copyText(L.formatHsv(L.hexToHsv(current)), this); });
+  document.getElementById('copyCmyk').addEventListener('click', function () { copyText(L.formatCmyk(L.hexToCmyk(current)), this); });
+  document.getElementById('randomBtn').addEventListener('click', function () { setColour(L.randomColourHex(), true); });
+  document.getElementById('eyeBtn').addEventListener('click', function () {
+    if (!window.EyeDropper) { say('Eyedropper is not available in this browser — use Pick from a photo instead.'); return; }
+    new window.EyeDropper().open().then(function (res) { if (res && res.sRGBHex) setColour(res.sRGBHex, true); }).catch(function () {});
+  });
+  document.getElementById('saveBtn').addEventListener('click', function () { saved = L.addUnique(saved, current, 48); persist(); renderAll(false); say('Saved ' + current); });
+
+  // Colour name + contrast, refreshed with the current colour
+  function renderExtras() {
+    const named = L.nearestColourName(current);
+    document.getElementById('colourName').textContent = named ? ('Closest basic colour name: ' + named.name + ' (' + named.hex + ') — a guide only, not an exact paint match.') : '';
+    const bg = document.getElementById('bgPicker').value.toUpperCase();
+    const ratio = L.contrastRatio(current, bg);
+    const g = L.contrastGrades(ratio);
+    const best = L.bestTextColour(bg);
+    document.getElementById('contrastOut').innerHTML = '';
+    const lines = [
+      'Ratio: ' + ratio + ':1  (' + current + ' on ' + bg + ')',
+      'AA normal text (needs 4.5:1): ' + (g.aaNormal ? 'PASS' : 'FAIL'),
+      'AA large text (needs 3:1): ' + (g.aaLarge ? 'PASS' : 'FAIL'),
+      'AAA normal text (needs 7:1): ' + (g.aaaNormal ? 'PASS' : 'FAIL'),
+      'Easiest text colour on that background: ' + (best === '#000000' ? 'black' : 'white')
+    ];
+    lines.forEach(function (t) { const d = document.createElement('div'); d.textContent = t; document.getElementById('contrastOut').appendChild(d); });
+  }
+  function renderVision() {
+    const sims = L.colourVisionSimulations(current); const wrap = document.getElementById('visionOut'); if (!sims || !wrap) return; wrap.innerHTML = '';
+    [['Protanopia (no red)', sims.protanopia], ['Deuteranopia (no green)', sims.deuteranopia], ['Tritanopia (no blue)', sims.tritanopia]].forEach(function (pair) {
+      const b = document.createElement('button'); b.style.background = pair[1]; b.style.color = L.bestTextColour(pair[1]); b.style.flex = '1'; b.style.minWidth = '140px'; b.textContent = pair[0] + ' ' + pair[1];
+      b.addEventListener('click', function () { setColour(pair[1], true); });
+      wrap.appendChild(b);
+    });
+  }
+  document.getElementById('bgPicker').addEventListener('input', renderExtras);
+  document.getElementById('bgBlack').addEventListener('click', function () { document.getElementById('bgPicker').value = '#000000'; renderExtras(); });
+  document.getElementById('bgWhite').addEventListener('click', function () { document.getElementById('bgPicker').value = '#ffffff'; renderExtras(); });
+  function allPaletteHexes() {
+    const p = L.palettes(current);
+    const all = [];
+    Object.keys(p).forEach(function (k) { p[k].forEach(function (hex) { if (!all.includes(hex)) all.push(hex); }); });
+    return all;
+  }
+  document.getElementById('cssBtn').addEventListener('click', function () {
+    copyText(L.paletteToCss(allPaletteHexes()), null);
+  });
+  document.getElementById('dlCssBtn').addEventListener('click', function () {
+    let css = '/* D Colour Picker — palettes for ' + current + ' */\n' + L.paletteToCss(allPaletteHexes()) + '\n';
+    if (saved.length) css += '\n/* Saved swatches */\n:root {\n' + saved.map(function (hex, i) { return '  --saved-' + (i + 1) + ': ' + hex + ';'; }).join('\n') + '\n}\n';
+    const url = URL.createObjectURL(new Blob([css], { type: 'text/css' }));
+    const a = document.createElement('a'); a.href = url; a.download = 'd-colour-palette.css';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    say('Palette file downloaded.');
+  });
+
+  // Palette generator: five slots, lock the keepers, spin the rest (button or space bar).
+  let gen = [current, L.randomColourHex(), L.randomColourHex(), L.randomColourHex(), L.randomColourHex()];
+  let genLocked = [false, false, false, false, false];
+  function renderGen() {
+    const wrap = document.getElementById('genSlots'); wrap.innerHTML = '';
+    gen.forEach(function (hex, i) {
+      const item = document.createElement('div'); item.className = 'pal-item';
+      const b = document.createElement('button'); b.className = 'swatch'; b.style.background = hex; b.title = hex; b.setAttribute('aria-label', 'Use colour ' + hex);
+      b.addEventListener('click', function () { setColour(hex, true); });
+      const lab = document.createElement('button'); lab.className = 'hex'; lab.style.background = 'none'; lab.style.border = 'none'; lab.style.padding = '0'; lab.textContent = hex;
+      lab.addEventListener('click', function () { copyText(hex, null); });
+      const lock = document.createElement('button'); lock.style.fontSize = '11px'; lock.style.padding = '4px 6px'; lock.style.marginTop = '4px'; lock.textContent = genLocked[i] ? 'Locked' : 'Lock';
+      lock.setAttribute('aria-pressed', genLocked[i] ? 'true' : 'false');
+      lock.addEventListener('click', function () { genLocked[i] = !genLocked[i]; renderGen(); });
+      item.appendChild(b); item.appendChild(lab); item.appendChild(lock); wrap.appendChild(item);
+    });
+    const prev = document.getElementById('genPreview');
+    prev.style.background = gen[0];
+    document.getElementById('genPrevTitle').style.color = gen[1];
+    document.getElementById('genPrevText').style.color = gen[3];
+    const btn = document.getElementById('genPrevBtn'); btn.style.background = gen[2]; btn.style.color = L.bestTextColour(gen[2]);
+  }
+  function spinGen() { gen = gen.map(function (hex, i) { return genLocked[i] ? hex : L.randomColourHex(); }); renderGen(); }
+  document.getElementById('genBtn').addEventListener('click', spinGen);
+  document.addEventListener('keydown', function (e) {
+    if (e.code !== 'Space') return;
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON') return;
+    e.preventDefault(); spinGen();
+  });
+
+  // Gradient maker: current colour into a second colour.
+  function renderGradient() {
+    const second = document.getElementById('gradPicker').value.toUpperCase();
+    const angle = +document.getElementById('gradAngle').value;
+    document.getElementById('gradAngleVal').textContent = angle + '°';
+    document.getElementById('gradPreview').style.background = L.gradientCss(current, second, angle) || current;
+  }
+  document.getElementById('gradPicker').addEventListener('input', renderGradient);
+  document.getElementById('gradAngle').addEventListener('input', renderGradient);
+  document.getElementById('gradSwapBtn').addEventListener('click', function () {
+    const second = document.getElementById('gradPicker').value.toUpperCase();
+    document.getElementById('gradPicker').value = current.toLowerCase();
+    setColour(second, true);
+  });
+  document.getElementById('gradCopyBtn').addEventListener('click', function () {
+    const css = L.gradientCss(current, document.getElementById('gradPicker').value.toUpperCase(), +document.getElementById('gradAngle').value);
+    if (css) copyText('background: ' + css + ';', null);
+  });
+  // Photo picking: everything happens on-device in a canvas; the photo is never uploaded.
+  const photoCanvas = document.getElementById('photoCanvas');
+  document.getElementById('photoInput').addEventListener('change', function (e) {
+    const file = e.target.files && e.target.files[0]; if (!file) return;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = function () {
+      const scale = Math.min(1, 260 / Math.max(img.width, img.height));
+      photoCanvas.width = Math.max(1, Math.round(img.width * scale));
+      photoCanvas.height = Math.max(1, Math.round(img.height * scale));
+      const ctx = photoCanvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, photoCanvas.width, photoCanvas.height);
+      photoCanvas.style.display = '';
+      URL.revokeObjectURL(url);
+      let data;
+      try { data = ctx.getImageData(0, 0, photoCanvas.width, photoCanvas.height).data; } catch (err) { document.getElementById('photoMsg').textContent = 'This browser blocked reading that photo.'; return; }
+      const found = L.extractPaletteFromPixels(data, 6);
+      const wrap = document.getElementById('photoPalette'); wrap.innerHTML = '';
+      found.forEach(function (hex) {
+        const b = document.createElement('button'); b.className = 'swatch'; b.style.background = hex; b.title = hex; b.setAttribute('aria-label', 'Use colour ' + hex);
+        b.addEventListener('click', function () { setColour(hex, true); });
+        wrap.appendChild(b);
+      });
+      document.getElementById('photoMsg').textContent = found.length ? ('Main colours in this photo: tap one to use it. Full-size tap sampling uses the preview above.') : 'No colours could be read from that photo.';
+    };
+    img.onerror = function () { document.getElementById('photoMsg').textContent = 'That file could not be opened as a photo.'; };
+    img.src = url;
+  });
+  photoCanvas.addEventListener('click', function (e) {
+    const rect = photoCanvas.getBoundingClientRect(); if (!rect.width) return;
+    const x = L.clamp(Math.floor((e.clientX - rect.left) / rect.width * photoCanvas.width), 0, photoCanvas.width - 1);
+    const y = L.clamp(Math.floor((e.clientY - rect.top) / rect.height * photoCanvas.height), 0, photoCanvas.height - 1);
+    try {
+      const px = photoCanvas.getContext('2d').getImageData(x, y, 1, 1).data;
+      setColour(L.rgbToHex(px[0], px[1], px[2]), true);
+    } catch (err) { say('This browser blocked reading that photo.'); }
+  });
+  const _renderAll = renderAll;
+  renderAll = function (push) { _renderAll(push); renderExtras(); renderVision(); renderGradient(); };
+  renderGen();
+  renderAll(false);
+})();
+</script>
+</body>
+</html>

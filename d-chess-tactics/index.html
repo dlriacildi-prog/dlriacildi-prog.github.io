@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Chess Tactics — free</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+  .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+  .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+  h1{font-size:22px;margin:0}
+  .free{color:#ffea00;font-weight:700;font-size:14px}
+  main{flex:1;padding:8px 16px 16px;max-width:680px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+  .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}
+  .card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+  p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+  label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+  select{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+  .row{display:flex;gap:8px}.row>*{flex:1}
+  button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+  button.primary{background:#ffea00;color:#111;font-weight:800;width:100%}
+  button.small{font-size:13px;padding:8px}
+  button.sel{background:#ffea00;color:#111;font-weight:800}
+  button:disabled{opacity:.45;cursor:default}
+  .err{color:#ff9d7a;font-size:14px;min-height:18px}
+  .ok{color:#9fe870;font-size:14px}
+  .big{font-size:22px;font-weight:900;color:#ffea00}
+  .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px 2px 2px 0;color:#ffd94d}
+  .board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;max-width:480px;margin:8px auto;border:3px solid #3a4753;border-radius:6px;overflow:hidden;touch-action:manipulation}
+  .sq{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(22px,7vw,38px);cursor:pointer;position:relative;line-height:1}
+  .sq.light{background:#e8e0b8}.sq.dark{background:#7a9455}
+  .sq.sel{box-shadow:inset 0 0 0 4px #ffea00}
+  .sq.hint::after{content:'';position:absolute;width:26%;height:26%;border-radius:50%;background:rgba(16,20,24,.35)}
+  .sq.last{background-image:linear-gradient(rgba(255,234,0,.45),rgba(255,234,0,.45))}
+  .sq .wp{color:#fff;text-shadow:0 0 3px #111,0 0 3px #111}
+  .sq .bp{color:#14181d;text-shadow:0 0 2px #666}
+  .puz{border-left:5px solid #ffea00;padding:8px 0 8px 10px;margin:10px 0}
+  .puz h3{margin:0 0 4px;font-size:15px}
+  .puz.done{opacity:.55;border-left-color:#3a4753}
+  footer{padding:10px 16px;text-align:center}
+  .banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:680px;margin:0 auto}
+  .d-suite-footer{max-width:680px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}
+  a{color:#ffd94d}
+  .note{font-size:12px;color:#aeb9c2}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">D<sup>e</sup></div>
+  <div><h1>D Chess Tactics</h1><div class="free">free — part of the Big D system</div></div>
+</header>
+<main>
+  <div class="card">
+    <h2>Chess tactics training — all of it free</h2>
+    <p>Unlimited tactics puzzles by theme, a puzzle rating and streaks, missed-puzzle review, and a full practice board with a built-in opponent — free, with <strong>no daily puzzle cap</strong>. Chess.com charges $49.99–$119.99 a year for Premium and caps free puzzles per day; D Chess Tactics has no cap and no tiers.</p>
+    <p class="note">Honest limits: there is <strong>no online play</strong> — no matchmaking, no games against other people, and no accounts to play them with. There is <strong>no cloud analysis</strong>: the practice opponent and the puzzle checker are a rules engine that runs entirely on your device, at club-practice strength, not server depth. Every puzzle below was composed for D Chess Tactics and its published solution has been machine-checked, move by move, by that same rules engine.</p>
+    <p id="statsOut" class="ok"></p>
+  </div>
+
+  <div class="card">
+    <h2>Tactics puzzles</h2>
+    <label for="themeSel">Theme</label>
+    <select id="themeSel"></select>
+    <div id="puzList"></div>
+    <div class="board" id="puzBoard"></div>
+    <p id="puzStatus"><span class="note">Pick a puzzle, then tap one of your pieces and a highlighted square. White to move in every puzzle.</span></p>
+    <div class="row">
+      <button id="puzHintBtn" class="small">Hint</button>
+      <button id="puzResetBtn" class="small">Restart puzzle</button>
+      <button id="puzWhyBtn" class="small">Why this move?</button>
+    </div>
+    <div id="puzWhy" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Missed-puzzle review</h2>
+    <p>Puzzles you miss are kept here so you can retry them until they stick — no puzzle is ever locked away.</p>
+    <div id="missedOut"></div>
+  </div>
+
+  <div class="card">
+    <h2>Practice board — play the built-in opponent</h2>
+    <p>Full legal chess: castling, en passant, promotion, check, checkmate and stalemate, all enforced by the on-device rules engine. You play White; the opponent replies after each of your moves.</p>
+    <div class="board" id="playBoard"></div>
+    <p id="playStatus">Your move, White.</p>
+    <div class="row">
+      <button id="newGameBtn" class="small">New game</button>
+      <button id="flipBtn" class="small">Play as Black</button>
+      <button id="undoBtn" class="small">Take back a move</button>
+    </div>
+    <p id="moveList" class="note"></p>
+  </div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Chess Tactics — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+// Full legal-move chess engine, written for D Chess Tactics.
+// Board: array of 64, index = rank*8 + file, rank 0 = rank 1 (White home).
+// Pieces: 'PNBRQK' White, 'pnbrqk' Black, null empty.
+const FILES='abcdefgh';
+const VALUES={p:100,n:320,b:330,r:500,q:900,k:0};
+const KNIGHT_D=[[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]];
+const KING_D=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
+const DIAG=[[1,1],[1,-1],[-1,1],[-1,-1]];
+const ORTHO=[[1,0],[-1,0],[0,1],[0,-1]];
+function sqName(sq){ return FILES[sq%8]+(Math.floor(sq/8)+1); }
+function parseSq(name){
+  if(typeof name!=='string'||name.length!==2) return -1;
+  const f=FILES.indexOf(name[0]), r=name.charCodeAt(1)-49;
+  return (f>=0&&r>=0&&r<8)? r*8+f : -1;
+}
+function colorOf(p){ return p? (p===p.toUpperCase()?'w':'b') : null; }
+function opp(c){ return c==='w'?'b':'w'; }
+function parseFEN(fen){
+  if(typeof fen!=='string') return null;
+  const parts=fen.trim().split(/\s+/);
+  if(parts.length<2) return null;
+  const rows=parts[0].split('/');
+  if(rows.length!==8) return null;
+  const board=new Array(64).fill(null);
+  for(let ri=0;ri<8;ri++){
+    const rank=7-ri; let file=0;
+    for(const ch of rows[ri]){
+      if(/\d/.test(ch)){ file+=+ch; }
+      else if('pnbrqkPNBRQK'.includes(ch)){ if(file>7) return null; board[rank*8+file]=ch; file++; }
+      else return null;
+    }
+    if(file!==8) return null;
+  }
+  const turn=parts[1]==='b'?'b':'w';
+  const cast=parts[2]||'-';
+  const ep=parts[3]&&parts[3]!=='-'?parseSq(parts[3]):-1;
+  return { board:board, turn:turn,
+    castling:{K:cast.includes('K'),Q:cast.includes('Q'),k:cast.includes('k'),q:cast.includes('q')},
+    ep:ep, half:parseInt(parts[4]||'0',10)||0, full:parseInt(parts[5]||'1',10)||1 };
+}
+const START_FEN='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+function isAttacked(board, sq, by){
+  const f=sq%8, r=Math.floor(sq/8);
+  // pawns: a white pawn attacks from one rank below the target, black from above
+  const pr = by==='w'? r-1 : r+1;
+  if(pr>=0&&pr<8){
+    for(const df of [-1,1]){
+      const pf=f+df;
+      if(pf>=0&&pf<8 && board[pr*8+pf]===(by==='w'?'P':'p')) return true;
+    }
+  }
+  for(const [df,dr] of KNIGHT_D){
+    const nf=f+df, nr=r+dr;
+    if(nf>=0&&nf<8&&nr>=0&&nr<8 && board[nr*8+nf]===(by==='w'?'N':'n')) return true;
+  }
+  for(const [df,dr] of KING_D){
+    const nf=f+df, nr=r+dr;
+    if(nf>=0&&nf<8&&nr>=0&&nr<8 && board[nr*8+nf]===(by==='w'?'K':'k')) return true;
+  }
+  for(const [dirs,types] of [[DIAG,'bq'],[ORTHO,'rq']]){
+    for(const [df,dr] of dirs){
+      let nf=f+df, nr=r+dr;
+      while(nf>=0&&nf<8&&nr>=0&&nr<8){
+        const p=board[nr*8+nf];
+        if(p){ if(colorOf(p)===by && types.includes(p.toLowerCase())) return true; break; }
+        nf+=df; nr+=dr;
+      }
+    }
+  }
+  return false;
+}
+function findKing(board, color){
+  const k=color==='w'?'K':'k';
+  for(let i=0;i<64;i++) if(board[i]===k) return i;
+  return -1;
+}
+function inCheck(state, color){
+  const k=findKing(state.board, color||state.turn);
+  return k>=0 && isAttacked(state.board, k, opp(color||state.turn));
+}
+function pseudoMoves(state, color){
+  const board=state.board, moves=[];
+  const dir=color==='w'?1:-1, startRank=color==='w'?1:6, promoRank=color==='w'?7:0;
+  for(let sq=0;sq<64;sq++){
+    const p=board[sq];
+    if(!p||colorOf(p)!==color) continue;
+    const f=sq%8, r=Math.floor(sq/8), t=p.toLowerCase();
+    const push=(to,extra)=>moves.push(Object.assign({from:sq,to:to,piece:p,captured:board[to]||null,promo:null,castle:null,ep:false,double:false},extra||{}));
+    if(t==='p'){
+      const one=sq+dir*8;
+      if(one>=0&&one<64&&!board[one]){
+        if(Math.floor(one/8)===promoRank){ for(const pr of ['q','r','b','n']) push(one,{promo:color==='w'?pr.toUpperCase():pr}); }
+        else push(one);
+        const two=sq+dir*16;
+        if(r===startRank&&!board[two]) push(two,{double:true});
+      }
+      for(const df of [-1,1]){
+        const nf=f+df, nr=r+dir;
+        if(nf<0||nf>7||nr<0||nr>7) continue;
+        const to=nr*8+nf, tp=board[to];
+        if(tp&&colorOf(tp)!==color){
+          if(nr===promoRank){ for(const pr of ['q','r','b','n']) push(to,{promo:color==='w'?pr.toUpperCase():pr}); }
+          else push(to);
+        }else if(!tp&&to===state.ep){
+          push(to,{ep:true,captured:color==='w'?'p':'P'});
+        }
+      }
+    }else if(t==='n'||t==='k'){
+      const dirs=t==='n'?KNIGHT_D:KING_D;
+      for(const [df,dr] of dirs){
+        const nf=f+df, nr=r+dr;
+        if(nf<0||nf>7||nr<0||nr>7) continue;
+        const to=nr*8+nf, tp=board[to];
+        if(!tp||colorOf(tp)!==color) push(to);
+      }
+      if(t==='k'){
+        // castling: rights, empty squares, and king not in/through check
+        const home=color==='w'?0:56;
+        if(sq===home+4){
+          const rights=state.castling;
+          const rookP=color==='w'?'R':'r';
+          if((color==='w'?rights.K:rights.k) && board[home+7]===rookP && !board[home+5]&&!board[home+6]
+            && !isAttacked(board,home+4,opp(color)) && !isAttacked(board,home+5,opp(color)) && !isAttacked(board,home+6,opp(color)))
+            push(home+6,{castle:'K'});
+          if((color==='w'?rights.Q:rights.q) && board[home]===rookP && !board[home+3]&&!board[home+2]&&!board[home+1]
+            && !isAttacked(board,home+4,opp(color)) && !isAttacked(board,home+3,opp(color)) && !isAttacked(board,home+2,opp(color)))
+            push(home+2,{castle:'Q'});
+        }
+      }
+    }else{
+      const dirs= t==='b'?DIAG : t==='r'?ORTHO : KING_D;
+      for(const [df,dr] of dirs){
+        let nf=f+df, nr=r+dr;
+        while(nf>=0&&nf<8&&nr>=0&&nr<8){
+          const to=nr*8+nf, tp=board[to];
+          if(!tp) push(to);
+          else{ if(colorOf(tp)!==color) push(to); break; }
+          nf+=df; nr+=dr;
+        }
+      }
+    }
+  }
+  return moves;
+}
+function applyMove(state, move){
+  const board=state.board.slice();
+  const piece=board[move.from];
+  const color=colorOf(piece);
+  board[move.from]=null;
+  if(move.ep){
+    const capSq=color==='w'? move.to-8 : move.to+8;
+    board[capSq]=null;
+  }
+  board[move.to]=move.promo||piece;
+  if(move.castle){
+    const home=color==='w'?0:56;
+    if(move.castle==='K'){ board[home+5]=board[home+7]; board[home+7]=null; }
+    else{ board[home+3]=board[home]; board[home]=null; }
+  }
+  const cast=Object.assign({},state.castling);
+  if(piece==='K'){ cast.K=false; cast.Q=false; }
+  if(piece==='k'){ cast.k=false; cast.q=false; }
+  if(move.from===0||move.to===0) cast.Q=false;
+  if(move.from===7||move.to===7) cast.K=false;
+  if(move.from===56||move.to===56) cast.q=false;
+  if(move.from===63||move.to===63) cast.k=false;
+  return { board:board, turn:opp(state.turn), castling:cast,
+    ep: move.double? (color==='w'? move.from+8 : move.from-8) : -1,
+    half:(piece.toLowerCase()==='p'||move.captured)?0:state.half+1, full:state.full+(state.turn==='b'?1:0) };
+}
+function legalMoves(state, color){
+  color=color||state.turn;
+  return pseudoMoves(state,color).filter(m=>{
+    const next=applyMove(state,m);
+    const k=findKing(next.board,color);
+    return k>=0 && !isAttacked(next.board,k,opp(color));
+  });
+}
+function gameStatus(state){
+  const moves=legalMoves(state);
+  const check=inCheck(state);
+  if(!moves.length) return check? {over:true,result:state.turn==='w'?'0-1':'1-0',reason:'checkmate'} : {over:true,result:'1/2-1/2',reason:'stalemate'};
+  if(state.half>=100) return {over:true,result:'1/2-1/2',reason:'fifty-move rule'};
+  return {over:false,check:check};
+}
+function moveToUCI(m){ return sqName(m.from)+sqName(m.to)+(m.promo?m.promo.toLowerCase():''); }
+function uciToMove(state, uci){
+  if(typeof uci!=='string') return null;
+  const list=legalMoves(state);
+  return list.find(m=>moveToUCI(m)===uci.toLowerCase())||null;
+}
+function moveLabel(state, move){
+  // Simple algebraic label (piece, capture, destination, promotion, +/#).
+  let s='';
+  const t=move.piece.toLowerCase();
+  if(move.castle) s=move.castle==='K'?'O-O':'O-O-O';
+  else if(t==='p'){
+    s=(move.captured? FILES[move.from%8]+'x':'')+sqName(move.to)+(move.promo?'='+move.promo.toUpperCase():'');
+  }else{
+    s=move.piece.toUpperCase()+(move.captured?'x':'')+sqName(move.to);
+  }
+  const next=applyMove(state,move);
+  if(inCheck(next,next.turn)) s+= legalMoves(next).length? '+':'#';
+  return s;
+}
+function materialDiff(state){
+  let d=0;
+  for(const p of state.board){ if(!p) continue; const v=VALUES[p.toLowerCase()]; d+= colorOf(p)==='w'? v : -v; }
+  return d;
+}
+// Positional terms: centralisation for minor pieces, pawn advancement.
+function evaluate(state){
+  let score=materialDiff(state);
+  for(let sq=0;sq<64;sq++){
+    const p=state.board[sq]; if(!p) continue;
+    const f=sq%8, r=Math.floor(sq/8), t=p.toLowerCase();
+    const centre=3.5-Math.abs(3.5-f), centreR=3.5-Math.abs(3.5-r);
+    let bonus=0;
+    if(t==='n'||t==='b') bonus=(centre+centreR)*4;
+    else if(t==='p') bonus=(colorOf(p)==='w'? r-1 : 6-r)*6 + centre*2;
+    else if(t==='q') bonus=(centre+centreR)*1;
+    else if(t==='k') bonus=-(centre+centreR)*3; // king stays home in the middlegame
+    score+= colorOf(p)==='w'? bonus : -bonus;
+  }
+  return score;
+}
+function bestMove(state, depth){
+  const color=state.turn;
+  const sign=color==='w'?1:-1;
+  function search(st, d, alpha, beta){
+    const status=gameStatus(st);
+    if(status.over){
+      if(status.reason==='checkmate') return st.turn===color? -100000-(d*100) : 100000+(d*100);
+      return 0;
+    }
+    if(d===0) return sign*evaluate(st);
+    const moves=legalMoves(st);
+    if(st.turn===color){
+      let best=-Infinity;
+      for(const m of moves){ best=Math.max(best,search(applyMove(st,m),d-1,alpha,beta)); alpha=Math.max(alpha,best); if(beta<=alpha) break; }
+      return best;
+    }
+    let best=Infinity;
+    for(const m of moves){ best=Math.min(best,search(applyMove(st,m),d-1,alpha,beta)); beta=Math.min(beta,best); if(beta<=alpha) break; }
+    return best;
+  }
+  const moves=legalMoves(state);
+  if(!moves.length) return null;
+  let best=null, bestScore=-Infinity;
+  for(const m of moves){
+    const sc=search(applyMove(state,m), (depth||2)-1, -Infinity, Infinity);
+    if(sc>bestScore){ bestScore=sc; best=m; }
+  }
+  return { move:best, score:bestScore };
+}
+// --- Puzzles: composed for D Chess Tactics. solution is UCI, White first,
+// alternating. check describes what the engine must confirm at the end of
+// the line (or, for mateIn 2, after every opponent reply). ---
+const PUZZLES=[
+  {id:'back-rank-1', theme:'Mate in 1', rating:650, fen:'6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1', solution:['a1a8'], check:{type:'mate'},
+   why:'The black king is fenced in by its own pawns on f7, g7 and h7. Ra8+ attacks along the whole back rank: the king cannot step to f8 or h8 because the rook covers the rank, and its own pawns block every downward escape. That is the back-rank mate — the most common mate in real games.'},
+  {id:'scholars-mate', theme:'Mate in 1', rating:700, fen:'r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 0 1', solution:['h5f7'], check:{type:'mate'},
+   why:'f7 is the weakest square in the black camp — only the king defends it. Qxf7+ lands next to the king, the bishop on c4 covers the queen so the king cannot capture her, and the queen herself covers e8, d8 and the escape squares. A four-move mate pattern worth knowing both ways: how to play it, and how to stop it.'},
+  {id:'queen-file-mate', theme:'Mate in 1', rating:600, fen:'6k1/8/6K1/8/8/8/8/Q7 w - - 0 1', solution:['a1a8'], check:{type:'mate'},
+   why:'Your king on g6 does the quiet work: it covers f7, g7 and h7, every flight square. Qa8+ then only has to cover the back rank — f8 and h8 are both on it. King-and-queen mates are always this partnership: the king cuts off the exits, the queen delivers the check.'},
+  {id:'smothered-1', theme:'Mate in 1', rating:850, fen:'6nk/6pp/8/4N3/8/8/8/4K3 w - - 0 1', solution:['e5f7'], check:{type:'mate'},
+   why:'Nf7+ is a smothered mate: the black king is completely boxed in by its own pieces — the knight on g8 and the pawns on g7 and h7. A knight check can never be blocked, and here it cannot be captured either: the g8 knight does not reach f7, and neither pawn captures backwards. The king has no move at all.'},
+  {id:'promotion-mate', theme:'Mate in 1', rating:800, fen:'8/5KPk/7p/8/8/8/8/8 w - - 0 1', solution:['g7g8q'], check:{type:'mate'},
+   why:'g8=Q+ promotes with check. The new queen covers h8 along the rank and g7 down the file, your king on f7 protects the queen (so Kxg8 is illegal) and covers g6, and Black\u2019s own h6 pawn blocks the last flight square. Promoting to a rook would also mate here, but the queen is the habit to build — underpromote only when the queen version fails.'},
+  {id:'back-rank-2a', theme:'Mate in 2', rating:1000, fen:'6k1/6pp/8/2b5/8/8/8/R4R1K w - - 0 1', solution:['a1a8','c5f8','a8f8'], check:{type:'mate', mateIn:2},
+   why:'Ra8+ leaves Black exactly one legal reply: the bishop must block on f8, because the king has no square — its own pawns fence it in and the a8 rook covers the rank. Rxf8 is then mate because your second rook on f1 guards f8 up the open f-file, so the king cannot capture, and it still covers f7 as an escape. Two rooks working as a team: one checks, one bodyguards.'},
+  {id:'back-rank-2b', theme:'Mate in 2', rating:1050, fen:'1k6/pp6/8/5b2/8/8/8/K1R4R w - - 0 1', solution:['h1h8','f5c8','h8c8'], check:{type:'mate', mateIn:2},
+   why:'The mirror image of the previous puzzle, on the queenside. Rh8+ forces Bc8 — the king cannot run to c7 because your c1 rook owns that file, and a8 is covered by the checking rook. Rxc8 is mate: the c1 rook protects c8 up the file and covers c7, while Black\u2019s own a7 and b7 pawns block the last exits.'},
+  {id:'royal-fork', theme:'Fork', rating:900, fen:'3k3q/8/8/4N3/8/8/8/4K3 w - - 0 1', solution:['e5f7','d8e7','f7h8'], check:{type:'material', minGain:500},
+   why:'Nf7+ is a royal fork: from f7 the knight attacks the king on d8 and the queen on h8 at the same time. The king must move — check always comes first — and then Nxh8 simply takes the queen. Forks win because one move attacks two things and only one can be saved.'},
+  {id:'queen-fork', theme:'Fork', rating:950, fen:'r3k3/8/8/8/8/1Q6/8/4K3 w - - 0 1', solution:['b3a4','e8f8','a4a8'], check:{type:'material', minGain:400},
+   why:'Qa4+ checks down the a4–e8 diagonal and, along the a-file, attacks the loose rook on a8 in the same move. The king steps aside to f8, and Qxa8 collects the rook. Loose, undefended pieces at the far end of a checking line are the classic fork targets.'},
+  {id:'pawn-fork', theme:'Fork', rating:750, fen:'8/8/8/n1b5/8/8/1P6/4K2k w - - 0 1', solution:['b2b4','a5b7','b4c5'], check:{type:'material', minGain:250},
+   why:'b4 is a pawn fork: the pawn attacks the knight on a5 and the bishop on c5 at once. Black saves the knight by retreating it to b7, but a pawn can only be in one place — bxc5 takes the bishop. The cheapest piece on the board just won a whole bishop.'},
+  {id:'the-pin', theme:'Pin', rating:800, fen:'6k1/5n2/8/8/8/1B6/8/4K3 w - - 0 1', solution:['b3a2'], check:{type:'pin', square:'f7'},
+   why:'Ba2 lines the bishop up on the a2–g8 diagonal, with the f7 knight standing between the bishop and its own king. The knight is pinned: every knight move would uncover check on the king, so every knight move is illegal. A pinned piece is a frozen piece — it defends nothing and attacks nothing until the pin is broken.'},
+  {id:'the-skewer', theme:'Skewer', rating:980, fen:'q3k3/8/8/7R/8/8/8/4K3 w - - 0 1', solution:['h5h8','e8e7','h8a8'], check:{type:'material', minGain:500},
+   why:'Rh8+ is a skewer: the rook attacks through the king to the queen standing behind it on a8. The king, the more valuable piece in front, must step aside to e7 — and then the rook travels the cleared rank and takes the queen on a8. A skewer is a pin in reverse: the piece in front is forced to move first.'}
+];
+function puzzleById(id){ return PUZZLES.find(p=>p.id===id)||null; }
+// Verify a puzzle's published line with the engine. Returns {ok, reason, finalState}.
+function verifyPuzzle(p){
+  let st=parseFEN(p.fen);
+  if(!st) return {ok:false, reason:'bad FEN', finalState:null};
+  const startDiff=materialDiff(st);
+  for(let i=0;i<p.solution.length;i++){
+    const m=uciToMove(st, p.solution[i]);
+    if(!m) return {ok:false, reason:'illegal move '+p.solution[i]+' at ply '+i, finalState:null};
+    st=applyMove(st,m);
+  }
+  const endDiff=materialDiff(st);
+  const chk=p.check||{};
+  if(chk.type==='mate'){
+    const status=gameStatus(st);
+    if(!(status.over&&status.reason==='checkmate'&&st.turn==='b')) return {ok:false, reason:'line does not end in checkmate of Black', finalState:st};
+    if(chk.mateIn){
+      // Strong check: after White's first move, EVERY legal Black reply
+      // must still allow White to mate on the next move.
+      let s1=parseFEN(p.fen);
+      s1=applyMove(s1, uciToMove(s1, p.solution[0]));
+      for(const reply of legalMoves(s1)){
+        const s2=applyMove(s1, reply);
+        const mates=legalMoves(s2).some(wm=>{
+          const s3=applyMove(s2,wm);
+          const gs=gameStatus(s3);
+          return gs.over&&gs.reason==='checkmate'&&s3.turn==='b';
+        });
+        if(!mates) return {ok:false, reason:'opponent reply '+moveToUCI(reply)+' avoids mate in '+chk.mateIn, finalState:st};
+      }
+    }
+    return {ok:true, reason:'checkmate verified', finalState:st};
+  }
+  if(chk.type==='material'){
+    const gain=endDiff-startDiff;
+    if(gain<(chk.minGain||1)) return {ok:false, reason:'material gain '+gain+' below '+(chk.minGain||1), finalState:st};
+    return {ok:true, reason:'material gain '+gain+' verified', finalState:st};
+  }
+  if(chk.type==='pin'){
+    const sq=parseSq(chk.square);
+    const piece=st.board[sq];
+    if(!piece) return {ok:false, reason:'no piece on pinned square', finalState:st};
+    const pinnedMoves=legalMoves(st, colorOf(piece)).filter(m=>m.from===sq);
+    if(pinnedMoves.length) return {ok:false, reason:'pinned piece still has legal moves', finalState:st};
+    if(!isAttacked(st.board, sq, 'w')) return {ok:false, reason:'pinned piece is not attacked', finalState:st};
+    return {ok:true, reason:'pin verified — piece has no legal moves', finalState:st};
+  }
+  return {ok:false, reason:'unknown check type', finalState:st};
+}
+// Puzzle rating: simple Elo-style update for the player.
+function ratingUpdate(playerRating, puzzleRating, solved){
+  const expected=1/(1+Math.pow(10,(puzzleRating-playerRating)/400));
+  const delta=Math.round(24*((solved?1:0)-expected));
+  return { rating: playerRating+delta, delta:delta };
+}
+function themes(){ const t=['All themes']; for(const p of PUZZLES) if(!t.includes(p.theme)) t.push(p.theme); return t; }
+// === LOGIC END ===
+
+function loadJSON(key,fallback){ try{ const v=JSON.parse(localStorage.getItem(key)); return v==null?fallback:v; }catch(e){ return fallback; } }
+let saved=loadJSON('dchess',{});
+let stats={ rating:+(saved.rating||800), solved:Array.isArray(saved.solved)?saved.solved:[], missed:Array.isArray(saved.missed)?saved.missed:[], streak:+(saved.streak||0), attempts:+(saved.attempts||0) };
+function save(){ try{ localStorage.setItem('dchess',JSON.stringify(stats)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+const GLYPH={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+function renderStats(){
+  document.getElementById('statsOut').textContent='Puzzle rating: '+stats.rating+' · Solved: '+stats.solved.length+' of '+PUZZLES.length+' · Current solve streak: '+stats.streak+' · Attempts: '+stats.attempts;
+}
+function drawBoard(el, state, selected, hints, lastTo, flipped, onTap){
+  el.innerHTML='';
+  const ranks= flipped? [0,1,2,3,4,5,6,7] : [7,6,5,4,3,2,1,0];
+  const files= flipped? [7,6,5,4,3,2,1,0] : [0,1,2,3,4,5,6,7];
+  for(const r of ranks) for(const f of files){
+    const sq=r*8+f, p=state.board[sq];
+    const d=document.createElement('div');
+    d.className='sq '+(((r+f)%2===0)?'dark':'light')+(sq===selected?' sel':'')+(sq===lastTo?' last':'');
+    if(hints&&hints.includes(sq)) d.classList.add('hint');
+    if(p) d.innerHTML='<span class="'+(colorOf(p)==='w'?'wp':'bp')+'">'+GLYPH[p]+'</span>';
+    d.addEventListener('click',()=>onTap(sq));
+    el.appendChild(d);
+  }
+}
+
+// --- Puzzles UI ---
+let curPuzzle=null, puzState=null, puzStep=0, puzSelected=-1, puzFailed=false, puzFlipped=false;
+const themeSel=document.getElementById('themeSel');
+themes().forEach(t=>{ const o=document.createElement('option'); o.value=t; o.textContent=t; themeSel.appendChild(o); });
+function renderPuzList(){
+  const theme=themeSel.value;
+  const list=document.getElementById('puzList');
+  list.innerHTML='';
+  PUZZLES.filter(p=>theme==='All themes'||p.theme===theme).forEach(p=>{
+    const done=stats.solved.includes(p.id);
+    const div=document.createElement('div'); div.className='puz'+(done?' done':'');
+    div.innerHTML='<h3>'+esc(p.theme)+' · rated '+p.rating+(done?' ✓ solved':'')+'</h3>'+
+      '<p>White to move. '+(p.check.type==='mate'?('Mate in '+(p.check.mateIn||1)+'.'):p.check.type==='pin'?'Find the pin.':'Win material with a tactic.')+'</p>'+
+      '<button class="small" data-puz="'+esc(p.id)+'">'+(done?'Play again':'Start puzzle')+'</button>';
+    list.appendChild(div);
+  });
+  list.querySelectorAll('button[data-puz]').forEach(b=>b.addEventListener('click',()=>startPuzzle(b.dataset.puz)));
+  renderMissed();
+}
+function renderMissed(){
+  const out=document.getElementById('missedOut');
+  if(!stats.missed.length){ out.innerHTML='<p class="note">Nothing missed yet.</p>'; return; }
+  out.innerHTML=stats.missed.map(id=>{ const p=puzzleById(id); return p? '<p>'+esc(p.theme)+' · rated '+p.rating+' <button class="small" data-retry="'+esc(p.id)+'">Retry</button></p>':''; }).join('');
+  out.querySelectorAll('button[data-retry]').forEach(b=>b.addEventListener('click',()=>startPuzzle(b.dataset.retry)));
+}
+function startPuzzle(id){
+  curPuzzle=puzzleById(id); if(!curPuzzle) return;
+  puzState=parseFEN(curPuzzle.fen); puzStep=0; puzSelected=-1; puzFailed=false;
+  document.getElementById('puzWhy').innerHTML='';
+  setPuzStatus('Your move, White — '+curPuzzle.theme+', rated '+curPuzzle.rating+'.');
+  drawPuz();
+  document.getElementById('puzBoard').scrollIntoView({block:'nearest'});
+}
+function setPuzStatus(html){ document.getElementById('puzStatus').innerHTML=html; }
+function drawPuz(){
+  if(!puzState) return;
+  const hints= puzSelected>=0? legalMoves(puzState).filter(m=>m.from===puzSelected).map(m=>m.to) : [];
+  let lastTo=-1;
+  if(puzStep>0){ const prev=curPuzzle.solution[puzStep-1]; lastTo=parseSq(prev.slice(2,4)); }
+  drawBoard(document.getElementById('puzBoard'), puzState, puzSelected, hints, lastTo, puzFlipped, tapPuzzle);
+}
+function tapPuzzle(sq){
+  if(!curPuzzle||puzStep>=curPuzzle.solution.length) return;
+  const p=puzState.board[sq];
+  if(puzSelected<0){
+    if(p&&colorOf(p)==='w'){ puzSelected=sq; drawPuz(); }
+    return;
+  }
+  const cand=legalMoves(puzState).find(m=>m.from===puzSelected&&m.to===sq);
+  if(!cand){ if(p&&colorOf(p)==='w'){ puzSelected=sq; drawPuz(); } return; }
+  puzSelected=-1;
+  const expected=curPuzzle.solution[puzStep];
+  // Accept any move that achieves the puzzle's verified goal on the final
+  // ply; intermediate plies must match the published line.
+  const isLastWhite = puzStep===curPuzzle.solution.length-1;
+  if(moveToUCI(cand)===expected || (isLastWhite && moveAchievesGoal(cand))){
+    puzState=applyMove(puzState,cand); puzStep++;
+    if(puzStep<curPuzzle.solution.length){
+      const reply=uciToMove(puzState, curPuzzle.solution[puzStep]);
+      puzState=applyMove(puzState, reply); puzStep++;
+    }
+    if(puzStep>=curPuzzle.solution.length) finishPuzzle(true);
+    else { setPuzStatus('Correct — keep going.'); drawPuz(); }
+  }else{
+    puzFailed=true;
+    setPuzStatus('<span class="err">That move is legal chess, but it is not the tactic. The position has been reset — try again.</span>');
+    stats.attempts++;
+    const upd=ratingUpdate(stats.rating, curPuzzle.rating, false);
+    stats.rating=upd.rating; stats.streak=0;
+    if(!stats.missed.includes(curPuzzle.id)) stats.missed.push(curPuzzle.id);
+    save(); renderStats(); renderMissed();
+    puzState=parseFEN(curPuzzle.fen); puzStep=0;
+    drawPuz();
+  }
+}
+function moveAchievesGoal(move){
+  // Test the candidate final move in a fresh run of the published line:
+  // replay up to this ply, play the candidate, and check the goal.
+  let st=parseFEN(curPuzzle.fen);
+  for(let i=0;i<puzStep;i++) st=applyMove(st, uciToMove(st, curPuzzle.solution[i]));
+  const trial=Object.assign({}, curPuzzle, {solution: curPuzzle.solution.slice(0,puzStep).concat([moveToUCI(move)])});
+  return verifyPuzzle(trial).ok;
+}
+function finishPuzzle(){
+  stats.attempts++;
+  if(!stats.solved.includes(curPuzzle.id)) stats.solved.push(curPuzzle.id);
+  stats.missed=stats.missed.filter(id=>id!==curPuzzle.id);
+  stats.streak++;
+  const upd=ratingUpdate(stats.rating, curPuzzle.rating, true);
+  stats.rating=upd.rating;
+  save(); renderStats(); renderPuzList();
+  setPuzStatus('<span class="ok"><strong>Solved!</strong> Rating '+(upd.delta>=0?'+':'')+upd.delta+' → '+stats.rating+'. Streak: '+stats.streak+'.</span> Tap “Why this move?” for the walk-through.');
+  drawPuz();
+}
+document.getElementById('puzHintBtn').addEventListener('click',()=>{
+  if(!curPuzzle){ setPuzStatus('Pick a puzzle first.'); return; }
+  const m=uciToMove(puzState, curPuzzle.solution[puzStep]);
+  if(m) setPuzStatus('Hint: move the piece on <strong>'+sqName(m.from)+'</strong>.');
+});
+document.getElementById('puzResetBtn').addEventListener('click',()=>{ if(curPuzzle) startPuzzle(curPuzzle.id); });
+document.getElementById('puzWhyBtn').addEventListener('click',()=>{
+  const out=document.getElementById('puzWhy');
+  if(!curPuzzle){ out.innerHTML='<p>Pick a puzzle first.</p>'; return; }
+  out.innerHTML='<p><strong>Why this move — the walk-through:</strong></p><p>'+esc(curPuzzle.why)+'</p><p class="note">Solution: '+curPuzzle.solution.map((u,i)=>{ return i%2===0? (Math.floor(i/2)+1)+'. '+u : u; }).join(' ')+'</p>';
+});
+themeSel.addEventListener('change',renderPuzList);
+
+// --- Practice board UI ---
+let playState=parseFEN(START_FEN), playSelected=-1, playFlipped=false, playHistory=[], playLabels=[];
+function drawPlay(){
+  const hints= playSelected>=0? legalMoves(playState).filter(m=>m.from===playSelected).map(m=>m.to) : [];
+  drawBoard(document.getElementById('playBoard'), playState, playSelected, hints, -1, playFlipped, tapPlay);
+  const st=gameStatus(playState);
+  const el=document.getElementById('playStatus');
+  if(st.over) el.textContent= st.reason==='checkmate'? 'Checkmate — '+(playState.turn==='w'?'Black':'White')+' wins.' : 'Drawn — '+st.reason+'.';
+  else el.textContent=(playState.turn==='w'?'White':'Black')+' to move.'+(st.check?' Check!':'')+(playState.turn===(playFlipped?'w':'b')?' The opponent is thinking…':'');
+  document.getElementById('moveList').textContent=playLabels.length? ('Moves: '+playLabels.join('  ')) : '';
+}
+function tapPlay(sq){
+  const humanTurn= playFlipped? 'b':'w';
+  if(playState.turn!==humanTurn) return;
+  if(gameStatus(playState).over) return;
+  const p=playState.board[sq];
+  if(playSelected<0){ if(p&&colorOf(p)===playState.turn){ playSelected=sq; drawPlay(); } return; }
+  let cand=legalMoves(playState).filter(m=>m.from===playSelected&&m.to===sq);
+  if(!cand.length){ if(p&&colorOf(p)===playState.turn){ playSelected=sq; drawPlay(); } return; }
+  let move=cand[0];
+  if(cand.length>1){ // promotion choice: default queen, cycle by re-tapping handled simply
+    move=cand.find(m=>m.promo&&m.promo.toLowerCase()==='q')||cand[0];
+  }
+  playSelected=-1;
+  playHistory.push(playState);
+  playLabels.push(moveLabel(playState,move));
+  playState=applyMove(playState,move);
+  drawPlay();
+  if(!gameStatus(playState).over){
+    setTimeout(()=>{
+      const bm=bestMove(playState,2);
+      if(bm){ playHistory.push(playState); playLabels.push(moveLabel(playState,bm.move)); playState=applyMove(playState,bm.move); }
+      drawPlay();
+    },250);
+  }
+}
+document.getElementById('newGameBtn').addEventListener('click',()=>{
+  playState=parseFEN(START_FEN); playSelected=-1; playHistory=[]; playLabels=[];
+  if(playFlipped){ drawPlay(); setTimeout(()=>{ const bm=bestMove(playState,2); if(bm){ playHistory.push(playState); playLabels.push(moveLabel(playState,bm.move)); playState=applyMove(playState,bm.move); } drawPlay(); },250); }
+  else drawPlay();
+});
+document.getElementById('flipBtn').addEventListener('click',()=>{
+  playFlipped=!playFlipped;
+  document.getElementById('newGameBtn').click();
+});
+document.getElementById('undoBtn').addEventListener('click',()=>{
+  if(playHistory.length>=2){ playState=playHistory[playHistory.length-2]; playHistory=playHistory.slice(0,-2); playLabels=playLabels.slice(0,-2); }
+  else if(playHistory.length===1){ playState=playHistory[0]; playHistory=[]; playLabels=[]; }
+  playSelected=-1; drawPlay();
+});
+renderStats(); renderPuzList(); drawPlay();
+</script>
+</body>
+</html>

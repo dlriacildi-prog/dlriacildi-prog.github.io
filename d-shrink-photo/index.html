@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>D Shrink Photo</title>
+    <style>
+      :root {
+        --bg: #f6f5f0;
+        --surface: #ffffff;
+        --surface-2: #efeee7;
+        --ink: #16171b;
+        --ink-soft: #55565e;
+        --line: #dddacf;
+        --yellow: #ffea00;
+        --yellow-deep: #e6bf00;
+        --on-yellow: #16171b;
+        --green: #1d9e57;
+        --red: #d23b2e;
+        --tile: #16171b;
+        --radius: 14px;
+        --shadow: 0 1px 2px rgba(20, 20, 10, .06), 0 8px 24px rgba(20, 20, 10, .06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101114;
+          --surface: #1a1b1f;
+          --surface-2: #232429;
+          --ink: #f3f2ec;
+          --ink-soft: #a7a8ae;
+          --line: #33343a;
+          --tile: #232429;
+          --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+        font-size: 16px;
+        line-height: 1.45;
+      }
+      button, select, input { font: inherit; color: inherit; }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 20px 16px 40px; }
+
+      /* ---------- header / brand ---------- */
+      header.brand {
+        display: flex; align-items: center; gap: 12px;
+        padding: 4px 0 18px;
+      }
+      .d-tile {
+        width: 52px; height: 52px; flex: 0 0 auto;
+        background: var(--tile);
+        border-radius: 9px;
+        position: relative;
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), var(--shadow);
+      }
+      .d-tile .d-letter {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 900; font-size: 34px; line-height: 1;
+        color: var(--yellow);
+        transform: translateY(-1px);
+      }
+      .d-tile .d-e {
+        position: absolute; right: 5px; bottom: 3px;
+        font-size: 11px; font-weight: 700; line-height: 1;
+        color: var(--yellow); opacity: .85;
+      }
+      .brand h1 { font-size: 24px; font-weight: 900; letter-spacing: -.02em; margin: 0; }
+      .brand h1 .thin { font-weight: 600; color: var(--ink-soft); }
+      .brand .tag { margin: 1px 0 0; font-size: 13px; color: var(--ink-soft); font-weight: 600; }
+      .brand .spacer { flex: 1; }
+      .free-pill {
+        background: var(--yellow); color: var(--on-yellow);
+        font-weight: 800; font-size: 12.5px; letter-spacing: .02em;
+        padding: 7px 12px; border-radius: 999px; white-space: nowrap;
+      }
+
+      /* ---------- drop zone ---------- */
+      .drop {
+        border: 2px dashed var(--line);
+        border-radius: var(--radius);
+        background: var(--surface);
+        padding: 30px 18px;
+        text-align: center;
+        cursor: pointer;
+        transition: border-color .15s, background .15s;
+      }
+      .drop:hover, .drop:focus-visible { border-color: var(--yellow-deep); outline: none; }
+      .drop.dragging { border-color: var(--yellow-deep); background: var(--surface-2); }
+      .drop svg { width: 40px; height: 40px; stroke: var(--ink-soft); }
+      .drop .big { font-size: 19px; font-weight: 800; margin: 8px 0 2px; }
+      .drop .small { color: var(--ink-soft); font-size: 13.5px; font-weight: 600; }
+      .drop .pick-btn {
+        display: inline-block; margin-top: 14px;
+        background: var(--yellow); color: var(--on-yellow);
+        font-weight: 800; padding: 10px 22px; border-radius: 10px;
+        box-shadow: var(--shadow);
+      }
+
+      /* ---------- settings ---------- */
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 18px;
+        margin-top: 16px;
+      }
+      .panel h2 { font-size: 13px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 14px; }
+      .setting { padding: 12px 0; border-top: 1px solid var(--line); }
+      .setting:first-of-type { border-top: none; padding-top: 0; }
+      .setting:last-of-type { padding-bottom: 0; }
+      .setting-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+      .setting-head label, .setting-head .lab { font-weight: 700; font-size: 15px; }
+      .setting-head .val { font-weight: 700; font-size: 14px; color: var(--ink-soft); }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .chip {
+        border: 1.5px solid var(--line);
+        background: var(--surface);
+        border-radius: 999px;
+        padding: 8px 16px;
+        font-weight: 700; font-size: 14.5px;
+        cursor: pointer;
+        min-height: 2.5rem;
+      }
+      .chip:hover { border-color: var(--yellow-deep); }
+      .chip[aria-pressed="true"] { background: var(--yellow); border-color: var(--yellow); color: var(--on-yellow); }
+      .seg { display: inline-flex; border: 1.5px solid var(--line); border-radius: 10px; overflow: hidden; }
+      .seg button {
+        border: none; background: var(--surface); padding: 8px 20px;
+        font-weight: 700; font-size: 14.5px; cursor: pointer; min-height: 2.5rem;
+      }
+      .seg button + button { border-left: 1.5px solid var(--line); }
+      .seg button[aria-pressed="true"] { background: var(--yellow); color: var(--on-yellow); }
+      select {
+        border: 1.5px solid var(--line); background: var(--surface);
+        border-radius: 10px; padding: 8px 12px; font-weight: 600;
+        max-width: 100%;
+      }
+      input[type="range"] { width: 100%; accent-color: var(--yellow-deep); height: 2.25rem; cursor: pointer; }
+      .range-scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-soft); font-weight: 600; margin-top: -4px; }
+
+      /* ---------- ad slots ---------- */
+.banner-slot{width:100%;max-width:728px;margin:14px auto 0;overflow:hidden;line-height:0;min-height:50px}.banner-slot:empty{display:none}.banner-slot .ad-label{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#888;line-height:1.4;text-align:center}
+
+      /* ---------- summary ---------- */
+      .summary {
+        display: none;
+        margin-top: 20px;
+        background: var(--tile); color: #f3f2ec;
+        border-radius: var(--radius);
+        padding: 16px 18px;
+        align-items: center; gap: 14px; flex-wrap: wrap;
+      }
+      .summary.show { display: flex; }
+      .summary .nums { font-size: 15px; font-weight: 600; }
+      .summary .nums b { color: var(--yellow); font-weight: 800; }
+      .summary .saved-badge {
+        background: var(--yellow); color: var(--on-yellow);
+        font-weight: 900; padding: 5px 12px; border-radius: 999px; font-size: 14px;
+      }
+      .summary .spacer { flex: 1; }
+      .btn {
+        border: none; border-radius: 10px; cursor: pointer;
+        font-weight: 800; padding: 10px 18px; font-size: 15px;
+        display: inline-flex; align-items: center; gap: 8px; justify-content: center;
+      }
+      .btn-yellow { background: var(--yellow); color: var(--on-yellow); }
+      .btn-yellow:hover { background: var(--yellow-deep); }
+      .btn-ghost { background: transparent; color: inherit; border: 1.5px solid var(--line); }
+      .summary .btn-ghost { border-color: #44454c; color: #f3f2ec; }
+      .btn:disabled { opacity: .45; cursor: default; }
+
+      /* ---------- result cards ---------- */
+      .grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 16px; }
+      @media (min-width: 760px) { .grid { grid-template-columns: 1fr 1fr; } }
+      .card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+        overflow: hidden; display: flex; flex-direction: column;
+      }
+      .card-head {
+        display: flex; align-items: center; gap: 10px;
+        padding: 12px 14px; border-bottom: 1px solid var(--line);
+      }
+      .card-head .fname {
+        font-weight: 700; font-size: 14.5px;
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;
+      }
+      .icon-btn {
+        border: none; background: var(--surface-2); border-radius: 8px;
+        width: 36px; height: 36px; flex: 0 0 auto; cursor: pointer;
+        font-size: 17px; line-height: 1; color: var(--ink-soft);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .icon-btn:hover { color: var(--ink); }
+
+      .cmp {
+        position: relative; background: #0c0c0e;
+        aspect-ratio: 4 / 3; overflow: hidden;
+        touch-action: none; user-select: none; -webkit-user-select: none;
+      }
+      .cmp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+      .cmp .before-wrap { position: absolute; inset: 0; }
+      .cmp .divider {
+        position: absolute; top: 0; bottom: 0; width: 2px;
+        background: var(--yellow); transform: translateX(-1px);
+        box-shadow: 0 0 0 1px rgba(0,0,0,.25);
+      }
+      .cmp .divider::after {
+        content: "‹ ›"; position: absolute; top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        background: var(--yellow); color: var(--on-yellow);
+        font-weight: 900; font-size: 13px; letter-spacing: 1px;
+        padding: 6px 8px; border-radius: 999px; white-space: nowrap;
+      }
+      .cmp .tag {
+        position: absolute; top: 8px; z-index: 3;
+        background: rgba(10,10,12,.72); color: #fff;
+        font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+        padding: 4px 9px; border-radius: 6px;
+      }
+      .cmp .tag.l { left: 8px; } .cmp .tag.r { right: 8px; }
+      .cmp .processing {
+        position: absolute; inset: 0; z-index: 4;
+        display: none; align-items: center; justify-content: center;
+        background: rgba(10,10,12,.55); color: #fff; font-weight: 800; font-size: 15px;
+      }
+      .card.processing .cmp .processing { display: flex; }
+      .spinner {
+        width: 18px; height: 18px; margin-right: 10px; border-radius: 50%;
+        border: 3px solid rgba(255,255,255,.35); border-top-color: var(--yellow);
+        animation: spin .7s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+      .stats { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+      .stat-row { display: flex; gap: 10px; }
+      .stat {
+        flex: 1; background: var(--surface-2); border-radius: 10px; padding: 9px 12px;
+      }
+      .stat .k { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+      .stat .v { font-size: 17px; font-weight: 800; margin-top: 1px; }
+      .stat .d { font-size: 12.5px; color: var(--ink-soft); font-weight: 600; }
+      .stat.after .v { color: var(--green); }
+      @media (prefers-color-scheme: dark) { .stat.after .v { color: #4cc97e; } }
+      .card-foot { display: flex; align-items: center; gap: 10px; }
+      .saved-pill { font-weight: 900; font-size: 14px; }
+      .saved-pill.good { color: var(--green); }
+      @media (prefers-color-scheme: dark) { .saved-pill.good { color: #4cc97e; } }
+      .saved-pill.bad { color: var(--red); }
+      .card-foot .btn { flex: 1; }
+      .err-msg { color: var(--red); font-weight: 700; font-size: 14px; }
+
+      footer.feedback {
+        margin-top: 34px; text-align: center;
+        font-size: 15px; font-weight: 600; color: var(--ink-soft);
+      }
+      .hidden-input { display: none; }
+      /* ---------- appended guarantee / extra section ---------- */
+      #g4-footer {
+        max-width: 1060px; margin: 16px auto 32px; padding: 18px;
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+        display: block; overflow: visible;
+      }
+      #g4-extra { border: 1px dashed var(--line); border-radius: 10px; padding: 14px; margin-bottom: 12px; display: block; overflow: visible; }
+      #g4-extra input { border: 1.5px solid var(--line); border-radius: 8px; padding: 6px 8px; background: var(--surface); max-width: 110px; }
+      #g4-extra button { border: none; border-radius: 10px; background: var(--yellow); color: var(--on-yellow); font-weight: 800; padding: 9px 16px; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="brand">
+        <div class="d-tile" aria-hidden="true"><span class="d-letter">D</span><span class="d-e">e</span></div>
+        <div>
+          <h1>Shrink <span class="thin">Photo</span></h1>
+          <p class="tag">Smaller photos, on your device. Originals never touched.</p>
+        </div>
+        <div class="spacer"></div>
+        <span class="free-pill">FREE FOREVER</span>
+      </header>
+
+      <div class="drop" id="drop" role="button" tabindex="0" aria-label="Choose photos to shrink">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="3"/>
+          <circle cx="9" cy="9" r="2"/>
+          <path d="M21 15.5 16 10.5 5 21"/>
+        </svg>
+        <p class="big">Drop photos here</p>
+        <p class="small">JPG, PNG, WebP &amp; more — pick as many as you like</p>
+        <span class="pick-btn">Choose photos</span>
+        <input class="hidden-input" type="file" id="fileInput" accept="image/*" multiple />
+      </div>
+
+      <section class="panel" aria-label="Shrink settings">
+        <h2>Settings — applied to every photo</h2>
+
+        <div class="setting">
+          <div class="setting-head">
+            <span class="lab" id="targetLab">Target file size</span>
+            <span class="val" id="targetVal">No limit</span>
+          </div>
+          <div class="chips" role="group" aria-labelledby="targetLab" id="targetChips">
+            <button type="button" class="chip" data-target="0" aria-pressed="true">No limit</button>
+            <button type="button" class="chip" data-target="204800" aria-pressed="false">Under 200 KB</button>
+            <button type="button" class="chip" data-target="512000" aria-pressed="false">Under 500 KB</button>
+            <button type="button" class="chip" data-target="1048576" aria-pressed="false">Under 1 MB</button>
+            <button type="button" class="chip" data-target="2097152" aria-pressed="false">Under 2 MB</button>
+            <button type="button" class="chip" data-target="5242880" aria-pressed="false">Under 5 MB</button>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <label for="customTargetKB" style="font-weight:600;font-size:14px;">Or custom target (KB)</label>
+            <input type="number" id="customTargetKB" min="20" max="20480" step="10" placeholder="e.g. 350" style="width:110px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface);" />
+            <button type="button" class="chip" id="customTargetGo">Use custom target</button>
+          </div>
+        </div>
+
+        <div class="setting">
+          <div class="setting-head">
+            <label for="quality">Quality</label>
+            <span class="val mono" id="qualityVal">85%</span>
+          </div>
+          <input type="range" id="quality" min="10" max="100" step="1" value="85" />
+          <div class="range-scale"><span>Smaller file</span><span>Sharper</span></div>
+        </div>
+
+        <div class="setting">
+          <div class="setting-head">
+            <label for="maxDim">Max width / height</label>
+          </div>
+          <select id="maxDim">
+            <option value="0" selected>Keep original size</option>
+            <option value="3840">3840 px</option>
+            <option value="2560">2560 px</option>
+            <option value="1920">1920 px</option>
+            <option value="1280">1280 px</option>
+            <option value="1024">1024 px</option>
+            <option value="800">800 px</option>
+          </select>
+          <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <label for="customDim" style="font-weight:600;font-size:14px;">Or custom max (px)</label>
+            <input type="number" id="customDim" min="16" max="20000" step="1" placeholder="e.g. 1500" style="width:110px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface);" />
+            <span style="font-size:13px;color:var(--ink-soft);">Filling this in overrides the list above; clear it to go back to the list. Aspect ratio is always kept.</span>
+          </div>
+        </div>
+
+        <div class="setting">
+          <div class="setting-head">
+            <span class="lab" id="fmtLab">Output format</span>
+          </div>
+          <div class="seg" role="group" aria-labelledby="fmtLab" id="fmtSeg">
+            <button type="button" data-fmt="image/jpeg" aria-pressed="true">JPEG</button>
+            <button type="button" data-fmt="image/webp" aria-pressed="false">WebP</button>
+            <button type="button" data-fmt="image/png" aria-pressed="false">PNG</button>
+          </div>
+          <p class="small" style="color:var(--ink-soft);font-size:13px;margin:8px 0 0;">PNG keeps transparency but is usually much bigger, and the quality slider does not change PNG files — use a target size or a max dimension to shrink a PNG. Metadata: shrunk copies are re-drawn on this device, so EXIF, GPS location and camera details are <strong>never</strong> copied into the shrunk file — they are always stripped. (Keeping EXIF is not offered yet.)</p>
+        </div>
+      </section>
+
+      <div class="summary" id="summary">
+        <span class="nums" id="summaryNums"></span>
+        <span class="saved-badge" id="summarySaved"></span>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost" id="clearAll">Clear all</button>
+        <button type="button" class="btn btn-yellow" id="downloadAll">Download all</button>
+      </div>
+
+      <div class="grid" id="grid"></div>
+
+      
+
+      <div class="banner-slot" data-banner-slot="footer"><span class="ad-label">Advertisement</span><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-1291106312008409" data-ad-slot="4700776143" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>
+
+      <footer class="feedback">Does the paid version do something we don't? Tell us and we'll build it.</footer>
+      <footer class="feedback">What app do you want free next?</footer>
+      <footer class="feedback">We're not here to f spiders. Big D Apps — FAPS — Free Apps.</footer>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var settings = {
+          target: 0,          // bytes, 0 = no limit
+          quality: 0.85,      // ceiling quality
+          maxDim: 0,          // px, 0 = keep
+          format: "image/jpeg"
+        };
+
+        var items = [];       // {id, file, name, origUrl, bitmap, w, h, state, resultBlob, resultUrl, rw, rh, error}
+        var nextId = 1;
+        var runToken = 0;
+
+        var drop = document.getElementById("drop");
+        var fileInput = document.getElementById("fileInput");
+        var grid = document.getElementById("grid");
+        var summary = document.getElementById("summary");
+        var summaryNums = document.getElementById("summaryNums");
+        var summarySaved = document.getElementById("summarySaved");
+        var downloadAllBtn = document.getElementById("downloadAll");
+
+        function fmtBytes(n) {
+          if (n == null) return "—";
+          if (n < 1024) return n + " B";
+          if (n < 1024 * 1024) return (n / 1024).toFixed(n < 10240 ? 1 : 0) + " KB";
+          return (n / (1024 * 1024)).toFixed(2) + " MB";
+        }
+        function fmtDims(w, h) { return w + " × " + h + " px"; }
+        function extFor(fmt) { return fmt === "image/webp" ? "webp" : (fmt === "image/png" ? "png" : "jpg"); }
+        function outName(name, fmt) {
+          var base = name.replace(/\.[^.]+$/, "");
+          return base + "-shrunk." + extFor(fmt);
+        }
+
+        /* ---------- picking files ---------- */
+        drop.addEventListener("click", function () { fileInput.click(); });
+        drop.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
+        });
+        ["dragenter", "dragover"].forEach(function (ev) {
+          drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("dragging"); });
+        });
+        ["dragleave", "drop"].forEach(function (ev) {
+          drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("dragging"); });
+        });
+        drop.addEventListener("drop", function (e) {
+          var files = Array.prototype.slice.call(e.dataTransfer.files || []);
+          addFiles(files);
+        });
+        fileInput.addEventListener("change", function () {
+          addFiles(Array.prototype.slice.call(fileInput.files || []));
+          fileInput.value = "";
+        });
+
+        function addFiles(files) {
+          var images = files.filter(function (f) { return f.type.indexOf("image/") === 0 || /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name); });
+          images.forEach(function (f) {
+            var item = {
+              id: nextId++, file: f, name: f.name,
+              origUrl: URL.createObjectURL(f),
+              bitmap: null, w: 0, h: 0,
+              state: "loading", resultBlob: null, resultUrl: null, rw: 0, rh: 0, error: null
+            };
+            items.push(item);
+            grid.appendChild(buildCard(item));
+            loadBitmap(item);
+          });
+          updateSummary();
+        }
+
+        function loadBitmap(item) {
+          var done = function (bmp, w, h) {
+            item.bitmap = bmp; item.w = w; item.h = h;
+            var el = cardEl(item);
+            if (el) {
+              el.querySelector(".orig-dims").textContent = fmtDims(w, h);
+              var cmp = el.querySelector(".cmp");
+              cmp.style.aspectRatio = w + " / " + h;
+            }
+            processAll();
+          };
+          var fail = function () {
+            item.state = "error";
+            item.error = "Couldn't read this file on this device.";
+            renderItem(item);
+            updateSummary();
+          };
+          if (window.createImageBitmap) {
+            createImageBitmap(item.file, { imageOrientation: "from-image" }).then(function (bmp) {
+              done(bmp, bmp.width, bmp.height);
+            }).catch(function () {
+              createImageBitmap(item.file).then(function (bmp) {
+                done(bmp, bmp.width, bmp.height);
+              }).catch(fail);
+            });
+          } else {
+            var img = new Image();
+            img.onload = function () { done(img, img.naturalWidth, img.naturalHeight); };
+            img.onerror = fail;
+            img.src = item.origUrl;
+          }
+        }
+
+        /* ---------- cards ---------- */
+        function cardEl(item) { return document.getElementById("card-" + item.id); }
+
+        function buildCard(item) {
+          var card = document.createElement("article");
+          card.className = "card processing";
+          card.id = "card-" + item.id;
+
+          var head = document.createElement("div");
+          head.className = "card-head";
+          var fname = document.createElement("span");
+          fname.className = "fname"; fname.textContent = item.name; fname.title = item.name;
+          var rm = document.createElement("button");
+          rm.type = "button"; rm.className = "icon-btn"; rm.setAttribute("aria-label", "Remove " + item.name);
+          rm.textContent = "✕";
+          rm.addEventListener("click", function () { removeItem(item); });
+          head.appendChild(fname); head.appendChild(rm);
+          card.appendChild(head);
+
+          var cmp = document.createElement("div");
+          cmp.className = "cmp";
+          cmp.innerHTML =
+            '<img class="after-img" alt="Shrunk version of ' + escapeHtml(item.name) + '">' +
+            '<div class="before-wrap"><img class="before-img" alt="Original ' + escapeHtml(item.name) + '"></div>' +
+            '<div class="divider"></div>' +
+            '<span class="tag l">Before</span><span class="tag r">After</span>' +
+            '<div class="processing"><span class="spinner"></span>Shrinking…</div>';
+          cmp.querySelector(".before-img").src = item.origUrl;
+          card.appendChild(cmp);
+          wireCompare(cmp);
+
+          var stats = document.createElement("div");
+          stats.className = "stats";
+          stats.innerHTML =
+            '<div class="stat-row">' +
+              '<div class="stat"><div class="k">Before</div><div class="v mono orig-size">' + fmtBytes(item.file.size) + '</div><div class="d mono orig-dims">…</div></div>' +
+              '<div class="stat after"><div class="k">After</div><div class="v mono new-size">—</div><div class="d mono new-dims">—</div></div>' +
+            '</div>' +
+            '<div class="card-foot">' +
+              '<span class="saved-pill"></span>' +
+              '<button type="button" class="btn btn-ghost share-btn" disabled>Share</button>' +
+              '<button type="button" class="btn btn-yellow dl-btn" disabled>Download</button>' +
+            '</div>' +
+            '<p class="err-msg" hidden></p>';
+          stats.querySelector(".dl-btn").addEventListener("click", function () { downloadItem(item); });
+          stats.querySelector(".share-btn").addEventListener("click", function () { shareItem(item); });
+          card.appendChild(stats);
+          return card;
+        }
+
+        function escapeHtml(s) {
+          return s.replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        }
+
+        function wireCompare(cmp) {
+          var wrap = cmp.querySelector(".before-wrap");
+          var divider = cmp.querySelector(".divider");
+          function setPos(clientX) {
+            var r = cmp.getBoundingClientRect();
+            if (!r.width) return;
+            var p = (clientX - r.left) / r.width;
+            p = Math.max(0.02, Math.min(0.98, p));
+            wrap.style.clipPath = "inset(0 " + ((1 - p) * 100) + "% 0 0)";
+            divider.style.left = (p * 100) + "%";
+          }
+          wrap.style.clipPath = "inset(0 50% 0 0)"; divider.style.left = "50%";
+          var down = false;
+          cmp.addEventListener("pointerdown", function (e) { down = true; cmp.setPointerCapture(e.pointerId); setPos(e.clientX); });
+          cmp.addEventListener("pointermove", function (e) { if (down) setPos(e.clientX); });
+          ["pointerup", "pointercancel"].forEach(function (ev) { cmp.addEventListener(ev, function () { down = false; }); });
+        }
+
+        function renderItem(item) {
+          var el = cardEl(item);
+          if (!el) return;
+          el.classList.toggle("processing", item.state === "loading" || item.state === "processing");
+          var newSize = el.querySelector(".new-size");
+          var newDims = el.querySelector(".new-dims");
+          var pill = el.querySelector(".saved-pill");
+          var dl = el.querySelector(".dl-btn");
+          var sh = el.querySelector(".share-btn");
+          var err = el.querySelector(".err-msg");
+          var afterImg = el.querySelector(".after-img");
+
+          err.hidden = item.state !== "error";
+          if (item.state === "error") err.textContent = item.error || "Something went wrong.";
+
+          if (item.state === "done" && item.resultBlob) {
+            newSize.textContent = fmtBytes(item.resultBlob.size);
+            newDims.textContent = fmtDims(item.rw, item.rh);
+            if (afterImg.getAttribute("src") !== item.resultUrl) afterImg.src = item.resultUrl;
+            var pct = Math.round((1 - item.resultBlob.size / item.file.size) * 100);
+            if (pct > 0) { pill.textContent = pct + "% smaller"; pill.className = "saved-pill good"; }
+            else if (pct === 0) { pill.textContent = "Same size"; pill.className = "saved-pill"; }
+            else { pill.textContent = Math.abs(pct) + "% bigger"; pill.className = "saved-pill bad"; }
+            dl.disabled = false;
+            if (sh) sh.disabled = false;
+          } else {
+            newSize.textContent = "—"; newDims.textContent = "—";
+            pill.textContent = ""; dl.disabled = true;
+            if (sh) sh.disabled = true;
+          }
+        }
+
+        function removeItem(item) {
+          items = items.filter(function (i) { return i !== item; });
+          var el = cardEl(item);
+          if (el) el.remove();
+          if (item.resultUrl) URL.revokeObjectURL(item.resultUrl);
+          URL.revokeObjectURL(item.origUrl);
+          if (item.bitmap && item.bitmap.close) item.bitmap.close();
+          updateSummary();
+        }
+
+        document.getElementById("clearAll").addEventListener("click", function () {
+          items.slice().forEach(removeItem);
+        });
+
+        /* ---------- compression ---------- */
+        function encode(canvas, fmt, q) {
+          return new Promise(function (resolve) {
+            canvas.toBlob(function (b) { resolve(b); }, fmt, q);
+          });
+        }
+
+        function drawTo(canvas, item, scale) {
+          var w = Math.max(1, Math.round(item.w * scale));
+          var h = Math.max(1, Math.round(item.h * scale));
+          canvas.width = w; canvas.height = h;
+          var ctx = canvas.getContext("2d");
+          if (settings.format === "image/jpeg") {
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, w, h);
+          }
+          ctx.drawImage(item.bitmap, 0, 0, w, h);
+          return { w: w, h: h };
+        }
+
+        function processItem(item, token) {
+          if (!item.bitmap) return Promise.resolve();
+          item.state = "processing";
+          renderItem(item);
+          var canvas = document.createElement("canvas");
+          var baseScale = 1;
+          if (settings.maxDim > 0) {
+            baseScale = Math.min(1, settings.maxDim / Math.max(item.w, item.h));
+          }
+          var target = settings.target;
+          var qCeil = settings.quality;
+
+          function attempt(scale) {
+            var dims = drawTo(canvas, item, scale);
+            if (!target) {
+              return encode(canvas, settings.format, qCeil).then(function (blob) {
+                return { blob: blob, w: dims.w, h: dims.h };
+              });
+            }
+            return encode(canvas, settings.format, qCeil).then(function (top) {
+              if (top && top.size <= target) return { blob: top, w: dims.w, h: dims.h };
+              if (settings.format === "image/png") {
+                // PNG ignores quality, so searching quality can never shrink
+                // it — go straight to smaller dimensions.
+                if (scale > 0.08) return attempt(scale * 0.78);
+                return { blob: top, w: dims.w, h: dims.h };
+              }
+              // binary search quality for the largest result still under target
+              var lo = 0.05, hi = qCeil, best = null, tries = 0;
+              function step() {
+                if (tries >= 7 || hi - lo < 0.02) {
+                  if (best) return { blob: best, w: dims.w, h: dims.h };
+                  // even lowest quality is too big: shrink dimensions and retry
+                  if (scale > 0.08) return attempt(scale * 0.78);
+                  return encode(canvas, settings.format, 0.05).then(function (b) {
+                    return { blob: b, w: dims.w, h: dims.h };
+                  });
+                }
+                tries++;
+                var mid = (lo + hi) / 2;
+                return encode(canvas, settings.format, mid).then(function (b) {
+                  if (!b) { hi = mid; return step(); }
+                  if (b.size <= target) { best = b; lo = mid; } else { hi = mid; }
+                  return step();
+                });
+              }
+              return step();
+            });
+          }
+
+          return attempt(baseScale).then(function (res) {
+            if (token !== runToken) return;
+            if (!res.blob) throw new Error("encode failed");
+            if (item.resultUrl) URL.revokeObjectURL(item.resultUrl);
+            item.resultBlob = res.blob;
+            item.resultFmt = settings.format;
+            item.resultUrl = URL.createObjectURL(res.blob);
+            item.rw = res.w; item.rh = res.h;
+            item.state = "done";
+            renderItem(item);
+            updateSummary();
+          }).catch(function () {
+            if (token !== runToken) return;
+            item.state = "error";
+            item.error = "Couldn't shrink this one on this device.";
+            renderItem(item);
+            updateSummary();
+          });
+        }
+
+        var processing = false, pendingRun = false;
+        function processAll() {
+          if (processing) { pendingRun = true; return; }
+          var ready = items.filter(function (i) { return i.bitmap; });
+          if (!ready.length) { updateSummary(); return; }
+          processing = true;
+          var token = ++runToken;
+          var chain = Promise.resolve();
+          ready.forEach(function (item) {
+            chain = chain.then(function () { return processItem(item, token); });
+          });
+          chain.then(function () {
+            processing = false;
+            if (pendingRun) { pendingRun = false; processAll(); }
+          });
+        }
+
+        /* ---------- downloads ---------- */
+        function downloadItem(item) {
+          if (!item.resultBlob) return;
+          var a = document.createElement("a");
+          a.href = item.resultUrl;
+          // Use the format the file was actually encoded in, not the current
+          // setting — the user may have changed format since it was processed.
+          a.download = outName(item.name, item.resultFmt || settings.format);
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        }
+
+        function shareItem(item) {
+          if (!item.resultBlob) return;
+          var fname = outName(item.name, item.resultFmt || settings.format);
+          var file = null;
+          try { file = new File([item.resultBlob], fname, { type: item.resultBlob.type }); } catch (e) { file = null; }
+          if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+            navigator.share({ files: [file] }).catch(function () { /* user cancelled or share failed — file is still downloadable */ });
+          } else {
+            // No file sharing on this browser: fall back to downloading the file.
+            downloadItem(item);
+          }
+        }
+
+        downloadAllBtn.addEventListener("click", function () {
+          var done = items.filter(function (i) { return i.state === "done" && i.resultBlob; });
+          done.forEach(function (item, idx) {
+            setTimeout(function () { downloadItem(item); }, idx * 400);
+          });
+        });
+
+        /* ---------- summary ---------- */
+        function updateSummary() {
+          var done = items.filter(function (i) { return i.state === "done" && i.resultBlob; });
+          if (!items.length) { summary.classList.remove("show"); return; }
+          summary.classList.add("show");
+          if (done.length) {
+            var before = done.reduce(function (s, i) { return s + i.file.size; }, 0);
+            var after = done.reduce(function (s, i) { return s + i.resultBlob.size; }, 0);
+            var pct = Math.round((1 - after / before) * 100);
+            summaryNums.innerHTML = done.length + (done.length === 1 ? " photo" : " photos") +
+              " &nbsp;·&nbsp; <b>" + fmtBytes(before) + "</b> → <b>" + fmtBytes(after) + "</b>";
+            summarySaved.textContent = pct > 0 ? pct + "% saved" : (pct === 0 ? "Same size" : Math.abs(pct) + "% bigger");
+            summarySaved.style.display = "";
+            downloadAllBtn.disabled = done.length === 0;
+            downloadAllBtn.textContent = done.length > 1 ? "Download all (" + done.length + ")" : "Download";
+          } else {
+            summaryNums.textContent = items.length + (items.length === 1 ? " photo" : " photos");
+            summarySaved.style.display = "none";
+            downloadAllBtn.disabled = true;
+            downloadAllBtn.textContent = "Download all";
+          }
+        }
+
+        /* ---------- settings wiring ---------- */
+        var reprocessTimer = null;
+        function settingsChanged() {
+          clearTimeout(reprocessTimer);
+          reprocessTimer = setTimeout(processAll, 250);
+        }
+
+        var targetChips = document.getElementById("targetChips");
+        var targetVal = document.getElementById("targetVal");
+        targetChips.addEventListener("click", function (e) {
+          var btn = e.target.closest(".chip");
+          if (!btn) return;
+          targetChips.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
+          btn.setAttribute("aria-pressed", "true");
+          settings.target = parseInt(btn.getAttribute("data-target"), 10) || 0;
+          targetVal.textContent = settings.target === 0 ? "No limit" : "Under " + fmtBytes(settings.target);
+          settingsChanged();
+        });
+
+        var quality = document.getElementById("quality");
+        var qualityVal = document.getElementById("qualityVal");
+        quality.addEventListener("input", function () {
+          settings.quality = parseInt(quality.value, 10) / 100;
+          qualityVal.textContent = quality.value + "%";
+          settingsChanged();
+        });
+
+        document.getElementById("maxDim").addEventListener("change", function (e) {
+          var cd = document.getElementById("customDim");
+          if (cd && cd.value) return; // custom value overrides the list
+          settings.maxDim = parseInt(e.target.value, 10) || 0;
+          settingsChanged();
+        });
+
+        document.getElementById("customDim").addEventListener("input", function (e) {
+          var v = parseInt(e.target.value, 10);
+          if (v > 0) { settings.maxDim = v; }
+          else { settings.maxDim = parseInt(document.getElementById("maxDim").value, 10) || 0; }
+          settingsChanged();
+        });
+
+        document.getElementById("customTargetGo").addEventListener("click", function () {
+          var kb = parseInt(document.getElementById("customTargetKB").value, 10);
+          if (!(kb >= 20)) { targetVal.textContent = "Enter a target of at least 20 KB"; return; }
+          targetChips.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
+          settings.target = kb * 1024;
+          targetVal.textContent = "Under " + fmtBytes(settings.target);
+          settingsChanged();
+        });
+
+        var fmtSeg = document.getElementById("fmtSeg");
+        fmtSeg.addEventListener("click", function (e) {
+          var btn = e.target.closest("button");
+          if (!btn) return;
+          fmtSeg.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+          btn.setAttribute("aria-pressed", "true");
+          settings.format = btn.getAttribute("data-fmt");
+          settingsChanged();
+        });
+      })();
+    </script>
+  <section class="card" id="g4-footer" aria-label="About this D app"><section class="card" id="g4-extra" aria-label="Per-photo budget calculator"><h2>Extra in D: per-photo budget calculator</h2><p>Tell it how much space a whole set may use and it works out the target size for each photo — the paid compressors charge for batch work and do not do this sum for you.</p><label>Total budget (MB) <input id="g4-budget-mb" type="number" min="0.1" step="0.1" value="10"></label> <label>Number of photos <input id="g4-budget-n" type="number" min="1" step="1" value="20"></label> <button type="button" id="g4-budget-go">Work it out</button><p id="g4-budget-out" aria-live="polite"></p></section><p>D Shrink Photo • Part of the D system (Big D system)</p><p><strong>The Big D Guarantee: free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed.</strong></p><p>D Shrink Photo is free — no subscription, no purchases. Paid rival shown for comparison only: Compress Photos &amp; Pictures — prices vary by region/storefront: US listings checked this pass ranged US$4.99–$5.99/mo, US$5.99–$6.99/yr, US$12.99–$14.99 lifetime. ⚠️ Region-varying — not a single firm price.</p></section><script src="logic.js"></script><script src="extra.js"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1291106312008409" crossorigin="anonymous"></script>
+</body>
+</html>

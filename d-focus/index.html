@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Focus — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ input[type=range]{padding:0}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800;width:100%} button.small{font-size:13px;padding:8px}
+ button:disabled{opacity:.4;cursor:default}
+ .big{font-size:34px;font-weight:900;color:#ffea00;text-align:center;padding:6px 0}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}.ok{color:#8fe388;font-size:14px}
+ .stage{text-align:center} .stage svg{width:190px;height:190px}
+ .bar{height:12px;background:#12181e;border:1px solid #3a4753;border-radius:8px;overflow:hidden;margin:8px 0}
+ .bar>div{height:100%;background:#ffea00;width:0%}
+ .forest{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}
+ .tree{background:#12181e;border:1px solid #2e3944;border-radius:10px;padding:6px 4px;text-align:center;font-size:11px;color:#aeb9c2}
+ .tree svg{width:56px;height:56px}
+ .tree.withered{opacity:.65}
+ .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+ .chip{font-size:13px;padding:7px 12px;border-radius:20px}
+ .chip.on{background:#ffea00;color:#111;font-weight:700}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Focus</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>Grow a tree by focusing</h2>
+ <p>Pick a session length, plant a seed and stay with it. Your tree grows stage by stage while the timer runs. Finish the session and the tree joins your forest forever. Give up early and the tree withers — it still joins your forest, grey and bare, as an honest record. Nothing to collect and nothing to buy: just you, the timer and your trees.</p>
+ <p>Honest limits: D Focus is a timer on this page — it cannot lock your phone or block other apps. If you leave the page, the session keeps time and settles when you come back. Everything is stored on this device only.</p>
+ <p><strong>Extra, free:</strong> unlimited trees, unlimited history and full per-tag stats — the paid rival charges for its premium tier to unlock custom tags and detailed analytics.</p>
+ </div>
+
+ <div class="card" id="setupCard"><h2>Plant a seed</h2>
+ <label for="mins">Session length: <span id="minsLabel">25</span> minutes (10–180)</label>
+ <input type="range" id="mins" min="10" max="180" step="5" value="25">
+ <div class="chips" id="quickChips"></div>
+ <label for="tagInput">Tag this session</label>
+ <input id="tagInput" placeholder="e.g. Study, Work, Reading" maxlength="24">
+ <div class="chips" id="tagChips"></div>
+ <p></p>
+ <button class="primary" id="startBtn">Plant and start focusing</button>
+ </div>
+
+ <div class="card" id="runCard" style="display:none"><h2>Focusing…</h2>
+ <div class="stage" id="stageBox"></div>
+ <div class="big" id="clock">25:00</div>
+ <div class="bar"><div id="barFill"></div></div>
+ <p id="runInfo" style="text-align:center"></p>
+ <p id="runMsg" style="text-align:center"></p>
+ <button id="giveUpBtn">Give up (tree withers)</button>
+ </div>
+
+ <div class="card"><h2>Your stats</h2><p id="stats"></p><div id="tagStats"></div></div>
+
+ <div class="card"><h2>Your forest</h2><p id="forestInfo"></p><div class="forest" id="forestGrid"></div></div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Focus — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const MIN_MINUTES = 10, MAX_MINUTES = 180;
+const SPECIES = [
+ {name:'Pine', canopy:'#2e7d4f', shape:'pine'},
+ {name:'Oak', canopy:'#3f9e4d', shape:'round'},
+ {name:'Cherry', canopy:'#e58bb1', shape:'round'},
+ {name:'Maple', canopy:'#d2691e', shape:'round'},
+ {name:'Bamboo', canopy:'#7cb342', shape:'stalk'},
+ {name:'Palm', canopy:'#43a047', shape:'palm'}
+];
+const PRESET_TAGS = ['Study','Work','Reading','Writing','Coding','Practice'];
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function clampMinutes(m){ m=Math.round(Number(m)||0); if(m<MIN_MINUTES) return MIN_MINUTES; if(m>MAX_MINUTES) return MAX_MINUTES; return m; }
+function speciesIndexFor(seed){ const r=mulberry32((seed|0)||1); return Math.floor(r()*SPECIES.length)%SPECIES.length; }
+function todayStr(d){ const t=d instanceof Date?d:new Date(); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); }
+function addDaysStr(iso,days){ const d=new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+days); return d.toISOString().slice(0,10); }
+function createSession(minutes,tag,nowMs,seed){
+  const m=clampMinutes(minutes);
+  const s=(seed==null? (nowMs%2147483646)+1 : seed)|0;
+  return { minutes:m, tag:String(tag||'').trim().slice(0,24)||'Focus', startedAt:nowMs, endsAt:nowMs+m*60000, seed:s, speciesIdx:speciesIndexFor(s), status:'running' };
+}
+function sessionProgress(session,nowMs){
+  if(!session) return 0;
+  const total=session.endsAt-session.startedAt; if(total<=0) return 1;
+  const f=(nowMs-session.startedAt)/total; return f<0?0:f>1?1:f;
+}
+function isFinished(session,nowMs){ return !!session && nowMs>=session.endsAt; }
+function growthStage(frac){
+  if(!(frac>0)) return 0;
+  if(frac<0.2) return 1; if(frac<0.4) return 2; if(frac<0.6) return 3; if(frac<0.85) return 4; return 5;
+}
+function buildTree(session,completed,nowMs){
+  const elapsedMin = completed? session.minutes : Math.max(0, Math.floor((nowMs-session.startedAt)/60000));
+  const sp=SPECIES[session.speciesIdx%SPECIES.length];
+  return { species:sp.name, speciesIdx:session.speciesIdx, minutes:elapsedMin, planned:session.minutes,
+           tag:session.tag, date:todayStr(new Date(nowMs)), withered:!completed, completed:!!completed };
+}
+function emptyState(){ return { trees:[] }; }
+function addTree(state,tree){ const s=state&&Array.isArray(state.trees)?state:emptyState(); s.trees.push(tree); return s; }
+function computeStats(state,todayIso){
+  const trees=(state&&state.trees)||[];
+  const done=trees.filter(t=>!t.withered);
+  const totalMinutes=done.reduce((a,t)=>a+(t.minutes||0),0);
+  const perTag={}; done.forEach(t=>{ perTag[t.tag]=(perTag[t.tag]||0)+(t.minutes||0); });
+  const days={}; done.forEach(t=>{ days[t.date]=true; });
+  const today=todayIso||todayStr();
+  let cursor = days[today]? today : addDaysStr(today,-1);
+  let streak=0; while(days[cursor]){ streak++; cursor=addDaysStr(cursor,-1); }
+  return { totalMinutes:totalMinutes, completed:done.length, withered:trees.length-done.length,
+           streak:streak, perTag:perTag, daysActive:Object.keys(days).length };
+}
+function formatClock(msLeft){
+  const s=Math.max(0,Math.ceil(msLeft/1000)); const h=Math.floor(s/3600), m=Math.floor((s%3600)/60), ss=s%60;
+  const mm=h>0? String(m).padStart(2,'0') : String(m);
+  return (h>0? h+':' : '') + mm + ':' + String(ss).padStart(2,'0');
+}
+function treeSVG(stage,speciesIdx,withered){
+  const sp=SPECIES[((speciesIdx||0)%SPECIES.length+SPECIES.length)%SPECIES.length];
+  const soil='<ellipse cx="50" cy="90" rx="30" ry="5" fill="#4a3826"/>';
+  if(withered){
+    return '<svg viewBox="0 0 100 100">'+soil+
+     '<path d="M50 90 L50 45" stroke="#6b6b6b" stroke-width="4" fill="none"/>'+
+     '<path d="M50 62 L36 48 M50 62 L64 50 M50 52 L40 38 M50 52 L62 40" stroke="#6b6b6b" stroke-width="3" fill="none"/></svg>';
+  }
+  if(stage<=0) return '<svg viewBox="0 0 100 100">'+soil+'<circle cx="50" cy="87" r="3.5" fill="#c9a227"/></svg>';
+  if(stage===1) return '<svg viewBox="0 0 100 100">'+soil+
+    '<path d="M50 90 L50 74" stroke="#6d4c2f" stroke-width="3"/>'+
+    '<ellipse cx="44" cy="72" rx="6" ry="3.5" fill="'+sp.canopy+'" transform="rotate(-25 44 72)"/>'+
+    '<ellipse cx="56" cy="72" rx="6" ry="3.5" fill="'+sp.canopy+'" transform="rotate(25 56 72)"/></svg>';
+  const trunkH=[0,0,0,26,34,40][stage], cr=[0,0,0,13,19,24][stage], cy=90-trunkH-cr+6;
+  let canopy='';
+  if(sp.shape==='pine'){
+    const w=cr+6;
+    canopy='<path d="M50 '+(cy-cr-8)+' L'+(50-w/1.6)+' '+(cy+8)+' L'+(50+w/1.6)+' '+(cy+8)+' Z" fill="'+sp.canopy+'"/>'+
+           '<path d="M50 '+(cy-cr+2)+' L'+(50-w/2)+' '+(cy+16)+' L'+(50+w/2)+' '+(cy+16)+' Z" fill="'+sp.canopy+'"/>';
+  } else if(sp.shape==='stalk'){
+    canopy='<path d="M44 90 L44 '+(90-trunkH-14)+' M50 90 L50 '+(90-trunkH-20)+' M56 90 L56 '+(90-trunkH-12)+'" stroke="'+sp.canopy+'" stroke-width="3.5"/>'+
+           '<ellipse cx="50" cy="'+(90-trunkH-22)+'" rx="4" ry="9" fill="'+sp.canopy+'"/>';
+    return '<svg viewBox="0 0 100 100">'+soil+canopy+'</svg>';
+  } else if(sp.shape==='palm'){
+    canopy='<path d="M50 '+(90-trunkH)+' q-16 -12 -26 -8 M50 '+(90-trunkH)+' q-8 -16 -18 -18 M50 '+(90-trunkH)+' q16 -12 26 -8 M50 '+(90-trunkH)+' q8 -16 18 -18" stroke="'+sp.canopy+'" stroke-width="4" fill="none"/>';
+    return '<svg viewBox="0 0 100 100">'+soil+'<path d="M50 90 L50 '+(90-trunkH)+'" stroke="#6d4c2f" stroke-width="4"/>'+canopy+'</svg>';
+  } else {
+    canopy='<circle cx="50" cy="'+cy+'" r="'+cr+'" fill="'+sp.canopy+'"/><circle cx="'+(50-cr*0.55)+'" cy="'+(cy+5)+'" r="'+(cr*0.62)+'" fill="'+sp.canopy+'"/><circle cx="'+(50+cr*0.55)+'" cy="'+(cy+5)+'" r="'+(cr*0.62)+'" fill="'+sp.canopy+'"/>';
+  }
+  return '<svg viewBox="0 0 100 100">'+soil+
+   '<path d="M50 90 L50 '+(90-trunkH)+'" stroke="#6d4c2f" stroke-width="'+(stage>=4?5:4)+'"/>'+canopy+'</svg>';
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let state=loadJSON('dfocus', emptyState()); if(!Array.isArray(state.trees)) state=emptyState();
+let session=loadJSON('dfocus-session', null);
+function save(){ try{ localStorage.setItem('dfocus', JSON.stringify(state)); localStorage.setItem('dfocus-session', JSON.stringify(session)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+const minsEl=document.getElementById('mins'), tagEl=document.getElementById('tagInput');
+document.getElementById('quickChips').innerHTML=[10,25,45,60,90,120,180].map(m=>'<button class="chip small" data-m="'+m+'">'+m+' min</button>').join('');
+document.getElementById('tagChips').innerHTML=PRESET_TAGS.map(t=>'<button class="chip small" data-t="'+esc(t)+'">'+esc(t)+'</button>').join('');
+minsEl.addEventListener('input',()=>{ document.getElementById('minsLabel').textContent=minsEl.value; });
+document.getElementById('quickChips').addEventListener('click',e=>{ const b=e.target.closest('button[data-m]'); if(b){ minsEl.value=b.dataset.m; document.getElementById('minsLabel').textContent=b.dataset.m; } });
+document.getElementById('tagChips').addEventListener('click',e=>{ const b=e.target.closest('button[data-t]'); if(b) tagEl.value=b.dataset.t; });
+let timer=null;
+function settleSession(completed){
+  if(!session) return;
+  const tree=buildTree(session, completed, completed? session.endsAt : Date.now());
+  addTree(state,tree); session=null; save();
+  document.getElementById('runMsg').innerHTML= completed? '<span class="ok">Session complete — your '+esc(tree.species)+' joined the forest.</span>' : '<span class="err">Session abandoned — the tree withered and was added to your forest.</span>';
+  stopRun();
+  renderAll();
+}
+function stopRun(){ if(timer){ clearInterval(timer); timer=null; } document.getElementById('runCard').style.display='none'; document.getElementById('setupCard').style.display=''; }
+function tick(){
+  if(!session){ stopRun(); return; }
+  const now=Date.now();
+  if(isFinished(session,now)){ settleSession(true); return; }
+  const f=sessionProgress(session,now);
+  document.getElementById('stageBox').innerHTML=treeSVG(growthStage(f), session.speciesIdx, false);
+  document.getElementById('clock').textContent=formatClock(session.endsAt-now);
+  document.getElementById('barFill').style.width=(f*100)+'%';
+  document.getElementById('runInfo').textContent=SPECIES[session.speciesIdx].name+' · '+session.minutes+' min · tag: '+session.tag+' · stage '+(growthStage(f)+1)+' of 6';
+}
+function startRun(){ document.getElementById('setupCard').style.display='none'; document.getElementById('runCard').style.display=''; document.getElementById('runMsg').textContent=''; tick(); timer=setInterval(tick,500); }
+document.getElementById('startBtn').addEventListener('click',()=>{ if(session) return; session=createSession(Number(minsEl.value), tagEl.value, Date.now()); save(); startRun(); });
+document.getElementById('giveUpBtn').addEventListener('click',()=>{ settleSession(false); });
+function renderStats(){
+  const st=computeStats(state);
+  document.getElementById('stats').innerHTML='<span class="tag">Total focus: '+st.totalMinutes+' min</span><span class="tag">Trees grown: '+st.completed+'</span><span class="tag">Withered: '+st.withered+'</span><span class="tag">Streak: '+st.streak+' day'+(st.streak===1?'':'s')+'</span><span class="tag">Active days: '+st.daysActive+'</span>';
+  const tags=Object.keys(st.perTag).sort((a,b)=>st.perTag[b]-st.perTag[a]);
+  document.getElementById('tagStats').innerHTML= tags.length? tags.map(t=>'<span class="tag">'+esc(t)+': '+st.perTag[t]+' min</span>').join('') : '<p>No completed sessions yet — finish one and per-tag totals appear here.</p>';
+}
+function renderForest(){
+  const grid=document.getElementById('forestGrid');
+  document.getElementById('forestInfo').textContent= state.trees.length? state.trees.length+' tree(s) in your forest, newest first.' : 'Your forest is empty. Plant your first seed above.';
+  grid.innerHTML=state.trees.slice().reverse().map(t=>'<div class="tree'+(t.withered?' withered':'')+'">'+treeSVG(t.withered?0:5, t.speciesIdx, t.withered)+'<br>'+esc(t.species)+'<br>'+(t.withered? 'withered · '+t.minutes+'/'+t.planned+' min' : t.minutes+' min')+'<br>'+esc(t.tag)+'<br>'+esc(t.date)+'</div>').join('');
+}
+function renderAll(){ renderStats(); renderForest(); }
+renderAll();
+if(session){ if(isFinished(session,Date.now())) settleSession(true); else startRun(); }
+</script>
+</body>
+</html>

@@ -1,0 +1,2261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>D Sleep Sounds</title>
+<style>
+:root{--bg:#f4f2ec;--bg-soft:#eceade;--card:#fff;--card-border:#ddd8c9;--ink:#1d2130;--ink-soft:#5a5e6e;--ink-faint:#8b8fa0;--yellow:#ffea00;--yellow-deep:#ff8c00;--yellow-ink:#231d00;--track:#d9d5c6;--chip:#e9e6da;--chip-border:#d5d0bf;--ad-bg:#efede4;--ad-border:#d8d4c4;--shadow:0 1px 3px rgba(29,33,48,.08),0 6px 18px rgba(29,33,48,.05);color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#10121c;--bg-soft:#161927;--card:#1b1e2e;--card-border:#2c3049;--ink:#eceef6;--ink-soft:#a6aac0;--ink-faint:#6f7390;--yellow-deep:#ff8c00;--track:#333752;--chip:#22263c;--chip-border:#343856;--ad-bg:#151827;--ad-border:#2a2e47;--shadow:0 1px 3px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45}
+.wrap{max-width:880px;margin:0 auto;padding:20px 16px 40px}
+.brand{display:flex;align-items:center;gap:12px;margin:4px 0 18px}
+.dmark{position:relative;flex:0 0 auto;width:46px;height:46px;border-radius:9px;background:linear-gradient(145deg,#fdfdf8,#e9e7da);border:1px solid #c9c5b2;display:flex;align-items:center;justify-content:center}
+@media(prefers-color-scheme:dark){.dmark{background:linear-gradient(145deg,#262a42,#1a1d30);border-color:#3a3e5c}}
+.dmark .d{font-weight:700;font-size:30px;line-height:1;color:var(--yellow);text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.dmark .e{position:absolute;right:5px;bottom:3px;font-weight:700;font-size:10px;color:var(--yellow)}
+.brand h1{font-weight:700;font-size:24px;margin:0}
+.brand .free{margin-left:auto;font-weight:700;font-size:12.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--yellow-ink);background:var(--yellow);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.panel{background:var(--card);border:1px solid var(--card-border);border-radius:14px;box-shadow:var(--shadow);padding:16px;margin-bottom:16px}
+.panel h2{font-weight:700;font-size:15px;margin:0 0 12px;letter-spacing:.4px;text-transform:uppercase;color:var(--ink-soft);display:flex;align-items:center;gap:8px}
+.panel h2 .live{margin-left:auto;text-transform:none;letter-spacing:0;font-size:13px;color:var(--ink)}
+.master-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.master-vol{display:flex;align-items:center;gap:10px;flex:1 1 220px}
+.master-vol label{font-weight:700;font-size:14px}
+.btn{appearance:none;border:1px solid var(--chip-border);background:var(--chip);color:var(--ink);border-radius:10px;cursor:pointer;font-weight:700;font-size:14px;min-height:48px;padding:8px 16px}
+.btn.primary{background:var(--yellow);border-color:var(--yellow-deep);color:var(--yellow-ink)}
+.btn.small{min-height:44px;padding:6px 12px;font-size:13.5px}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:36px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--track)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--yellow);border:2px solid var(--yellow-deep);margin-top:-8px}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--track)}
+input[type=range]::-moz-range-thumb{width:19px;height:19px;border-radius:50%;background:var(--yellow);border:2px solid var(--yellow-deep)}
+.vol-num{font-variant-numeric:tabular-nums;font-weight:700;font-size:13.5px;color:var(--ink-soft);min-width:38px;text-align:right}
+.cat{font-size:14px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-soft);margin:18px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px;margin-bottom:8px}
+.sound{background:var(--card);border:1.5px solid var(--card-border);border-radius:14px;box-shadow:var(--shadow);padding:14px 14px 10px;display:flex;flex-direction:column;gap:6px}
+.sound.on{border-color:var(--yellow-deep)}
+.sound-top{display:flex;align-items:flex-start;gap:10px}
+.sound h3{font-weight:700;font-size:16.5px;margin:2px 0 0;line-height:1.2}
+.sound .desc{font-size:12px;color:var(--ink-faint);margin:0}
+.toggle{margin-left:auto;flex:0 0 auto;width:48px;height:48px;border-radius:50%;border:1.5px solid var(--chip-border);background:var(--chip);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.toggle svg{width:18px;height:18px}
+.sound.on .toggle{background:var(--yellow);border-color:var(--yellow-deep);color:var(--yellow-ink)}
+.eq{display:flex;align-items:flex-end;gap:3px;height:14px}
+.eq span{width:4px;border-radius:2px;background:var(--yellow-deep);height:30%;opacity:.35}
+.sound.on .eq span{opacity:1;animation:eqbounce 1s ease-in-out infinite}
+.eq span:nth-child(2){animation-delay:.18s}.eq span:nth-child(3){animation-delay:.36s}.eq span:nth-child(4){animation-delay:.1s}.eq span:nth-child(5){animation-delay:.27s}
+@keyframes eqbounce{0%,100%{height:25%}50%{height:100%}}
+.sound .srow{display:flex;align-items:center;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{appearance:none;border:1.5px solid var(--chip-border);background:var(--chip);color:var(--ink);border-radius:999px;cursor:pointer;font-weight:700;font-size:14.5px;min-height:48px;padding:8px 18px}
+.chip.active{background:var(--yellow);border-color:var(--yellow-deep);color:var(--yellow-ink)}
+.custom-row{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.custom-row input[type=number],.custom-row select,.preset-save input[type=text]{min-height:48px;padding:8px 10px;border:1.5px solid var(--chip-border);border-radius:10px;background:var(--bg-soft);color:var(--ink);font-size:15px;font-weight:700}
+.custom-row input[type=number]{width:92px}
+.custom-row span{font-size:14px;font-weight:600;color:var(--ink-soft)}
+.timer-status{display:none;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.timer-status.show{display:flex}
+.timer-status .count{font-weight:700;font-size:26px;font-variant-numeric:tabular-nums}
+.preset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.preset-card{border:1px solid var(--card-border);border-radius:12px;padding:12px;background:var(--bg-soft);text-align:left;cursor:pointer;color:var(--ink);min-height:64px}
+.preset-card b{display:block;font-size:15.5px}.preset-card span{font-size:12.5px;color:var(--ink-faint)}
+.preset-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.preset{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--card-border);border-radius:12px;padding:10px 12px;background:var(--bg-soft)}
+.preset .pmeta{flex:1 1 130px}.preset .pname{font-weight:700;font-size:15.5px}
+.preset .pbtns{display:flex;gap:8px;flex-wrap:wrap}
+.preset-save{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.preset-save input{flex:1 1 180px}
+.banner-slot{width:100%;max-width:728px;margin:14px auto 0;overflow:hidden;line-height:0;min-height:50px}.banner-slot:empty{display:none}.banner-slot .ad-label{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#888;line-height:1.4;text-align:center}
+.feedback{text-align:center;font-size:15px;font-weight:600;color:var(--ink-soft);margin:22px 8px 6px}
+.feedback a{color:inherit}.tiny{text-align:center;font-size:12px;color:var(--ink-faint)}
+#breathCircle{width:150px;height:150px;border-radius:50%;background:var(--yellow);opacity:.85;margin:16px auto;transform:scale(.62);transition:transform 1s ease-in-out;display:flex;align-items:center;justify-content:center}
+#breathPhase{font-weight:700;text-align:center;font-size:18px}
+.breath-wrap{text-align:center}
+#blackout{position:fixed;inset:0;background:#000;color:#333;z-index:99;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer}
+#blackout.show{display:flex}
+#blackout .clock{font-size:52px;font-weight:700;color:#2e2e2e;font-variant-numeric:tabular-nums}
+#blackout .count{font-size:20px;color:#2a2a2a}
+#blackout label{color:#444;font-size:14px;display:flex;gap:8px;align-items:center;background:#0a0a0a;padding:12px;border-radius:10px}
+#blackout .note{color:#333;font-size:12px;max-width:300px;text-align:center}
+select{min-height:48px}
+
+.reader p{margin:0 0 12px;font-size:16.5px;line-height:1.65}
+textarea,input[type=time],input[type=date]{min-height:48px;padding:8px 10px;border:1.5px solid var(--chip-border);border-radius:10px;background:var(--bg-soft);color:var(--ink);font-size:15px;font-weight:600}
+textarea{width:100%;min-height:64px;resize:vertical}
+.session-now{font-size:17px;line-height:1.6;text-align:center;margin:14px 4px;min-height:54px}
+.note-line{font-size:13.5px;color:var(--ink-soft);margin:10px 0 0}
+.diary-row{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--card-border);border-radius:12px;padding:10px 12px;background:var(--bg-soft)}
+.diary-row .dmeta{flex:1}.diary-row .ddate{font-weight:700}
+.stars{color:var(--yellow-deep);letter-spacing:2px}
+@media(prefers-reduced-motion:reduce){.sound.on .eq span{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="brand"><div class="dmark" aria-hidden="true"><span class="d">D</span><span class="e">e</span></div><h1>D Sleep Sounds</h1><span class="free">Free</span></header>
+<section class="panel" aria-label="Master controls"><div class="master-row"><div class="master-vol"><label for="masterVol">Master</label><input type="range" id="masterVol" min="0" max="100" value="80" aria-label="Master volume" /><span class="vol-num" id="masterNum">80%</span></div><button class="btn" id="stopAllBtn" type="button" disabled>Stop all</button><button class="btn" id="resumeBtn" type="button" style="display:none">Resume last mix</button><button class="btn" id="windDownBtn" type="button">Wind down</button><button class="btn" id="blackoutBtn" type="button">Night mode</button></div></section>
+<section class="panel" aria-label="Built-in presets"><h2>Presets — one tap</h2><div class="preset-grid" id="builtinPresets"></div></section>
+<main id="soundSections" aria-label="Sounds"></main>
+<section class="panel" aria-label="Sleep timer"><h2>Sleep timer <span class="live" id="timerLive"></span></h2>
+<div class="chips" id="timerChips"><button class="chip" type="button" data-min="15">15 min</button><button class="chip" type="button" data-min="30">30 min</button><button class="chip" type="button" data-min="45">45 min</button><button class="chip" type="button" data-min="60">60 min</button><button class="chip" type="button" data-min="90">90 min</button></div>
+<div class="custom-row"><input type="number" id="customMin" min="1" max="720" step="1" inputmode="numeric" placeholder="Custom" aria-label="Custom minutes" /><span>minutes</span><button class="btn small" id="customSetBtn" type="button">Set timer</button></div>
+<div class="custom-row"><span>Play until</span><input type="time" id="untilTime" aria-label="Play until time" /><button class="btn small" id="untilSetBtn" type="button">Set until time</button><span id="untilStatus"></span></div>
+<div class="custom-row"><span>Fade out over</span><select id="fadeLen" aria-label="Fade out length"><option value="1">1 min</option><option value="2">2 min</option><option value="5" selected>5 min</option><option value="10">10 min</option></select><span>Fade in on start</span><select id="fadeInLen" aria-label="Fade in length"><option value="0" selected>Off</option><option value="1">1 min</option><option value="3">3 min</option><option value="5">5 min</option></select></div>
+<div class="timer-status" id="timerStatus"><span class="count" id="timerCount">00:00</span><button class="btn small" id="timerCancelBtn" type="button">Cancel timer</button></div>
+</section>
+<section class="panel" aria-label="My mixes"><h2>My mixes</h2><p style="margin:0;color:var(--ink-soft);font-size:14px">Saved on this device only. No account, no data taken.</p><div class="preset-save"><input type="text" id="presetName" placeholder="Name this mix" aria-label="Preset name" maxlength="60" /><button class="btn primary" id="savePresetBtn" type="button">Save current mix</button></div><div class="preset-list" id="presetList"></div></section>
+<section class="panel" aria-label="Share a mix code"><h2>Share a mix — as a code</h2><p style="margin:0 0 10px;color:var(--ink-soft);font-size:14px">Extra the paid rival doesn't offer without an account: copy this plain-text code and send it any way you like. Whoever pastes it in gets your exact mix — no account, no cloud, no link, nothing tracked.</p><textarea id="mixCode" rows="2" style="width:100%" aria-label="Mix code" placeholder="Your mix code appears here"></textarea><div class="custom-row"><button class="btn primary" id="mixCodeGetBtn" type="button">Get my mix code</button><button class="btn" id="mixCodeLoadBtn" type="button">Load this code</button><span id="mixCodeStatus"></span></div></section>
+<section class="panel" aria-label="Breathing pacer"><h2>Breathing pacer</h2><div class="custom-row"><span>Pattern</span><select id="breathPattern" aria-label="Breathing pattern"><option value="478">4-7-8 (inhale 4 · hold 7 · exhale 8)</option><option value="box">Box 4-4-4-4</option><option value="relax">Relax 4-4 (inhale 4 · exhale 4)</option></select><label style="font-size:14px;font-weight:600"><input type="checkbox" id="breathTone" /> Soft tone cue</label><button class="btn primary" id="breathBtn" type="button">Start breathing</button></div><div class="breath-wrap"><div id="breathCircle" aria-hidden="true"></div><div id="breathPhase">Ready</div></div></section>
+
+<section class="panel" aria-label="Sleep diary"><h2>Sleep diary</h2>
+<p class="note-line" style="margin:0 0 12px">A notebook you fill in yourself each morning — this is a diary, <strong>not sleep tracking</strong>. The app has no sensors, measures nothing while you sleep, and nothing leaves this device.</p>
+<div class="custom-row"><span>Date</span><input type="date" id="diaryDate" aria-label="Diary date" /><span>How did you sleep?</span><select id="diaryRating" aria-label="Sleep rating"><option value="5">5 — great</option><option value="4">4 — good</option><option value="3" selected>3 — okay</option><option value="2">2 — rough</option><option value="1">1 — awful</option></select><span>Hours slept (optional)</span><input type="number" id="diaryHours" min="0" max="24" step="0.5" inputmode="decimal" placeholder="e.g. 7.5" aria-label="Hours slept" style="width:92px" /></div>
+<div style="margin-top:12px"><textarea id="diaryNote" maxlength="500" placeholder="Optional note — what helped, what didn't" aria-label="Diary note"></textarea></div>
+<div class="custom-row"><button class="btn primary" id="diarySaveBtn" type="button">Save diary entry</button><span id="diaryStats"></span></div>
+<div class="preset-list" id="diaryList"></div>
+</section>
+<section class="panel" aria-label="Bedtime stories"><h2>Bedtime stories</h2>
+<p class="note-line" style="margin:0 0 12px">Short stories written for D Sleep Sounds. Read them on screen, or tap Read aloud and your device's own voice will read them — it is a device voice, not a studio recording.</p>
+<div class="preset-grid" id="storyList"></div>
+<div class="reader" id="storyReader" style="display:none;margin-top:14px"><h3 id="storyTitle" style="margin:0 0 10px"></h3><div id="storyBody"></div><div class="custom-row"><button class="btn primary" id="storyReadBtn" type="button">Read aloud</button><button class="btn" id="storyStopBtn" type="button">Stop reading</button><button class="btn" id="storyCloseBtn" type="button">Close story</button></div></div>
+</section>
+<section class="panel" aria-label="Guided sessions"><h2>Guided meditations &amp; breathing</h2>
+<p class="note-line" style="margin:0 0 12px">On-screen guided sessions — follow the words as they change. Tick the box and your device's voice can read each step aloud.</p>
+<div class="preset-grid" id="sessionList"></div>
+<div id="sessionPlayer" style="display:none"><div class="session-now" id="sessionNow"></div><div class="custom-row" style="justify-content:center"><span id="sessionProgress"></span><label style="font-size:14px;font-weight:600"><input type="checkbox" id="sessionRead" /> Read steps aloud</label><button class="btn" id="sessionStopBtn" type="button">Stop session</button></div></div>
+</section>
+<section class="panel" aria-label="Gentle wake timer"><h2>Gentle wake timer</h2>
+<p class="note-line" style="margin:0 0 12px">Pick a time and a sound, and the sound will fade in gently when the time comes — <strong>only while this page stays open on this device</strong>. It is a gentle wake timer, not a smart alarm: if the page is closed or the phone puts it to sleep, it cannot ring. <strong>Keep your normal phone alarm set as well.</strong></p>
+<div class="custom-row"><span>Wake at</span><input type="time" id="wakeTime" aria-label="Wake time" /><span>Sound</span><select id="wakeSound" aria-label="Wake sound"></select><span>Fade in over</span><select id="wakeFade" aria-label="Wake fade length"><option value="1">1 min</option><option value="3" selected>3 min</option><option value="5">5 min</option></select><button class="btn primary" id="wakeSetBtn" type="button">Set wake timer</button><button class="btn" id="wakeCancelBtn" type="button" disabled>Cancel</button></div>
+<p class="note-line" id="wakeStatus"></p>
+</section>
+<section class="panel" aria-label="Sleep tips"><h2>Sleep tips</h2><p id="tipText" style="font-size:16.5px;line-height:1.6;margin:0 0 12px"></p><button class="btn" id="tipNextBtn" type="button">Another tip</button></section>
+<p class="feedback">D Sleep Sounds &bull; Part of the Big D system. D Sleep Sounds is <strong>free</strong> — no subscription, no purchases. Paid rival shown for comparison only: <strong>BetterSleep — US$59.99/yr (US storefront, USD)</strong>.</p>
+<p class="feedback"><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed.</p>
+<p class="feedback"><a href="mailto:dicegamblingtechnologies@gmail.com?subject=D%20Sleep%20Sounds%20feature%20request">Does the paid version do something we don't? Tell us and we'll build it.</a></p>
+<p class="feedback">What app do you want free next?</p>
+<p class="tiny">Same job or better, free. No account, no cookies, no data taken. Binaural sounds need headphones.</p>
+<p class="feedback">We're not here to f spiders.</p>
+<div class="banner-slot" data-banner-slot="footer"><span class="ad-label">Advertisement</span><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-1291106312008409" data-ad-slot="4700776143" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>
+</div>
+<div id="blackout" role="dialog" aria-label="Night mode. Tap to exit."><div class="clock" id="boClock">--:--</div><div class="count" id="boCount"></div><label id="boWakeLabel"><input type="checkbox" id="boWake" /> Keep screen on (uses more battery)</label><div class="note">Keeping the screen on uses more battery. Tap anywhere to exit night mode.</div></div>
+<script>
+
+/* ===== Inlined logic.js (D Sleep Sounds logic module) ===== */
+/**
+ * D Sleep Sounds — expanded sound engine logic
+ * ==============================================
+ *
+ * Pure, dependency-free logic module for D Sleep Sounds, the free rival to
+ * BetterSleep (US$59.99/yr). It contains NO DOM code and NO Web Audio code:
+ * it describes every sound as data (a synthesis recipe) and provides the
+ * mix / timer / preset maths. A UI layer (e.g. the existing build in
+ * ts-spaces/d-sleep-sounds/index.html) reads the recipes and wires real
+ * AudioContext nodes from them.
+ *
+ * Works in the browser (window.DSleepSoundsLogic) and in Node:
+ *
+ *   const logic = require('./logic.js');
+ *   logic.SOUNDS.length;                       // 29
+ *   let mix = logic.createMix();
+ *   mix = logic.toggleSound(mix, 'rain');
+ *   mix = logic.setSoundVolume(mix, 'rain', 40);
+ *   const json = logic.serialiseMix(mix);
+ *
+ * Design rules
+ * ------------
+ * - No audio files, ever. Every sound in the catalogue can be synthesised
+ *   live with the Web Audio API from noise buffers, oscillators, filters,
+ *   LFOs and scheduled patterns — the same techniques the original 8-sound
+ *   build already uses (Paul Kellet pink-noise filter, integrated brown
+ *   noise, biquad filters, sine LFOs on gain / filter frequency).
+ * - The first 8 catalogue entries keep the exact ids of the original build
+ *   ('white', 'pink', 'brown', 'rain', 'ocean', 'wind', 'fan', 'drone') so
+ *   mixes and presets saved by that build stay valid.
+ * - Volumes are integers 0–100 everywhere (matching the existing UI
+ *   sliders and its saved-mix format). Master volume is also 0–100.
+ * - Mix helpers are pure: they never mutate the mix they are given, they
+ *   return a new mix object. That makes undo, preset diffing and testing
+ *   trivial for the caller.
+ *
+ * Recipe descriptor format
+ * ------------------------
+ * Each sound has a `recipe` object. A builder turns it into nodes:
+ *
+ *   recipe.type          One of:
+ *                          'noise'          a single looping noise buffer
+ *                          'filtered-noise' noise buffer through filter(s)
+ *                          'oscillator'     one or more continuous oscillators
+ *                          'binaural'       two sines, one per ear, detuned
+ *                                           by the target brainwave beat
+ *                          'pattern'        a base layer plus scheduled,
+ *                                           repeating events (chirps,
+ *                                           crackles, thumps, strikes…)
+ *                          'composite'      several independent layers
+ *                                           mixed together (most nature
+ *                                           and ambience sounds)
+ *   recipe.noise         { colour: 'white'|'pink'|'brown',
+ *                          gain: 0..1, loopSeconds: number }
+ *   recipe.filters       [{ type: 'lowpass'|'highpass'|'bandpass'|
+ *                             'peaking'|'notch',
+ *                           frequency: Hz, q: number, gain: dB (peaking) }]
+ *                        Applied in array order, source -> ... -> out.
+ *   recipe.oscillators   [{ wave: 'sine'|'triangle'|'square'|'sawtooth',
+ *                           frequency: Hz, gain: 0..1, detuneCents: number }]
+ *   recipe.lfos          [{ wave: 'sine', frequency: Hz, depth: number,
+ *                           target: 'gain'|'filterFrequency',
+ *                           filterIndex: number (for filterFrequency),
+ *                           base: number }]
+ *                        Connect LFO -> GainNode(depth) -> target param,
+ *                        with the param's own value set to `base`.
+ *   recipe.pattern       { event: string, everySeconds: [min, max],
+ *                          ...event-specific parameters }
+ *                        The builder schedules events with setInterval /
+ *                        lookahead scheduling, randomising the interval
+ *                        inside the range. All pattern events are built
+ *                        from short oscillator or noise-burst envelopes —
+ *                        still no audio files.
+ *   recipe.binaural      { carrierHz, beatHz, band, leftHz, rightHz,
+ *                          gain } — left/right MUST go through separate
+ *                          ChannelMerger inputs (or two StereoPannerNodes
+ *                          at -1 / +1); headphones required for the effect.
+ *   recipe.layers        For 'composite' / 'pattern': an array of layer
+ *                        objects, each itself a mini-recipe with its own
+ *                        noise / filters / oscillators / lfos / pattern,
+ *                        all summed into the sound's per-sound gain node.
+ *   recipe.notes         Plain-English wiring notes for the builder.
+ *
+ * Per-sound output level: the UI maps a 0–100 slider to a gain with the
+ * curve used by the original build, gain = (v/100)^2 * 0.9 + (v/100) * 0.1,
+ * then multiplies by master gain and by computeFadeGain() while a sleep
+ * timer is running. Recipe gains are relative levels INSIDE one sound
+ * (they balance its layers against each other), not absolute loudness.
+ */
+'use strict';
+
+/* ====================================================================== */
+/* 1. Catalogue                                                           */
+/* ====================================================================== */
+
+/** Categories used by the catalogue, in display order. */
+var CATEGORIES = [
+  'Noise',
+  'Water',
+  'Weather',
+  'Nature',
+  'Household',
+  'Travel',
+  'Tones',
+  'Binaural',
+  'Ambience'
+];
+
+/**
+ * The full sound catalogue (29 sounds).
+ *
+ * Fields per sound:
+ *   id            Stable machine id (never rename — saved mixes use it).
+ *   name          Display name.
+ *   category      One of CATEGORIES.
+ *   defaultVolume Suggested starting slider value, 0–100.
+ *   description   One short line for the UI / store listing.
+ *   recipe        Synthesis recipe descriptor (see header).
+ */
+var SOUNDS = [
+  /* ---------------- Noise ---------------- */
+  {
+    id: 'white',
+    name: 'White Noise',
+    category: 'Noise',
+    defaultVolume: 55,
+    description: 'Flat-spectrum hiss that masks snoring and street noise.',
+    recipe: {
+      type: 'noise',
+      noise: { colour: 'white', gain: 0.5, loopSeconds: 4 },
+      notes: 'Looping white-noise buffer straight into the per-sound gain. ' +
+        'Generate the buffer with Math.random() * 2 - 1 per sample.'
+    }
+  },
+  {
+    id: 'pink',
+    name: 'Pink Noise',
+    category: 'Noise',
+    defaultVolume: 55,
+    description: 'Softer, balanced noise — equal energy per octave.',
+    recipe: {
+      type: 'noise',
+      noise: { colour: 'pink', gain: 0.5, loopSeconds: 4 },
+      notes: 'White noise through the Paul Kellet pink filter (the 7-pole ' +
+        'approximation already used by the original build).'
+    }
+  },
+  {
+    id: 'brown',
+    name: 'Brown Noise',
+    category: 'Noise',
+    defaultVolume: 60,
+    description: 'Deep, low rumble — like a distant waterfall.',
+    recipe: {
+      type: 'noise',
+      noise: { colour: 'brown', gain: 0.9, loopSeconds: 4 },
+      notes: 'Integrated white noise: last = (last + 0.02 * white) / 1.02, ' +
+        'output last * 3.2. Crossfade the last 0.25 s of the buffer into ' +
+        'its head so the loop seam does not click.'
+    }
+  },
+  {
+    id: 'grey',
+    name: 'Grey Noise',
+    category: 'Noise',
+    defaultVolume: 50,
+    description: 'Noise shaped to sound equally loud at every pitch.',
+    recipe: {
+      type: 'filtered-noise',
+      noise: { colour: 'white', gain: 0.55, loopSeconds: 4 },
+      filters: [
+        { type: 'peaking', frequency: 400, q: 0.6, gain: -7 },
+        { type: 'peaking', frequency: 1600, q: 0.7, gain: -5 },
+        { type: 'peaking', frequency: 6300, q: 0.6, gain: 3 }
+      ],
+      notes: 'Approximates an inverted A-weighting curve with peaking ' +
+        'filters: dip the ear-sensitive mids, lift the top slightly. ' +
+        'Perceived as flat, so it sits quietly under everything else.'
+    }
+  },
+
+  /* ---------------- Water ---------------- */
+  {
+    id: 'rain',
+    name: 'Rain',
+    category: 'Water',
+    defaultVolume: 55,
+    description: 'Steady rain on a roof, with a fine patter layer.',
+    recipe: {
+      type: 'composite',
+      layers: [
+        {
+          name: 'body',
+          noise: { colour: 'white', gain: 0.75, loopSeconds: 4 },
+          filters: [{ type: 'lowpass', frequency: 1250, q: 0.5 }],
+          lfos: [
+            { wave: 'sine', frequency: 0.23, depth: 0.14, target: 'gain', base: 0.75 },
+            { wave: 'sine', frequency: 0.71, depth: 0.07, target: 'gain', base: 0.75 }
+          ]
+        },
+        {
+          name: 'patter',
+          noise: { colour: 'white', gain: 0.045, loopSeconds: 4 },
+          filters: [{ type: 'highpass', frequency: 3800, q: 0.5 }],
+          lfos: [
+            { wave: 'sine', frequency: 1.7, depth: 0.02, target: 'gain', base: 0.045 }
+          ]
+        }
+      ],
+      notes: 'The exact two-layer recipe from the original build.'
+    }
+  },
+  {
+    id: 'heavy-rain',
+    name: 'Heavy Rain',
+    category: 'Weather',
+    defaultVolume: 60,
+    description: 'A downpour — louder body, splashes and gutter run-off.',
+    recipe: {
+      type: 'composite',
+      layers: [
+        {
+          name: 'downpour',
+          noise: { colour: 'white', gain: 0.95, loopSeconds: 4 },
+          filters: [{ type: 'lowpass', frequency: 1900, q: 0.5 }],
+          lfos: [
+            { wave: 'sine', frequency: 0.13, depth: 0.16, target: 'gain', base: 0.95 },
+            { wave: 'sine', frequency: 0.47, depth: 0.08, target: 'gain', base: 0.95 }
+          ]
+        },
+        {
+          name: 'splash',
+          noise: { colour: 'white', gain: 0.09, loopSeconds: 4 },
+          filters: [{ type: 'bandpass', frequency: 2600, q: 0.4 }],
+          lfos: [
+            { wave: 'sine', frequency: 2.3, depth: 0.035, target: 'gain', base: 0.09 }
+          ]
+        },
+        {
+          name: 'runoff',
+          noise: { colour: 'brown', gain: 0.25, loopSeconds: 4 },
+          filters: [{ type: 'lowpass', frequency: 500, q: 0.5 }]
+        }
+      ],
+      notes: 'Rain with the body filter opened up (1900 Hz vs 1250 Hz), a ' +
+        'band-passed splash layer and a low brown run-off layer.'
+    }
+  },
+  {
+    id: 'ocean',
+    name: 'Ocean Waves',
+    category: 'Water',
+    defaultVolume: 60,
+    description: 'Slow swells breaking, with foam on the crest.',
+    recipe: {
+      type: 'composite',
+      layers: [
+        {
+          name: 'swell',
+          noise: { colour: 'brown', gain: 0.55, loopSeconds: 4 },
+          filters: [{ type: 'lowpass', frequency: 520, q: 0.5 }],
+          lfos: [
+            { wave: 'sine', frequency: 0.075, depth: 0.34, target: 'gain', base: 0.55 },
+            { wave: 'sine', frequency: 0.075, depth: 190, target: 'filterFrequency', filterIndex: 0, base: 520 }
+          ]
+        },
+        {
+          name: 'foam',
+          noise: { colour: 'white', gain: 0.028, loopSeconds: 4 },
+          filters: [{ type: 'highpass', frequency: 1600, q: 0.5 }],
+          lfos: [
+            { wave: 'sine', frequency: 0.075, depth: 0.02, target: 'gain', base: 0.028 }
+          ]
+        }
+      ],
+      notes: 'The exact recipe from the original build. The two LFOs share ' +
+        'a 0.075 Hz rate (~13 s swell) so gain and brightness peak together.'
+    }
+  },
+  {
+    id: 'stream',
+    name: 'Babbling Stream',
+    category: 'Water',
+    defaultVolume: 50,
+    description: 'Water over stones — bright, busy and cheerful.',
+    recipe: {
+      type: 'filtered-noise',
+      noise: { colour: 'white', gain: 0.32, loopSeconds: 4 },
+      filters: [{ type: 'bandpass', frequency: 900, q: 0.35 }],
+      lfos: [
+        { wave: 'sine', frequency: 0.9, depth: 260, target: 'filterFrequency', filterIndex: 0, base: 900 },
+        { wave: 'sine', frequency: 2.7, depth: 110, target: 'filterFrequency', filterIndex: 0, base: 900 },
+        { wave: 'sine', frequency: 0.31, depth: 0.07, target: 'gain', base: 0.32 }
+      ],
+      notes: 'Two unrelated LFO rates sweeping the band-pass centre give ' +
+        'the random gurgle of water over rocks; keep Q low so it never ' +
+        'whistles.'
+    }
+  },
+  {
+    id: 'waterfall',
+    name: 'Waterfall',
+    category: 'Water',
+    defaultVolume: 58,
+    description: 'Big, constant rush of falling water.',
+    recipe: {
+      type: 'composite',
+      layers: [
+        {
+          name: 'rush',
+          noise: { colour: 'white', gain: 0.6, loopSeconds: 4 },
+          filters: [{ type: 'lowpass', frequency: 2400, q: 0.5 }]
+        },
+        {
+          name: 'body',
+          noise: { colour: 'brown', gain: 0.5, loopSeconds: 4 },
+          filters: [{ type: 'lowpass', frequency: 420, q: 0.5 }],
+          lfos: [
+            { wave: 'sine', frequency: 0.05, depth: 0.06, target: 'gain', base: 0.5 }
+          ]
+        }
+      ],
+      notes: 'Mostly steady on purpose — a waterfall should feel like a ' +
+        'wall. Only a very slow, shallow swell on the body layer.'
+    }
+  },
+  {
+    id: 'underwater',
+    name: 'Underwater',
+    category: 'Water',
+    defaultVolume: 45,
+    description: 'Muffled, womb-like wash from below the surface.',
+    recipe: {
+      type: 'filtered-noise',
+      noise: { colour: 'brown', gain: 0.85, loopSeconds: 4 },
+      filters: [{ type: 'lowpass', frequency: 380, q: 0.8 }],
+      lfos: [
+        { wave: 'sine', frequency: 0.06, depth: 150, target: 'filterFrequency', filterIndex: 0, base: 380 },
+        { wave: 'sine', frequency: 0.11, depth: 0.12, target: 'gain', base: 0.85 }
+      ],
+      notes: 'Everything above ~400 Hz is removed; the slow filter sway ' +
+        'sells the sense of moving water overhead.'
+    }
+  },
+
+  /* ---------------- Weather & nature ---------------- */
+  {
+    id: 'thunderstorm',
+    name: 'Thunderstorm',
+    category: 'Weather',
+    defaultVolume: 55,
+    description: 'Rain with soft, distant thunder rolls.',
+    recipe: {
+      type: 'pattern',
+      layers: [
+        {
+          name: 'rain',
+          noise: { colour: 'white', gain: 0.6, loopSeconds: 4 },
+          filters: [{ type: 'lowpass', frequency: 1100, q: 0.5 }],
+          lfos: [
+            { wave: 'sine', frequency: 0.19, depth: 0.1, target: 'gain', base: 0.6 }
+          ]
+        }
+      ],
+      pattern: {
+        event: 'thunder-roll',
+        everySeconds: [14, 38],
+        burst: {
+          noise: { colour: 'brown', gain: 0.85 },
+          filters: [{ type: 'lowpass', frequency: 160, q: 0.7 }],
+          envelope: { attackSeconds: 0.4, decaySeconds: 3.5, peakGain: 0.85 }
+        }
+      },
+      notes: 'Thunder is a one-shot brown-noise burst through a 160 Hz ' +
+        'low-pass with a slow attack — distant, never a startling crack. ' +
+        'Schedule the next roll 14–38 s after the previous one ends.'
+    }
+  },
+  {
+    id: 'wind',
+    name: 'Wind',
+    category: 'Weather',
+    defaultVolume: 50,
+    description: 'Gusts moving through open country.',
+    recipe: {
+      type: 'composite',
+      layers: [
+        {
+          name: 'gusts',
+          noise: { colour: 'white', gain: 0.6, loopSeconds: 4 },
+          filters: [{ type: 'bandpass', frequency: 480, q: 0.55 }],
+          lfos: [
+            { wave: 'sine', frequency: 0.045, depth: 230, target: 'filterFrequency', filterIndex: 0, base: 480 },
+            { wave: 'sine', frequency: 0.11, depth: 90, target: 'filterFrequency', filterIndex: 0, base: 480 },
+            { wave: 'sine', frequency: 0.07, depth: 0.18, target: 'gain', base: 0.6 }
+          ]
+        },
+        {
+          name: 'low-air',
+          noise: { colour: 'brown', gain: 0.22, loopSeconds: 4 },
+          filters: [{ type: 'lowpass', frequency: 240, q: 0.5 }]
+        }
+      ],
+      notes: 'The exact recipe from the original build.'
+    }
+  },
+  {
+    id: 'forest',
+    name: 'Forest at Night',
+    category: 'Nature',
+    defaultVolume: 45,
+    description: 'Leaves stirring, with an occasional far-off bird.',
+    recipe: {
+      type: 'pattern',
+      layers: [
+        {
+          name: 'leaves',
+          noise: { colour: 'white', gain: 0.16, loopSeconds: 4 },
+          filters: [{ type: 'highpass', frequency: 2400, q: 0.4 }],
+          lfos: [
+            { wave: 'sine', frequency: 0.09, depth: 0.07, target: 'gain', base: 0.16 },
+            { wave: 'sine', frequency: 0.23, depth: 0.04, target: 'gain', base: 0.16 }
+          ]
+        },
+        {
+          name: 'air',
+          noise: { colour: 'brown', gain: 0.18, loopSeconds: 4 },
+          filters: [{ type: 'lowpass', frequency: 300, q: 0.5 }]
+        }
+      ],
+      pattern: {
+        event: 'bird-chirp',
+        everySeconds: [25, 70],
+        chirp: {
+          wave: 'sine',
+          fromHz: 2900,
+          toHz: 2100,
+          durationSeconds: 0.28,
+          repeats: 2,
+          gain: 0.035
+        }
+      },
+      notes: 'Chirp = one sine oscillator whose frequency ramps fromHz -> ' +
+        'toHz over the chirp duration, under a short raised-cosine gain ' +
+        'envelope, repeated `repeats` times 0.4 s apart. Keep it quiet ' +
+        'and rare — it is seasoning, not a dawn chorus.'
+    }
+  },
+  {
+    id: 'crickets',
+    name: 'Crickets',
+    category: 'Nature',
+    defaultVolume: 40,
+    description: 'Warm summer-night chirping.',
+    recipe: {
+      type: 'pattern',
+      layers: [
+        {
+          name: 'night-air',
+          noise: { colour: 'pink', gain: 0.05, loopSeconds: 4 },
+          filters: [{ type: 'lowpass', frequency: 800, q: 0.5 }]
+        }
+      ],
+      pattern: {
+        event: 'cricket-chirp',
+        everySeconds: [0.9, 2.4],
+        chirp: {
+          wave: 'sine',
+          frequencyHz: 4200,
+          pulsesPerChirp: 4,
+          pulseSeconds: 0.05,
+          pulseGapSeconds: 0.04,
+          gain: 0.06
+        }
+      },
+      notes: 'Each chirp is a 4.2 kHz sine chopped into short pulses by a ' +
+        'square-ish gain envelope (use setValueCurveAtTime or rapid ' +
+        'setTargetAtTime steps). Two detuned voices (4200 / 4600 Hz) at ' +
+        'different intervals sound more natural than one.'
+    }
+  },
+  {
+    id: 'frogs',
+    name: 'Pond Frogs',
+    category: 'Nature',
+    defaultVolume: 38,
+    description: 'Gentle croaks around still water.',
+    recipe: {
+      type: 'pattern',
+      layers: [
+        {
+          name: 'pond',
+          noise: { colour: 'pink', gain: 0.07, loopSeconds: 4 },
+          filters: [{ type: 'lowpass', frequency: 600, q: 0.5 }]
+        }
+      ],
+      pattern: {
+        event: 'frog-croak',
+        everySeconds: [3, 9],
+        croak: {
+          wave: 'triangle',
+          fromHz: 320,
+          toHz: 180,
+          durationSeconds: 0.35,
+          amplitudeModulationHz: 28,
+          gain: 0.09
+        }
+      },
+      notes: 'A croak is a triangle osc sweeping down 320 -> 180 Hz while ' +
+        'a 28 Hz LFO chops its gain — that chop is what makes it read as ' +
+        'a croak instead of a slide whistle. Keep the level low.'
+    }
+  },
+  {
+    id: 'fireplace',
+    name: 'Fireplace',
+    category: 'Ambience',
+    defaultVolume: 50,
+    description: 'Low fire rumble with random crackles and pops.',
+    recipe: {
+      type: 'pattern',
+      layers: [
+        {
+          name: 'fire-body',
+          noise: { colour: 'brown', gain: 0.4, loopSeconds: 4 },
+          filters: [{ type: 'lowpass', frequency: 480, q: 0.5 }],
+          lfos: [
+            { wave: 'sine', frequency: 0.37, depth: 0.08, target: 'gain', base: 0.4 },
+            { wave: 'sine', frequency: 1.1, depth: 0.04, target: 'gain', base: 0.4 }
+          ]
+        }
+      ],
+      pattern: {
+        event: 'crackle',
+        everySeconds: [0.15, 1.4],
+        burst: {
+          noise: { colour: 'white', gain: 0.22 },
+          filters: [{ type: 'bandpass', frequency: 1800, q: 0.6 }],
+          envelope: { attackSeconds: 0.004, decaySeconds: 0.07, peakGain: 0.22 },
+          randomiseFilterHz: [900, 3200]
+        }
+      },
+      notes: 'Crackles are very short one-shot white-noise bursts; ' +
+        'randomise the band-pass centre per burst or they sound like a ' +
+        'loop. Draw the burst from a shared 1 s white-noise buffer with a ' +
+        'random offset.'
+    }
+  },
+
+  /* ---------------- Household ---------------- */
+  {
+    id: 'fan',
+    name: 'Fan',
+    category: 'Household',
+    defaultVolume: 55,
+    description: 'A steady desk fan with a faint motor hum.',
+    recipe: {
+      type: 'composite',
+      layers: [
+        {
+          name: 'blade-wash',
+          noise: { colour: 'brown', gain: 0.95, loopSeconds: 4 },
+          filters: [{ type: 'lowpass', frequency: 330, q: 0.5 }],
+          lfos: [
+            { wave: 'sine', frequency: 0.35, depth: 0.03, target: 'gain', base: 0.95 }
+          ]
+        },
+        {
+          name: 'air',
+          noise: { colour: 'white', gain: 0.13, loopSeconds: 4 },
+          filters: [{ type: 'lowpass', frequency: 750, q: 0.5 }]
+        },
+        {
+          name: 'motor-hum',
+          oscillators: [{ wave: 'sine', frequency: 96, gain: 0.014 }]
+        }
+      ],
+      notes: 'The exact recipe from the original build, split into layers.'
+    }
+  },
+  {
+    id: 'air-conditioner',
+    name: 'Air Conditioner',
+    category: 'Household',
+    defaultVolume: 55,
+    description: 'Cool, even air-con hum — great for hot nights.',
+    recipe: {
+      type: 'composite',
+      layers: [
+        {
+          name: 'airflow',
+          noise: { colour: 'brown', gain: 0.8, loopSeconds: 4 },
+          filters: [{ type: 'lowpass', frequency: 520, q: 0.5 }]
+        },
+        {
+          name: 'vent-hiss',
+          noise: { colour: 'white', gain: 0.05, loopSeconds: 4 },
+          filters: [{ type: 'bandpass', frequency: 1200, q: 0.3 }]
+        },
+        {
+          name: 'compressor-hum',
+          oscillators: [
+            { wave: 'sine', frequency: 100, gain: 0.02 },
+            { wave: 'sine', frequency: 200, gain: 0.008 }
+          ]
+        }
+      ],
+      notes: 'Deliberately the steadiest sound in the catalogue — no LFOs ' +
+        'at all. Air-con works as a sleep sound because nothing changes.'
+    }
+  },
+  {
+    id: 'washing-machine',
+    name: 'Washing Machine',
+    category: 'Household',
+    defaultVolume: 42,
+    description: 'Slow rhythmic slosh from the next room.',
+    recipe: {
+      type: 'filtered-noise',
+      noise: { colour: 'brown', gain: 0.7, loopSeconds: 4 },
+      filters: [{ type: 'lowpass', frequency: 380, q: 0.6 }],
+      lfos: [
+        { wave: 'sine', frequency: 0.16, depth: 0.3, target: 'gain', base: 0.7 },
+        { wave: 'sine', frequency: 0.16, depth: 90, target: 'filterFrequency', filterIndex: 0, base: 380 }
+      ],
+      notes: 'One slow LFO (~6 s cycle) drives both gain and filter so the ' +
+        'drum sounds like it turns one way, pauses, and turns back. Use a ' +
+        'triangle LFO wave if available for a less even slosh.'
+    }
+  },
+
+  /* ---------------- Travel ---------------- */
+  {
+    id: 'airplane-cabin',
+    name: 'Airplane Cabin',
+    category: 'Travel',
+    defaultVolume: 55,
+    description: 'The deep, steady drone of a long-haul flight.',
+    recipe: {
+      type: 'composite',
+      layers: [
+        {
+          name: 'cabin-roar',
+          noise: { colour: 'brown', gain: 0.9, loopSeconds: 4 },
+          filters: [{ type: 'lowpass', frequency: 440, q: 0.5 }]
+        },
+        {
+          name: 'air-hiss',
+          noise: { colour: 'white', gain: 0.06, loopSeconds: 4 },
+          filters: [{ type: 'bandpass', frequency: 950, q: 0.25 }]
+        },
+        {
+          name: 'engine-hum',
+          oscillators: [{ wave: 'sine', frequency: 82, gain: 0.025 }]
+        }
+      ],
+      notes: 'Like the air conditioner but deeper and wider. No LFOs — ' +
+        'cabin noise is famously constant, which is why people sleep to it.'
+    }
+  },
+  {
+    id: 'train',
+    name: 'Night Train',
+    category: 'Travel',
+    defaultVolume: 48,
+    description: 'Low carriage rumble with a soft clickety-clack.',
+    recipe: {
+      type: 'pattern',
+      layers: [
+        {
+          name: 'rumble',
+          noise: { colour: 'brown', gain: 0.65, loopSeconds: 4 },
+          filters: [{ type: 'lowpass', frequency: 300, q: 0.5 }],
+          lfos: [
+            { wave: 'sine', frequency: 0.08, depth: 0.08, target: 'gain', base: 0.65 }
+          ]
+        }
+      ],
+      pattern: {
+        event: 'rail-clicks',
+        everySeconds: [1.6, 1.6],
+        clicks: {
+          noise: { colour: 'white', gain: 0.1 },
+          filters: [{ type: 'bandpass', frequency: 700, q: 1.2 }],
+          clicksPerGroup: 2,
+          clickSeconds: 0.045,
+          gapSeconds: 0.16,
+          envelope: { attackSeconds: 0.003, decaySeconds: 0.045, peakGain: 0.1 }
+        }
+      },
+      notes: 'The clickety-clack is a PAIR of short filtered noise bursts ' +
+        '(two bogies over one rail joint) every ~1.6 s. Keep the pair ' +
+        'timing rigid — the regularity is the soothing part.'
+    }
+  },
+  {
+    id: 'city-traffic',
+    name: 'Distant Traffic',
+    category: 'Ambience',
+    defaultVolume: 42,
+    description: 'A far-off road at night, muffled by walls.',
+    recipe: {
+      type: 'filtered-noise',
+      noise: { colour: 'brown', gain: 0.75, loopSeconds: 4 },
+      filters: [{ type: 'lowpass', frequency: 340, q: 0.5 }],
+      lfos: [
+        { wave: 'sine', frequency: 0.045, depth: 0.16, target: 'gain', base: 0.75 },
+        { wave: 'sine', frequency: 0.13, depth: 0.09, target: 'gain', base: 0.75 },
+        { wave: 'sine', frequency: 0.021, depth: 60, target: 'filterFrequency', filterIndex: 0, base: 340 }
+      ],
+      notes: 'Three very slow, unrelated gain swells read as individual ' +
+        'vehicles passing far away, without any identifiable car sounds.'
+    }
+  },
+  {
+    id: 'cat-purr',
+    name: 'Cat Purr',
+    category: 'Ambience',
+    defaultVolume: 45,
+    description: 'A rhythmic ~25 Hz purr, warm and close.',
+    recipe: {
+      type: 'oscillator',
+      oscillators: [{ wave: 'sawtooth', frequency: 52, gain: 0.16 }],
+      filters: [{ type: 'lowpass', frequency: 240, q: 1 }],
+      lfos: [
+        { wave: 'sine', frequency: 0.18, depth: 0.05, target: 'gain', base: 0.16 }
+      ],
+      pattern: {
+        event: 'purr-pulse',
+        amplitudeModulationHz: 24,
+        modulationDepth: 0.75
+      },
+      notes: 'A real purr is a ~50 Hz fundamental chopped at ~25 Hz. ' +
+        'Build it as a low-passed sawtooth whose gain is modulated by a ' +
+        '24 Hz sine LFO at 75% depth, then breathe the whole thing ' +
+        'slowly (0.18 Hz) so it feels alive.'
+    }
+  },
+
+  /* ---------------- Tones ---------------- */
+  {
+    id: 'drone',
+    name: 'Gentle Drone',
+    category: 'Tones',
+    defaultVolume: 40,
+    description: 'A warm A-major chord pad that slowly breathes.',
+    recipe: {
+      type: 'oscillator',
+      oscillators: [
+        { wave: 'sine', frequency: 110.0, gain: 0.3 },
+        { wave: 'sine', frequency: 164.81, gain: 0.2, detuneCents: 5 },
+        { wave: 'triangle', frequency: 220.0, gain: 0.1 },
+        { wave: 'sine', frequency: 261.63, gain: 0.07 },
+        { wave: 'sine', frequency: 329.63, gain: 0.05, detuneCents: -4 }
+      ],
+      filters: [{ type: 'lowpass', frequency: 850, q: 0.5 }],
+      lfos: [
+        { wave: 'sine', frequency: 0.05, depth: 0.09, target: 'gain', base: 0.5 }
+      ],
+      notes: 'The exact chord from the original build (A2 root). Fade the ' +
+        'master layer in over ~2.5 s with setTargetAtTime — drones must ' +
+        'never start abruptly.'
+    }
+  },
+  {
+    id: 'singing-bowl',
+    name: 'Singing Bowl',
+    category: 'Tones',
+    defaultVolume: 35,
+    description: 'A bowl struck softly every half minute or so.',
+    recipe: {
+      type: 'pattern',
+      layers: [],
+      pattern: {
+        event: 'bowl-strike',
+        everySeconds: [24, 45],
+        strike: {
+          partials: [
+            { frequencyRatio: 1.0, gain: 0.22, decaySeconds: 14 },
+            { frequencyRatio: 2.02, gain: 0.1, decaySeconds: 9 },
+            { frequencyRatio: 2.94, gain: 0.05, decaySeconds: 6 },
+            { frequencyRatio: 4.2, gain: 0.025, decaySeconds: 3.5 }
+          ],
+          baseHz: 196,
+          tremoloHz: 4.5,
+          tremoloDepth: 0.12
+        }
+      },
+      notes: 'Each strike is 4 sine partials with independent exponential ' +
+        'decays (higher partials die first) plus a gentle 4.5 Hz tremolo ' +
+        '— that beating shimmer is the bowl signature. Randomise baseHz ' +
+        'between 174–220 Hz per strike for variety.'
+    }
+  },
+  {
+    id: 'heartbeat',
+    name: 'Heartbeat',
+    category: 'Tones',
+    defaultVolume: 42,
+    description: 'A slow, steady lub-dub at resting pace.',
+    recipe: {
+      type: 'pattern',
+      layers: [],
+      pattern: {
+        event: 'heartbeat',
+        everySeconds: [1.0, 1.0],
+        beatsPerMinute: 58,
+        thump: {
+          wave: 'sine',
+          frequencyHz: 56,
+          firstGain: 0.5,
+          secondGain: 0.32,
+          secondDelaySeconds: 0.22,
+          decaySeconds: 0.16
+        }
+      },
+      notes: 'Each beat is two short sine thumps (lub louder, dub softer ' +
+        '0.22 s later) with fast exponential decay. 58 bpm is a resting ' +
+        'rate; do not go faster — it stops being restful.'
+    }
+  },
+  {
+    id: 'music-box',
+    name: 'Music Box',
+    category: 'Tones',
+    defaultVolume: 32,
+    description: 'Sparse, slow music-box notes that never repeat.',
+    recipe: {
+      type: 'pattern',
+      layers: [],
+      pattern: {
+        event: 'music-box-note',
+        everySeconds: [1.8, 4.5],
+        note: {
+          wave: 'sine',
+          scaleHz: [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5],
+          harmonicGain: 0.25,
+          decaySeconds: 2.8,
+          gain: 0.12,
+          avoidRepeat: true
+        }
+      },
+      notes: 'Generative, not a loop: pick a random note from the C-major ' +
+        'pentatonic-ish scale (never the same note twice in a row), play ' +
+        'it as a sine plus a quiet octave harmonic, both decaying over ' +
+        '~3 s. Any note combination in this scale sounds gentle.'
+    }
+  },
+
+  /* ---------------- Binaural ---------------- */
+  {
+    id: 'binaural-delta',
+    name: 'Binaural — Deep Sleep (Delta)',
+    category: 'Binaural',
+    defaultVolume: 30,
+    description: '2 Hz beat for deep sleep. Headphones needed.',
+    recipe: {
+      type: 'binaural',
+      binaural: {
+        carrierHz: 200,
+        beatHz: 2,
+        band: 'delta',
+        bandRangeHz: [0.5, 4],
+        leftHz: 199,
+        rightHz: 201,
+        gain: 0.16
+      },
+      notes: 'Left osc -> panner -1, right osc -> panner +1 (or a ' +
+        'ChannelMerger). The brain perceives the 2 Hz difference as a ' +
+        'beat. Keep the carrier low (150–250 Hz) and the level modest; ' +
+        'add a pink-noise layer underneath if the pure tone feels stark.'
+    }
+  },
+  {
+    id: 'binaural-theta',
+    name: 'Binaural — Dreaming (Theta)',
+    category: 'Binaural',
+    defaultVolume: 30,
+    description: '6 Hz beat for drifting off and dreaming. Headphones needed.',
+    recipe: {
+      type: 'binaural',
+      binaural: {
+        carrierHz: 210,
+        beatHz: 6,
+        band: 'theta',
+        bandRangeHz: [4, 8],
+        leftHz: 207,
+        rightHz: 213,
+        gain: 0.16
+      },
+      notes: 'Same construction as the delta tone with a 6 Hz split. ' +
+        'Theta is associated with the twilight state just before sleep.'
+    }
+  }
+];
+
+/** Look up one sound by id. Returns undefined for an unknown id. */
+function getSound(id) {
+  for (var i = 0; i < SOUNDS.length; i++) {
+    if (SOUNDS[i].id === id) return SOUNDS[i];
+  }
+  return undefined;
+}
+
+/** True when `id` is a catalogue sound id. */
+function isValidSoundId(id) {
+  return typeof id === 'string' && getSound(id) !== undefined;
+}
+
+/** All sounds in one category (empty array for an unknown category). */
+function getSoundsByCategory(category) {
+  return SOUNDS.filter(function (s) { return s.category === category; });
+}
+
+/** Category names that actually occur in the catalogue, in CATEGORIES order. */
+function listCategories() {
+  return CATEGORIES.filter(function (c) {
+    return SOUNDS.some(function (s) { return s.category === c; });
+  });
+}
+
+/* ====================================================================== */
+/* 2. Mix state                                                           */
+/* ====================================================================== */
+
+/**
+ * Mix shape (version 1):
+ *
+ *   {
+ *     version: 1,
+ *     name: 'My mix',                  // optional
+ *     masterVolume: 80,                // 0–100
+ *     sounds: {
+ *       rain:  { enabled: true,  volume: 55 },
+ *       ocean: { enabled: false, volume: 60 }   // every catalogue sound
+ *     }                                        // is always present
+ *   }
+ *
+ * `createMix` always returns a complete mix (one entry per catalogue
+ * sound), so callers never have to guard against missing keys. The
+ * deserialiser, by contrast, accepts partial / legacy input and fills the
+ * gaps — including the original build's saved format
+ * `{ sounds: { rain: { on: true, vol: 55 } }, master: 80 }`.
+ */
+var MIX_VERSION = 1;
+var DEFAULT_MASTER_VOLUME = 80;
+
+/** Clamp a volume to an integer in 0–100. Non-numbers become `fallback`. */
+function clampVolume(value, fallback) {
+  var n = typeof value === 'number' && isFinite(value) ? value : fallback;
+  if (typeof n !== 'number' || !isFinite(n)) n = 0;
+  return Math.min(100, Math.max(0, Math.round(n)));
+}
+
+function defaultEntry(sound) {
+  return { enabled: false, volume: sound.defaultVolume };
+}
+
+function cloneMix(mix) {
+  var out = {
+    version: MIX_VERSION,
+    masterVolume: mix.masterVolume,
+    sounds: {}
+  };
+  if (typeof mix.name === 'string') out.name = mix.name;
+  SOUNDS.forEach(function (s) {
+    var e = mix.sounds[s.id];
+    out.sounds[s.id] = e
+      ? { enabled: !!e.enabled, volume: clampVolume(e.volume, s.defaultVolume) }
+      : defaultEntry(s);
+  });
+  return out;
+}
+
+/**
+ * Create a new mix.
+ *
+ * @param {Object} [entries] Optional map of soundId ->
+ *   { enabled?: boolean, volume?: number } (a bare number means
+ *   { enabled: true, volume: n }). Unknown ids are ignored.
+ * @param {number} [masterVolume] 0–100, default 80.
+ * @returns {Object} A complete mix with every catalogue sound present.
+ */
+function createMix(entries, masterVolume) {
+  var mix = { version: MIX_VERSION, masterVolume: DEFAULT_MASTER_VOLUME, sounds: {} };
+  SOUNDS.forEach(function (s) { mix.sounds[s.id] = defaultEntry(s); });
+  if (typeof masterVolume === 'number') {
+    mix.masterVolume = clampVolume(masterVolume, DEFAULT_MASTER_VOLUME);
+  }
+  if (entries && typeof entries === 'object') {
+    Object.keys(entries).forEach(function (id) {
+      var sound = getSound(id);
+      if (!sound) return;
+      var e = entries[id];
+      if (typeof e === 'number') {
+        mix.sounds[id] = { enabled: true, volume: clampVolume(e, sound.defaultVolume) };
+      } else if (e && typeof e === 'object') {
+        mix.sounds[id] = {
+          enabled: !!e.enabled,
+          volume: clampVolume(e.volume, sound.defaultVolume)
+        };
+      }
+    });
+  }
+  return mix;
+}
+
+/** Internal: accept anything mix-shaped and normalise it, or throw. */
+function requireMix(mix, caller) {
+  if (!mix || typeof mix !== 'object' || !mix.sounds || typeof mix.sounds !== 'object') {
+    throw new TypeError(caller + ': expected a mix object from createMix()');
+  }
+  return cloneMix({
+    version: MIX_VERSION,
+    name: mix.name,
+    masterVolume: clampVolume(mix.masterVolume, DEFAULT_MASTER_VOLUME),
+    sounds: mix.sounds
+  });
+}
+
+/**
+ * Return a NEW mix with one sound's volume set (0–100, clamped).
+ * Does not change whether the sound is enabled, and never mutates `mix`.
+ * Throws on an unknown sound id — a typo'd id is a bug, not data.
+ */
+function setSoundVolume(mix, soundId, volume) {
+  var sound = getSound(soundId);
+  if (!sound) throw new Error('setSoundVolume: unknown sound id "' + soundId + '"');
+  var out = requireMix(mix, 'setSoundVolume');
+  out.sounds[soundId].volume = clampVolume(volume, sound.defaultVolume);
+  return out;
+}
+
+/**
+ * Return a NEW mix with one sound toggled on/off.
+ * Pass `force` (true/false) to set the state instead of flipping it.
+ * A sound switched on for the first time keeps its default volume.
+ * Throws on an unknown sound id.
+ */
+function toggleSound(mix, soundId, force) {
+  var sound = getSound(soundId);
+  if (!sound) throw new Error('toggleSound: unknown sound id "' + soundId + '"');
+  var out = requireMix(mix, 'toggleSound');
+  var entry = out.sounds[soundId];
+  entry.enabled = typeof force === 'boolean' ? force : !entry.enabled;
+  return out;
+}
+
+/** Return a NEW mix with the master volume set (0–100, clamped). */
+function setMasterVolume(mix, volume) {
+  var out = requireMix(mix, 'setMasterVolume');
+  out.masterVolume = clampVolume(volume, DEFAULT_MASTER_VOLUME);
+  return out;
+}
+
+/** Return a NEW mix with every sound switched off (volumes kept). */
+function stopAllSounds(mix) {
+  var out = requireMix(mix, 'stopAllSounds');
+  SOUNDS.forEach(function (s) { out.sounds[s.id].enabled = false; });
+  return out;
+}
+
+/** The enabled entries of a mix: [{ id, name, volume }, …] in catalogue order. */
+function activeSounds(mix) {
+  var checked = requireMix(mix, 'activeSounds');
+  return SOUNDS.filter(function (s) { return checked.sounds[s.id].enabled; })
+    .map(function (s) {
+      return { id: s.id, name: s.name, volume: checked.sounds[s.id].volume };
+    });
+}
+
+/** True when at least one sound in the mix is enabled. */
+function isMixPlaying(mix) {
+  return activeSounds(mix).length > 0;
+}
+
+/**
+ * Serialise a mix to a JSON string. Only enabled sounds are written out
+ * (plus any sound whose volume differs from its default, so a paused mix
+ * keeps its slider positions) — the file stays small and human-readable.
+ */
+function serialiseMix(mix) {
+  var checked = requireMix(mix, 'serialiseMix');
+  var compact = { version: MIX_VERSION, masterVolume: checked.masterVolume, sounds: {} };
+  if (typeof checked.name === 'string' && checked.name) compact.name = checked.name;
+  SOUNDS.forEach(function (s) {
+    var e = checked.sounds[s.id];
+    if (e.enabled || e.volume !== s.defaultVolume) {
+      compact.sounds[s.id] = { enabled: e.enabled, volume: e.volume };
+    }
+  });
+  return JSON.stringify(compact);
+}
+
+/**
+ * Parse a mix back from JSON (a string, or an already-parsed object).
+ *
+ * Tolerant by design — this is user data, often from localStorage:
+ * - unknown sound ids are dropped,
+ * - missing sounds get their defaults,
+ * - volumes are clamped to 0–100,
+ * - the original build's legacy entries `{ on, vol }` and its top-level
+ *   `master` field are understood.
+ *
+ * @returns {Object|null} A complete mix, or null when the input is not
+ *   parseable JSON / not an object at all.
+ */
+function deserialiseMix(json) {
+  var data = json;
+  if (typeof json === 'string') {
+    try { data = JSON.parse(json); } catch (e) { return null; }
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+
+  var entries = {};
+  var rawSounds = data.sounds && typeof data.sounds === 'object' ? data.sounds : {};
+  Object.keys(rawSounds).forEach(function (id) {
+    var sound = getSound(id);
+    if (!sound) return;
+    var e = rawSounds[id];
+    if (typeof e === 'number') {
+      entries[id] = { enabled: true, volume: e };
+    } else if (e && typeof e === 'object') {
+      entries[id] = {
+        // Accept both this module's { enabled, volume } and the original
+        // build's { on, vol } entry shape.
+        enabled: typeof e.enabled === 'boolean' ? e.enabled : !!e.on,
+        volume: typeof e.volume === 'number' ? e.volume
+          : (typeof e.vol === 'number' ? e.vol : sound.defaultVolume)
+      };
+    }
+  });
+
+  var master = typeof data.masterVolume === 'number' ? data.masterVolume
+    : (typeof data.master === 'number' ? data.master : DEFAULT_MASTER_VOLUME);
+  var mix = createMix(entries, master);
+  if (typeof data.name === 'string' && data.name) mix.name = data.name;
+  return mix;
+}
+
+/* US-spelling aliases, for callers that reach for them first. */
+var serializeMix = serialiseMix;
+var deserializeMix = deserialiseMix;
+
+/* ====================================================================== */
+/* 3. Sleep timer                                                         */
+/* ====================================================================== */
+
+/** Default fade-out length: the last 30 s, as in the original build. */
+var DEFAULT_FADE_MS = 30000;
+
+/** Timer lengths offered by the original build's UI, in minutes. */
+var TIMER_PRESET_MINUTES = [15, 30, 45, 60, 90];
+
+/**
+ * Gain multiplier for a sleep timer at a given moment.
+ *
+ * Returns 1 until the fade window opens, then eases to 0 with an
+ * equal-power (cosine) curve — the fade-out half of an equal-power
+ * crossfade, gain = cos(progress * PI / 2). Cosine is used instead of the
+ * original build's linear ramp because loudness is roughly logarithmic:
+ * a linear ramp sounds like it drops fast then hangs, while the cosine
+ * curve sounds like an even fade all the way down and reaches true
+ * silence with a flat (non-clicky) slope at the end.
+ *
+ * All three arguments use the SAME unit — milliseconds is the natural
+ * choice (Date.now() deltas), seconds work too.
+ *
+ * @param {number} elapsed      Time since the timer started.
+ * @param {number} total        Total timer length.
+ * @param {number} [fadeDuration] Fade length. Defaults to 30 s worth of
+ *   the caller's unit (30000 when the other values look like ms, i.e.
+ *   total > 1000; otherwise total * 0.2). Always capped at total / 2 so a
+ *   short timer still has a steady section before it fades.
+ * @returns {number} Gain multiplier in 0..1.
+ */
+function computeFadeGain(elapsed, total, fadeDuration) {
+  if (typeof total !== 'number' || !isFinite(total) || total <= 0) return 0;
+  if (typeof elapsed !== 'number' || !isFinite(elapsed) || elapsed <= 0) return 1;
+  if (elapsed >= total) return 0;
+
+  var fade = (typeof fadeDuration === 'number' && isFinite(fadeDuration) && fadeDuration > 0)
+    ? fadeDuration
+    : (total > 1000 ? DEFAULT_FADE_MS : total * 0.2);
+  fade = Math.min(fade, total / 2);
+  if (fade <= 0) return 1;
+
+  var remaining = total - elapsed;
+  if (remaining >= fade) return 1;
+
+  var progress = 1 - remaining / fade; // 0 at fade start -> 1 at the end
+  var gain = Math.cos(progress * Math.PI / 2);
+  return Math.min(1, Math.max(0, gain));
+}
+
+/**
+ * Snapshot of a running timer, for a countdown display.
+ *
+ * @returns {{ elapsed: number, remaining: number, progress: number,
+ *             fadeGain: number, finished: boolean }}
+ *   progress is 0..1 of the total length; fadeGain is computeFadeGain().
+ */
+function timerState(elapsed, total, fadeDuration) {
+  var safeTotal = (typeof total === 'number' && isFinite(total) && total > 0) ? total : 0;
+  var safeElapsed = (typeof elapsed === 'number' && isFinite(elapsed) && elapsed > 0) ? elapsed : 0;
+  return {
+    elapsed: Math.min(safeElapsed, safeTotal),
+    remaining: Math.max(0, safeTotal - safeElapsed),
+    progress: safeTotal > 0 ? Math.min(1, safeElapsed / safeTotal) : 0,
+    fadeGain: computeFadeGain(safeElapsed, safeTotal, fadeDuration),
+    finished: safeTotal > 0 && safeElapsed >= safeTotal
+  };
+}
+
+/* ====================================================================== */
+/* 4. Preset mixes                                                        */
+/* ====================================================================== */
+
+/**
+ * A preset is a named, partial mix:
+ *
+ *   { id, name, description, masterVolume,
+ *     sounds: { rain: 55, ocean: 40 } }   // volume number = enabled at
+ *                                         // that volume; omit = off
+ *
+ * Presets are data, not mixes: run one through presetToMix() to get a
+ * full mix object, and check hand-written ones with validatePreset().
+ */
+var PRESETS = [
+  {
+    id: 'deep-sleep',
+    name: 'Deep Sleep',
+    description: 'Brown noise and a delta binaural tone — maximum masking.',
+    masterVolume: 75,
+    sounds: { brown: 65, 'binaural-delta': 28, 'air-conditioner': 35 }
+  },
+  {
+    id: 'rainy-cabin',
+    name: 'Rainy Cabin',
+    description: 'Rain on the roof, a fire inside, distant thunder.',
+    masterVolume: 80,
+    sounds: { rain: 60, fireplace: 40, thunderstorm: 30 }
+  },
+  {
+    id: 'beach-house',
+    name: 'Beach House',
+    description: 'Ocean swells with a light sea breeze.',
+    masterVolume: 80,
+    sounds: { ocean: 65, wind: 30 }
+  },
+  {
+    id: 'summer-night',
+    name: 'Summer Night',
+    description: 'Crickets and frogs around a quiet pond.',
+    masterVolume: 70,
+    sounds: { crickets: 45, frogs: 30, forest: 25 }
+  },
+  {
+    id: 'long-haul',
+    name: 'Long Haul',
+    description: 'Airplane cabin drone with a gentle tonal pad.',
+    masterVolume: 78,
+    sounds: { 'airplane-cabin': 60, drone: 25 }
+  },
+  {
+    id: 'focus-down',
+    name: 'Wind Down',
+    description: 'Theta binaural over pink noise and a music box.',
+    masterVolume: 65,
+    sounds: { pink: 40, 'binaural-theta': 30, 'music-box': 26 }
+  },
+  {
+    id: 'nursery',
+    name: 'Nursery',
+    description: 'Fan, heartbeat and a cat purr — womb-adjacent.',
+    masterVolume: 72,
+    sounds: { fan: 45, heartbeat: 38, 'cat-purr': 30 }
+  },
+  {
+    id: 'storm-watch',
+    name: 'Storm Watch',
+    description: 'Heavy rain and wind, for people who sleep best in a storm.',
+    masterVolume: 85,
+    sounds: { 'heavy-rain': 62, wind: 42, thunderstorm: 36 }
+  }
+];
+
+/** Look up a built-in preset by id. Returns undefined when unknown. */
+function getPreset(id) {
+  for (var i = 0; i < PRESETS.length; i++) {
+    if (PRESETS[i].id === id) return PRESETS[i];
+  }
+  return undefined;
+}
+
+/**
+ * Validate a preset object.
+ *
+ * @returns {boolean} True only when the preset has a non-empty name, a
+ *   sounds object with at least one entry, every sound id exists in the
+ *   catalogue, every volume is a number in 0–100, and masterVolume (when
+ *   present) is a number in 0–100. Use validatePresetDetailed() when you
+ *   need to know WHY a preset failed.
+ */
+function validatePreset(preset) {
+  return validatePresetDetailed(preset).valid;
+}
+
+/** Like validatePreset(), but returns { valid, errors: [string, …] }. */
+function validatePresetDetailed(preset) {
+  var errors = [];
+  if (!preset || typeof preset !== 'object' || Array.isArray(preset)) {
+    return { valid: false, errors: ['preset must be an object'] };
+  }
+  if (typeof preset.name !== 'string' || !preset.name.trim()) {
+    errors.push('preset.name must be a non-empty string');
+  }
+  if (preset.masterVolume !== undefined &&
+      (typeof preset.masterVolume !== 'number' || !isFinite(preset.masterVolume) ||
+       preset.masterVolume < 0 || preset.masterVolume > 100)) {
+    errors.push('preset.masterVolume must be a number in 0–100');
+  }
+  if (!preset.sounds || typeof preset.sounds !== 'object' || Array.isArray(preset.sounds)) {
+    errors.push('preset.sounds must be an object of soundId -> volume');
+  } else {
+    var ids = Object.keys(preset.sounds);
+    if (ids.length === 0) errors.push('preset.sounds must enable at least one sound');
+    ids.forEach(function (id) {
+      if (!isValidSoundId(id)) {
+        errors.push('unknown sound id "' + id + '"');
+        return;
+      }
+      var v = preset.sounds[id];
+      var vol = (typeof v === 'number') ? v
+        : (v && typeof v === 'object' ? v.volume : NaN);
+      if (typeof vol !== 'number' || !isFinite(vol) || vol < 0 || vol > 100) {
+        errors.push('volume for "' + id + '" must be a number in 0–100');
+      }
+    });
+  }
+  return { valid: errors.length === 0, errors: errors };
+}
+
+/**
+ * Expand a preset into a full mix (see createMix).
+ * Accepts a preset object or a built-in preset id.
+ * Throws when the preset is invalid or the id is unknown.
+ */
+function presetToMix(presetOrId) {
+  var preset = typeof presetOrId === 'string' ? getPreset(presetOrId) : presetOrId;
+  if (!preset) throw new Error('presetToMix: unknown preset "' + presetOrId + '"');
+  var check = validatePresetDetailed(preset);
+  if (!check.valid) {
+    throw new Error('presetToMix: invalid preset — ' + check.errors.join('; '));
+  }
+  var entries = {};
+  Object.keys(preset.sounds).forEach(function (id) {
+    var v = preset.sounds[id];
+    entries[id] = (typeof v === 'number')
+      ? { enabled: true, volume: v }
+      : { enabled: v.enabled !== false, volume: v.volume };
+  });
+  var mix = createMix(entries,
+    typeof preset.masterVolume === 'number' ? preset.masterVolume : DEFAULT_MASTER_VOLUME);
+  if (typeof preset.name === 'string' && preset.name) mix.name = preset.name;
+  return mix;
+}
+
+/* ====================================================================== */
+/* Sleep content: stories, guided sessions, tips (all original, in-house) */
+/* ====================================================================== */
+
+/**
+ * Original bedtime stories written for D Sleep Sounds. No copied or
+ * adapted third-party text. Each story is plain paragraphs the UI can
+ * display, or read aloud with the device's own text-to-speech.
+ */
+var STORIES = [
+  {
+    id: 'lighthouse-keeper',
+    title: "The Lighthouse Keeper's Last Evening",
+    minutes: 5,
+    paragraphs: [
+      "On the last evening of autumn, Mara climbed the lighthouse steps the way she had climbed them for thirty years: slowly, one hand on the cool iron rail, counting the turns out of habit rather than need. At the top she lit the lamp, trimmed nothing — the new electric lamp needed no trimming — and stood a while watching the light swing out over a calm, dark sea.",
+      "Below her, the little harbour was settling. Fishing boats knocked gently against the jetty. Someone in the village was baking bread, and the smell of it drifted up even this high. A cat she did not own, and who did not own her either, had followed her up the path and now sat on the warm step outside the door, washing one paw as if the whole evening belonged to it.",
+      "Mara made tea in the small room beneath the lamp, the way she always did, and set out two cups out of habit, then smiled and put one back. Tomorrow a young keeper would arrive from the mainland, and the light would be his to mind. Tonight it was still hers, and there was nowhere else in the world she needed to be.",
+      "The sea made its slow sounds against the rocks. The light turned, and turned, and turned, patient as breathing. Mara wrapped her hands around her cup and thought about nothing in particular — the shopping she would do on Saturday, the letter she might write to her sister, the garden she would finally have time to weed.",
+      "When the tea was gone, she wrote the night's entry in the log book in her neat, round hand: Sea calm. Light steady. All well. Then she closed the book, patted the cat once on its warm head, and went down the steps to bed, while above her the light kept its quiet watch over the water, and over everyone sleeping safely on the shore."
+    ]
+  },
+  {
+    id: 'slow-train',
+    title: 'The Slow Train to the Coast',
+    minutes: 5,
+    paragraphs: [
+      "The evening train to the coast was never in a hurry, and neither were the people who rode it. It left the city as the streetlights were coming on, wound its way out through the suburbs, and settled into a gentle rhythm as the houses gave way to fields, and the fields to long, low hills.",
+      "In the second carriage, an old man was doing a crossword in pencil, humming very quietly. A woman with a basket of plums shared them, one each, with anyone who caught her eye. The conductor punched tickets with a silver punch that made a sound like a small, satisfied click, and he knew most of the passengers by name.",
+      "Outside the windows the light went honey-coloured, then rose, then a deep soft blue. Sheep settled in the fields. A river appeared beside the track and kept the train company for miles, flashing now and then between the trees, carrying the last of the sky on its surface.",
+      "Somewhere past the marshes, the air changed. You could smell the salt in it, and the gulls began to appear, wheeling once over the train before turning back toward the water. The passengers gathered their bags and coats slowly, in no rush at all, the way people do when the journey itself has been half the holiday.",
+      "When the train finally sighed into the little seaside station, the platform lamps were lit and the sea was just audible beyond the dunes, breathing in and out in the dark. Everyone stepped down, stretched, and walked unhurriedly toward the town, and the train rested at the platform, its windows glowing, until the line was quiet and the stars were out."
+    ]
+  },
+  {
+    id: 'garden-after-rain',
+    title: 'The Garden After Rain',
+    minutes: 4,
+    paragraphs: [
+      "The rain had come in the late afternoon, soft at first and then steady, drumming on the shed roof and filling the water butt to the brim. By dinner it had passed, and Eli opened the back door to a garden washed clean, every leaf shining, the air smelling of earth and green things.",
+      "He walked the path slowly in his old shoes, not minding the wet. The tomatoes stood taller for the drink. The lavender had let go of its scent all at once, and the bees, who had waited out the rain under the leaves, were coming back one by one to check that everything was as they had left it.",
+      "A blackbird landed on the fence, shook the rain from its feathers in a small bright shower, and began, very quietly, to sing the evening in. From two gardens over came the sound of someone else's gate, and a kettle, and a radio playing something slow. Nothing was urgent anywhere.",
+      "Eli picked a handful of beans for tomorrow and a sprig of mint for his tea, and left the rest for the morning. The clouds had thinned to long pale bands, and the first star showed through, then another, like lamps being lit in a house where someone kind lives.",
+      "He locked the shed, hung his wet shoes by the door, and made his tea with the mint in it. Through the window the garden settled into the dark, leaf by leaf, bird by bird, until the only sound was the last of the rain dripping from the gutters, slower and slower, and then not at all."
+    ]
+  }
+];
+
+function getStory(id) {
+  for (var i = 0; i < STORIES.length; i++) if (STORIES[i].id === id) return STORIES[i];
+  return undefined;
+}
+
+/**
+ * Guided sessions: timed scripts the UI steps through on screen.
+ * `steps` are displayed one at a time for `seconds` each. Breathing
+ * sessions are guided sessions too — the text walks the rounds; the
+ * existing breathing pacer remains the animated-circle version.
+ * No audio is claimed: these are on-screen guided texts, optionally
+ * read aloud by the device's own text-to-speech.
+ */
+var GUIDED_SESSIONS = [
+  {
+    id: 'body-scan',
+    title: 'Body Scan for Sleep',
+    kind: 'meditation',
+    minutes: 5,
+    steps: [
+      { text: 'Lie comfortably and let your eyes close. Take three slow breaths, and let each out-breath be a little longer than the one before.', seconds: 40 },
+      { text: 'Bring your attention to your feet. Notice whatever is there — warmth, coolness, the weight of the blanket — and let the muscles soften.', seconds: 40 },
+      { text: 'Move up to your legs. Let them grow heavy against the bed. There is nothing to hold up now.', seconds: 40 },
+      { text: 'Soften your stomach and lower back. Let your breathing move there, slow and easy, like a boat rising and settling on small waves.', seconds: 40 },
+      { text: 'Let your shoulders drop away from your ears. Soften your hands, finger by finger, until they are completely still.', seconds: 40 },
+      { text: 'Relax your jaw, the small muscles around your eyes, and your forehead. Let your face be smooth and at rest.', seconds: 40 },
+      { text: 'Now let your attention rest on your whole body, breathing quietly. If a thought arrives, let it pass like a cloud, and return to the breathing.', seconds: 60 }
+    ]
+  },
+  {
+    id: 'counting-breath',
+    title: 'Counting the Breath',
+    kind: 'meditation',
+    minutes: 4,
+    steps: [
+      { text: 'Settle in and breathe naturally. Do not change the breath — just watch it, the way you would watch a river go by.', seconds: 45 },
+      { text: 'At the end of each out-breath, count quietly: one. Next out-breath: two. Keep going up to ten.', seconds: 60 },
+      { text: 'If you lose count — everyone does — simply begin again at one. There is no way to get this wrong.', seconds: 60 },
+      { text: 'At ten, begin again at one. Let the counting grow quieter each round, until the numbers are barely there at all.', seconds: 60 }
+    ]
+  },
+  {
+    id: 'letting-go',
+    title: 'Letting the Day Go',
+    kind: 'meditation',
+    minutes: 4,
+    steps: [
+      { text: 'Picture the day just gone as a bag you have been carrying. Set it down by the door of your mind. You can pick it up tomorrow; tonight it stays there.', seconds: 50 },
+      { text: 'Think of one small good thing from today — a cup of tea, a kind word, a moment of sun. Let it be enough.', seconds: 50 },
+      { text: 'Anything unfinished can wait. Unfinished is not the same as failed. The day is done, and done days do not need carrying.', seconds: 50 },
+      { text: 'Let tomorrow be a closed door for now. Behind your own closed eyes, everything is quiet, and there is nothing left to do but rest.', seconds: 60 }
+    ]
+  },
+  {
+    id: 'guided-478',
+    title: 'Guided 4-7-8 Breathing',
+    kind: 'breathing',
+    minutes: 3,
+    steps: [
+      { text: 'Get comfortable. Breathe out fully through your mouth, making a soft whoosh.', seconds: 20 },
+      { text: 'Round 1 — breathe in quietly through your nose for 4… hold for 7… breathe out slowly through your mouth for 8.', seconds: 25 },
+      { text: 'Round 2 — in for 4… hold for 7… out, long and slow, for 8. Let your shoulders drop as you breathe out.', seconds: 25 },
+      { text: 'Round 3 — in for 4… hold for 7… out for 8. Each out-breath, let your body sink a little deeper into the bed.', seconds: 25 },
+      { text: 'Round 4 — in for 4… hold for 7… out for 8. Then let your breathing find its own rhythm again, and rest.', seconds: 40 }
+    ]
+  }
+];
+
+function getGuidedSession(id) {
+  for (var i = 0; i < GUIDED_SESSIONS.length; i++) if (GUIDED_SESSIONS[i].id === id) return GUIDED_SESSIONS[i];
+  return undefined;
+}
+
+/** Total running time of a guided session (object or id), in seconds. */
+function guidedSessionTotalSeconds(sessionOrId) {
+  var s = typeof sessionOrId === 'string' ? getGuidedSession(sessionOrId) : sessionOrId;
+  if (!s || !Array.isArray(s.steps)) return 0;
+  return s.steps.reduce(function (sum, step) {
+    return sum + (step && typeof step.seconds === 'number' && isFinite(step.seconds) && step.seconds > 0 ? step.seconds : 0);
+  }, 0);
+}
+
+/** Short, non-medical sleep tips, written in-house. */
+var SLEEP_TIPS = [
+  'Keep the same wake-up time every day — even weekends. A steady wake time anchors your whole sleep rhythm.',
+  'Dim the lights in the last hour before bed. Bright light tells your brain it is still daytime.',
+  'Keep your bedroom cool, dark and quiet where you can. A slightly cool room suits sleep better than a warm one.',
+  'Put the phone on charge outside arm\u2019s reach. The last scroll of the night is rarely worth it.',
+  'If you are still wide awake after about twenty minutes, get up, sit somewhere dim with a boring book, and return to bed when sleepy.',
+  'Go easy on caffeine after midday — it can still be in your system at bedtime.',
+  'A short wind-down ritual — shower, pyjamas, a few pages of a book — teaches your body that sleep is coming.',
+  'Daylight in the morning, ideally a walk outside, is one of the simplest ways to sleep better that night.'
+];
+
+/** Tip for a rotating index (wraps; negative/NaN indexes are made safe). */
+function getSleepTip(index) {
+  var n = typeof index === 'number' && isFinite(index) ? Math.floor(index) : 0;
+  var i = ((n % SLEEP_TIPS.length) + SLEEP_TIPS.length) % SLEEP_TIPS.length;
+  return SLEEP_TIPS[i];
+}
+
+/* ====================================================================== */
+/* Sleep diary (manual log — NOT tracking)                                */
+/* ====================================================================== */
+
+/**
+ * A diary entry is something the user types in themselves:
+ *   { date: 'YYYY-MM-DD', rating: 1..5, note: 'optional text',
+ *     hoursSlept: number 0..24 or null }
+ * The app has no sensors and does no tracking; this is a notebook.
+ */
+
+function isValidDateString(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  var parts = value.split('-');
+  var y = +parts[0], m = +parts[1], d = +parts[2];
+  if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+  var dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+/** Normalise one diary entry, or return null when it is not usable. */
+function normaliseDiaryEntry(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
+  if (!isValidDateString(input.date)) return null;
+  var rating = typeof input.rating === 'number' ? input.rating : NaN;
+  if (!isFinite(rating)) return null;
+  rating = Math.round(rating);
+  if (rating < 1 || rating > 5) return null;
+  var note = typeof input.note === 'string' ? input.note.trim().slice(0, 500) : '';
+  var hours = null;
+  if (typeof input.hoursSlept === 'number' && isFinite(input.hoursSlept) && input.hoursSlept >= 0 && input.hoursSlept <= 24) {
+    hours = Math.round(input.hoursSlept * 10) / 10;
+  }
+  return { date: input.date, rating: rating, note: note, hoursSlept: hours };
+}
+
+/**
+ * Return a NEW diary array with `entry` added (replacing any entry for
+ * the same date), sorted newest date first. Invalid entries leave the
+ * diary unchanged (still a new array). Inputs are never mutated.
+ */
+function upsertDiaryEntry(entries, entry) {
+  var list = Array.isArray(entries) ? entries.map(normaliseDiaryEntry).filter(Boolean) : [];
+  var clean = normaliseDiaryEntry(entry);
+  if (!clean) return list.sort(diaryByDateDesc);
+  list = list.filter(function (e) { return e.date !== clean.date; });
+  list.push(clean);
+  return list.sort(diaryByDateDesc);
+}
+
+function diaryByDateDesc(a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); }
+
+/** Return a NEW diary array without the entry for `date`. */
+function removeDiaryEntry(entries, date) {
+  var list = Array.isArray(entries) ? entries.map(normaliseDiaryEntry).filter(Boolean) : [];
+  return list.filter(function (e) { return e.date !== date; });
+}
+
+/** Summary stats for a diary: count, average rating, average hours, latest date. */
+function diaryStats(entries) {
+  var list = Array.isArray(entries) ? entries.map(normaliseDiaryEntry).filter(Boolean) : [];
+  if (!list.length) return { count: 0, averageRating: null, averageHours: null, latestDate: null };
+  var ratingSum = 0, hoursSum = 0, hoursCount = 0, latest = null;
+  list.forEach(function (e) {
+    ratingSum += e.rating;
+    if (e.hoursSlept !== null) { hoursSum += e.hoursSlept; hoursCount++; }
+    if (!latest || e.date > latest) latest = e.date;
+  });
+  return {
+    count: list.length,
+    averageRating: Math.round((ratingSum / list.length) * 10) / 10,
+    averageHours: hoursCount ? Math.round((hoursSum / hoursCount) * 10) / 10 : null,
+    latestDate: latest
+  };
+}
+
+function serialiseDiary(entries) {
+  var list = Array.isArray(entries) ? entries.map(normaliseDiaryEntry).filter(Boolean) : [];
+  return JSON.stringify(list.sort(diaryByDateDesc));
+}
+
+/** Parse a diary back. Bad input returns [] — never throws. */
+function deserialiseDiary(json) {
+  var parsed = json;
+  if (typeof json === 'string') {
+    try { parsed = JSON.parse(json); } catch (e) { return []; }
+  }
+  if (!Array.isArray(parsed)) return [];
+  var seen = {}, out = [];
+  parsed.map(normaliseDiaryEntry).filter(Boolean).forEach(function (e) {
+    if (!seen[e.date]) { seen[e.date] = true; out.push(e); }
+  });
+  return out.sort(diaryByDateDesc);
+}
+
+/* ====================================================================== */
+/* Gentle wake timer (page-open only — NOT an alarm)                      */
+/* ====================================================================== */
+
+/**
+ * Fade-in gain for the gentle wake timer: 0 at the start of the fade
+ * window, 1 at the end, smooth sine ease (mirrors the start-sound
+ * fade-in curve used by the UI). Inputs are clamped like
+ * computeFadeGain: non-positive total -> 0, negative elapsed -> 0.
+ */
+function computeWakeGain(elapsedMs, totalMs) {
+  var total = typeof totalMs === 'number' ? totalMs : NaN;
+  if (!isFinite(total) || total <= 0) return 0;
+  var elapsed = typeof elapsedMs === 'number' && isFinite(elapsedMs) ? elapsedMs : 0;
+  if (elapsed <= 0) return 0;
+  if (elapsed >= total) return 1;
+  return Math.sin((elapsed / total) * Math.PI / 2);
+}
+
+/**
+ * Timestamp (ms) of the next occurrence of hour:minute at or after
+ * `fromMs` — today if it is still ahead, otherwise tomorrow.
+ * Returns null for an out-of-range hour/minute.
+ */
+function nextWakeTimestamp(hour, minute, fromMs) {
+  if (typeof hour !== 'number' || typeof minute !== 'number' ||
+      !isFinite(hour) || !isFinite(minute)) return null;
+  hour = Math.floor(hour); minute = Math.floor(minute);
+  if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+  var from = typeof fromMs === 'number' && isFinite(fromMs) ? new Date(fromMs) : new Date();
+  var target = new Date(from.getFullYear(), from.getMonth(), from.getDate(), hour, minute, 0, 0);
+  if (target.getTime() <= from.getTime()) target.setDate(target.getDate() + 1);
+  return target.getTime();
+}
+
+/**
+ * Whole minutes from `fromMs` until the next occurrence of hour:minute
+ * (today if still ahead, else tomorrow), rounded UP so a "play until"
+ * timer never stops early. Returns null for an out-of-range time.
+ * Result is in 1..1440.
+ */
+function minutesUntilTime(hour, minute, fromMs) {
+  var target = nextWakeTimestamp(hour, minute, fromMs);
+  if (target === null) return null;
+  var from = typeof fromMs === 'number' && isFinite(fromMs) ? fromMs : Date.now();
+  return Math.max(1, Math.ceil((target - from) / 60000));
+}
+
+/* ====================================================================== */
+/* Exports                                                                */
+/* ====================================================================== */
+
+
+/* Mix share code — plain-text, no account, no cloud, no link tracking.
+   Format: DSM1|master=80|rain:60,ocean:40  (only sounds that are on). */
+function encodeMixCode(mix) {
+  var checked = requireMix(mix, 'encodeMixCode');
+  var parts = [];
+  SOUNDS.forEach(function (s) {
+    var e = checked.sounds[s.id];
+    if (e && e.enabled) parts.push(s.id + ':' + Math.round(e.volume));
+  });
+  return 'DSM1|master=' + Math.round(checked.masterVolume) + '|' + parts.join(',');
+}
+function decodeMixCode(code) {
+  if (typeof code !== 'string') return null;
+  var m = code.trim().match(/^DSM1\|master=(\d{1,3})\|(.+)$/);
+  if (!m) return null;
+  var master = Number(m[1]); if (!(master >= 0 && master <= 100)) return null;
+  var entries = {};
+  var pairs = m[2].split(',');
+  for (var i = 0; i < pairs.length; i++) {
+    var kv = pairs[i].split(':'); if (kv.length !== 2) return null;
+    if (!isValidSoundId(kv[0])) return null;
+    var vol = Number(kv[1]); if (!(vol >= 0 && vol <= 100)) return null;
+    entries[kv[0]] = { enabled: true, volume: vol };
+  }
+  try { return createMix(entries, master); } catch (e) { return null; }
+}
+
+var api = {
+  // Catalogue
+  SOUNDS: SOUNDS,
+  CATALOGUE: SOUNDS,
+  CATEGORIES: CATEGORIES,
+  getSound: getSound,
+  isValidSoundId: isValidSoundId,
+  getSoundsByCategory: getSoundsByCategory,
+  listCategories: listCategories,
+  // Mix state
+  MIX_VERSION: MIX_VERSION,
+  DEFAULT_MASTER_VOLUME: DEFAULT_MASTER_VOLUME,
+  createMix: createMix,
+  setSoundVolume: setSoundVolume,
+  toggleSound: toggleSound,
+  setMasterVolume: setMasterVolume,
+  stopAllSounds: stopAllSounds,
+  activeSounds: activeSounds,
+  isMixPlaying: isMixPlaying,
+  serialiseMix: serialiseMix,
+  encodeMixCode: encodeMixCode,
+  decodeMixCode: decodeMixCode,
+  deserialiseMix: deserialiseMix,
+  serializeMix: serializeMix,
+  deserializeMix: deserializeMix,
+  // Timer
+  DEFAULT_FADE_MS: DEFAULT_FADE_MS,
+  TIMER_PRESET_MINUTES: TIMER_PRESET_MINUTES,
+  computeFadeGain: computeFadeGain,
+  timerState: timerState,
+  // Presets
+  PRESETS: PRESETS,
+  getPreset: getPreset,
+  validatePreset: validatePreset,
+  validatePresetDetailed: validatePresetDetailed,
+  presetToMix: presetToMix,
+  // Sleep content
+  STORIES: STORIES,
+  getStory: getStory,
+  GUIDED_SESSIONS: GUIDED_SESSIONS,
+  getGuidedSession: getGuidedSession,
+  guidedSessionTotalSeconds: guidedSessionTotalSeconds,
+  SLEEP_TIPS: SLEEP_TIPS,
+  getSleepTip: getSleepTip,
+  // Sleep diary
+  isValidDateString: isValidDateString,
+  normaliseDiaryEntry: normaliseDiaryEntry,
+  normalizeDiaryEntry: normaliseDiaryEntry,
+  upsertDiaryEntry: upsertDiaryEntry,
+  removeDiaryEntry: removeDiaryEntry,
+  diaryStats: diaryStats,
+  serialiseDiary: serialiseDiary,
+  deserialiseDiary: deserialiseDiary,
+  serializeDiary: serialiseDiary,
+  deserializeDiary: deserialiseDiary,
+  // Gentle wake timer
+  computeWakeGain: computeWakeGain,
+  nextWakeTimestamp: nextWakeTimestamp,
+  minutesUntilTime: minutesUntilTime
+};
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = api;
+} else if (typeof window !== 'undefined') {
+  window.DSleepSoundsLogic = api;
+}
+
+</script>
+<script>
+(function(){
+'use strict';
+var L = window.DSleepSoundsLogic;
+var SOUNDS = L.SOUNDS, PRESETS = L.PRESETS;
+var PLAY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+var STOP='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/></svg>';
+var ctx=null, masterGain=null, masterVol=0.8, fadeFactor=1, fadeInFactor=1, fadeInStart=0, fadeInMs=0, buffers={}, playing={};
+SOUNDS.forEach(function(s){playing[s.id]={on:false,gainNode:null,toneNode:null,tone:100,stoppers:[],vol:s.defaultVolume,timers:[]};});
+function toneFreq(tone){var v=Math.min(100,Math.max(0,tone))/100; return Math.round(400*Math.pow(18000/400,v));}
+function ensureCtx(){ if(!ctx){var AC=window.AudioContext||window.webkitAudioContext; ctx=new AC(); masterGain=ctx.createGain(); var comp=ctx.createDynamicsCompressor(); comp.threshold.value=-18; comp.knee.value=22; comp.ratio.value=8; masterGain.connect(comp); comp.connect(ctx.destination); applyMaster();} if(ctx.state==='suspended')ctx.resume(); return ctx;}
+function applyMaster(){ if(!masterGain)return; masterGain.gain.setTargetAtTime(masterVol*masterVol*fadeFactor*fadeInFactor, ctx.currentTime, 0.08);}
+function makeBuffer(kind){ if(buffers[kind])return buffers[kind]; var sr=ctx.sampleRate,len=sr*4,buf=ctx.createBuffer(1,len,sr),d=buf.getChannelData(0),i,white;
+ if(kind==='white'){for(i=0;i<len;i++)d[i]=Math.random()*2-1;}
+ else if(kind==='pink'){var b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0; for(i=0;i<len;i++){white=Math.random()*2-1;b0=0.99886*b0+white*0.0555179;b1=0.99332*b1+white*0.0750759;b2=0.969*b2+white*0.153852;b3=0.8665*b3+white*0.3104856;b4=0.55*b4+white*0.5329522;b5=-0.7616*b5-white*0.016898;d[i]=(b0+b1+b2+b3+b4+b5+b6+white*0.5362)*0.11;b6=white*0.115926;}}
+ else {var last=0; for(i=0;i<len;i++){white=Math.random()*2-1;last=(last+0.02*white)/1.02;d[i]=last*3.2;} var fade=Math.floor(sr*0.25); for(i=0;i<fade;i++){var k=i/fade; d[len-fade+i]=d[len-fade+i]*(1-k)+d[i]*k;}}
+ buffers[kind]=buf; return buf;}
+function noiseSource(kind){var s=ctx.createBufferSource(); s.buffer=makeBuffer(kind); s.loop=true; return s;}
+function lfo(freq,depth,param,base,wave){var o=ctx.createOscillator(); o.type=wave||'sine'; o.frequency.value=freq; var g=ctx.createGain(); g.gain.value=depth; o.connect(g); g.connect(param); if(base!==undefined)param.value=base; o.start(); return o;}
+function cg(v){var g=ctx.createGain(); g.gain.value=v; return g;}
+function filt(type,freq,q,gainDb){var f=ctx.createBiquadFilter(); f.type=type; f.frequency.value=freq; if(q!==undefined)f.Q.value=q; if(gainDb!==undefined)f.gain.value=gainDb; return f;}
+function stopper(stops,node){stops.push(function(){try{node.stop();}catch(e){}});}
+/* Generic layer builder from a recipe layer spec */
+function buildLayer(spec,out,stops){
+  var node=out, chain=[];
+  var filters=(spec.filters||[]).map(function(f){return filt(f.type,f.frequency,f.q,f.gain);});
+  var srcGain=cg(spec.noise?spec.noise.gain:(spec.oscGain||1));
+  // chain: source -> filters -> srcGain -> out
+  var head=null;
+  if(spec.noise){head=noiseSource(spec.noise.colour); stopper(stops,head);}
+  var last=head;
+  filters.forEach(function(f){ if(last)last.connect(f); last=f; chain.push(f);});
+  if(last){last.connect(srcGain);}
+  srcGain.connect(out);
+  if(head)head.start();
+  (spec.lfos||[]).forEach(function(lf){
+    var target, base;
+    if(lf.target==='gain'){target=srcGain.gain; base=(lf.base!==undefined?lf.base:srcGain.gain.value);}
+    else {var fi=filters[lf.filterIndex||0]; if(!fi)return; target=fi.frequency; base=(lf.base!==undefined?lf.base:fi.frequency.value);}
+    var o=lfo(lf.frequency,lf.depth,target,base,lf.wave); stopper(stops,o);
+  });
+  (spec.oscillators||[]).forEach(function(osc){
+    var o=ctx.createOscillator(); o.type=osc.wave; o.frequency.value=osc.frequency; if(osc.detuneCents)o.detune.value=osc.detuneCents;
+    var og=cg(osc.gain);
+    // oscillators go through layer filters if present, else straight to srcGain path
+    if(filters.length){o.connect(og); og.connect(filters[0]);}
+    else {o.connect(og); og.connect(out);}
+    o.start(); stopper(stops,o);
+    if(spec.id==='cat-purr-layer'){ }
+  });
+  return srcGain;
+}
+function buildFromRecipe(sound,out,stops){
+  var r=sound.recipe;
+  if(r.layers&&r.layers.length){ r.layers.forEach(function(layer){buildLayer(layer,out,stops);}); }
+  else if(r.noise||r.oscillators){ buildLayer(r,out,stops); }
+}
+/* Pattern scheduling helper: returns via state.timers */
+function schedulePattern(state,fn,minS,maxS,firstDelayS){
+  var stopped=false;
+  function loop(delay){ var t=setTimeout(function(){ if(stopped)return; fn(); loop(minS+Math.random()*Math.max(0,maxS-minS)); }, delay*1000); state.timers.push(t); }
+  loop(firstDelayS!==undefined?firstDelayS:(minS+Math.random()*Math.max(0,maxS-minS)));
+  state.stoppers.push(function(){stopped=true; state.timers.forEach(clearTimeout);});
+}
+function noiseBurst(out,burstSpec,filterHz){
+  var src=ctx.createBufferSource(); src.buffer=makeBuffer(burstSpec.noise?burstSpec.noise.colour:'white');
+  src.loop=true; try{src.start(0,Math.random()*2);}catch(e){src.start();}
+  var last=src;
+  (burstSpec.filters||[]).forEach(function(f){var fl=filt(f.type,filterHz||f.frequency,f.q); last.connect(fl); last=fl;});
+  var g=ctx.createGain(); var t=ctx.currentTime; var env=burstSpec.envelope||{attackSeconds:0.01,decaySeconds:0.3,peakGain:0.3};
+  g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(env.peakGain,t+env.attackSeconds); g.gain.exponentialRampToValueAtTime(0.0001,t+env.attackSeconds+env.decaySeconds);
+  last.connect(g); g.connect(out);
+  setTimeout(function(){try{src.stop();}catch(e){} try{g.disconnect();}catch(e){}},(env.attackSeconds+env.decaySeconds+0.3)*1000);
+}
+function toneEvent(out,wave,fromHz,toHz,dur,gainVal,amHz){
+  var o=ctx.createOscillator(); o.type=wave; var t=ctx.currentTime;
+  o.frequency.setValueAtTime(fromHz,t); o.frequency.exponentialRampToValueAtTime(Math.max(20,toHz),t+dur);
+  var g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gainVal,t+dur*0.25); g.gain.linearRampToValueAtTime(0.0001,t+dur);
+  var amOsc=null, amGain=null;
+  if(amHz){amOsc=ctx.createOscillator(); amOsc.frequency.value=amHz; amGain=ctx.createGain(); amGain.gain.value=gainVal*0.5; amOsc.connect(amGain); amGain.connect(g.gain); amOsc.start();}
+  o.connect(g); g.connect(out); o.start(); o.stop(t+dur+0.05);
+  if(amOsc)amOsc.stop(t+dur+0.05);
+}
+/* Original 8 builders — reused patterns */
+var BUILDERS={
+ white:function(out,stops){var s=noiseSource('white');s.connect(out);s.start();stopper(stops,s);},
+ pink:function(out,stops){var s=noiseSource('pink');s.connect(out);s.start();stopper(stops,s);},
+ brown:function(out,stops){var s=noiseSource('brown');s.connect(out);s.start();stopper(stops,s);},
+ rain:function(out,stops){buildFromRecipe(L.getSound('rain'),out,stops);},
+ ocean:function(out,stops){buildFromRecipe(L.getSound('ocean'),out,stops);},
+ wind:function(out,stops){buildFromRecipe(L.getSound('wind'),out,stops);},
+ fan:function(out,stops){buildFromRecipe(L.getSound('fan'),out,stops);},
+ drone:function(out,stops){
+   var lp=filt('lowpass',850,0.5); var g=ctx.createGain(); g.gain.value=0; lp.connect(g); g.connect(out);
+   g.gain.setTargetAtTime(0.5,ctx.currentTime,2.5);
+   L.getSound('drone').recipe.oscillators.forEach(function(n){var o=ctx.createOscillator();o.type=n.wave;o.frequency.value=n.frequency;if(n.detuneCents)o.detune.value=n.detuneCents;var og=cg(n.gain);o.connect(og);og.connect(lp);o.start();stopper(stops,o);});
+   var b=lfo(0.05,0.09,g.gain); stopper(stops,b);
+ }
+};
+/* New sounds: generic recipe + patterns */
+function generic(id){return function(out,stops,state){buildFromRecipe(L.getSound(id),out,stops);};}
+BUILDERS['grey']=generic('grey');
+BUILDERS['heavy-rain']=generic('heavy-rain');
+BUILDERS['stream']=generic('stream');
+BUILDERS['waterfall']=generic('waterfall');
+BUILDERS['underwater']=generic('underwater');
+BUILDERS['air-conditioner']=generic('air-conditioner');
+BUILDERS['washing-machine']=generic('washing-machine');
+BUILDERS['airplane-cabin']=generic('airplane-cabin');
+BUILDERS['city-traffic']=generic('city-traffic');
+BUILDERS['cat-purr']=function(out,stops){
+  var o=ctx.createOscillator(); o.type='sawtooth'; o.frequency.value=52;
+  var lp=filt('lowpass',240,1); var g=cg(0.16);
+  o.connect(lp); lp.connect(g); g.connect(out); o.start(); stopper(stops,o);
+  var am=lfo(24,0.12,g.gain,0.16); stopper(stops,am);
+  var br=lfo(0.18,0.05,g.gain); stopper(stops,br);
+};
+function binaural(id){return function(out,stops){var b=L.getSound(id).recipe.binaural;
+  [['left',b.leftHz,-1],['right',b.rightHz,1]].forEach(function(ch){var o=ctx.createOscillator();o.type='sine';o.frequency.value=ch[1];var g=cg(b.gain);var p=(ctx.createStereoPanner?ctx.createStereoPanner():null);o.connect(g); if(p){p.pan.value=ch[2]; g.connect(p); p.connect(out);}else g.connect(out); o.start(); stopper(stops,o);});
+};}
+BUILDERS['binaural-delta']=binaural('binaural-delta');
+BUILDERS['binaural-theta']=binaural('binaural-theta');
+BUILDERS['thunderstorm']=function(out,stops,state){buildFromRecipe(L.getSound('thunderstorm'),out,stops); var burst=L.getSound('thunderstorm').recipe.pattern.burst; schedulePattern(state,function(){noiseBurst(out,burst);},14,38,5);};
+BUILDERS['forest']=function(out,stops,state){buildFromRecipe(L.getSound('forest'),out,stops); schedulePattern(state,function(){for(var i=0;i<2;i++){setTimeout(function(){toneEvent(out,'sine',2900,2100,0.28,0.035);},i*400);} },25,70,9);};
+BUILDERS['crickets']=function(out,stops,state){buildFromRecipe(L.getSound('crickets'),out,stops);
+  function chirp(freq){for(var i=0;i<4;i++){setTimeout(function(){toneEvent(out,'sine',freq,freq,0.05,0.06);},i*90);}}
+  schedulePattern(state,function(){chirp(4200);},0.9,2.4,0.3);
+  schedulePattern(state,function(){chirp(4600);},1.7,3.9,1.1);};
+BUILDERS['frogs']=function(out,stops,state){buildFromRecipe(L.getSound('frogs'),out,stops); schedulePattern(state,function(){toneEvent(out,'triangle',320,180,0.35,0.09,28);},3,9,1);};
+BUILDERS['fireplace']=function(out,stops,state){buildFromRecipe(L.getSound('fireplace'),out,stops); var burst=L.getSound('fireplace').recipe.pattern.burst; schedulePattern(state,function(){noiseBurst(out,burst,900+Math.random()*2300);},0.15,1.4,0.2);};
+BUILDERS['train']=function(out,stops,state){buildFromRecipe(L.getSound('train'),out,stops); var clicks=L.getSound('train').recipe.pattern.clicks; schedulePattern(state,function(){noiseBurst(out,clicks); setTimeout(function(){noiseBurst(out,clicks);},160);},1.6,1.6,0.8);};
+BUILDERS['singing-bowl']=function(out,stops,state){
+  function strike(){var base=174+Math.random()*46; var t=ctx.currentTime;
+    L.getSound('singing-bowl').recipe.pattern.strike.partials.forEach(function(p){var o=ctx.createOscillator();o.type='sine';o.frequency.value=base*p.frequencyRatio;var g=ctx.createGain();g.gain.setValueAtTime(p.gain,t);g.gain.exponentialRampToValueAtTime(0.0001,t+p.decaySeconds);var tr=ctx.createOscillator();tr.frequency.value=4.5;var tg=cg(p.gain*0.12);tr.connect(tg);tg.connect(g.gain);o.connect(g);g.connect(out);o.start();o.stop(t+p.decaySeconds+0.1);tr.start();tr.stop(t+p.decaySeconds+0.1);});}
+  strike(); schedulePattern(state,strike,24,45,24);};
+BUILDERS['heartbeat']=function(out,stops,state){
+  function beat(){toneEvent(out,'sine',56,50,0.16,0.5); setTimeout(function(){toneEvent(out,'sine',56,50,0.16,0.32);},220);}
+  beat(); schedulePattern(state,beat,1.034,1.034,1.034);};
+BUILDERS['music-box']=function(out,stops,state){var scale=L.getSound('music-box').recipe.pattern.note.scaleHz; var lastIdx=-1;
+  function note(){var idx; do{idx=Math.floor(Math.random()*scale.length);}while(idx===lastIdx); lastIdx=idx; var f=scale[idx];
+    [1,2].forEach(function(h){var o=ctx.createOscillator();o.type='sine';o.frequency.value=f*h;var g=ctx.createGain();var t=ctx.currentTime;var gv=h===1?0.12:0.03;g.gain.setValueAtTime(gv,t);g.gain.exponentialRampToValueAtTime(0.0001,t+2.8);o.connect(g);g.connect(out);o.start();o.stop(t+2.9);});}
+  note(); schedulePattern(state,note,1.8,4.5,1.8);};
+
+function soundGainValue(vol){var v=vol/100; return v*v*0.9+v*0.1;}
+function anyOn(){return SOUNDS.some(function(s){return playing[s.id].on;});}
+var currentMixName='Custom mix';
+function startSound(id){ensureCtx(); var st=playing[id]; if(st.on)return; var rb=document.getElementById('resumeBtn'); if(rb)rb.style.display='none'; pendingResume=null;
+  if(!anyOn()){var fi=parseInt(document.getElementById('fadeInLen').value,10)||0; if(fi>0){fadeInMs=fi*60000; fadeInStart=Date.now(); fadeInFactor=0;} else fadeInFactor=1; applyMaster();}
+  var g=ctx.createGain(); g.gain.value=0;
+  var tf=ctx.createBiquadFilter(); tf.type='lowpass'; tf.frequency.value=toneFreq(st.tone); tf.Q.value=0.4; tf.connect(masterGain); g.connect(tf);
+  g.gain.setTargetAtTime(soundGainValue(st.vol),ctx.currentTime,0.35);
+  st.gainNode=g; st.toneNode=tf; st.stoppers=[]; st.timers=[];
+  BUILDERS[id](g,st.stoppers,st);
+  st.on=true; refreshCard(id); refreshMaster(); persistCurrent(); updateMediaSession();}
+function stopSound(id,instant){var st=playing[id]; if(!st.on)return; st.on=false; st.timers.forEach(clearTimeout); st.timers=[];
+  var g=st.gainNode, tf=st.toneNode, stops=st.stoppers.slice(); st.gainNode=null; st.toneNode=null; st.stoppers=[];
+  if(g&&ctx){var t=ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0,t,instant?0.03:0.18); setTimeout(function(){stops.forEach(function(fn){fn();}); try{g.disconnect();}catch(e){} try{if(tf)tf.disconnect();}catch(e){}},instant?150:700);} else stops.forEach(function(fn){fn();});
+  refreshCard(id); refreshMaster(); persistCurrent(); updateMediaSession();}
+function stopAll(instant){SOUNDS.forEach(function(s){stopSound(s.id,instant);});}
+/* UI cards grouped by category */
+var sections=document.getElementById('soundSections'); var cardEls={};
+L.listCategories().forEach(function(cat){
+  var h=document.createElement('h2'); h.className='cat'; h.textContent=cat; sections.appendChild(h);
+  var grid=document.createElement('div'); grid.className='grid'; sections.appendChild(grid);
+  L.getSoundsByCategory(cat).forEach(function(s){
+    var card=document.createElement('article'); card.className='sound'; card.id='card-'+s.id;
+    card.innerHTML='<div class="sound-top"><h3>'+s.name+'</h3><button class="toggle" type="button" id="toggle-'+s.id+'" aria-label="Play '+s.name+'" aria-pressed="false">'+PLAY+'</button></div><p class="desc">'+s.description+'</p><div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><div class="srow"><input type="range" min="0" max="100" value="'+s.defaultVolume+'" id="vol-'+s.id+'" aria-label="'+s.name+' volume" /><span class="vol-num" id="volnum-'+s.id+'">'+s.defaultVolume+'%</span></div><div class="srow"><span style="font-size:12px;color:var(--ink-soft)">Softer</span><input type="range" min="0" max="100" value="100" id="tone-'+s.id+'" aria-label="'+s.name+' tone, softer to brighter" /><span style="font-size:12px;color:var(--ink-soft)">Brighter</span></div>';
+    grid.appendChild(card); cardEls[s.id]=card;
+    card.querySelector('#toggle-'+s.id).addEventListener('click',function(){ if(playing[s.id].on)stopSound(s.id); else startSound(s.id); });
+    var slider=card.querySelector('#vol-'+s.id);
+    slider.addEventListener('input',function(){var v=parseInt(slider.value,10); playing[s.id].vol=v; card.querySelector('#volnum-'+s.id).textContent=v+'%'; var st=playing[s.id]; if(st.on&&st.gainNode&&ctx)st.gainNode.gain.setTargetAtTime(soundGainValue(v),ctx.currentTime,0.05); persistCurrent();});
+    var toneSlider=card.querySelector('#tone-'+s.id);
+    toneSlider.addEventListener('input',function(){var v=parseInt(toneSlider.value,10); var st=playing[s.id]; st.tone=v; if(st.on&&st.toneNode&&ctx)st.toneNode.frequency.setTargetAtTime(toneFreq(v),ctx.currentTime,0.05);});
+  });
+});
+function refreshCard(id){var st=playing[id]; cardEls[id].classList.toggle('on',st.on); var btn=document.getElementById('toggle-'+id); btn.innerHTML=st.on?STOP:PLAY; btn.setAttribute('aria-pressed',st.on?'true':'false');}
+var masterSlider=document.getElementById('masterVol'), masterNum=document.getElementById('masterNum'), stopAllBtn=document.getElementById('stopAllBtn');
+masterSlider.addEventListener('input',function(){masterVol=parseInt(masterSlider.value,10)/100; masterNum.textContent=masterSlider.value+'%'; if(ctx)applyMaster(); persistCurrent();});
+stopAllBtn.addEventListener('click',function(){stopAll(false);});
+function refreshMaster(){stopAllBtn.disabled=!anyOn();}
+/* Mix persistence */
+var LS_CURRENT='d-sleep-sounds-current-v1', LS_USER='d-sleep-sounds-user-presets-v1', LS_LEGACY='d-sleep-sounds-mixes-v1';
+function currentMix(){var entries={}; SOUNDS.forEach(function(s){entries[s.id]={enabled:playing[s.id].on,volume:playing[s.id].vol};}); return L.createMix(entries,Math.round(masterVol*100));}
+function persistCurrent(){try{var m=currentMix(); m.name=currentMixName; localStorage.setItem(LS_CURRENT,L.serialiseMix(m));}catch(e){}}
+function applyMix(mix,name){ if(name)currentMixName=name; stopAll(true);
+  masterVol=mix.masterVolume/100; masterSlider.value=mix.masterVolume; masterNum.textContent=mix.masterVolume+'%'; if(ctx)applyMaster();
+  SOUNDS.forEach(function(s){var e=mix.sounds[s.id]; playing[s.id].vol=e.volume; var sl=document.getElementById('vol-'+s.id); if(sl)sl.value=e.volume; var vn=document.getElementById('volnum-'+s.id); if(vn)vn.textContent=e.volume+'%';});
+  SOUNDS.forEach(function(s){if(mix.sounds[s.id].enabled)startSound(s.id);});
+  persistCurrent(); updateMediaSession();}
+function loadInitial(){
+  var mix=null;
+  try{var raw=localStorage.getItem(LS_CURRENT); if(raw)mix=L.deserialiseMix(raw);}catch(e){}
+  if(!mix){ try{var leg=localStorage.getItem(LS_LEGACY); if(leg){var parsed=JSON.parse(leg); var slots=Array.isArray(parsed)?parsed:[parsed]; for(var i=0;i<slots.length;i++){if(slots[i]){mix=L.deserialiseMix(slots[i]); if(mix)break;}}}}catch(e){} }
+  if(mix){ // restore volumes & master without auto-playing (browsers block audio before a tap)
+    masterVol=mix.masterVolume/100; masterSlider.value=mix.masterVolume; masterNum.textContent=mix.masterVolume+'%';
+    if(mix.name)currentMixName=mix.name;
+    SOUNDS.forEach(function(s){var e=mix.sounds[s.id]; playing[s.id].vol=e.volume; var sl=document.getElementById('vol-'+s.id); if(sl)sl.value=e.volume; var vn=document.getElementById('volnum-'+s.id); if(vn)vn.textContent=e.volume+'%';});
+    // Remember which sounds were on: mark them by starting on first user tap of their toggle is confusing, so store pending
+    pendingResume=mix;
+    var hasOn=SOUNDS.some(function(s){return mix.sounds[s.id]&&mix.sounds[s.id].enabled;});
+    if(hasOn){var rb=document.getElementById('resumeBtn'); rb.textContent='Resume last mix'+(mix.name?' ('+mix.name+')':''); rb.style.display='';}
+  }
+}
+document.getElementById('resumeBtn').addEventListener('click',function(){ if(!pendingResume)return; var m=pendingResume; pendingResume=null; this.style.display='none'; applyMix(m,m.name); });
+var pendingResume=null;
+/* Built-in presets */
+var bp=document.getElementById('builtinPresets');
+PRESETS.forEach(function(p){var b=document.createElement('button'); b.className='preset-card'; b.type='button'; b.innerHTML='<b>'+p.name+'</b><span>'+p.description+'</span>'; b.addEventListener('click',function(){applyMix(L.presetToMix(p.id),p.name);}); bp.appendChild(b);});
+/* User presets */
+function getUserPresets(){try{var r=localStorage.getItem(LS_USER); var a=r?JSON.parse(r):[]; return Array.isArray(a)?a:[];}catch(e){return[];}}
+function setUserPresets(a){try{localStorage.setItem(LS_USER,JSON.stringify(a));}catch(e){}}
+function renderUserPresets(){var list=document.getElementById('presetList'); list.innerHTML=''; var presets=getUserPresets();
+  if(!presets.length){list.innerHTML='<p style="color:var(--ink-faint);font-size:14px;margin:0">No saved mixes yet.</p>'; return;}
+  presets.forEach(function(p,idx){var row=document.createElement('div'); row.className='preset'; row.innerHTML='<div class="pmeta"><div class="pname"></div></div><div class="pbtns"></div>'; row.querySelector('.pname').textContent=p.name; var btns=row.querySelector('.pbtns');
+    function mk(label,cls,fn){var btn=document.createElement('button');btn.className='btn small '+(cls||'');btn.type='button';btn.textContent=label;btn.addEventListener('click',fn);btns.appendChild(btn);}
+    mk('Play mix','primary',function(){var m=L.deserialiseMix(p.mix); if(m)applyMix(m,p.name);});
+    mk('Rename','',function(){var n=prompt('New name',p.name); if(n&&n.trim()){presets[idx].name=n.trim(); setUserPresets(presets); renderUserPresets();}});
+    mk('Delete','',function(){presets.splice(idx,1); setUserPresets(presets); renderUserPresets();});
+    list.appendChild(row);});}
+document.getElementById('mixCodeGetBtn').addEventListener('click',function(){document.getElementById('mixCode').value=L.encodeMixCode(currentMix()); document.getElementById('mixCodeStatus').textContent='Code ready — copy it and share it anywhere.';});
+document.getElementById('mixCodeLoadBtn').addEventListener('click',function(){var m=L.decodeMixCode(document.getElementById('mixCode').value); if(!m){document.getElementById('mixCodeStatus').textContent='That code does not look right — check it and try again.'; return;} applyMix(m,'Shared mix'); document.getElementById('mixCodeStatus').textContent='Shared mix loaded.';});
+document.getElementById('savePresetBtn').addEventListener('click',function(){var name=document.getElementById('presetName').value.trim()||('Mix '+(getUserPresets().length+1)); var presets=getUserPresets(); var m=currentMix(); m.name=name; presets.push({name:name,mix:L.serialiseMix(m)}); setUserPresets(presets); document.getElementById('presetName').value=''; currentMixName=name; renderUserPresets();});
+/* Timer */
+var timerEnd=0,timerTotal=0,timerInt=null,timerStart=0;
+var timerStatus=document.getElementById('timerStatus'),timerCount=document.getElementById('timerCount'),timerLive=document.getElementById('timerLive');
+var chips=Array.prototype.slice.call(document.querySelectorAll('#timerChips .chip'));
+function fmt(ms){var s=Math.max(0,Math.ceil(ms/1000));var h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;function p(n){return(n<10?'0':'')+n;} return h>0?h+':'+p(m)+':'+p(sec):p(m)+':'+p(sec);}
+function setTimer(minutes){clearTimer(true); timerTotal=minutes*60000; timerStart=Date.now(); timerEnd=timerStart+timerTotal; timerStatus.classList.add('show'); chips.forEach(function(c){c.classList.toggle('active',parseInt(c.getAttribute('data-min'),10)===minutes);}); tickTimer(); timerInt=setInterval(tickTimer,250);}
+function tickTimer(){var now=Date.now();
+  if(fadeInMs>0&&fadeInStart){var pr=(now-fadeInStart)/fadeInMs; if(pr>=1){fadeInFactor=1; fadeInMs=0;} else fadeInFactor=Math.sin(pr*Math.PI/2); if(ctx)applyMaster();}
+  if(!timerEnd)return; var elapsed=now-timerStart; var fadeMs=(parseInt(document.getElementById('fadeLen').value,10)||5)*60000;
+  fadeFactor=L.computeFadeGain(elapsed,timerTotal,fadeMs); if(ctx)applyMaster();
+  var remaining=timerEnd-now; timerCount.textContent=fmt(remaining); timerLive.textContent=fmt(remaining)+' left'; var bo=document.getElementById('boCount'); if(bo)bo.textContent=fmt(remaining)+' left';
+  if(remaining<=0){var was=anyOn(); clearTimer(); if(was)stopAll(true);}}
+function clearTimer(keepFadeIn){if(timerInt){clearInterval(timerInt);timerInt=null;} timerEnd=0;timerTotal=0; fadeFactor=1; if(ctx)applyMaster(); timerStatus.classList.remove('show'); timerLive.textContent=''; chips.forEach(function(c){c.classList.remove('active');});}
+chips.forEach(function(c){c.addEventListener('click',function(){setTimer(parseInt(c.getAttribute('data-min'),10));});});
+document.getElementById('timerCancelBtn').addEventListener('click',function(){clearTimer();});
+document.getElementById('customSetBtn').addEventListener('click',function(){var v=parseInt(document.getElementById('customMin').value,10); if(v&&v>=1&&v<=720)setTimer(v);});
+document.getElementById('untilSetBtn').addEventListener('click',function(){var val=document.getElementById('untilTime').value; var st=document.getElementById('untilStatus'); if(!val){st.textContent='Pick a time first.'; return;} var parts=val.split(':'); var mins=L.minutesUntilTime(parseInt(parts[0],10),parseInt(parts[1],10),Date.now()); if(mins===null){st.textContent='That time is not valid.'; return;} setTimer(mins); st.textContent='Playing until '+val+' ('+mins+' min)';});
+// fade-in ticking even without a timer
+setInterval(function(){if(fadeInMs>0&&fadeInStart){var pr=(Date.now()-fadeInStart)/fadeInMs; if(pr>=1){fadeInFactor=1;fadeInMs=0;}else fadeInFactor=Math.sin(pr*Math.PI/2); if(ctx)applyMaster();}},500);
+/* Media Session */
+function updateMediaSession(){ if(!('mediaSession' in navigator))return; try{
+  navigator.mediaSession.metadata=new MediaMetadata({title:'D Sleep Sounds',artist:currentMixName,album:'D Sleep Sounds — free'});
+  navigator.mediaSession.playbackState=anyOn()?'playing':'paused';
+  navigator.mediaSession.setActionHandler('play',function(){if(ctx)ctx.resume(); else if(pendingResume){applyMix(pendingResume,pendingResume.name);} });
+  navigator.mediaSession.setActionHandler('pause',function(){if(ctx)ctx.suspend();});
+  navigator.mediaSession.setActionHandler('stop',function(){stopAll(false);});
+ }catch(e){}}
+/* Blackout / night mode */
+var bo=document.getElementById('blackout'), wakeLock=null;
+function boTick(){var d=new Date(); document.getElementById('boClock').textContent=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); if(timerEnd)document.getElementById('boCount').textContent=fmt(timerEnd-Date.now())+' left'; else document.getElementById('boCount').textContent='';}
+var boInt=null;
+document.getElementById('blackoutBtn').addEventListener('click',function(){bo.classList.add('show'); boTick(); boInt=setInterval(boTick,1000);});
+bo.addEventListener('click',function(){bo.classList.remove('show'); if(boInt)clearInterval(boInt); if(wakeLock){try{wakeLock.release();}catch(e){} wakeLock=null; document.getElementById('boWake').checked=false;}});
+document.getElementById('boWakeLabel').addEventListener('click',function(e){e.stopPropagation();});
+document.getElementById('boWake').addEventListener('change',function(e){e.stopPropagation(); var on=e.target.checked;
+  if(on&&navigator.wakeLock){navigator.wakeLock.request('screen').then(function(w){wakeLock=w; w.addEventListener('release',function(){if(wakeLock===w)wakeLock=null;});}).catch(function(){e.target.checked=false;});}
+  else if(wakeLock){try{wakeLock.release();}catch(err){} wakeLock=null;}});
+document.addEventListener('visibilitychange',function(){ if(!document.hidden&&bo.classList.contains('show')&&document.getElementById('boWake').checked&&!wakeLock&&navigator.wakeLock){navigator.wakeLock.request('screen').then(function(w){wakeLock=w; w.addEventListener('release',function(){if(wakeLock===w)wakeLock=null;});}).catch(function(){});} });
+if(!navigator.wakeLock){document.getElementById('boWake').disabled=true;}
+/* Breathing pacer */
+var breathTimers=[], breathRunning=false;
+var PATTERNS={'478':[['Breathe in',4,0.95],['Hold',7,0.95],['Breathe out',8,0.62]],'box':[['Breathe in',4,0.95],['Hold',4,0.95],['Breathe out',4,0.62],['Hold',4,0.62]],'relax':[['Breathe in',4,0.95],['Breathe out',4,0.62]]};
+function breathTone(){if(!document.getElementById('breathTone').checked)return; try{ensureCtx(); var o=ctx.createOscillator(); o.type='sine'; o.frequency.value=220; var g=cg(0); o.connect(g); g.connect(masterGain); var t=ctx.currentTime; g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.08,t+0.08); g.gain.exponentialRampToValueAtTime(0.0001,t+0.7); o.start(); o.stop(t+0.75);}catch(e){}}
+function breathStep(phases,idx){if(!breathRunning)return; var ph=phases[idx%phases.length]; var circle=document.getElementById('breathCircle'); document.getElementById('breathPhase').textContent=ph[0]+' · '+ph[1]+'s'; circle.style.transitionDuration=ph[1]+'s'; circle.style.transform='scale('+ph[2]+')'; breathTone(); breathTimers.push(setTimeout(function(){breathStep(phases,idx+1);},ph[1]*1000));}
+document.getElementById('breathBtn').addEventListener('click',function(){var btn=this;
+  if(breathRunning){breathRunning=false; breathTimers.forEach(clearTimeout); breathTimers=[]; btn.textContent='Start breathing'; document.getElementById('breathPhase').textContent='Ready'; document.getElementById('breathCircle').style.transform='scale(.62)'; return;}
+  breathRunning=true; btn.textContent='Stop'; breathStep(PATTERNS[document.getElementById('breathPattern').value],0);});
+/* Wind-down sequence: one tap — Wind Down preset + 30-min timer + 4-7-8 breathing + night mode */
+document.getElementById('windDownBtn').addEventListener('click',function(){
+  applyMix(L.presetToMix('focus-down'),'Wind Down');
+  setTimer(30);
+  document.getElementById('breathPattern').value='478';
+  if(!breathRunning){breathRunning=true; document.getElementById('breathBtn').textContent='Stop'; breathStep(PATTERNS['478'],0);}
+  document.getElementById('blackoutBtn').click();
+});
+
+/* Sleep diary (manual log only — no tracking) */
+var LS_DIARY='d-sleep-sounds-diary-v1';
+function getDiary(){try{return L.deserialiseDiary(localStorage.getItem(LS_DIARY)||'[]');}catch(e){return[];}}
+function setDiary(entries){try{localStorage.setItem(LS_DIARY,L.serialiseDiary(entries));}catch(e){}}
+function renderDiary(){var entries=getDiary(); var stats=L.diaryStats(entries);
+  document.getElementById('diaryStats').textContent=stats.count?('Average rating '+stats.averageRating+' / 5 over '+stats.count+' night'+(stats.count===1?'':'s')+(stats.averageHours!==null?(' · avg '+stats.averageHours+' h slept'):'')):'No entries yet.';
+  var list=document.getElementById('diaryList'); list.innerHTML='';
+  if(!entries.length){list.innerHTML='<p style="color:var(--ink-faint);font-size:14px;margin:0">No diary entries yet. Add last night above.</p>'; return;}
+  entries.slice(0,14).forEach(function(e){var row=document.createElement('div'); row.className='diary-row';
+    var meta=document.createElement('div'); meta.className='dmeta';
+    var head=document.createElement('div'); var dspan=document.createElement('span'); dspan.className='ddate'; dspan.textContent=e.date; head.appendChild(dspan);
+    var stars=document.createElement('span'); stars.className='stars'; stars.textContent=' '+'★'.repeat(e.rating)+'☆'.repeat(5-e.rating); head.appendChild(stars);
+    if(e.hoursSlept!==null){var h=document.createElement('span'); h.textContent=' · '+e.hoursSlept+' h'; head.appendChild(h);}
+    meta.appendChild(head);
+    if(e.note){var n=document.createElement('div'); n.textContent=e.note; n.style.color='var(--ink-soft)'; n.style.fontSize='14px'; meta.appendChild(n);}
+    row.appendChild(meta);
+    var del=document.createElement('button'); del.className='btn small'; del.type='button'; del.textContent='Delete';
+    del.addEventListener('click',function(){setDiary(L.removeDiaryEntry(getDiary(),e.date)); renderDiary();});
+    row.appendChild(del); list.appendChild(row);});}
+(function(){var d=new Date(); var iso=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); document.getElementById('diaryDate').value=iso;})();
+document.getElementById('diarySaveBtn').addEventListener('click',function(){
+  var hoursRaw=document.getElementById('diaryHours').value;
+  var entry={date:document.getElementById('diaryDate').value, rating:parseInt(document.getElementById('diaryRating').value,10), note:document.getElementById('diaryNote').value, hoursSlept:hoursRaw===''?null:parseFloat(hoursRaw)};
+  var clean=L.normaliseDiaryEntry(entry);
+  if(!clean){document.getElementById('diaryStats').textContent='Please pick a valid date and a rating from 1 to 5.'; return;}
+  setDiary(L.upsertDiaryEntry(getDiary(),clean)); document.getElementById('diaryNote').value=''; renderDiary();});
+/* Bedtime stories */
+function stopReading(){try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}}
+function readAloud(text){if(!('speechSynthesis' in window))return false; stopReading(); var u=new SpeechSynthesisUtterance(text); u.rate=0.92; window.speechSynthesis.speak(u); return true;}
+var currentStory=null;
+(function(){var list=document.getElementById('storyList');
+  L.STORIES.forEach(function(s){var b=document.createElement('button'); b.className='preset-card'; b.type='button'; b.innerHTML='<b></b><span></span>'; b.querySelector('b').textContent=s.title; b.querySelector('span').textContent='About '+s.minutes+' minutes to read';
+    b.addEventListener('click',function(){currentStory=s; stopReading(); document.getElementById('storyReader').style.display='block'; document.getElementById('storyTitle').textContent=s.title; var body=document.getElementById('storyBody'); body.innerHTML=''; s.paragraphs.forEach(function(par){var el=document.createElement('p'); el.textContent=par; body.appendChild(el);}); document.getElementById('storyReader').scrollIntoView({behavior:'smooth',block:'start'});});
+    list.appendChild(b);});})();
+document.getElementById('storyReadBtn').addEventListener('click',function(){if(currentStory&&!readAloud(currentStory.paragraphs.join('\n\n'))){document.getElementById('storyTitle').textContent=currentStory.title+' (read-aloud is not available on this device)';}});
+document.getElementById('storyStopBtn').addEventListener('click',stopReading);
+document.getElementById('storyCloseBtn').addEventListener('click',function(){stopReading(); document.getElementById('storyReader').style.display='none'; currentStory=null;});
+/* Guided sessions */
+var sessionTimers=[], sessionRunning=false;
+function stopSession(){sessionRunning=false; sessionTimers.forEach(clearTimeout); sessionTimers=[]; stopReading(); document.getElementById('sessionPlayer').style.display='none';}
+function runSession(session){stopSession(); sessionRunning=true; document.getElementById('sessionPlayer').style.display='block';
+  var idx=0; var nowEl=document.getElementById('sessionNow'), progEl=document.getElementById('sessionProgress');
+  function step(){ if(!sessionRunning)return; if(idx>=session.steps.length){nowEl.textContent='Session complete. Rest well.'; progEl.textContent=''; sessionRunning=false; return;}
+    var st=session.steps[idx]; nowEl.textContent=st.text; progEl.textContent='Step '+(idx+1)+' of '+session.steps.length;
+    if(document.getElementById('sessionRead').checked)readAloud(st.text);
+    idx++; sessionTimers.push(setTimeout(step,st.seconds*1000)); }
+  step();}
+(function(){var list=document.getElementById('sessionList');
+  L.GUIDED_SESSIONS.forEach(function(s){var b=document.createElement('button'); b.className='preset-card'; b.type='button'; b.innerHTML='<b></b><span></span>'; b.querySelector('b').textContent=s.title; b.querySelector('span').textContent=(s.kind==='breathing'?'Guided breathing':'Guided meditation')+' · about '+Math.round(L.guidedSessionTotalSeconds(s)/60)+' min';
+    b.addEventListener('click',function(){runSession(s);}); list.appendChild(b);});})();
+document.getElementById('sessionStopBtn').addEventListener('click',stopSession);
+/* Gentle wake timer — page-open only, NOT an alarm */
+var wakeTimeout=null, wakeTargetMs=0;
+(function(){var sel=document.getElementById('wakeSound'); SOUNDS.forEach(function(s){var o=document.createElement('option'); o.value=s.id; o.textContent=s.name; sel.appendChild(o);}); sel.value='ocean';})();
+function clearWake(){if(wakeTimeout){clearTimeout(wakeTimeout); wakeTimeout=null;} wakeTargetMs=0; document.getElementById('wakeCancelBtn').disabled=true; document.getElementById('wakeSetBtn').disabled=false;}
+document.getElementById('wakeSetBtn').addEventListener('click',function(){
+  var v=document.getElementById('wakeTime').value; if(!v){document.getElementById('wakeStatus').textContent='Pick a wake time first.'; return;}
+  var parts=v.split(':'); var target=L.nextWakeTimestamp(parseInt(parts[0],10),parseInt(parts[1],10),Date.now());
+  if(!target){document.getElementById('wakeStatus').textContent='That wake time does not look right.'; return;}
+  clearWake(); wakeTargetMs=target;
+  var soundId=document.getElementById('wakeSound').value; var fadeVal=document.getElementById('wakeFade').value;
+  document.getElementById('wakeStatus').textContent='Wake timer set for '+new Date(target).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})+' with '+L.getSound(soundId).name+', fading in over '+fadeVal+' min. Keep this page open — and keep your phone alarm set too.';
+  document.getElementById('wakeCancelBtn').disabled=false; document.getElementById('wakeSetBtn').disabled=true;
+  wakeTimeout=setTimeout(function(){ document.getElementById('fadeInLen').value=fadeVal; stopAll(true); startSound(soundId); document.getElementById('wakeStatus').textContent='Good morning — your wake sound is fading in now.'; clearWake(); document.getElementById('wakeStatus').textContent='Good morning — your wake sound is fading in now.'; }, Math.max(0,target-Date.now()));});
+document.getElementById('wakeCancelBtn').addEventListener('click',function(){clearWake(); document.getElementById('wakeStatus').textContent='Wake timer cancelled.';});
+/* Sleep tips */
+var tipIdx=0;
+function showTip(){document.getElementById('tipText').textContent=L.getSleepTip(tipIdx);}
+document.getElementById('tipNextBtn').addEventListener('click',function(){tipIdx++; showTip();});
+showTip(); renderDiary();
+loadInitial(); renderUserPresets(); refreshMaster(); updateMediaSession();
+})();
+</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1291106312008409" crossorigin="anonymous"></script>
+</body>
+</html>

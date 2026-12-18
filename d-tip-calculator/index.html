@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Tip Calculator — free</title>
+<style>
+  :root{--yellow:#ffea00;--orange:#ff8c00;--bg:#111;--card:#1c1c1c;--line:#333;--muted:#aaa}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:12px;padding:14px 16px;max-width:560px;margin:0 auto;width:100%}
+  /* Bright yellow D logo: subtle Scrabble-square, tiny 'e' in the corner */
+  .logo{position:relative;flex:0 0 auto;width:54px;height:54px;background:var(--yellow);color:#111;border-radius:8px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.18),inset 0 -4px 0 rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;line-height:1}
+  .logo .e{position:absolute;right:4px;bottom:3px;font-size:11px;font-weight:800}
+  h1{font-size:21px;margin:0}
+  .free{color:var(--yellow);font-weight:700;font-size:14px}
+  main{flex:1;padding:8px 16px 16px;max-width:560px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .card h2{margin:0 0 8px;font-size:15px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+  label{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+  input[type=text],input[type=number]{font-size:20px;padding:12px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;width:100%}
+  input:focus{outline:2px solid var(--orange);outline-offset:1px}
+  select{font-size:18px;padding:12px 6px;border-radius:8px;border:1px solid #444;background:#222;color:#fff}
+  select:focus{outline:2px solid var(--orange);outline-offset:1px}
+  input[type=range]{width:100%;accent-color:var(--yellow);min-height:32px}
+  .billwrap{display:flex;align-items:center;gap:8px}
+  .billwrap .cur{font-size:22px;font-weight:800;color:var(--yellow)}
+  .presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  button{font-size:16px;padding:12px 8px;border-radius:10px;border:2px solid var(--yellow);background:#222;color:#fff;cursor:pointer;min-height:48px}
+  button.on{background:var(--yellow);color:#111;font-weight:800}
+  button.accent{border-color:var(--orange)}
+  .row{display:flex;gap:8px;align-items:stretch}
+  .row>*{flex:1}
+  .stepper{display:flex;gap:8px;align-items:stretch}
+  .stepper button{flex:0 0 56px;font-size:22px;font-weight:800}
+  .stepper input{text-align:center}
+  .seg{display:flex;flex-direction:column;gap:8px}
+  .seg button{text-align:left}
+  .seg button.on{border-color:var(--orange);background:var(--yellow)}
+  .result-main{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line)}
+  .result-main:last-child{border-bottom:0}
+  .result-main .k{font-size:15px;color:var(--muted)}
+  .result-main .v{font-size:22px;font-weight:800}
+  .result-main .v.hero{color:var(--yellow);font-size:30px}
+  #perPerson{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+  #perPerson li{display:flex;justify-content:space-between;background:#222;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15px}
+  #perPerson li b{color:var(--yellow)}
+  #itemisedOut{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+  #itemisedOut li{display:flex;justify-content:space-between;background:#222;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15px}
+  textarea{font-size:16px;padding:12px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;font-family:inherit;resize:vertical}
+  textarea:focus{outline:2px solid var(--orange);outline-offset:1px}
+  .note{font-size:14px;color:var(--muted);line-height:1.45}
+  .err{color:#ff9d9d;font-size:14px;min-height:18px}
+  footer{padding:10px 16px 20px;text-align:center}
+  .adslot{border:1px dashed #555;color:#888;font-size:12px;padding:10px;border-radius:8px;max-width:520px;margin:0 auto}
+  .guarantee{max-width:560px;margin:16px auto 0;padding:0 8px;text-align:center;font-size:14px;color:#ccc;line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" aria-hidden="true">D<span class="e">e</span></div>
+  <div>
+    <h1>D Tip Calculator</h1>
+    <div class="free">free — part of the Big D system</div>
+  </div>
+</header>
+<main>
+  <div class="card">
+    <h2>Restaurant bill</h2>
+    <label for="bill">Bill amount</label>
+    <div class="billwrap"><span class="cur" id="curSym">$</span><input id="bill" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" value="">
+      <select id="currency" aria-label="Currency symbol">
+        <option value="$" selected>$ AUD/USD</option>
+        <option value="€">€ EUR</option>
+        <option value="£">£ GBP</option>
+        <option value="₹">₹ INR</option>
+        <option value="R">R ZAR</option>
+      </select>
+    </div>
+    <div class="err" id="billErr" role="alert"></div>
+    <p class="note">The currency choice only changes the symbol shown — amounts are not converted.</p>
+  </div>
+
+  <div class="card">
+    <h2>Tip</h2>
+    <div class="presets" id="presets" role="group" aria-label="Tip percent presets"></div>
+    <div style="height:10px"></div>
+    <label for="tipSlider">Slide to adjust — <span id="sliderVal">15%</span></label>
+    <input id="tipSlider" type="range" min="0" max="50" step="0.5" value="15" aria-label="Tip percent slider">
+    <label for="customTip">Custom tip %</label>
+    <input id="customTip" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 12.5">
+    <div class="err" id="tipErr" role="alert"></div>
+    <div style="height:6px"></div>
+    <label for="taxRate">Tax included in the bill % (optional — e.g. GST / VAT / sales tax)</label>
+    <input id="taxRate" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 10">
+    <div class="err" id="taxErr" role="alert"></div>
+    <div style="height:8px"></div>
+    <div class="seg" id="tipBase" role="group" aria-label="What the tip is worked out on">
+      <button data-b="total" class="on">Tip on the whole bill</button>
+      <button data-b="pretax">Tip on the bill before tax</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Split the bill</h2>
+    <label for="people">Number of people</label>
+    <div class="stepper">
+      <button id="minusBtn" aria-label="One fewer person">−</button>
+      <input id="people" type="number" min="1" max="99" step="1" value="1">
+      <button id="plusBtn" aria-label="One more person">+</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Rounding</h2>
+    <div class="seg" id="rounding" role="group" aria-label="Rounding options">
+      <button data-r="none" class="on">No rounding</button>
+      <button data-r="total">Round total up to the next whole unit</button>
+      <button data-r="tip">Round tip up to the next whole unit</button>
+      <button data-r="perPerson">Round each person's share up to the next whole unit</button>
+    </div>
+  </div>
+
+  <div class="card" aria-live="polite">
+    <h2>Result</h2>
+    <div class="result-main" id="baseRow" style="display:none"><span class="k">Tip worked out on (before tax)</span><span class="v" id="baseOut">$0.00</span></div>
+    <div class="result-main"><span class="k">Tip</span><span class="v" id="tipOut">$0.00</span></div>
+    <div class="result-main"><span class="k">Total to pay</span><span class="v" id="totalOut">$0.00</span></div>
+    <div class="result-main"><span class="k" id="perLabel">Per person</span><span class="v hero" id="perOut">$0.00</span></div>
+    <ul id="perPerson"></ul>
+    <button id="copySplitBtn" style="width:100%;margin-top:10px">Copy this split as text (for the group chat)</button>
+    <div id="copyMsg" class="note" role="status"></div>
+  </div>
+
+  <div class="card" style="border-color:#ffea00">
+    <h2>Split by what each person had</h2>
+    <p class="note">One line per person: <em>Name: amount</em> — e.g. <em>Sam: 32.50</em>. The tip above is shared in proportion to what each person had, exact to the cent. Included here, free.</p>
+    <textarea id="itemisedInput" rows="5" style="width:100%" placeholder="Sam: 32.50&#10;Jo: 18.00&#10;Alex: 24.75"></textarea>
+    <button id="itemisedBtn" style="width:100%;margin-top:8px">Work out the itemised split</button>
+    <div class="err" id="itemisedErr" role="alert"></div>
+    <ul id="itemisedOut"></ul>
+  </div>
+
+  <div class="card" style="border-color:#ffea00">
+    <h2>Aim for a total</h2>
+    <p class="note">Want to pay a round total — say $100 all up? Enter the total you want and this works out the exact tip that lands on it, and what tip % that is. It only shows the figures; it doesn't change the tip setting above.</p>
+    <label for="targetTotal">Total I want to pay</label>
+    <div class="billwrap"><span class="cur" id="curSym2">$</span><input id="targetTotal" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00"></div>
+    <button id="targetBtn" style="width:100%;margin-top:8px">Work out the tip for that total</button>
+    <div class="err" id="targetErr" role="alert"></div>
+    <p id="targetOut" style="font-weight:700" aria-live="polite"></p>
+  </div>
+
+  <div class="card">
+    <h2>Quick tipping guide</h2>
+    <p class="note">Tipping customs vary by country. In Australia, tipping is optional — tip if you want to, and by the amount you choose. As a rough guide only: in the US, restaurant service is commonly 15–20% of the bill before tax, food delivery around 10–15%, and a taxi or rideshare a few dollars or about 10%. In much of Europe a small amount or rounding the bill up is common, and some places include a service charge already — check the bill first.</p>
+  </div>
+</main>
+<footer>
+  <!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+  <div class="adslot">Ad</div>
+  <div class="guarantee">
+    <p><strong>D Tip Calculator</strong> — part of the Big D system</p>
+    <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+    <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+    <p>What app do you want free next?</p>
+    <p>We're not here to f spiders</p>
+  </div>
+</footer>
+
+<script>
+/* TIP CORE START — pure money maths in integer cents: no DOM, no floats for money.
+   Tip percent is held in basis points (1% = 100 bp, so 12.5% = 1250 bp) so
+   percentages with up to 2 decimal places stay exact too. */
+
+// Parse a money string ("$1,234.56", "12.5", ".5") to integer cents, or null.
+function parseMoneyToCents(str){
+  if (typeof str !== 'string' && typeof str !== 'number') return null;
+  var s = String(str).trim().replace(/^\$/, '').replace(/,/g, '');
+  if (s === '') return null;
+  var m = /^(\d*)(?:\.(\d{1,2}))?$/.exec(s);
+  if (!m || (m[1] === '' && !m[2])) return null;
+  var dollars = m[1] === '' ? 0 : parseInt(m[1], 10);
+  var cents = m[2] ? parseInt((m[2] + '0').slice(0, 2), 10) : 0;
+  var total = dollars * 100 + cents;
+  return isFinite(total) ? total : null;
+}
+
+// Parse a percent string ("15", "12.5", "12.55") to basis points, or null.
+function parsePercentToBp(str){
+  if (typeof str !== 'string' && typeof str !== 'number') return null;
+  var s = String(str).trim().replace(/%$/, '');
+  if (s === '') return null;
+  var m = /^(\d*)(?:\.(\d{1,2}))?$/.exec(s);
+  if (!m || (m[1] === '' && !m[2])) return null;
+  var whole = m[1] === '' ? 0 : parseInt(m[1], 10);
+  var frac = m[2] ? parseInt((m[2] + '0').slice(0, 2), 10) : 0;
+  return whole * 100 + frac;
+}
+
+// Tip in cents for a bill, rounded half-up to the nearest cent. Exact integers.
+function tipForCents(billCents, tipBp){
+  // (bill * bp) / 10000, half-up: add half the divisor before integer division.
+  return Math.floor((billCents * tipBp + 5000) / 10000);
+}
+
+// Pre-tax portion of a tax-inclusive bill: bill = preTax * (1 + taxBp/10000),
+// so preTax = bill * 10000 / (10000 + taxBp), rounded half-up to the cent.
+function preTaxCents(billCents, taxBp){
+  if (!Number.isInteger(billCents) || billCents < 0) throw new RangeError('billCents must be a non-negative integer');
+  if (!Number.isInteger(taxBp) || taxBp < 0 || taxBp > 100000) throw new RangeError('taxBp out of range');
+  if (taxBp === 0) return billCents;
+  return Math.floor((billCents * 10000 + (10000 + taxBp) / 2) / (10000 + taxBp));
+}
+
+// Split totalCents among n people: shares differ by at most 1 cent and sum exactly.
+function splitCents(totalCents, n){
+  var base = Math.floor(totalCents / n);
+  var rem = totalCents - base * n;
+  var out = [];
+  for (var i = 0; i < n; i++) out.push(base + (i < rem ? 1 : 0));
+  return out;
+}
+
+// Round a cent amount up to the next whole dollar; whole dollars stay unchanged.
+function ceilToDollar(cents){
+  return Math.ceil(cents / 100) * 100;
+}
+
+/*
+  calculate({billCents, tipBp, people, rounding, tipBaseCents})
+  rounding: 'none' | 'total' | 'perPerson' | 'tip'
+  tipBaseCents (optional): the amount the tip % is worked out on — defaults
+  to the whole bill; pass preTaxCents(bill, taxBp) to tip on the pre-tax
+  amount only. The total is always bill + tip.
+  Returns final (post-rounding) tipCents / totalCents, plus per-person arrays
+  whose totals sum exactly to totalCents. Throws RangeError on bad inputs.
+*/
+function calculateTip(opts){
+  opts = opts || {};
+  var billCents = opts.billCents, tipBp = opts.tipBp, people = opts.people;
+  var rounding = opts.rounding || 'none';
+  var tipBaseCents = opts.tipBaseCents === undefined ? billCents : opts.tipBaseCents;
+  if (!Number.isInteger(billCents) || billCents < 0) throw new RangeError('billCents must be a non-negative integer');
+  // Cap keeps billCents * max tipBp (100000) safely below 2^53, so the tip product stays exact.
+  if (billCents > 10000000000) throw new RangeError('billCents too large for exact maths');
+  if (!Number.isInteger(tipBaseCents) || tipBaseCents < 0 || tipBaseCents > billCents) throw new RangeError('tipBaseCents must be an integer between 0 and the bill');
+  if (!Number.isInteger(tipBp) || tipBp < 0 || tipBp > 100000) throw new RangeError('tipBp out of range');
+  if (!Number.isInteger(people) || people < 1 || people > 99) throw new RangeError('people must be an integer 1-99');
+  if (rounding !== 'none' && rounding !== 'total' && rounding !== 'perPerson' && rounding !== 'tip') throw new RangeError('unknown rounding mode');
+
+  var baseTipCents = tipForCents(tipBaseCents, tipBp);
+  var baseTotalCents = billCents + baseTipCents;
+
+  var totalCents, perPersonTotal;
+  if (rounding === 'tip'){
+    totalCents = billCents + ceilToDollar(baseTipCents);
+    perPersonTotal = splitCents(totalCents, people);
+  } else if (rounding === 'total'){
+    totalCents = ceilToDollar(baseTotalCents);
+    perPersonTotal = splitCents(totalCents, people);
+  } else if (rounding === 'perPerson'){
+    perPersonTotal = splitCents(baseTotalCents, people).map(ceilToDollar);
+    totalCents = perPersonTotal.reduce(function(a, b){ return a + b; }, 0);
+  } else {
+    totalCents = baseTotalCents;
+    perPersonTotal = splitCents(totalCents, people);
+  }
+
+  var tipCents = totalCents - billCents;
+  var perPersonBill = splitCents(billCents, people);
+  var perPersonTip = perPersonTotal.map(function(t, i){ return t - perPersonBill[i]; });
+
+  return {
+    billCents: billCents,
+    tipBp: tipBp,
+    people: people,
+    rounding: rounding,
+    baseTipCents: baseTipCents,
+    baseTotalCents: baseTotalCents,
+    tipCents: tipCents,
+    totalCents: totalCents,
+    perPersonBillCents: perPersonBill,
+    perPersonTipCents: perPersonTip,
+    perPersonTotalCents: perPersonTotal
+  };
+}
+
+/*
+  calculateItemised(entries, tipBp)
+  entries: [{name, cents}] — what each person had, in integer cents.
+  The tip on the combined subtotal is shared in proportion to each amount,
+  allocated by largest remainder (BigInt internally, so the products stay
+  exact at any realistic size). Shares sum EXACTLY to the tip, and each
+  person's total is amount + tip share. A $0 subtotal gives all-zero shares
+  (no division by zero). Throws RangeError on bad inputs.
+*/
+function calculateItemised(entries, tipBp){
+  if (!Array.isArray(entries) || entries.length < 1 || entries.length > 99) throw new RangeError('entries must be 1-99 people');
+  if (!Number.isInteger(tipBp) || tipBp < 0 || tipBp > 100000) throw new RangeError('tipBp out of range');
+  entries.forEach(function(e){
+    if (!e || typeof e.name !== 'string' || e.name.trim() === '') throw new RangeError('each entry needs a name');
+    if (!Number.isInteger(e.cents) || e.cents < 0 || e.cents > 10000000000) throw new RangeError('entry cents out of range');
+  });
+  var subtotalCents = entries.reduce(function(s, e){ return s + e.cents; }, 0);
+  var tipCents = tipForCents(subtotalCents, tipBp);
+  var tipShares;
+  if (subtotalCents === 0 || tipCents === 0){
+    tipShares = entries.map(function(){ return 0; });
+  } else {
+    var sub = BigInt(subtotalCents), tip = BigInt(tipCents);
+    var parts = entries.map(function(e, i){
+      var num = tip * BigInt(e.cents);
+      return { i: i, base: Number(num / sub), rem: num % sub };
+    });
+    var left = tipCents - parts.reduce(function(s, p){ return s + p.base; }, 0);
+    parts.slice().sort(function(a, b){
+      if (a.rem !== b.rem) return a.rem > b.rem ? -1 : 1;
+      return a.i - b.i; // ties: earlier line wins, deterministic
+    }).forEach(function(p){ if (left > 0){ parts[p.i].base++; left--; } });
+    tipShares = parts.map(function(p){ return p.base; });
+  }
+  return {
+    subtotalCents: subtotalCents,
+    tipCents: tipCents,
+    totalCents: subtotalCents + tipCents,
+    people: entries.map(function(e, i){
+      return { name: e.name, cents: e.cents, tipCents: tipShares[i], totalCents: e.cents + tipShares[i] };
+    })
+  };
+}
+
+// Parse one itemised line "Name: 32.50" -> {name, cents} or null.
+// Split on the FIRST colon only, so hyphenated names (Mary-Jane) work.
+function parseItemisedLine(line){
+  if (typeof line !== 'string') return null;
+  var idx = line.indexOf(':');
+  if (idx < 0) return null;
+  var name = line.slice(0, idx).trim();
+  var cents = parseMoneyToCents(line.slice(idx + 1));
+  if (name === '' || cents === null) return null;
+  return { name: name, cents: cents };
+}
+
+/*
+  NEW EXTRA — tipForTargetTotal(billCents, targetTotalCents)
+  Works backwards: you name the total you want to pay (e.g. a round $100)
+  and it returns the exact tip in cents that lands on it, plus the effective
+  tip rate in basis points (rounded to the nearest bp for display; the tip
+  cents themselves are exact). Target below the bill throws RangeError —
+  a tip cannot be negative. A $0 bill with a $0 target is a $0 tip at 0 bp;
+  a $0 bill with a positive target throws (no rate exists).
+*/
+function tipForTargetTotal(billCents, targetTotalCents){
+  if (!Number.isInteger(billCents) || billCents < 0 || billCents > 10000000000) throw new RangeError('billCents out of range');
+  if (!Number.isInteger(targetTotalCents) || targetTotalCents < 0 || targetTotalCents > 20000000000) throw new RangeError('targetTotalCents out of range');
+  if (targetTotalCents < billCents) throw new RangeError('target total is below the bill');
+  if (billCents === 0) {
+    if (targetTotalCents > 0) throw new RangeError('no tip rate exists on a $0 bill');
+    return { billCents: 0, tipCents: 0, totalCents: 0, effectiveBp: 0 };
+  }
+  var tipCents = targetTotalCents - billCents;
+  var effectiveBp = Math.round(tipCents * 10000 / billCents);
+  return { billCents: billCents, tipCents: tipCents, totalCents: targetTotalCents, effectiveBp: effectiveBp };
+}
+
+// "$1,234.56" — deterministic formatting, always 2 decimals.
+// Optional second argument swaps the currency symbol (display only —
+// amounts are still entered and held the same way, no conversion).
+function formatMoney(cents, symbol){
+  var sym = typeof symbol === 'string' && symbol !== '' ? symbol : '$';
+  var neg = cents < 0;
+  var abs = Math.abs(Math.round(cents));
+  var dollars = Math.floor(abs / 100);
+  var rest = abs - dollars * 100;
+  var dStr = String(dollars).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg ? '-' + sym : sym) + dStr + '.' + (rest < 10 ? '0' : '') + rest;
+}
+/* TIP CORE END */
+</script>
+
+<script>
+/* ---- UI ---- */
+var PRESETS = [0, 5, 10, 15, 18, 20, 25, 30];
+var tipBp = 1500; // default preset: 15%
+var roundingMode = 'none';
+var tipBaseMode = 'total'; // 'total' = tip on whole bill | 'pretax' = tip on bill before tax
+var curSym = '$';
+
+var billEl = document.getElementById('bill'),
+    customEl = document.getElementById('customTip'),
+    peopleEl = document.getElementById('people'),
+    billErr = document.getElementById('billErr'),
+    tipErr = document.getElementById('tipErr'),
+    taxErr = document.getElementById('taxErr'),
+    taxEl = document.getElementById('taxRate'),
+    sliderEl = document.getElementById('tipSlider'),
+    sliderVal = document.getElementById('sliderVal'),
+    presetsEl = document.getElementById('presets');
+
+PRESETS.forEach(function(p){
+  var b = document.createElement('button');
+  b.textContent = p + '%';
+  b.setAttribute('data-bp', String(p * 100));
+  if (p * 100 === tipBp) b.className = 'on';
+  b.addEventListener('click', function(){
+    tipBp = p * 100;
+    customEl.value = '';
+    tipErr.textContent = '';
+    markPresets();
+    render();
+  });
+  presetsEl.appendChild(b);
+});
+function markPresets(){
+  // Highlight follows the % actually in force (tipBp): a valid non-preset
+  // custom % matches no preset anyway, and junk in the custom field leaves
+  // the last good % in use — so its preset (if any) should stay lit.
+  Array.prototype.forEach.call(presetsEl.children, function(b){
+    b.classList.toggle('on', +b.getAttribute('data-bp') === tipBp);
+  });
+  // Keep the slider in step (it covers 0–50%; higher custom values just pin it at 50).
+  var pct = tipBp / 100;
+  sliderEl.value = Math.min(50, Math.max(0, pct));
+  // Label built from basis points with integer maths, so 2-decimal custom
+  // values show exactly (12.55%, 0.25%) instead of rounding to 1 decimal.
+  var whole = Math.floor(tipBp / 100), frac = tipBp % 100;
+  sliderVal.textContent = (frac === 0 ? String(whole) : whole + '.' + (frac % 10 === 0 ? String(frac / 10) : (frac < 10 ? '0' : '') + frac)) + '%';
+}
+
+function currentPeople(){
+  var n = parseInt(peopleEl.value, 10);
+  if (!Number.isInteger(n)) return 1;
+  return Math.min(99, Math.max(1, n));
+}
+
+function blankResult(){
+  document.getElementById('tipOut').textContent = '—';
+  document.getElementById('totalOut').textContent = '—';
+  document.getElementById('perOut').textContent = '—';
+  document.getElementById('perPerson').innerHTML = '';
+  document.getElementById('baseRow').style.display = 'none';
+}
+
+function render(){
+  var raw = billEl.value.trim();
+  var billCents = raw === '' ? 0 : parseMoneyToCents(raw);
+  if (billCents === null){
+    billErr.textContent = 'Enter the bill as an amount, e.g. 84.50';
+    blankResult();
+    return;
+  }
+  billErr.textContent = '';
+  // Tax % is optional; an unreadable tax entry is flagged, not silently used.
+  var taxBp = 0;
+  taxErr.textContent = '';
+  if (taxEl.value.trim() !== ''){
+    var parsedTax = parsePercentToBp(taxEl.value);
+    if (parsedTax === null || parsedTax > 10000){
+      taxErr.textContent = 'Enter the tax as a % like 10 (0–100). It is not included until then.';
+    } else {
+      taxBp = parsedTax;
+    }
+  }
+  var people = currentPeople();
+  var r;
+  try {
+    var opts = { billCents: billCents, tipBp: tipBp, people: people, rounding: roundingMode };
+    if (tipBaseMode === 'pretax' && taxBp > 0) opts.tipBaseCents = preTaxCents(billCents, taxBp);
+    r = calculateTip(opts);
+  } catch (e) {
+    // Oversized bill / out-of-range tip: show a message instead of freezing
+    // on stale figures (calculateTip throws RangeError by design).
+    billErr.textContent = 'Those numbers are too big to work out exactly — try a smaller bill or tip %.';
+    blankResult();
+    return;
+  }
+  var baseRow = document.getElementById('baseRow');
+  if (tipBaseMode === 'pretax' && taxBp > 0 && billCents > 0){
+    baseRow.style.display = '';
+    document.getElementById('baseOut').textContent = formatMoney(preTaxCents(billCents, taxBp), curSym);
+  } else {
+    baseRow.style.display = 'none';
+  }
+  document.getElementById('tipOut').textContent = formatMoney(r.tipCents, curSym);
+  document.getElementById('totalOut').textContent = formatMoney(r.totalCents, curSym);
+  document.getElementById('perLabel').textContent = people === 1 ? 'You pay' : 'Per person';
+  // Headline per-person figure: the first (largest) share, exact to the cent.
+  document.getElementById('perOut').textContent = formatMoney(r.perPersonTotalCents[0], curSym);
+  var list = document.getElementById('perPerson');
+  list.innerHTML = '';
+  if (people > 1){
+    r.perPersonTotalCents.forEach(function(total, i){
+      var li = document.createElement('li');
+      var left = document.createElement('span');
+      left.textContent = 'Person ' + (i + 1) + ' — bill ' + formatMoney(r.perPersonBillCents[i], curSym) + ' + tip ' + formatMoney(r.perPersonTipCents[i], curSym);
+      var right = document.createElement('b');
+      right.textContent = formatMoney(total, curSym);
+      li.appendChild(left); li.appendChild(right);
+      list.appendChild(li);
+    });
+  }
+}
+
+billEl.addEventListener('input', render);
+sliderEl.addEventListener('input', function(){
+  tipBp = Math.round(parseFloat(sliderEl.value) * 100);
+  customEl.value = '';
+  tipErr.textContent = '';
+  markPresets();
+  render();
+});
+customEl.addEventListener('input', function(){
+  var bp = parsePercentToBp(customEl.value);
+  if (customEl.value.trim() === ''){ tipErr.textContent = ''; /* keep last preset */ }
+  else if (bp === null){ tipErr.textContent = 'Enter a tip % like 15 or 12.5 — the last good % is still in use.'; }
+  else if (bp > 100000){ tipErr.textContent = 'That tip % is too large — the last good % is still in use.'; }
+  else { tipErr.textContent = ''; tipBp = bp; }
+  markPresets();
+  render();
+});
+taxEl.addEventListener('input', render);
+document.getElementById('tipBase').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-b]');
+  if (!b) return;
+  tipBaseMode = b.getAttribute('data-b');
+  Array.prototype.forEach.call(this.children, function(x){ x.classList.toggle('on', x === b); });
+  render();
+});
+document.getElementById('currency').addEventListener('change', function(){
+  curSym = this.value;
+  document.getElementById('curSym').textContent = curSym;
+  document.getElementById('curSym2').textContent = curSym;
+  // Clear figures worked out under the old symbol so nothing mixes symbols.
+  document.getElementById('itemisedOut').innerHTML = '';
+  document.getElementById('targetOut').textContent = '';
+  render();
+});
+peopleEl.addEventListener('input', render);
+peopleEl.addEventListener('change', function(){ peopleEl.value = currentPeople(); render(); });
+document.getElementById('minusBtn').addEventListener('click', function(){
+  peopleEl.value = Math.max(1, currentPeople() - 1); render();
+});
+document.getElementById('plusBtn').addEventListener('click', function(){
+  peopleEl.value = Math.min(99, currentPeople() + 1); render();
+});
+document.getElementById('rounding').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-r]');
+  if (!b) return;
+  roundingMode = b.getAttribute('data-r');
+  Array.prototype.forEach.call(this.children, function(x){ x.classList.toggle('on', x === b); });
+  render();
+});
+markPresets();
+render();
+</script>
+<script>
+(function(){
+  document.getElementById('copySplitBtn').addEventListener('click', function(){
+    if (document.getElementById('tipOut').textContent === '—') { document.getElementById('copyMsg').textContent = 'Enter a bill amount first.'; return; }
+    var lines = ['Bill split — D Tip Calculator',
+      'Tip: ' + document.getElementById('tipOut').textContent,
+      'Total to pay: ' + document.getElementById('totalOut').textContent,
+      document.getElementById('perLabel').textContent + ': ' + document.getElementById('perOut').textContent];
+    Array.prototype.forEach.call(document.getElementById('perPerson').children, function(li){
+      // li is [breakdown span][total <b>] — join with ' = ' so the copied text
+      // does not run the tip figure and the total together ("…tip $6.34$48.59").
+      lines.push(li.children.length > 1 ? li.children[0].textContent + ' = ' + li.children[1].textContent : li.textContent);
+    });
+    var text = lines.join('\n'), msg = document.getElementById('copyMsg');
+    function done(){ msg.textContent = 'Copied — paste it into your group chat.'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, function(){ msg.textContent = text; }); }
+    else { msg.textContent = text; }
+  });
+  document.getElementById('targetBtn').addEventListener('click', function(){
+    var err = document.getElementById('targetErr'), out = document.getElementById('targetOut');
+    err.textContent = ''; out.textContent = '';
+    var billCents = parseMoneyToCents(document.getElementById('bill').value);
+    var targetCents = parseMoneyToCents(document.getElementById('targetTotal').value);
+    if (billCents === null || billCents <= 0) { err.textContent = 'Enter the bill amount above first.'; return; }
+    if (targetCents === null) { err.textContent = 'Enter the total you want to pay, e.g. 100.00'; return; }
+    var r;
+    try { r = tipForTargetTotal(billCents, targetCents); }
+    catch (e) { err.textContent = targetCents < billCents ? 'That total is below the bill — a tip cannot be negative.' : 'Those numbers are too big to work out exactly — try a smaller total.'; return; }
+    var pct = (r.effectiveBp / 100).toFixed(2).replace(/\.?0+$/, '');
+    var text = 'Tip ' + formatMoney(r.tipCents, curSym) + ' on ' + formatMoney(r.billCents, curSym) + ' makes the total exactly ' + formatMoney(r.totalCents, curSym) + ' — that is a ' + pct + '% tip.';
+    var people = currentPeople();
+    if (people > 1) {
+      var shares = splitCents(r.totalCents, people);
+      text += ' Split ' + people + ' ways: ' + formatMoney(shares[0], curSym) + (shares[shares.length - 1] !== shares[0] ? '–' + formatMoney(shares[shares.length - 1], curSym) : '') + ' each.';
+    }
+    out.textContent = text;
+  });
+  document.getElementById('itemisedBtn').addEventListener('click', function(){
+    var err = document.getElementById('itemisedErr'), out = document.getElementById('itemisedOut');
+    err.textContent = ''; out.innerHTML = '';
+    var rows = document.getElementById('itemisedInput').value.split('\n').map(function(s){ return s.trim(); }).filter(Boolean);
+    var people = [];
+    for (var i = 0; i < rows.length; i++){
+      var parsed = parseItemisedLine(rows[i]);
+      if (!parsed) { err.textContent = 'Line ' + (i + 1) + ' needs the form  Name: amount  (e.g. Sam: 32.50).'; return; }
+      people.push(parsed);
+    }
+    if (!people.length) { err.textContent = 'Add at least one person.'; return; }
+    var r;
+    try { r = calculateItemised(people, tipBp); }
+    catch (e) { err.textContent = 'Those amounts are too large to work out exactly.'; return; }
+    r.people.forEach(function(p){
+      var li = document.createElement('li');
+      var left = document.createElement('span');
+      left.textContent = p.name + ' — food ' + formatMoney(p.cents, curSym) + ' + tip ' + formatMoney(p.tipCents, curSym);
+      var right = document.createElement('b');
+      right.textContent = formatMoney(p.totalCents, curSym);
+      li.appendChild(left); li.appendChild(right);
+      out.appendChild(li);
+    });
+    var li = document.createElement('li');
+    var b = document.createElement('b');
+    b.textContent = 'Total: ' + formatMoney(r.totalCents, curSym) + ' (bill ' + formatMoney(r.subtotalCents, curSym) + ' + tip ' + formatMoney(r.tipCents, curSym) + ')';
+    li.appendChild(b);
+    out.appendChild(li);
+  });
+})();
+</script>
+</body>
+</html>

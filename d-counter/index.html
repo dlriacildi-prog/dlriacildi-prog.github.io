@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Counter — free</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:10px;padding:14px 16px}
+  .logo{font-size:42px;font-weight:900;color:#ffea00;line-height:1;position:relative}
+  .logo sup{font-size:14px;color:#ff8c00;position:absolute;top:2px;right:-12px}
+  h1{font-size:20px;margin:0}.free{color:#ffea00;font-weight:700}
+  main{flex:1;padding:16px;max-width:520px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+  .card{background:#1c1c1c;border:1px solid #333;border-radius:12px;padding:14px}
+  .card h2{margin:0 0 6px;font-size:16px}
+  .count{font-size:56px;font-weight:900;text-align:center;color:#ffea00;cursor:pointer;border-radius:10px}
+  .count:focus{outline:2px solid #ffea00;outline-offset:2px}
+  .row{display:flex;gap:8px}.row button{flex:1}
+  button{font-size:17px;padding:14px;border-radius:10px;border:2px solid #ffea00;background:#222;color:#fff;cursor:pointer}
+  button.big{font-size:22px;padding:20px;background:#ffea00;color:#111;font-weight:800;width:100%}
+  input,select{font-size:16px;padding:10px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;width:100%}
+  .small{font-size:13px;padding:8px}
+  .chip{font-size:13px;padding:8px 10px;border-radius:999px}
+  footer{padding:10px;text-align:center}.adslot{border:1px dashed #555;color:#888;font-size:12px;padding:10px;border-radius:8px;max-width:520px;margin:0 auto}
+  label{font-size:14px;color:#ccc;display:block}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Counter</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+  <div class="card"><h2>Total of all counters: <span id="grandTotal" style="color:#ffea00">0</span></h2>
+    <label for="stepSel">Step size</label>
+      <select id="stepSel">
+        <option value="1">1</option><option value="2">2</option><option value="5">5</option><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option><option value="1000">1000</option><option value="custom">Custom…</option>
+      </select>
+    <div style="height:8px"></div>
+    <input id="customStep" type="number" min="1" placeholder="Custom step (e.g. 3)" style="display:none" aria-label="Custom step size">
+    <div style="height:8px"></div>
+    <div class="row">
+      <button class="small" id="soundBtn" aria-pressed="false">Tick sound: off</button>
+      <button class="small" id="buzzBtn" aria-pressed="true">Buzz: on</button>
+    </div>
+    <div style="height:8px"></div>
+    <button id="undoBtn" style="width:100%">Undo last change (D extra)</button>
+    <div style="height:8px"></div>
+    <button class="small" id="resetAllBtn" style="width:100%">Reset all counters</button>
+  </div>
+  <div class="card">
+    <label for="searchBox">Find a counter</label>
+    <input id="searchBox" type="search" placeholder="Search by name">
+    <div style="height:8px"></div>
+    <label for="sortSel">Sort counters</label>
+    <select id="sortSel">
+      <option value="added">Order added</option><option value="name">Name A–Z</option><option value="value">Highest value first</option><option value="recent">Most recently changed</option>
+    </select>
+  </div>
+  <div id="list"></div>
+  <div class="card">
+    <h2>Quick start templates</h2>
+    <div class="row" style="flex-wrap:wrap" id="templates">
+      <button class="chip" data-tpl="Laps|100|0">Laps</button>
+      <button class="chip" data-tpl="Reps|50|0">Reps</button>
+      <button class="chip" data-tpl="Stock|0|0">Stock</button>
+      <button class="chip" data-tpl="People in|0|0">People in</button>
+      <button class="chip" data-tpl="Water glasses|8|0">Water glasses</button>
+      <button class="chip" data-tpl="Score|0|0">Score</button>
+      <button class="chip" data-tpl="Rows knitted|0|0">Rows knitted</button>
+      <button class="chip" data-tpl="Countdown|0|100">Countdown from 100</button>
+    </div>
+    <div style="height:10px"></div>
+    <input id="newName" placeholder="New counter name (e.g. Stock, Laps, Heads in)">
+    <div style="height:8px"></div>
+    <input id="newStart" type="number" min="0" placeholder="Start value (optional, e.g. 100 to count down)">
+    <div style="height:8px"></div>
+    <input id="newTarget" type="number" min="0" placeholder="Goal target (optional, e.g. 100)">
+    <div style="height:8px"></div>
+    <button id="addBtn" style="width:100%">Add counter</button>
+  </div>
+  <div class="card">
+    <h2>Activity log</h2>
+    <div id="log" style="font-size:14px;color:#ccc">No activity yet.</div>
+    <div style="height:8px"></div>
+    <button class="small" id="exportLogBtn">Download activity log (CSV)</button>
+  </div>
+  <div class="card">
+    <h2>History</h2>
+    <div id="history" style="font-size:14px;color:#ccc">No resets yet.</div>
+    <div style="height:8px"></div>
+    <div class="row"><button class="small" id="exportBtn">Download history (CSV)</button><button class="small" id="exportCountersBtn">Download counters (CSV)</button></div>
+    <div style="height:8px"></div>
+    <button class="small" id="clearHistBtn" style="width:100%">Clear history &amp; log</button>
+  </div>
+</main>
+<!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+<footer><div class="adslot">Ad</div></footer>
+<script>
+function loadJSON(key,fallback){ try{ const v=JSON.parse(localStorage.getItem(key)); return v==null?fallback:v; }catch(e){ return fallback; } }
+function safeSet(key,val){ try{ localStorage.setItem(key,val); }catch(e){ /* storage blocked/full: keep counting in-memory */ } }
+let counters=cleanCounters(loadJSON('dcounter',[{name:'Counter 1',value:0}]));
+let history=cleanHistory(loadJSON('dcounter-hist',[]));
+let log=cleanLog(loadJSON('dcounter-log',[]));
+let undoStack=loadJSON('dcounter-undo',[]);
+if(!Array.isArray(undoStack)) undoStack=[];
+let prefs=loadJSON('dcounter-prefs',{step:'1',customStep:'',sound:false,buzz:true,sort:'added'});
+if(!prefs||typeof prefs!=='object') prefs={step:'1',customStep:'',sound:false,buzz:true,sort:'added'};
+function snapshot(){ undoStack.push(JSON.stringify({counters,history,log})); if(undoStack.length>30) undoStack.shift(); safeSet('dcounter-undo',JSON.stringify(undoStack)); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function csvCell(v){ return '"'+String(v==null?'':v).replace(/"/g,'""').replace(/\r?\n/g,' ')+'"'; }
+function cleanCounters(a){ if(!Array.isArray(a)) return [{name:'Counter 1',value:0}]; const out=a.filter(c=>c&&typeof c.name==='string').map(c=>({name:c.name,value:Math.max(0,+c.value||0),target:Math.max(0,+c.target||0),updated:+c.updated||0})); return out.length?out:[{name:'Counter 1',value:0}]; }
+function cleanHistory(a){ return Array.isArray(a)?a.filter(h=>h&&typeof h==='object').map(h=>({name:String(h.name==null?'':h.name),value:Math.max(0,+h.value||0),when:String(h.when==null?'':h.when)})):[]; }
+function cleanLog(a){ return Array.isArray(a)?a.filter(h=>h&&typeof h==='object').map(h=>({name:String(h.name==null?'':h.name),action:String(h.action==null?'':h.action),value:Math.max(0,+h.value||0),when:String(h.when==null?'':h.when)})):[]; }
+function save(){ if(history.length>500) history=history.slice(-500); safeSet('dcounter',JSON.stringify(counters)); safeSet('dcounter-hist',JSON.stringify(history)); safeSet('dcounter-log',JSON.stringify(log)); safeSet('dcounter-prefs',JSON.stringify(prefs)); }
+function getStep(){ const s=document.getElementById('stepSel').value; if(s==='custom'){ const v=Math.floor(+document.getElementById('customStep').value); return v>0?v:1; } return +s||1; }
+function buzz(pattern){ if(prefs.buzz&&typeof navigator!=='undefined'&&typeof navigator.vibrate==='function'){ try{ navigator.vibrate(pattern||10); }catch(e){} } }
+let audioCtx=null;
+function tick(){ if(!prefs.sound) return; try{ const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; audioCtx=audioCtx||new AC(); const o=audioCtx.createOscillator(),g=audioCtx.createGain(); o.frequency.value=880; g.gain.value=0.05; o.connect(g); g.connect(audioCtx.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+0.07); o.stop(audioCtx.currentTime+0.08); }catch(e){} }
+function addLog(name,action,value){ log.push({when:new Date().toLocaleString(),name:name,action:action,value:value}); if(log.length>500) log=log.slice(-500); }
+function visibleOrder(){
+  const q=(document.getElementById('searchBox').value||'').trim().toLowerCase();
+  let idx=counters.map((c,i)=>i);
+  if(q) idx=idx.filter(i=>counters[i].name.toLowerCase().includes(q));
+  const s=document.getElementById('sortSel').value;
+  if(s==='name') idx.sort((a,b)=>counters[a].name.localeCompare(counters[b].name));
+  if(s==='value') idx.sort((a,b)=>counters[b].value-counters[a].value);
+  if(s==='recent') idx.sort((a,b)=>(counters[b].updated||0)-(counters[a].updated||0));
+  return idx;
+}
+function render(){
+  const list=document.getElementById('list'); list.innerHTML='';
+  const order=visibleOrder();
+  if(!order.length){ const d=document.createElement('div'); d.className='card'; d.textContent='No counters match your search.'; list.appendChild(d); }
+  order.forEach(i=>{
+    const c=counters[i];
+    const card=document.createElement('div'); card.className='card';
+    const tgt=+c.target||0;
+    const pct=tgt?Math.min(100,Math.round(c.value/tgt*100)):0;
+    card.innerHTML=`<h2>${esc(c.name)}</h2><div class="count" data-a="inc" data-i="${i}" role="button" tabindex="0" aria-live="polite" aria-label="Counter value, tap to add one step">${c.value}</div>
+      ${tgt?`<div style="background:#333;border-radius:8px;height:14px;overflow:hidden"><div style="height:100%;width:${pct}%;background:#ff8c00"></div></div><div style="font-size:13px;color:#ccc;text-align:center">${c.value} of ${tgt} (${pct}%)${c.value>=tgt?' — goal reached!':''}</div>`:''}
+      <button class="big" data-a="inc" data-i="${i}">+ Tap to count</button>
+      <div style="height:8px"></div>
+      <div class="row"><button data-a="dec" data-i="${i}">− step</button><button data-a="reset" data-i="${i}">Reset</button><button data-a="del" data-i="${i}">Delete</button></div>
+      <div style="height:8px"></div>
+      <div class="row"><button class="small" data-a="rename" data-i="${i}">Rename</button><button class="small" data-a="set" data-i="${i}">Set value</button><button class="small" data-a="copy" data-i="${i}">Copy value</button></div>`;
+    list.appendChild(card);
+  });
+  document.getElementById('grandTotal').textContent=counters.reduce((a,c)=>a+(+c.value||0),0);
+  document.getElementById('history').innerHTML=history.length?history.slice(-10).reverse().map(h=>`${esc(h.when)} — ${esc(h.name)} reset at ${esc(h.value)}`).join('<br>'):'No resets yet.';
+  document.getElementById('log').innerHTML=log.length?log.slice(-10).reverse().map(h=>`${esc(h.when)} — ${esc(h.name)}: ${esc(h.action)} → ${esc(h.value)}`).join('<br>'):'No activity yet.';
+}
+function applyPrefs(){
+  const stepSel=document.getElementById('stepSel');
+  if([...stepSel.options].some(o=>o.value===String(prefs.step))) stepSel.value=String(prefs.step);
+  document.getElementById('customStep').value=prefs.customStep||'';
+  document.getElementById('customStep').style.display=stepSel.value==='custom'?'block':'none';
+  document.getElementById('sortSel').value=prefs.sort||'added';
+  document.getElementById('soundBtn').textContent='Tick sound: '+(prefs.sound?'on':'off');
+  document.getElementById('soundBtn').setAttribute('aria-pressed',String(!!prefs.sound));
+  document.getElementById('buzzBtn').textContent='Buzz: '+(prefs.buzz?'on':'off');
+  document.getElementById('buzzBtn').setAttribute('aria-pressed',String(!!prefs.buzz));
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]'); if(!b) return;
+  const i=+b.dataset.i, a=b.dataset.a;
+  if(!counters[i]) return;
+  const step=getStep();
+  if(a==='dec'&&counters[i].value===0) return; // no-op: don't pollute Undo or the log
+  if(a==='reset'&&counters[i].value===0) return; // no-op: don't pollute Undo or History
+  if(a==='rename'){
+    let n=null; try{ n=window.prompt('Counter name',counters[i].name); }catch(err){}
+    if(n==null) return; n=String(n).trim(); if(!n) return;
+    snapshot(); counters[i].name=n; counters[i].updated=Date.now(); addLog(n,'renamed',counters[i].value); save(); render(); return;
+  }
+  if(a==='set'){
+    let v=null; try{ v=window.prompt('Set value for '+counters[i].name,String(counters[i].value)); }catch(err){}
+    if(v==null) return; const nv=Math.max(0,Math.floor(+v)); if(!isFinite(nv)) return;
+    snapshot(); counters[i].value=nv; counters[i].updated=Date.now(); addLog(counters[i].name,'set',nv); save(); render(); return;
+  }
+  if(a==='copy'){
+    const txt=String(counters[i].value);
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).catch(()=>{}); }
+    return;
+  }
+  snapshot();
+  if(a==='inc'){ const before=counters[i].value; counters[i].value+=step; counters[i].updated=Date.now(); addLog(counters[i].name,'+'+step,counters[i].value); tick(); const tgt=+counters[i].target||0; buzz(tgt&&before<tgt&&counters[i].value>=tgt?[30,40,30]:10); }
+  if(a==='dec'){ counters[i].value=Math.max(0,counters[i].value-step); counters[i].updated=Date.now(); addLog(counters[i].name,'−'+step,counters[i].value); tick(); buzz(10); }
+  if(a==='reset'){ history.push({name:counters[i].name,value:counters[i].value,when:new Date().toLocaleString()}); addLog(counters[i].name,'reset',0); counters[i].value=0; counters[i].updated=Date.now(); }
+  if(a==='del'){ addLog(counters[i].name,'deleted',counters[i].value); counters.splice(i,1); if(!counters.length) counters=[{name:'Counter 1',value:0}]; }
+  save(); render();
+});
+document.addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('count')){ e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click',{bubbles:true})); }
+});
+function addCounter(name,start,target){
+  snapshot();
+  counters.push({name:name,value:Math.max(0,Math.floor(+start)||0),target:Math.max(0,Math.floor(+target)||0),updated:Date.now()});
+  addLog(name,'created',Math.max(0,Math.floor(+start)||0)); save(); render();
+}
+document.getElementById('addBtn').addEventListener('click',()=>{
+  const n=document.getElementById('newName').value.trim()||('Counter '+(counters.length+1));
+  addCounter(n,document.getElementById('newStart').value,document.getElementById('newTarget').value);
+  document.getElementById('newName').value=''; document.getElementById('newStart').value=''; document.getElementById('newTarget').value='';
+});
+['newName','newStart','newTarget'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); document.getElementById('addBtn').click(); } }));
+document.getElementById('templates').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-tpl]'); if(!b) return;
+  const parts=b.dataset.tpl.split('|'); addCounter(parts[0],parts[2],parts[1]);
+});
+document.getElementById('stepSel').addEventListener('change',e=>{ prefs.step=e.target.value; document.getElementById('customStep').style.display=e.target.value==='custom'?'block':'none'; save(); });
+document.getElementById('customStep').addEventListener('input',e=>{ prefs.customStep=e.target.value; save(); });
+document.getElementById('sortSel').addEventListener('change',e=>{ prefs.sort=e.target.value; save(); render(); });
+document.getElementById('searchBox').addEventListener('input',()=>render());
+document.getElementById('soundBtn').addEventListener('click',()=>{ prefs.sound=!prefs.sound; save(); applyPrefs(); });
+document.getElementById('buzzBtn').addEventListener('click',()=>{ prefs.buzz=!prefs.buzz; save(); applyPrefs(); });
+document.getElementById('resetAllBtn').addEventListener('click',()=>{
+  let ok=true; try{ ok=window.confirm('Reset every counter to 0? Resets are logged in History.'); }catch(err){ ok=true; }
+  if(!ok) return;
+  snapshot();
+  counters.forEach(c=>{ if(c.value!==0){ history.push({name:c.name,value:c.value,when:new Date().toLocaleString()}); addLog(c.name,'reset (all)',0); } c.value=0; c.updated=Date.now(); });
+  save(); render();
+});
+document.getElementById('clearHistBtn').addEventListener('click',()=>{ snapshot(); history=[]; log=[]; save(); render(); });
+document.getElementById('undoBtn').addEventListener('click',()=>{
+  const prev=undoStack.pop(); if(!prev) return;
+  try{ const o=JSON.parse(prev); if(!o||!Array.isArray(o.counters)||!Array.isArray(o.history)){ safeSet('dcounter-undo',JSON.stringify(undoStack)); return; } counters=cleanCounters(o.counters); history=cleanHistory(o.history); log=cleanLog(o.log); safeSet('dcounter-undo',JSON.stringify(undoStack)); save(); render(); }catch(e){}
+});
+function downloadCSV(filename,csv){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download=filename; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),300); }
+document.getElementById('exportBtn').addEventListener('click',()=>{
+  downloadCSV('d-counter-history.csv','when,counter,value_at_reset\n'+history.map(h=>[csvCell(h.when),csvCell(h.name),h.value].join(',')).join('\n'));
+});
+document.getElementById('exportLogBtn').addEventListener('click',()=>{
+  downloadCSV('d-counter-log.csv','when,counter,action,value\n'+log.map(h=>[csvCell(h.when),csvCell(h.name),csvCell(h.action),h.value].join(',')).join('\n'));
+});
+document.getElementById('exportCountersBtn').addEventListener('click',()=>{
+  downloadCSV('d-counter-counters.csv','counter,value,target\n'+counters.map(c=>[csvCell(c.name),c.value,+c.target||0].join(',')).join('\n'));
+});
+applyPrefs();
+render();
+</script>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>D Counter</strong> &mdash; part of the Big D system.</p><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>We're not here to f spiders.</p></div>
+</body>
+</html>

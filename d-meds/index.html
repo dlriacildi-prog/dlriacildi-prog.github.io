@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Meds — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800;width:100%} button.small{font-size:13px;padding:8px}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .hist{border-bottom:1px solid #2e3944;padding:8px 0;font-size:14px;color:#d7dee5}.hist:last-child{border-bottom:none}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+ .note{font-size:12px;color:#aeb9c2;border:1px solid #3a4753;border-radius:8px;padding:8px}
+ table{width:100%;border-collapse:collapse;font-size:12px;color:#d7dee5} th,td{border:1px solid #3a4753;padding:5px;text-align:left} th{color:#ffea00}
+ @media print{ body{background:#fff;color:#000} header,footer,.d-suite-footer,.noprint{display:none} .card{border:none;background:#fff} .card h2,p,td,th{color:#000} }
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Meds</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>A reminder and log tool — not medical advice</h2>
+ <p>D Meds keeps your medication list, reminds you inside this app, and logs what you marked taken or skipped, so you can see your own adherence and walk into an appointment with a clean printed list.</p>
+ <p class="note"><strong>Honest limits — please read:</strong> D Meds is a reminder and log tool only. It is <strong>not medical advice</strong>. It does <strong>not</strong> check drug interactions, it does <strong>not</strong> give dosage advice, and it does <strong>not</strong> alert a caregiver or anyone else if a dose is missed. Always follow the directions from your doctor and pharmacist, and ask them — not this app — if you are unsure about any medication.</p>
+ <p class="note"><strong>Reminders are best-effort:</strong> the reminders view below works inside this app. A web page cannot guarantee a push notification or alarm when the app or browser is closed, so never use D Meds as the only safeguard for critical medication — keep a backup alarm as well.</p>
+ <p>Everything stays on this device only. No data leaves this browser.</p></div>
+
+ <div class="card noprint"><h2>People on this device</h2>
+ <p>Keep separate medication lists for different people who share this device.</p>
+ <label for="profileSel">Showing medications for</label><select id="profileSel"></select>
+ <div class="row"><div><label for="newProfile">Add a person</label><input id="newProfile" placeholder="e.g. Mum"></div>
+ <div style="align-self:end"><button class="small" id="addProfile">Add person</button></div></div>
+ <div class="err" id="pErr"></div></div>
+
+ <div class="card noprint"><h2>Add a medication</h2>
+ <label for="mName">Medication name</label><input id="mName" placeholder="e.g. Vitamin D">
+ <div class="row"><div><label for="mDose">Dose (exactly as your doctor/pharmacist set it)</label><input id="mDose" placeholder="e.g. 1 tablet, 1000 IU"></div>
+ <div><label for="mProfile">For</label><select id="mProfile"></select></div></div>
+ <label for="mTimes">Times each day (comma separated, 24-hour)</label><input id="mTimes" value="08:00" placeholder="e.g. 08:00, 20:00">
+ <label>Days</label><div class="row" id="dayBox"></div>
+ <div class="row"><div><label for="mStart">Start date</label><input id="mStart" type="date"></div>
+ <div><label for="mRefill">Refill date (optional)</label><input id="mRefill" type="date"></div></div>
+ <div class="row"><div><label for="mPerDose">Amount used per dose</label><input id="mPerDose" type="number" min="0.25" step="0.25" value="1"></div>
+ <div><label for="mSupply">Supply on hand (optional — tablets / doses)</label><input id="mSupply" type="number" min="0" step="1" placeholder="e.g. 30"></div></div>
+ <p>Supply on hand is optional. If you set it, it goes down by the amount per dose each time you tap Taken, and comes back if you change or clear that mark. The run-out date in Refills is an estimate from your schedule — labelled estimated, and only as good as your Taken taps.</p>
+ <label for="mRefillNote">Refill / pharmacy note (optional)</label><input id="mRefillNote" placeholder="e.g. 2 repeats left at the pharmacy">
+ <label for="mNote">Note (optional)</label><input id="mNote" placeholder="e.g. take with food — as directed by your pharmacist">
+ <div class="err" id="mErr"></div><button class="primary" id="addMed">Add medication</button></div>
+
+ <div class="card"><h2>My medications</h2><div id="medList"></div></div>
+
+ <div class="card"><h2>Today's doses — reminders view</h2>
+ <p>Best-effort, in-app only: this list is what is due today for the person selected above. Tap Taken or Skipped as you go.</p>
+ <div id="todayList"></div></div>
+
+ <div class="card"><h2>Adherence</h2><div id="adherence"></div></div>
+
+ <div class="card"><h2>Refills</h2><div id="refills"></div></div>
+
+ <div class="card"><h2>Printable medication list</h2>
+ <p>One clean list to take to a doctor or pharmacy visit: every medication, its dose, and its times in plain language.</p>
+ <div id="printList"></div>
+ <div class="row noprint"><button class="small" id="printBtn">Print the medication list</button></div></div>
+
+ <div class="card noprint"><h2>Your data — you own it</h2>
+ <div class="row"><button class="small" id="jsonBtn">Download JSON</button>
+ <button class="small" id="clearBtn">Delete everything</button></div>
+ <label for="importFile">Import a D Meds JSON file</label><input id="importFile" type="file" accept=".json,application/json">
+ <div class="err" id="ioMsg"></div></div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Meds — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const DAY_SHORT = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function isValidDateString(s){
+  if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d=new Date(s+'T00:00:00Z'); return !isNaN(d) && d.toISOString().slice(0,10)===s;
+}
+function isValidTimeString(s){
+  if(typeof s!=='string'||!/^\d{2}:\d{2}$/.test(s)) return false;
+  const h=+s.slice(0,2), m=+s.slice(3,5); return h>=0&&h<=23&&m>=0&&m<=59;
+}
+function addDays(iso,days){ const d=new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+days); return d.toISOString().slice(0,10); }
+function diffDays(a,b){ return Math.round((new Date(b+'T00:00:00Z')-new Date(a+'T00:00:00Z'))/86400000); }
+function weekdayOf(iso){ return new Date(iso+'T00:00:00Z').getUTCDay(); }
+function formatTime12h(t){
+  if(!isValidTimeString(t)) return t;
+  let h=+t.slice(0,2); const m=t.slice(3,5); const ap=h>=12?'PM':'AM'; h=h%12; if(h===0) h=12;
+  return h+':'+m+' '+ap;
+}
+function daysText(days){
+  const d=(Array.isArray(days)?days.slice():[]).sort((a,b)=>a-b);
+  if(d.length===7) return 'every day';
+  const order=[1,2,3,4,5,6,0];
+  return order.filter(x=>d.includes(x)).map(x=>DAY_SHORT[x]).join(', ');
+}
+let medSeq=0;
+function validateMed(raw){
+  const errors=[];
+  if(!raw||typeof raw!=='object') return {ok:false,errors:['medication is missing'],med:null};
+  const name=typeof raw.name==='string'?raw.name.trim():'';
+  if(!name) errors.push('a medication name is required');
+  if(name.length>80) errors.push('medication name is too long');
+  const dose=typeof raw.dose==='string'?raw.dose.trim():'';
+  if(!dose) errors.push('a dose is required — copy it exactly as directed by your doctor or pharmacist');
+  const timesIn=Array.isArray(raw.times)?raw.times:(typeof raw.times==='string'?raw.times.split(',').map(s=>s.trim()).filter(Boolean):[]);
+  const times=[];
+  timesIn.forEach(t=>{ if(!isValidTimeString(t)) errors.push('time "'+t+'" is not a real 24-hour time'); else if(!times.includes(t)) times.push(t); });
+  times.sort();
+  if(timesIn.length===0) errors.push('at least one time a day is required');
+  if(times.length>6) errors.push('more than 6 times a day looks wrong — check the times');
+  const days=[]; (Array.isArray(raw.days)?raw.days:[]).forEach(d=>{ const n=Number(d); if(!Number.isInteger(n)||n<0||n>6) errors.push('unknown day: '+d); else if(!days.includes(n)) days.push(n); });
+  if(days.length===0) errors.push('pick at least one day');
+  let start=null;
+  if(raw.start==null||raw.start===''){ start=null; } else if(!isValidDateString(raw.start)) errors.push('start date must be a real date'); else start=raw.start;
+  let refill=null;
+  if(raw.refillDate==null||raw.refillDate===''){ refill=null; } else if(!isValidDateString(raw.refillDate)) errors.push('refill date must be a real date'); else refill=raw.refillDate;
+  let supply=null;
+  if(raw.supply==null||raw.supply===''){ supply=null; } else { const s=Number(raw.supply); if(!isFinite(s)||s<0) errors.push('supply on hand must be 0 or more'); else supply=Math.round(s*100)/100; }
+  let perDose=1;
+  if(raw.perDose==null||raw.perDose===''){ perDose=1; } else { const p=Number(raw.perDose); if(!isFinite(p)||p<=0) errors.push('amount per dose must be more than 0'); else perDose=p; }
+  if(errors.length) return {ok:false,errors:errors,med:null};
+  medSeq++;
+  return {ok:true,errors:[],med:{id:typeof raw.id==='string'&&raw.id?raw.id:('med-'+medSeq+'-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-')),
+    name:name, dose:dose, times:times, days:days.sort((a,b)=>a-b), start:start, refillDate:refill, supply:supply, perDose:perDose,
+    refillNote:typeof raw.refillNote==='string'?raw.refillNote.trim().slice(0,200):'',
+    note:typeof raw.note==='string'?raw.note.trim().slice(0,300):'',
+    profile:typeof raw.profile==='string'&&raw.profile.trim()?raw.profile.trim().slice(0,40):'Me'}};
+}
+function dueOn(med,iso){
+  if(!med||!isValidDateString(iso)) return [];
+  if(med.start&&iso<med.start) return [];
+  if(!med.days.includes(weekdayOf(iso))) return [];
+  return med.times.slice();
+}
+function dosesBetween(med,from,to){
+  const out=[]; if(!med||!isValidDateString(from)||!isValidDateString(to)||from>to) return out;
+  for(let d=from;;d=addDays(d,1)){ dueOn(med,d).forEach(t=>out.push({medId:med.id,date:d,time:t})); if(d===to) break; }
+  return out;
+}
+function logKey(medId,date,time){ return medId+'|'+date+'|'+time; }
+function adherence(med,logs,from,to,asOfDate,asOfTime){
+  const due=dosesBetween(med,from,to).filter(x=>x.date<asOfDate||(x.date===asOfDate&&x.time<=asOfTime));
+  let taken=0, skipped=0, missed=0;
+  due.forEach(x=>{ const s=logs?logs[logKey(x.medId,x.date,x.time)]:null; if(s==='taken') taken++; else if(s==='skipped') skipped++; else missed++; });
+  const total=due.length;
+  return {due:total, taken:taken, skipped:skipped, missed:missed,
+    pct:total?Math.round(taken/total*1000)/10:null};
+}
+function refillInfo(med,today){
+  if(!med||!med.refillDate) return null;
+  const days=diffDays(today,med.refillDate);
+  return {date:med.refillDate, daysLeft:days, overdue:days<0, dueToday:days===0, soon:days>=0&&days<=7};
+}
+function applyStatus(med,prevStatus,nextStatus){
+  if(!med||med.supply==null) return med;
+  const perDose=(typeof med.perDose==='number'&&med.perDose>0)?med.perDose:1;
+  let sup=med.supply;
+  if(prevStatus==='taken'&&nextStatus!=='taken') sup+=perDose;
+  if(prevStatus!=='taken'&&nextStatus==='taken') sup=Math.max(0,sup-perDose);
+  med.supply=Math.round(sup*100)/100;
+  return med;
+}
+function dailyUse(med){
+  if(!med) return 0;
+  const perDose=(typeof med.perDose==='number'&&med.perDose>0)?med.perDose:1;
+  return perDose*med.times.length*med.days.length/7;
+}
+function runOut(med,fromIso){
+  if(!med||med.supply==null||!isValidDateString(fromIso)) return null;
+  const use=dailyUse(med);
+  if(!(use>0)) return null;
+  const daysLeft=Math.floor(med.supply/use);
+  return {daysLeft:daysLeft, date:addDays(fromIso,daysLeft), low:daysLeft<=7, estimated:true};
+}
+function supplyInfo(med,today){
+  if(!med||med.supply==null) return null;
+  const ro=runOut(med,today);
+  return {supply:med.supply, perDose:(typeof med.perDose==='number'&&med.perDose>0)?med.perDose:1,
+    runOutDate:ro?ro.date:null, daysLeft:ro?ro.daysLeft:null, low:ro?ro.low:false, estimated:true};
+}
+function todaySchedule(meds,iso,logs,profile){
+  const out=[];
+  (Array.isArray(meds)?meds:[]).forEach(m=>{ if(profile&&m.profile!==profile) return; dueOn(m,iso).forEach(t=>out.push({medId:m.id,name:m.name,dose:m.dose,date:iso,time:t,status:(logs&&logs[logKey(m.id,iso,t)])||'due'})); });
+  return out.sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:(a.name<b.name?-1:1));
+}
+function printableList(meds,profile){
+  const list=(Array.isArray(meds)?meds:[]).filter(m=>!profile||m.profile===profile)
+    .slice().sort((a,b)=>a.name<b.name?-1:a.name>b.name?1:0);
+  return list.map(m=>({name:m.name, dose:m.dose, profile:m.profile, supply:(m.supply==null?null:m.supply), perDose:(typeof m.perDose==='number'&&m.perDose>0)?m.perDose:1,
+    line:m.name+' — '+m.dose+' — at '+m.times.map(formatTime12h).join(', ')+' ('+daysText(m.days)+')',
+    refill:m.refillDate?('Refill date: '+m.refillDate+(m.refillNote?' — '+m.refillNote:'')):null, note:m.note||null}));
+}
+function exportData(state){
+  return JSON.stringify({app:'d-meds',version:1,profiles:state.profiles||['Me'],meds:state.meds||[],logs:state.logs||{}},null,2);
+}
+function parseImport(text){
+  let j; try{ j=JSON.parse(text); }catch(e){ return {ok:false,errors:['that file is not valid JSON'],state:null}; }
+  if(!j||typeof j!=='object'||!Array.isArray(j.meds)) return {ok:false,errors:['that file does not look like a D Meds export'],state:null};
+  const errors=[]; const meds=[]; const ids=new Set();
+  j.meds.forEach(r=>{ const v=validateMed(r); if(!v.ok){ errors.push('a saved medication was skipped: '+v.errors.join('; ')); return; } if(ids.has(v.med.id)){ errors.push('a saved medication was skipped: duplicate id'); return; } ids.add(v.med.id); meds.push(v.med); });
+  const profiles=['Me'];
+  if(Array.isArray(j.profiles)) j.profiles.forEach(p=>{ if(typeof p==='string'&&p.trim()&&!profiles.includes(p.trim())) profiles.push(p.trim().slice(0,40)); });
+  meds.forEach(m=>{ if(!profiles.includes(m.profile)) profiles.push(m.profile); });
+  const logs={};
+  if(j.logs&&typeof j.logs==='object') Object.keys(j.logs).forEach(k=>{ if(j.logs[k]==='taken'||j.logs[k]==='skipped') logs[k]=j.logs[k]; else errors.push('a saved log entry was skipped'); });
+  return {ok:errors.length===0,errors:errors,state:{profiles:profiles,meds:meds,logs:logs}};
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let saved=loadJSON('dmeds',{profiles:['Me'],meds:[],logs:{}});
+let parsed=saved?parseImport(JSON.stringify({profiles:saved.profiles,meds:saved.meds,logs:saved.logs})):null;
+let state=(parsed&&parsed.state)?parsed.state:{profiles:['Me'],meds:[],logs:{}};
+let activeProfile=state.profiles[0];
+function save(){ try{ localStorage.setItem('dmeds', JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+const pickedDays=new Set([0,1,2,3,4,5,6]);
+(function(){ const box=document.getElementById('dayBox'); [1,2,3,4,5,6,0].forEach(d=>{ const b=document.createElement('button'); b.type='button'; b.className='small'; b.textContent=DAY_SHORT[d]; b.style.background='#ffea00'; b.style.color='#111'; b.addEventListener('click',()=>{ if(pickedDays.has(d)){ pickedDays.delete(d); b.style.background='#222b33'; b.style.color='#fff'; } else { pickedDays.add(d); b.style.background='#ffea00'; b.style.color='#111'; } }); box.appendChild(b); }); })();
+function profileOptions(sel,selected){ sel.innerHTML=state.profiles.map(p=>'<option value="'+esc(p)+'"'+(p===selected?' selected':'')+'>'+esc(p)+'</option>').join(''); }
+function renderProfiles(){ profileOptions(document.getElementById('profileSel'),activeProfile); profileOptions(document.getElementById('mProfile'),activeProfile); }
+function myMeds(){ return state.meds.filter(m=>m.profile===activeProfile); }
+function renderMeds(){
+  const box=document.getElementById('medList'); const list=myMeds();
+  if(!list.length){ box.innerHTML='<p>No medications yet for '+esc(activeProfile)+' — add the first one above.</p>'; return; }
+  box.innerHTML=list.map(m=>'<div class="hist"><strong>'+esc(m.name)+'</strong> — '+esc(m.dose)+'<br>At '+m.times.map(formatTime12h).map(esc).join(', ')+' · '+esc(daysText(m.days))+(m.start?' · from '+esc(m.start):'')+(m.supply!=null?'<br>Supply on hand: '+esc(m.supply)+' ('+esc((typeof m.perDose==='number'&&m.perDose>0)?m.perDose:1)+' per dose)':'')+(m.refillDate?'<br>Refill: '+esc(m.refillDate)+(m.refillNote?' — '+esc(m.refillNote):''):'')+(m.note?'<br>'+esc(m.note):'')+' <button class="small" data-delmed="'+esc(m.id)+'">Delete</button></div>').join('');
+}
+function renderToday(){
+  const today=new Date().toLocaleDateString('en-CA');
+  const rows=todaySchedule(state.meds,today,state.logs,activeProfile);
+  const box=document.getElementById('todayList');
+  if(!rows.length){ box.innerHTML='<p>Nothing due today for '+esc(activeProfile)+'.</p>'; return; }
+  box.innerHTML=rows.map(r=>'<div class="hist"><strong>'+esc(formatTime12h(r.time))+'</strong> — '+esc(r.name)+' ('+esc(r.dose)+') · <strong>'+esc(r.status)+'</strong> <button class="small" data-act="taken" data-k="'+esc(logKey(r.medId,r.date,r.time))+'">Taken</button> <button class="small" data-act="skipped" data-k="'+esc(logKey(r.medId,r.date,r.time))+'">Skipped</button> <button class="small" data-act="" data-k="'+esc(logKey(r.medId,r.date,r.time))+'">Clear</button></div>').join('');
+}
+function renderAdherence(){
+  const now=new Date(); const today=now.toLocaleDateString('en-CA');
+  const timeNow=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  const from=addDays(today,-27);
+  const list=myMeds(); const box=document.getElementById('adherence');
+  if(!list.length){ box.innerHTML='<p>No medications yet — adherence appears once you add one and its doses come due.</p>'; return; }
+  box.innerHTML='<p>Last 28 days, counting only doses already due. A due dose with no Taken/Skipped tap counts as missed.</p>'+list.map(m=>{ const a=adherence(m,state.logs,from,today,today,timeNow); return '<p><span class="tag">'+esc(m.name)+': '+(a.pct==null?'no doses due yet':a.pct+'% taken')+'</span><span class="tag">Taken '+a.taken+'</span><span class="tag">Skipped '+a.skipped+'</span><span class="tag">Missed '+a.missed+'</span></p>'; }).join('');
+}
+function renderRefills(){
+  const today=new Date().toLocaleDateString('en-CA'); const box=document.getElementById('refills');
+  const rows=myMeds().map(m=>({m:m,info:refillInfo(m,today),sup:supplyInfo(m,today)})).filter(x=>x.info||x.sup);
+  if(!rows.length){ box.innerHTML='<p>No refill dates or supply counts set — add one on a medication to see its countdown here.</p>'; return; }
+  box.innerHTML=rows.map(x=>{
+    let out='<div class="hist"><strong>'+esc(x.m.name)+'</strong>';
+    if(x.info) out+=' — refill '+esc(x.info.date)+' ('+(x.info.overdue?Math.abs(x.info.daysLeft)+' days overdue':x.info.dueToday?'due today':x.info.daysLeft+' days left')+')'+(x.m.refillNote?' · '+esc(x.m.refillNote):'');
+    if(x.sup) out+='<br>Supply on hand: '+esc(x.sup.supply)+' — estimated to run out around '+esc(x.sup.runOutDate)+' ('+esc(x.sup.daysLeft)+' days, estimated from your schedule)'+(x.sup.low?' — <strong>refill soon</strong>':'');
+    return out+'</div>';
+  }).join('');
+}
+function renderPrint(){
+  const rows=printableList(state.meds,activeProfile);
+  const box=document.getElementById('printList');
+  if(!rows.length){ box.innerHTML='<p>No medications yet for '+esc(activeProfile)+'.</p>'; return; }
+  box.innerHTML='<p><strong>Medication list for '+esc(activeProfile)+'</strong> — printed from D Meds, a reminder/log tool. Confirm doses with your doctor or pharmacist.</p><table><tr><th>Medication</th><th>Dose</th><th>When</th><th>Supply on hand</th><th>Refill</th></tr>'+
+   rows.map(r=>'<tr><td>'+esc(r.name)+'</td><td>'+esc(r.dose)+'</td><td>'+esc(r.line.split(' — ').slice(2).join(' — '))+'</td><td>'+esc(r.supply==null?'':r.supply)+'</td><td>'+esc(r.refill||'')+'</td></tr>').join('')+'</table>';
+}
+function renderAll(){ renderProfiles(); renderMeds(); renderToday(); renderAdherence(); renderRefills(); renderPrint(); }
+document.getElementById('profileSel').addEventListener('change',e=>{ activeProfile=e.target.value; renderAll(); });
+document.getElementById('addProfile').addEventListener('click',()=>{
+  const err=document.getElementById('pErr'); const name=document.getElementById('newProfile').value.trim().slice(0,40);
+  if(!name){ err.textContent='Type a name first.'; return; }
+  if(state.profiles.includes(name)){ err.textContent='That person is already on this device.'; return; }
+  err.textContent=''; state.profiles.push(name); activeProfile=name; document.getElementById('newProfile').value=''; save(); renderAll();
+});
+document.getElementById('addMed').addEventListener('click',()=>{
+  const err=document.getElementById('mErr');
+  const v=validateMed({name:document.getElementById('mName').value,dose:document.getElementById('mDose').value,times:document.getElementById('mTimes').value,days:Array.from(pickedDays),start:document.getElementById('mStart').value,refillDate:document.getElementById('mRefill').value,refillNote:document.getElementById('mRefillNote').value,note:document.getElementById('mNote').value,profile:document.getElementById('mProfile').value,supply:document.getElementById('mSupply').value,perDose:document.getElementById('mPerDose').value});
+  if(!v.ok){ err.textContent='Check the medication: '+v.errors.join('; ')+'.'; return; }
+  err.textContent=''; state.meds.push(v.med); save(); renderAll();
+});
+document.getElementById('medList').addEventListener('click',e=>{ const b=e.target.closest('button[data-delmed]'); if(!b) return; state.meds=state.meds.filter(m=>m.id!==b.dataset.delmed); save(); renderAll(); });
+document.getElementById('todayList').addEventListener('click',e=>{ const b=e.target.closest('button[data-k]'); if(!b) return; const key=b.dataset.k; const med=state.meds.find(m=>m.id===key.split('|')[0]); const prev=state.logs[key]||''; const next=b.dataset.act||''; if(med) applyStatus(med,prev,next); if(next) state.logs[key]=next; else delete state.logs[key]; save(); renderToday(); renderAdherence(); renderMeds(); renderRefills(); renderPrint(); });
+document.getElementById('printBtn').addEventListener('click',()=>window.print());
+function download(name,text,type){ const blob=new Blob([text],{type:type}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),300); }
+document.getElementById('jsonBtn').addEventListener('click',()=>download('d-meds-data.json',exportData(state),'application/json'));
+document.getElementById('importFile').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0]; const msg=document.getElementById('ioMsg'); if(!f) return;
+  const r=new FileReader(); r.onload=()=>{ const res=parseImport(String(r.result||'')); if(res.state){ state=res.state; activeProfile=state.profiles[0]; save(); renderAll(); msg.textContent=res.ok?'':('Imported with notes: '+res.errors.join('; ')); } else { msg.textContent='Import failed: '+res.errors.join('; '); } };
+  r.readAsText(f);
+});
+document.getElementById('clearBtn').addEventListener('click',()=>{ if(!state.meds.length&&!Object.keys(state.logs).length) return; if(!confirm('Delete ALL your D Meds data from this device? Download a copy first if you want to keep it.')) return; state={profiles:['Me'],meds:[],logs:{}}; activeProfile='Me'; save(); renderAll(); });
+(function(){ const t=new Date().toLocaleDateString('en-CA'); document.getElementById('mStart').value=t; })();
+renderAll();
+</script>
+</body>
+</html>

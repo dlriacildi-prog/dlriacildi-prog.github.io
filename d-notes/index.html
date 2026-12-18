@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D Notes — free</title>
+<style>
+:root{--bg:#fffdf5;--card:#fff;--ink:#1a1a1a;--muted:#666;--line:#e5ddaa;--line2:#eee;--btn:#ffea00}
+html[data-theme="dark"]{--bg:#171712;--card:#22221c;--ink:#f2f0e4;--muted:#b8b4a0;--line:#4a4630;--line2:#3a382c;--btn:#ffea00}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#ffea00;padding:14px 16px;color:#111}header .d{display:inline-block;background:#111;color:#ffea00;font-weight:900;font-size:28px;padding:2px 10px;border-radius:8px;position:relative}
+header .d sup{font-size:10px;color:#7ee000}h1{display:inline;margin-left:10px;font-size:22px;vertical-align:middle}
+header button{float:right;margin-top:6px}
+main{max-width:760px;margin:0 auto;padding:16px}.card{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;background:var(--card)}
+button{background:var(--btn);border:2px solid #111;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;color:#111}
+button.ghost{background:var(--card);border-color:#bbb;color:var(--ink)}button.small{padding:4px 9px;font-size:13px}
+input,textarea,select{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;margin:4px 0;font:inherit;background:var(--card);color:var(--ink)}
+select{width:auto}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:0 1 auto}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}
+.note{border-bottom:1px solid var(--line2);padding:10px 0}.note h3{margin:0 0 4px}.meta{color:var(--muted);font-size:13px}
+.note-body{white-space:pre-wrap;word-wrap:break-word}.note-body h4,.note-body h5,.note-body h6{margin:6px 0 2px}
+.due{color:#c0392b;font-weight:700}.warn{background:#fdecea;border:1px solid #c0392b;color:#7b1d12;border-radius:8px;padding:10px;margin:12px 0}
+#banner-slot{min-height:0}.hidden{display:none}footer{max-width:760px;margin:0 auto;padding:16px;color:var(--muted);font-size:14px}
+#printArea{display:none}
+@media print{header,main,footer{display:none!important}#printArea{display:block!important;font-family:inherit;color:#000}#printArea .pb{white-space:pre-wrap}}
+</style></head><body>
+<header><span class="d">D<sup>e</sup></span><h1>D Notes</h1><button id="theme" class="small" type="button">Dark mode</button></header>
+<main>
+<p>Personal notes, saved only on this device. No account, no sync, no data taken. Free.</p>
+<!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+<div id="banner-slot" aria-hidden="true"></div>
+<div id="storageWarn" class="warn hidden" role="alert"></div>
+<div class="card">
+<label class="meta" for="title" id="editState">New note</label>
+<input id="title" placeholder="Note title">
+<div class="toolbar" role="toolbar" aria-label="Formatting">
+<button type="button" class="ghost small" data-fmt="bold"><strong>B</strong></button>
+<button type="button" class="ghost small" data-fmt="italic"><em>I</em></button>
+<button type="button" class="ghost small" data-fmt="strike"><s>S</s></button>
+<button type="button" class="ghost small" data-fmt="code">Code</button>
+<button type="button" class="ghost small" data-fmt="heading">Heading</button>
+<button type="button" class="ghost small" data-fmt="bullet">• List</button>
+<button type="button" class="ghost small" data-fmt="check">☑ Checklist</button>
+<button type="button" class="ghost small" data-fmt="link">Link</button>
+</div>
+<textarea id="body" rows="7" placeholder="Write your note… Formatting works like other notes apps: **bold**, *italic*, # headings, and - [ ] checklist items you can tick off."></textarea>
+<input id="tags" placeholder="Tags (comma separated, optional)">
+<label class="meta">Remind me (optional) <input id="reminder" type="datetime-local"></label>
+<p class="meta"><span id="counts">0 words · 0 characters</span> · <span id="saveStatus">Saved on this device only</span></p>
+<p class="meta" id="formMsg" role="alert"></p>
+<button id="save">Save note</button> <button id="clear" class="ghost">Clear</button>
+</div>
+<div class="card">
+<div class="row">
+<input id="search" type="search" placeholder="Search notes, tags…" style="flex:1 1 200px" aria-label="Search notes">
+<label class="meta">Sort <select id="sortSel"><option value="updated">Last edited</option><option value="created">Newest first</option><option value="title">Title A–Z</option></select></label>
+<label class="meta">Tag <select id="tagSel"><option value="">All tags</option></select></label>
+</div>
+<h2>Your notes <span class="meta" id="noteCount"></span></h2><div id="list"></div></div>
+<div class="card"><h2>★ Backup &amp; restore all</h2>
+<p>Export every note (including pins and tags) as one backup file, or import a backup back. Importing merges by note — the newer edit wins, and importing the same file twice makes no duplicates. Paid note apps charge for backup and export; here it is free.</p>
+<button id="exportAll">Export all (.json)</button>
+<label>Import backup <input id="importFile" type="file" accept=".json,application/json"></label>
+<p class="meta" id="importMsg"></p></div>
+<div class="card"><h2>Trash</h2><div id="trash"></div><p><button id="emptyTrash" class="ghost">Empty trash</button></p></div>
+</main>
+<div id="printArea" aria-hidden="true"></div>
+<footer>
+<p><strong>Big D Guarantee:</strong> free apps for life, as good as or better than the paid original — no subscriptions, no purchases, no account needed, no data taken, no cookies.</p>
+<p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+<p>What app do you want free next?</p>
+<p><strong>D Notes</strong> — part of the Big D system</p>
+<p>We're not here to f spiders</p>
+</footer>
+<script src="logic.js"></script>
+<script>
+"use strict"; var L=window.DNotes, KEY="d-notes-v1", DRAFT=KEY+"-draft", notes=[], editing=null, expanded={};
+function store(k,v){ try{ localStorage.setItem(k,v); return true; }catch(e){ return false; } }
+function readStore(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function warn(msg){ var w=document.getElementById("storageWarn"); w.textContent=msg; w.classList.remove("hidden"); }
+(function load(){ var raw=null, blocked=false;
+  try{ raw=localStorage.getItem(KEY); }catch(e){ blocked=true; }
+  if(blocked){ warn("This browser is blocking on-device storage, so notes cannot be saved here. Anything you type will be lost when this page closes."); notes=[]; return; }
+  notes=L.deserialize(raw||"[]");
+  if(raw && raw!=="[]" && !notes.length){ store(KEY+"-corrupt-copy",raw);
+    warn("Your saved notes could not be read, so nothing was overwritten. A copy of the unreadable data was kept on this device under a recovery key."); } })();
+function persist(){ if(!store(KEY,L.serialize(notes))){ warn("Saving failed — this device's storage is full or blocked. Export a backup (below) so you don't lose your notes, and keep this page open."); return false; } return true; }
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function fmtInline(e){ return e.replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/~~([^~]+)~~/g,"<s>$1</s>").replace(/\*([^*]+)\*/g,"<em>$1</em>").replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,function(m,t,u){ return /^https?:|^mailto:/i.test(u)?'<a href="'+u+'" rel="noopener noreferrer">'+t+"</a>":m; }); }
+function renderBody(n){ var body=String(n.body||"");
+  if(!expanded[n.id] && (body.length>260 || L.countChecks(body).total)) return '<div class="note-body">'+esc(L.snippet(body))+"</div>";
+  var lines=body.split("\n").map(function(line,i){ var e=esc(line), chk=line.match(/^(\s*[-*] \[)( |x|X)(\]\s+)(.*)$/), hd=line.match(/^(#{1,3})\s+(.*)$/);
+    if(chk) return '<label><input type="checkbox" data-act="check" data-id="'+n.id+'" data-line="'+i+'"'+(chk[2]===" "?"":" checked")+"> "+fmtInline(esc(chk[4]))+"</label>";
+    if(hd) return "<h"+(hd[1].length+3)+">"+fmtInline(esc(hd[2]))+"</h"+(hd[1].length+3)+">";
+    return fmtInline(e); });
+  return '<div class="note-body">'+lines.join("\n")+"</div>"; }
+function render(){ var q=document.getElementById("search").value, tag=document.getElementById("tagSel").value;
+  var live=L.sortNotes(L.filterByTag(L.searchNotes(L.liveNotes(notes),q),tag),document.getElementById("sortSel").value);
+  var now=Date.now();
+  document.getElementById("noteCount").textContent="— "+live.length+" note"+(live.length===1?"":"s");
+  document.getElementById("list").innerHTML=live.length?live.map(function(n){ var c=L.countChecks(n.body), needToggle=String(n.body||"").length>260||c.total>0;
+    return '<div class="note"><h3>'+(n.pinned?"📌 ":"")+esc(n.title||"(untitled)")+'</h3>'+renderBody(n)
+    +'<p class="meta">'+L.wordCount(n.body)+" words · edited "+new Date(n.updatedAt).toLocaleString()
+    +(c.total?" · ✓ "+c.done+"/"+c.total+" done":"")
+    +(n.reminderAt?' · <span class="'+(L.isDue(n,now)?"due":"")+'">⏰ '+new Date(n.reminderAt).toLocaleString()+(L.isDue(n,now)?" — due":"")+"</span>":"")
+    +(n.tags.length?" · "+esc(n.tags.join(", ")):"")+"</p>"
+    +'<button data-act="edit" data-id="'+n.id+'">Edit</button> '
+    +'<button data-act="pin" data-id="'+n.id+'" class="ghost">'+(n.pinned?"Unpin":"Pin")+"</button> "
+    +(needToggle?' <button data-act="expand" data-id="'+n.id+'" class="ghost">'+(expanded[n.id]?"Collapse":"Expand")+"</button>":"")
+    +' <button data-act="dup" data-id="'+n.id+'" class="ghost">Duplicate</button>'
+    +' <button data-act="txt" data-id="'+n.id+'" class="ghost">Export .txt</button>'
+    +' <button data-act="md" data-id="'+n.id+'" class="ghost">Export .md</button>'
+    +' <button data-act="print" data-id="'+n.id+'" class="ghost">Print / PDF</button>'
+    +' <button data-act="del" data-id="'+n.id+'" class="ghost">Delete</button></div>'; }).join(""):"<p>No notes yet.</p>";
+  var tr=L.trashedNotes(notes);
+  document.getElementById("trash").innerHTML=tr.length?tr.map(n=>'<div class="note">'+esc(n.title||"(untitled)")+' <button data-act="restore" data-id="'+n.id+'" class="ghost">Restore</button> <button data-act="purge" data-id="'+n.id+'" class="ghost">Delete forever</button></div>').join(""):"<p>Trash is empty.</p>";
+  var sel=document.getElementById("tagSel"), cur=sel.value;
+  sel.innerHTML='<option value="">All tags</option>'+L.tagList(notes).map(t=>'<option value="'+esc(t)+'"'+(t===cur?" selected":"")+">"+esc(t)+"</option>").join("");
+  sel.value=cur; }
+function dl(name,text,type){ var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain"})); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
+function safeName(n){ return (n.title||"note").replace(/[\\/:*?"<>|]/g," ").trim().slice(0,60)||"note"; }
+function updateCounts(){ var v=document.getElementById("body").value; document.getElementById("counts").textContent=L.wordCount(v)+" words · "+L.charCount(v)+" characters"; }
+function formVals(){ return { title:document.getElementById("title").value, body:document.getElementById("body").value,
+  tags:document.getElementById("tags").value.split(",").map(s=>s.trim()).filter(Boolean),
+  reminderAt:(function(){ var v=document.getElementById("reminder").value; var t=v?new Date(v).getTime():0; return isNaN(t)?0:t; })() }; }
+function setStatus(t){ document.getElementById("saveStatus").textContent=t; }
+function setEditUI(){ document.getElementById("editState").textContent=editing?"Editing note — changes autosave":"New note";
+  document.getElementById("save").textContent=editing?"Save changes":"Save note"; }
+var autoT=null;
+function onType(){ updateCounts(); clearTimeout(autoT); autoT=setTimeout(function(){ var v=formVals();
+  if(editing){ var n=notes.find(x=>x.id===editing); if(n){ n.title=v.title; n.body=v.body; n.tags=v.tags; n.reminderAt=v.reminderAt; n.updatedAt=Date.now(); if(persist()) setStatus("Autosaved ✓ "+new Date().toLocaleTimeString()); render(); } }
+  else if(v.title||v.body||v.tags.length){ store(DRAFT,JSON.stringify(v)); setStatus("Draft kept on this device — press Save note to file it"); } },450); }
+["title","body","tags","reminder"].forEach(function(id){ document.getElementById(id).addEventListener("input",onType); });
+document.getElementById("search").addEventListener("input",render);
+document.getElementById("sortSel").addEventListener("change",render);
+document.getElementById("tagSel").addEventListener("change",render);
+function clearForm(){ editing=null; document.getElementById("title").value=""; document.getElementById("body").value=""; document.getElementById("tags").value=""; document.getElementById("reminder").value=""; document.getElementById("formMsg").textContent=""; try{localStorage.removeItem(DRAFT);}catch(e){} updateCounts(); setEditUI(); }
+document.getElementById("save").addEventListener("click",function(){ var v=formVals();
+  if(!v.title.trim() && !v.body.trim()){ document.getElementById("formMsg").textContent="Write something first — an empty note isn't saved."; return; }
+  v.title=L.deriveTitle(v.title,v.body); var now=Date.now();
+  if(editing){ var n=notes.find(x=>x.id===editing);
+    if(n){ n.title=v.title; n.body=v.body; n.tags=v.tags; n.reminderAt=v.reminderAt; n.updatedAt=now; }
+    else { notes.push({id:"n"+now+"-"+Math.random().toString(36).slice(2,7),title:v.title,body:v.body,tags:v.tags,pinned:false,createdAt:now,updatedAt:now,reminderAt:v.reminderAt,deletedAt:0}); setStatus("That note was gone, so your text was kept as a new note"); } }
+  else notes.push({id:"n"+now+"-"+Math.random().toString(36).slice(2,7),title:v.title,body:v.body,tags:v.tags,pinned:false,createdAt:now,updatedAt:now,reminderAt:v.reminderAt,deletedAt:0});
+  if(persist()){ clearForm(); setStatus("Saved ✓ on this device"); }
+  render(); });
+document.getElementById("clear").addEventListener("click",function(){ clearForm(); setStatus("Saved on this device only"); });
+document.querySelector(".toolbar").addEventListener("click",function(e){ var b=e.target.closest("button[data-fmt]"); if(!b) return;
+  var ta=document.getElementById("body"), s=ta.selectionStart, en=ta.selectionEnd, sel=ta.value.slice(s,en), kind=b.dataset.fmt;
+  function put(text,cs,ce){ ta.value=ta.value.slice(0,s)+text+ta.value.slice(en); ta.focus(); ta.setSelectionRange(cs,ce); onType(); }
+  if(kind==="bold") put("**"+(sel||"bold")+"**",s+2,s+2+(sel||"bold").length);
+  else if(kind==="italic") put("*"+(sel||"italic")+"*",s+1,s+1+(sel||"italic").length);
+  else if(kind==="strike") put("~~"+(sel||"text")+"~~",s+2,s+2+(sel||"text").length);
+  else if(kind==="code") put("`"+(sel||"code")+"`",s+1,s+1+(sel||"code").length);
+  else if(kind==="link") put("["+(sel||"link text")+"](url)",s+1,s+1+(sel||"link text").length);
+  else { var pre=kind==="heading"?"# ":kind==="check"?"- [ ] ":"- "; var ls=ta.value.lastIndexOf("\n",s-1)+1; ta.setSelectionRange(ls,ls); s=ls; en=ls; put(pre+(sel||""),ls+pre.length,ls+pre.length); } });
+document.querySelector("main").addEventListener("click",function(e){ var el=e.target.closest("[data-act]"); if(!el) return; var n=notes.find(x=>x.id===el.dataset.id); if(!n) return; var act=el.dataset.act;
+  if(act==="check"){ var nb=L.toggleChecklist(n.body,Number(el.dataset.line)); if(nb!==null){ n.body=nb; n.updatedAt=Date.now(); } }
+  if(act==="pin"){ n.pinned=!n.pinned; }
+  if(act==="expand"){ expanded[n.id]=!expanded[n.id]; persist(); render(); return; }
+  if(act==="del"){ n.deletedAt=Date.now(); if(editing===n.id){ editing=null; setEditUI(); setStatus("That note went to trash — your text is still in the editor; Save keeps it as a new note"); } }
+  if(act==="restore"){ n.deletedAt=0; }
+  if(act==="purge"){ if(!confirm("Delete this note forever? This cannot be undone.")) return; notes=notes.filter(x=>x.id!==n.id); }
+  if(act==="dup"){ var d=L.duplicateNote(n,"n"+Date.now()+"-"+Math.random().toString(36).slice(2,7),Date.now()); if(d) notes.push(d); }
+  if(act==="txt"){ dl(safeName(n)+".txt",(n.title?n.title+"\n\n":"")+n.body); }
+  if(act==="md"){ dl(safeName(n)+".md",(n.title?"# "+n.title+"\n\n":"")+n.body); }
+  if(act==="print"){ document.getElementById("printArea").innerHTML="<h1>"+esc(n.title||"(untitled)")+'</h1><div class="pb">'+esc(n.body)+"</div>"; window.print(); return; }
+  if(act==="edit"){ editing=n.id; document.getElementById("title").value=n.title; document.getElementById("body").value=n.body; document.getElementById("tags").value=n.tags.join(", ");
+    document.getElementById("reminder").value=n.reminderAt?new Date(n.reminderAt-new Date(n.reminderAt).getTimezoneOffset()*60000).toISOString().slice(0,16):"";
+    document.getElementById("formMsg").textContent=""; updateCounts(); setEditUI(); setStatus("Editing — changes autosave"); window.scrollTo(0,0); return; }
+  persist(); render(); });
+document.getElementById("emptyTrash").addEventListener("click",function(){ var tr=L.trashedNotes(notes); if(!tr.length) return;
+  if(!confirm("Delete all "+tr.length+" trashed note"+(tr.length===1?"":"s")+" forever? This cannot be undone.")) return;
+  notes=L.liveNotes(notes); persist(); render(); });
+document.getElementById("exportAll").addEventListener("click",function(){ dl("d-notes-backup.json",L.exportAll(notes),"application/json"); });
+document.getElementById("importFile").addEventListener("change",function(e){ var f=e.target.files[0]; e.target.value=""; if(!f) return; f.text().then(function(txt){ var r=L.importAll(notes,txt);
+  document.getElementById("importMsg").textContent=r.error?("That file could not be imported ("+r.error+"). Nothing was changed."):("Imported: "+r.added+" added/updated, "+r.skipped+" skipped (already up to date).");
+  if(!r.error){ notes=r.notes; persist(); render(); } }); });
+document.getElementById("theme").addEventListener("click",function(){ var d=document.documentElement, dark=d.dataset.theme!=="dark";
+  d.dataset.theme=dark?"dark":"light"; this.textContent=dark?"Light mode":"Dark mode"; store(KEY+"-theme",dark?"dark":"light"); });
+(function initTheme(){ var t=readStore(KEY+"-theme"); if(!t && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) t="dark";
+  if(t==="dark"){ document.documentElement.dataset.theme="dark"; document.getElementById("theme").textContent="Light mode"; } })();
+(function restoreDraft(){ var raw=readStore(DRAFT); if(!raw) return; try{ var v=JSON.parse(raw);
+  if(v && (v.title||v.body)){ document.getElementById("title").value=v.title||""; document.getElementById("body").value=v.body||"";
+    document.getElementById("tags").value=Array.isArray(v.tags)?v.tags.join(", "):""; updateCounts(); setStatus("Draft restored — press Save note to file it"); } }catch(e){} })();
+setEditUI(); updateCounts(); render();
+</script></body></html>

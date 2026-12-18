@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Speed Read — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ textarea{min-height:110px;resize:vertical}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800}
+ .rsvp{font-size:34px;font-weight:900;color:#fff;text-align:center;padding:34px 8px;min-height:110px;display:flex;align-items:center;justify-content:center;word-break:break-word}
+ .bar{height:10px;background:#12181e;border-radius:6px;overflow:hidden}.bar>div{height:100%;background:#ffea00;width:0%}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}.ok{color:#8fe388;font-size:14px}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+ #printArea{display:none}
+ @media print{ body>*{display:none!important} #printArea{display:block!important;color:#000;background:#fff;font-family:Georgia,serif;font-size:14pt;line-height:1.7;padding:24px} #printArea h2{color:#000} }
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Speed Read</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>A practice tool — honestly</h2>
+ <p>D Speed Read is a speed-reading <strong>practice tool</strong>. It flashes text one chunk at a time (RSVP) so you can train your reading pace. No practice tool can promise instant comprehension miracles, and this one doesn't — go as fast as you still understand, use the comprehension checks, and let your real pace build with practice. Everything runs on this device only.</p>
+ <p id="stats"></p></div>
+
+ <div class="card"><h2>Your text</h2>
+ <label for="sample">Bundled sample (public domain) — or paste your own below</label>
+ <select id="sample"></select>
+ <label for="input">Text to read</label>
+ <textarea id="input" placeholder="Paste any article or text here…"></textarea>
+ <p id="wordInfo"></p></div>
+
+ <div class="card"><h2>Reader</h2>
+ <div class="row">
+  <div><label for="wpm">Speed: <span id="wpmVal">300</span> WPM (100–1000)</label><input type="range" id="wpm" min="100" max="1000" step="10" value="300"></div>
+  <div><label for="chunk">Words at a time</label><select id="chunk"><option value="1">1 word</option><option value="2">2 words</option><option value="3">3 words</option><option value="4">4 words</option></select></div>
+ </div>
+ <div class="rsvp" id="rsvp">Press Play</div>
+ <div class="bar"><div id="prog"></div></div>
+ <p id="readInfo"></p>
+ <div class="row" style="margin-top:8px"><button class="primary" id="playBtn">Play</button><button id="restartBtn">Restart</button></div>
+ </div>
+
+ <div class="card"><h2>Comprehension check</h2>
+ <p>Questions appear for the bundled sample texts after you finish (or any time — press Check when you've answered).</p>
+ <div id="quiz"></div><p id="quizMsg"></p><button class="primary" id="quizCheck" style="width:100%">Check answers</button></div>
+
+ <div class="card"><h2>Slow read — the extra</h2>
+ <p>Speed is for skimming; print is for the parts that matter. Get a clean printable "slow read" version of the same text — big serif type, wide spacing, made for careful reading on paper.</p>
+ <button class="primary" id="printBtn" style="width:100%">Print slow-read version</button></div>
+</main>
+<footer><!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on --><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Speed Read — part of the Big D system</p>
+</div>
+<div id="printArea"></div>
+<script>
+// === LOGIC START ===
+const SAMPLES = [
+ {id:'tortoise', title:'The Tortoise and the Hare (Aesop, public domain)',
+  text:'A Hare once made fun of the short legs and slow pace of a Tortoise. The Tortoise replied with a laugh: Though you be swift as the wind, I will beat you in a race. The Hare, sure that was impossible, agreed to race. The Fox was chosen to be the judge and to mark the course. When the day came, both started together. The Tortoise never stopped, walking slowly but steadily to the end. The Hare, certain of winning, lay down beside the road and fell asleep. At last, waking up and moving as fast as he could, the Hare saw the Tortoise had already reached the goal and was resting, quite comfortable. Slow and steady wins the race.',
+  quiz:[
+   {q:'Who was chosen as judge of the race?', options:['The Owl','The Fox','The Wolf'], answer:1},
+   {q:'What did the Hare do during the race?', options:['He fell asleep beside the road','He stopped to eat lunch','He ran the wrong way'], answer:0},
+   {q:'What is the moral of the story?', options:['Speed always wins','Slow and steady wins the race','Never race a friend'], answer:1}]},
+ {id:'gettysburg', title:'The Gettysburg Address — opening (Lincoln, 1863, public domain)',
+  text:'Four score and seven years ago our fathers brought forth on this continent a new nation, conceived in Liberty, and dedicated to the proposition that all men are created equal. Now we are engaged in a great civil war, testing whether that nation, or any nation so conceived and so dedicated, can long endure. We are met on a great battle-field of that war. We have come to dedicate a portion of that field, as a final resting place for those who here gave their lives that that nation might live. It is altogether fitting and proper that we should do this.',
+  quiz:[
+   {q:'How many years is "four score and seven"?', options:['47 years','77 years','87 years'], answer:2},
+   {q:'What was the new nation dedicated to?', options:['The proposition that all men are created equal','Winning every war','Building a great army'], answer:0},
+   {q:'Why had the crowd gathered, in the speech?', options:['To open a railway','To dedicate part of the battlefield as a resting place','To elect a president'], answer:1}]},
+ {id:'foxgrapes', title:'The Fox and the Grapes (Aesop, public domain)',
+  text:'A Fox one day spied a beautiful bunch of ripe grapes hanging from a vine trained along the branches of a tree. The grapes seemed ready to burst with juice, and the Fox\'s mouth watered as he gazed longingly at them. The bunch hung from a high branch, and the Fox had to jump for it. The first time he jumped he missed it by a long way. So he walked off a short distance and took a running leap at it, only to fall short once more. Again and again he tried, but in vain. Now he sat down and looked at the grapes in disgust. What a fool I am, he said. Here I am wearing myself out to get a bunch of sour grapes that are not worth gaping for. And off he walked, very slowly and with great dignity.',
+  quiz:[
+   {q:'Why could the Fox not reach the grapes?', options:['The bunch hung from a high branch','The tree was guarded','The grapes were not ripe'], answer:0},
+   {q:'What did the Fox finally say about the grapes?', options:['They were the sweetest ever','They were sour and not worth having','He would return with a ladder'], answer:1},
+   {q:'How many times did the Fox try to jump?', options:['Once only','Again and again','He never tried'], answer:1}]}
+];
+function clampWpm(w){ const n=Math.round(Number(w)||0); return Math.min(1000, Math.max(100, n)); }
+function clampChunk(c){ const n=Math.round(Number(c)||1); return Math.min(4, Math.max(1, n)); }
+function splitWords(text){ return String(text||'').replace(/\s+/g,' ').trim().split(' ').filter(w=>w.length>0); }
+function chunkWords(words, size){
+  const s=clampChunk(size); const out=[];
+  const arr=Array.isArray(words)?words:[];
+  for(let i=0;i<arr.length;i+=s) out.push(arr.slice(i,i+s).join(' '));
+  return out;
+}
+function msPerChunk(wpm, chunkSize){
+  const w=clampWpm(wpm), s=clampChunk(chunkSize);
+  return 60000 * s / w; // chunks per minute = wpm / chunkSize
+}
+function estimateSeconds(wordCount, wpm){ if(!wordCount||wordCount<0) return 0; return wordCount / clampWpm(wpm) * 60; }
+function actualWpm(wordsRead, seconds){ if(!seconds||seconds<=0) return 0; return Math.round(wordsRead / seconds * 60); }
+function checkAnswers(sample, picks){
+  if(!sample||!Array.isArray(sample.quiz)) return {score:0,total:0};
+  let score=0;
+  sample.quiz.forEach((qq,i)=>{ if(picks && Number(picks[i])===qq.answer) score++; });
+  return {score:score, total:sample.quiz.length};
+}
+function emptyStats(){ return {sessions:0, totalWords:0, totalSeconds:0, firstWpm:0, bestWpm:0, lastWpm:0}; }
+function recordSession(stats, wordsRead, seconds){
+  const s=stats&&typeof stats==='object'?Object.assign(emptyStats(),stats):emptyStats();
+  const wpm=actualWpm(wordsRead, seconds);
+  if(wordsRead>0 && seconds>0){
+    if(s.sessions===0) s.firstWpm=wpm;
+    s.sessions++; s.totalWords+=wordsRead; s.totalSeconds+=Math.round(seconds);
+    s.lastWpm=wpm; if(wpm>s.bestWpm) s.bestWpm=wpm;
+  }
+  return s;
+}
+function wpmGain(stats){
+  if(!stats||!stats.sessions||stats.sessions<2||!stats.firstWpm) return 0;
+  return stats.lastWpm - stats.firstWpm;
+}
+function slowReadHtml(title, text){
+  const escT=String(text||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const paras=escT.split(/\n\s*\n/).filter(p=>p.trim().length).map(p=>'<p>'+p.replace(/\n/g,'<br>')+'</p>').join('');
+  return '<h2>'+String(title||'Slow read').replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</h2>'+(paras||'<p>'+escT+'</p>');
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let stats=loadJSON('dspeedread', emptyStats());
+if(typeof stats.sessions!=='number') stats=emptyStats();
+function save(){ try{ localStorage.setItem('dspeedread', JSON.stringify(stats)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+const sampleSel=document.getElementById('sample'), input=document.getElementById('input');
+const wpmEl=document.getElementById('wpm'), chunkEl=document.getElementById('chunk');
+sampleSel.innerHTML='<option value="">— your own text —</option>'+SAMPLES.map(s=>'<option value="'+s.id+'">'+esc(s.title)+'</option>').join('');
+let chunks=[], idx=0, playing=false, timer=null, startedAt=0, elapsedBefore=0, finished=false;
+function curSample(){ return SAMPLES.find(s=>s.id===sampleSel.value)||null; }
+function rebuild(){
+  stopTimer(); idx=0; finished=false;
+  chunks=chunkWords(splitWords(input.value), Number(chunkEl.value));
+  document.getElementById('rsvp').textContent=chunks.length?chunks[0]:'Add some text first';
+  updateInfo(); renderQuiz();
+}
+function updateInfo(){
+  const words=splitWords(input.value).length;
+  document.getElementById('wordInfo').textContent=words+' words · about '+Math.ceil(estimateSeconds(words, Number(wpmEl.value))) +' seconds at '+clampWpm(wpmEl.value)+' WPM';
+  document.getElementById('wpmVal').textContent=clampWpm(wpmEl.value);
+  const shown=Math.min(idx+ (chunks.length?1:0), chunks.length);
+  document.getElementById('readInfo').textContent=chunks.length?('Chunk '+shown+' of '+chunks.length):'';
+  document.getElementById('prog').style.width=(chunks.length?Math.round(shown/chunks.length*100):0)+'%';
+  renderStats();
+}
+function renderStats(){
+  const g=wpmGain(stats);
+  document.getElementById('stats').innerHTML='<span class="tag">Sessions: '+stats.sessions+'</span><span class="tag">Words read: '+stats.totalWords+'</span><span class="tag">Best pace: '+(stats.bestWpm||0)+' WPM</span><span class="tag">Last pace: '+(stats.lastWpm||0)+' WPM</span><span class="tag">Est. WPM gain: '+(g>0?'+':'')+g+'</span>';
+}
+function stopTimer(){ if(timer){ clearInterval(timer); timer=null; } playing=false; document.getElementById('playBtn').textContent='Play'; }
+function finish(){
+  stopTimer(); finished=true;
+  const secs=(elapsedBefore+(Date.now()-startedAt)/1000);
+  const wordsRead=splitWords(input.value).length;
+  if(wordsRead>0){ stats=recordSession(stats, wordsRead, secs); save(); }
+  document.getElementById('rsvp').textContent='Done — '+wordsRead+' words at about '+actualWpm(wordsRead, secs)+' WPM';
+  updateInfo();
+}
+function tick(){
+  idx++;
+  if(idx>=chunks.length){ finish(); return; }
+  document.getElementById('rsvp').textContent=chunks[idx];
+  updateInfo();
+}
+document.getElementById('playBtn').addEventListener('click',()=>{
+  if(playing){ elapsedBefore+=(Date.now()-startedAt)/1000; stopTimer(); return; }
+  if(!chunks.length) rebuild();
+  if(finished||idx>=chunks.length){ idx=0; elapsedBefore=0; finished=false; }
+  startedAt=Date.now(); playing=true; document.getElementById('playBtn').textContent='Pause';
+  timer=setInterval(tick, msPerChunk(Number(wpmEl.value), Number(chunkEl.value)));
+});
+document.getElementById('restartBtn').addEventListener('click',()=>{ elapsedBefore=0; rebuild(); });
+sampleSel.addEventListener('change',()=>{ const s=curSample(); if(s) input.value=s.text; rebuild(); });
+input.addEventListener('input',()=>{ sampleSel.value=''; rebuild(); });
+wpmEl.addEventListener('input',updateInfo);
+chunkEl.addEventListener('change',rebuild);
+function renderQuiz(){
+  const s=curSample(); const box=document.getElementById('quiz');
+  document.getElementById('quizMsg').textContent='';
+  if(!s){ box.innerHTML='<p>Pick a bundled sample above to unlock its comprehension questions.</p>'; return; }
+  box.innerHTML=s.quiz.map((qq,i)=>'<p><strong>'+(i+1)+'. '+esc(qq.q)+'</strong></p>'+qq.options.map((o,j)=>'<label style="display:block;color:#d7dee5"><input type="radio" name="q'+i+'" value="'+j+'" style="width:auto"> '+esc(o)+'</label>').join('')).join('');
+}
+document.getElementById('quizCheck').addEventListener('click',()=>{
+  const s=curSample(); if(!s) return;
+  const picks=s.quiz.map((qq,i)=>{ const r=document.querySelector('input[name="q'+i+'"]:checked'); return r?Number(r.value):-1; });
+  const res=checkAnswers(s,picks);
+  document.getElementById('quizMsg').innerHTML='<span class="'+(res.score===res.total?'ok':'err')+'">You scored '+res.score+' of '+res.total+'. '+(res.score===res.total?'Nice — that pace still landed.':'Try re-reading a touch slower and check again.')+'</span>';
+});
+document.getElementById('printBtn').addEventListener('click',()=>{
+  const s=curSample();
+  document.getElementById('printArea').innerHTML=slowReadHtml(s?s.title:'Slow read', input.value);
+  window.print();
+});
+rebuild(); renderStats();
+</script>
+</body>
+</html>

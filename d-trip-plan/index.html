@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Trip Plan — Trip Itinerary Planner</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#10151b;color:#e8edf2}
+header{background:#ffea00;color:#10151b;padding:14px 16px}
+header h1{margin:0;font-size:22px}
+header p{margin:4px 0 0;font-size:13px}
+main{max-width:680px;margin:0 auto;padding:12px 12px 24px}
+.card{background:#1a222c;border:1px solid #2b3644;border-radius:12px;padding:14px;margin:12px 0}
+.card h2{margin:0 0 10px;font-size:17px;color:#ffea00}
+label{display:block;font-size:12px;color:#aeb9c2;margin:8px 0 4px}
+input,textarea,select{width:100%;padding:9px;border-radius:8px;border:1px solid #3a4753;background:#12181f;color:#e8edf2;font-size:14px}
+textarea{min-height:56px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>div{flex:1;min-width:120px}
+button{padding:9px 14px;border-radius:8px;border:1px solid #3a4753;background:#232e3a;color:#e8edf2;font-size:14px;cursor:pointer}
+button.primary{background:#ffea00;color:#10151b;border-color:#ffea00;font-weight:700}
+.small{font-size:12px;color:#aeb9c2}
+.day{margin:12px 0}
+.day h3{margin:0 0 6px;font-size:15px;color:#ffd94d;border-bottom:1px solid #2b3644;padding-bottom:4px}
+.item{padding:8px 0;border-top:1px solid #232e3a}
+.item:first-of-type{border-top:none}
+.meta{font-size:12px;color:#aeb9c2}
+.pack{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:14px}
+.pack input{width:auto}
+.pack .done{text-decoration:line-through;color:#aeb9c2}
+.bar-track{background:#12181f;border-radius:6px;height:14px;overflow:hidden;margin:6px 0}
+.bar-fill{background:#ffea00;height:100%}
+footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+.d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}
+.d-suite-footer a{color:#ffd94d}
+@media print{
+ body{background:#fff;color:#000}
+ header,.no-print,footer,.d-suite-footer{display:none!important}
+ .card{background:#fff;border:none;color:#000}
+ .card h2,.day h3{color:#000}
+ .meta,.small{color:#333}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>D Trip Plan</h1>
+<p>Plan the whole trip yourself, day by day — it stays on this device.</p>
+</header>
+<main>
+
+<div class="card no-print">
+<h2>New trip</h2>
+<label for="tName">Trip name</label>
+<input id="tName" type="text" placeholder="e.g. Gold Coast week" maxlength="80">
+<div class="row">
+<div><label for="tStart">Start date</label><input id="tStart" type="date"></div>
+<div><label for="tEnd">End date</label><input id="tEnd" type="date"></div>
+<div><label for="tBudget">Trip budget ($)</label><input id="tBudget" type="number" min="0" step="0.01" placeholder="0"></div>
+</div>
+<div class="row" style="margin-top:12px"><button class="primary" id="addTripBtn">Add trip</button></div>
+<div id="tripMsg" class="small"></div>
+<label for="tripSel">Working on trip</label>
+<select id="tripSel"></select>
+</div>
+
+<div class="card no-print">
+<h2>Add an itinerary item</h2>
+<div class="row">
+<div><label for="iDay">Day</label><input id="iDay" type="date"></div>
+<div><label for="iTime">Time</label><input id="iTime" type="time"></div>
+<div><label for="iCat">Type</label>
+<select id="iCat"><option value="flight">Flight</option><option value="stay">Stay</option><option value="activity">Activity</option><option value="food">Food</option><option value="transport">Transport</option><option value="other">Other</option></select></div>
+</div>
+<label for="iPlace">Place / what</label>
+<input id="iPlace" type="text" placeholder="e.g. Flight to Brisbane, Brisbane Airport" maxlength="120">
+<label for="iNotes">Notes</label>
+<textarea id="iNotes" placeholder="Anything you want to remember about this stop…"></textarea>
+<label for="iRef">Booking reference (type it in yourself)</label>
+<input id="iRef" type="text" placeholder="e.g. ABC123" maxlength="40">
+<div class="row">
+<div><label for="iEst">Estimated cost ($)</label><input id="iEst" type="number" min="0" step="0.01" placeholder="0"></div>
+<div><label for="iActual">Actual cost ($)</label><input id="iActual" type="number" min="0" step="0.01" placeholder="0"></div>
+</div>
+<div class="row" style="margin-top:12px"><button class="primary" id="addItemBtn">Add item</button></div>
+<div id="itemMsg" class="small"></div>
+</div>
+
+<div class="card">
+<h2 id="itinTitle">Itinerary</h2>
+<div id="budgetBox"></div>
+<div id="itin"></div>
+<div class="row no-print" style="margin-top:10px"><button id="printBtn">Print itinerary</button><button id="deleteTripBtn">Delete this trip</button></div>
+</div>
+
+<div class="card">
+<h2>Packing &amp; documents checklist</h2>
+<p class="small">Built for this trip. Use "Auto-build from my itinerary" and D Trip Plan adds the documents and gear your own legs call for — flights add ID and booking refs, stays add chargers and toiletries, and so on.</p>
+<div class="row no-print">
+<div><label for="pLabel">Add your own item</label><input id="pLabel" type="text" placeholder="e.g. Sunscreen" maxlength="60"></div>
+</div>
+<div class="row no-print" style="margin-top:8px"><button class="primary" id="addPackBtn">Add item</button><button id="autoPackBtn">Auto-build from my itinerary</button></div>
+<div id="packList"></div>
+</div>
+
+<p class="small"><strong>What D Trip Plan is — and is not.</strong> This is a <strong>manual planner only</strong>: you type your own flights, stays, activities and booking references in. It does <strong>not</strong> import bookings from email, it gives <strong>no live flight alerts</strong>, and it does <strong>not</strong> sync with any airline, hotel or booking site. Everything is stored on this device only — no account, nothing is sent anywhere.</p>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+<p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+<p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+<p>What app do you want free next?</p>
+<p>We're not here to f spiders</p>
+<p>D Trip Plan — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const CATEGORIES=['flight','stay','activity','food','transport','other'];
+function isValidDate(s){
+ if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;
+ const d=new Date(s+'T00:00:00Z');
+ return !isNaN(d)&&d.toISOString().slice(0,10)===s;
+}
+function money(n){n=Number(n);return isNaN(n)||n<0?0:Math.round(n*100)/100;}
+function validateTrip(t){
+ if(!t||typeof t!=='object')return 'Trip missing';
+ if(!String(t.name||'').trim())return 'Give the trip a name';
+ if(!isValidDate(t.start)||!isValidDate(t.end))return 'Start and end dates are required';
+ if(t.end<t.start)return 'End date is before the start date';
+ return null;
+}
+function makeTrip(input,id){
+ const t={id:String(id),name:String(input.name||'').trim(),start:input.start,end:input.end,budget:money(input.budget)};
+ const err=validateTrip(t);
+ if(err)return {error:err};
+ return {trip:t};
+}
+function validateItem(it){
+ if(!it||typeof it!=='object')return 'Item missing';
+ if(!isValidDate(it.day))return 'A valid day is required';
+ if(!String(it.place||'').trim())return 'Say where or what this is';
+ if(CATEGORIES.indexOf(it.category)<0)return 'Pick a type';
+ return null;
+}
+function makeItem(input,id){
+ const it={id:String(id),tripId:String(input.tripId),day:input.day,time:String(input.time||''),category:input.category,
+  place:String(input.place||'').trim(),notes:String(input.notes||'').trim(),ref:String(input.ref||'').trim(),
+  est:money(input.est),actual:money(input.actual)};
+ const err=validateItem(it);
+ if(err)return {error:err};
+ return {item:it};
+}
+function itemsForTrip(items,tripId){
+ return items.filter(function(i){return i.tripId===String(tripId);});
+}
+function groupByDay(items){
+ const sorted=items.slice().sort(function(a,b){
+  if(a.day!==b.day)return a.day<b.day?-1:1;
+  const ta=a.time||'99:99',tb=b.time||'99:99';
+  return ta<tb?-1:(ta>tb?1:0);
+ });
+ const days=[];const index={};
+ sorted.forEach(function(it){
+  if(index[it.day]===undefined){index[it.day]=days.length;days.push({day:it.day,items:[]});}
+  days[index[it.day]].items.push(it);
+ });
+ return days;
+}
+function budgetTotals(trip,items){
+ let est=0,actual=0;
+ itemsForTrip(items,trip.id).forEach(function(i){est+=i.est;actual+=i.actual;});
+ est=Math.round(est*100)/100;actual=Math.round(actual*100)/100;
+ const budget=money(trip.budget);
+ return {budget:budget,est:est,actual:actual,remainingVsBudget:Math.round((budget-actual)*100)/100,estVsBudget:Math.round((budget-est)*100)/100,overBudget:budget>0&&actual>budget};
+}
+function tripDays(trip){
+ const out=[];const d=new Date(trip.start+'T00:00:00Z');const end=new Date(trip.end+'T00:00:00Z');
+ while(d<=end){out.push(d.toISOString().slice(0,10));d.setUTCDate(d.getUTCDate()+1);}
+ return out;
+}
+const PACK_BASE=['Phone charger','Clothes for each day','Toiletries','Medications','Wallet and cards'];
+const PACK_BY_CATEGORY={
+ flight:['Photo ID / passport','Booking references','Headphones','Neck pillow'],
+ stay:['Phone charger','Toiletries','Sleepwear'],
+ activity:['Comfortable shoes','Water bottle','Sunscreen'],
+ food:['Booking name for reservations'],
+ transport:['Tickets / booking references','Snacks for the road'],
+ other:[]
+};
+function suggestPacking(trip,items){
+ const seen={},out=[];
+ function push(label){const k=label.toLowerCase();if(!seen[k]){seen[k]=1;out.push(label);}}
+ PACK_BASE.forEach(push);
+ itemsForTrip(items,trip.id).forEach(function(i){(PACK_BY_CATEGORY[i.category]||[]).forEach(push);});
+ if(tripDays(trip).length>=4)push('Laundry bag');
+ return out;
+}
+function addPackItem(pack,tripId,label,id){
+ label=String(label||'').trim();
+ if(!label)return {pack:pack,error:'Type the item first'};
+ const dup=pack.some(function(p){return p.tripId===String(tripId)&&p.label.toLowerCase()===label.toLowerCase();});
+ if(dup)return {pack:pack,error:'Already on the list'};
+ return {pack:pack.concat([{id:String(id),tripId:String(tripId),label:label,done:false}])};
+}
+function togglePackItem(pack,id){
+ return pack.map(function(p){return p.id===String(id)?{id:p.id,tripId:p.tripId,label:p.label,done:!p.done}:p;});
+}
+function autoBuildPack(pack,trip,items,nextId){
+ let out=pack.slice();
+ suggestPacking(trip,items).forEach(function(label){
+  const r=addPackItem(out,trip.id,label,nextId());
+  if(!r.error)out=r.pack;
+ });
+ return out;
+}
+// === LOGIC END ===
+const TKEY='dtripplan.trips.v1',IKEY='dtripplan.items.v1',PKEY='dtripplan.pack.v1';
+function load(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}}
+function saveAll(){try{localStorage.setItem(TKEY,JSON.stringify(trips));localStorage.setItem(IKEY,JSON.stringify(items));localStorage.setItem(PKEY,JSON.stringify(pack));}catch(e){alert('Storage is full on this device.')}}
+let trips=load(TKEY),items=load(IKEY),pack=load(PKEY);
+let currentTripId=trips.length?trips[0].id:null;
+let idCounter=Date.now();
+function nextId(){return String(++idCounter);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fmt(n){return '$'+Number(n).toFixed(2)}
+function currentTrip(){return trips.filter(function(t){return t.id===currentTripId;})[0]||null;}
+function render(){
+ const sel=document.getElementById('tripSel');
+ sel.innerHTML=trips.length?trips.map(function(t){return '<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>'}).join(''):'<option value="">No trips yet</option>';
+ if(currentTripId)sel.value=currentTripId;
+ const trip=currentTrip();
+ const itin=document.getElementById('itin'),bb=document.getElementById('budgetBox'),pl=document.getElementById('packList');
+ if(!trip){document.getElementById('itinTitle').textContent='Itinerary';itin.innerHTML='<p class="small">Add a trip above to start planning.</p>';bb.innerHTML='';pl.innerHTML='';return;}
+ document.getElementById('itinTitle').textContent='Itinerary — '+trip.name+' ('+trip.start+' to '+trip.end+')';
+ const bt=budgetTotals(trip,items);
+ const pct=bt.budget>0?Math.min(100,Math.round(bt.actual/bt.budget*100)):0;
+ bb.innerHTML='<p class="small">Budget '+fmt(bt.budget)+' · Estimated '+fmt(bt.est)+' · Spent so far '+fmt(bt.actual)+' · '+(bt.overBudget?'<strong>Over budget by '+fmt(-bt.remainingVsBudget)+'</strong>':'Left vs budget '+fmt(bt.remainingVsBudget))+'</p><div class="bar-track"><div class="bar-fill" style="width:'+pct+'%"></div></div>';
+ const days=groupByDay(itemsForTrip(items,trip.id));
+ itin.innerHTML=days.length?days.map(function(d){
+  return '<div class="day"><h3>'+esc(d.day)+'</h3>'+d.items.map(function(i){
+   return '<div class="item"><strong>'+esc(i.time?i.time+' · ':'')+esc(i.place)+'</strong> <span class="meta">['+esc(i.category)+']</span>'+
+    (i.notes?'<div>'+esc(i.notes)+'</div>':'')+
+    '<div class="meta">'+(i.ref?'Ref: '+esc(i.ref)+' · ':'')+'Est '+fmt(i.est)+' · Actual '+fmt(i.actual)+'</div>'+
+    '<button class="no-print" data-del="'+esc(i.id)+'">Delete</button></div>';
+  }).join('')+'</div>';
+ }).join(''):'<p class="small">No items yet — add flights, stays and activities above.</p>';
+ itin.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){items=items.filter(function(i){return i.id!==b.getAttribute('data-del');});saveAll();render();};});
+ const mine=pack.filter(function(p){return p.tripId===trip.id;});
+ pl.innerHTML=mine.length?mine.map(function(p){
+  return '<div class="pack"><input type="checkbox" data-pack="'+esc(p.id)+'"'+(p.done?' checked':'')+'><span class="'+(p.done?'done':'')+'">'+esc(p.label)+'</span></div>';
+ }).join(''):'<p class="small">Nothing on the list yet.</p>';
+ pl.querySelectorAll('[data-pack]').forEach(function(c){c.onchange=function(){pack=togglePackItem(pack,c.getAttribute('data-pack'));saveAll();render();};});
+}
+document.getElementById('addTripBtn').onclick=function(){
+ const r=makeTrip({name:document.getElementById('tName').value,start:document.getElementById('tStart').value,end:document.getElementById('tEnd').value,budget:document.getElementById('tBudget').value},nextId());
+ const msg=document.getElementById('tripMsg');
+ if(r.error){msg.textContent=r.error;return;}
+ trips=trips.concat([r.trip]);currentTripId=r.trip.id;saveAll();msg.textContent='Trip added.';render();
+};
+document.getElementById('tripSel').onchange=function(){currentTripId=this.value;render();};
+document.getElementById('addItemBtn').onclick=function(){
+ const trip=currentTrip();const msg=document.getElementById('itemMsg');
+ if(!trip){msg.textContent='Add a trip first.';return;}
+ const r=makeItem({tripId:trip.id,day:document.getElementById('iDay').value,time:document.getElementById('iTime').value,category:document.getElementById('iCat').value,place:document.getElementById('iPlace').value,notes:document.getElementById('iNotes').value,ref:document.getElementById('iRef').value,est:document.getElementById('iEst').value,actual:document.getElementById('iActual').value},nextId());
+ if(r.error){msg.textContent=r.error;return;}
+ items=items.concat([r.item]);saveAll();msg.textContent='Item added.';render();
+};
+document.getElementById('addPackBtn').onclick=function(){
+ const trip=currentTrip();if(!trip)return;
+ const r=addPackItem(pack,trip.id,document.getElementById('pLabel').value,nextId());
+ if(r.error){alert(r.error);return;}
+ pack=r.pack;document.getElementById('pLabel').value='';saveAll();render();
+};
+document.getElementById('autoPackBtn').onclick=function(){
+ const trip=currentTrip();if(!trip)return;
+ pack=autoBuildPack(pack,trip,items,nextId);saveAll();render();
+};
+document.getElementById('printBtn').onclick=function(){window.print();};
+document.getElementById('deleteTripBtn').onclick=function(){
+ const trip=currentTrip();if(!trip)return;
+ trips=trips.filter(function(t){return t.id!==trip.id;});
+ items=items.filter(function(i){return i.tripId!==trip.id;});
+ pack=pack.filter(function(p){return p.tripId!==trip.id;});
+ currentTripId=trips.length?trips[0].id:null;saveAll();render();
+};
+render();
+</script>
+</body>
+</html>

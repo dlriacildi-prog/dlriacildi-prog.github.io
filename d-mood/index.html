@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Mood — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800;width:100%} button.small{font-size:13px;padding:8px}
+ button.sel{background:#ffea00;color:#111;font-weight:700}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+ .cal div{padding:8px 2px;text-align:center;font-size:13px;border-radius:8px;background:#12181e;color:#d7dee5}
+ .cal .hd{background:none;color:#aeb9c2;font-weight:700}
+ .cal .m1{background:#8c2f39;color:#fff}.cal .m2{background:#8c5a2b;color:#fff}.cal .m3{background:#5c6570;color:#fff}.cal .m4{background:#3f7a4d;color:#fff}.cal .m5{background:#2e8c46;color:#fff;font-weight:700}
+ .cal .today{outline:2px solid #ffea00}
+ .hist{border-bottom:1px solid #2e3944;padding:8px 0;font-size:14px;color:#d7dee5}.hist:last-child{border-bottom:none}
+ .bar{display:flex;align-items:flex-end;gap:3px;height:90px;margin-top:8px}
+ .bar div{flex:1;background:#ffea00;border-radius:4px 4px 0 0;min-height:4px}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+ .note{font-size:12px;color:#aeb9c2;border:1px solid #3a4753;border-radius:8px;padding:8px}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Mood</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>100% private — on this device only</h2>
+ <p>No account, no cloud, no data taken. Your journal stays in this browser on this device, and you can download a full copy of your own data any time below — that export is your backup.</p>
+ <p class="note"><strong>A journal, not a medical app:</strong> D Mood is a personal mood journal. It is not a medical app: it offers no therapy, no diagnosis and no mental-health treatment. If you are struggling, please reach out to a doctor or a support service you trust.</p></div>
+
+ <div class="card"><h2>Daily check-in</h2>
+ <label for="eDate">Date</label><input id="eDate" type="date">
+ <label>How was today? (tap one)</label><div class="row" id="moodBox"></div>
+ <label>What were you doing? (tap any that apply)</label><div class="row" id="actBox"></div>
+ <label for="customAct">Add your own activity</label>
+ <div class="row"><input id="customAct" placeholder="e.g. Gardening"><button class="small" id="addActBtn" type="button">Add activity</button></div>
+ <label for="eNote">Note (optional)</label><input id="eNote" placeholder="Anything you want to remember about today">
+ <div class="err" id="eErr"></div><button class="primary" id="saveEntry">Save check-in</button>
+ <p id="entryInfo"></p></div>
+
+ <div class="card"><h2>Calendar</h2>
+ <div class="row"><button id="prevMonth" class="small">← Prev</button><strong id="calTitle" style="align-self:center;text-align:center"></strong><button id="nextMonth" class="small">Next →</button></div>
+ <div class="cal" id="cal"></div>
+ <p><span class="tag">Colour = your logged mood that day (1 Awful → 5 Great)</span></p>
+ <p id="streakInfo"></p></div>
+
+ <div class="card"><h2>Trends — last 14 days</h2><div id="trend"></div></div>
+
+ <div class="card"><h2>What lifts me</h2>
+ <p>Your own activities, ranked by the average mood you logged on days you did them — a keep-doing-more-of-this list from your own journal, the extra the paid apps don't give you.</p>
+ <div id="lifts"></div></div>
+
+ <div class="card"><h2>Recent check-ins</h2><div id="recent"></div></div>
+
+ <div class="card"><h2>Your data — you own it</h2>
+ <div class="row"><button class="small" id="exportBtn">Download my data (JSON)</button>
+ <button class="small" id="exportCsvBtn">Download my data (CSV)</button>
+ <button class="small" id="clearBtn">Delete everything</button></div>
+ <label for="importFile">Import a D Mood JSON file</label><input id="importFile" type="file" accept=".json,application/json">
+ <div class="err" id="ioMsg"></div></div>
+</main>
+<footer><div class="banner-slot"><!-- PENDING ADSENSE REACTIVATION -->Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Mood — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const MOOD_LABELS = {1:'Awful',2:'Low',3:'Okay',4:'Good',5:'Great'};
+const BASE_ACTIVITIES = ['Work','Exercise','Family','Friends','Slept well','Outdoors','Music','Reading','Good food','Rest'];
+function isValidDateString(s){
+  if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d=new Date(s+'T00:00:00Z'); return !isNaN(d) && d.toISOString().slice(0,10)===s;
+}
+function addDays(iso,days){ const d=new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+days); return d.toISOString().slice(0,10); }
+function validateActivityName(name){
+  if(typeof name!=='string') return null;
+  const n=name.trim().slice(0,40);
+  return n?n:null;
+}
+function validateEntry(raw,allowedActivities){
+  const errors=[];
+  if(!raw||typeof raw!=='object') return {ok:false,errors:['entry is missing'],entry:null};
+  if(!isValidDateString(raw.date)) errors.push('a real date is required');
+  if(!Number.isInteger(raw.mood)||raw.mood<1||raw.mood>5) errors.push('pick a mood from 1 to 5');
+  const allowed=Array.isArray(allowedActivities)?allowedActivities:BASE_ACTIVITIES;
+  const acts=[]; (Array.isArray(raw.activities)?raw.activities:[]).forEach(v=>{
+    if(!allowed.includes(v)) errors.push('unknown activity: '+v); else if(!acts.includes(v)) acts.push(v);
+  });
+  if(errors.length) return {ok:false,errors:errors,entry:null};
+  return {ok:true,errors:[],entry:{date:raw.date,mood:raw.mood,activities:acts,
+    note:typeof raw.note==='string'?raw.note.trim().slice(0,500):''}};
+}
+function sortedDates(entries){ return Object.keys(entries||{}).sort(); }
+function computeStreak(entries,todayIso){
+  let streak=0; let cur=todayIso;
+  if(!entries||!entries[cur]) cur=addDays(cur,-1);
+  while(entries&&entries[cur]){ streak++; cur=addDays(cur,-1); }
+  return streak;
+}
+function trendSeries(entries,todayIso,days){
+  const out=[];
+  for(let i=days-1;i>=0;i--){
+    const d=addDays(todayIso,-i); const e=entries?entries[d]:null;
+    out.push({date:d,mood:e?e.mood:null});
+  }
+  return out;
+}
+function averageMood(entries){
+  const dates=sortedDates(entries); if(!dates.length) return null;
+  const sum=dates.reduce((x,d)=>x+entries[d].mood,0);
+  return Math.round(sum/dates.length*100)/100;
+}
+function activityStats(entries){
+  const byAct={};
+  sortedDates(entries).forEach(d=>{
+    const e=entries[d];
+    e.activities.forEach(a=>{ if(!byAct[a]) byAct[a]={activity:a,count:0,sum:0}; byAct[a].count++; byAct[a].sum+=e.mood; });
+  });
+  return Object.keys(byAct).map(k=>({activity:k,count:byAct[k].count,avg:Math.round(byAct[k].sum/byAct[k].count*100)/100}))
+    .sort((a,b)=>b.avg-a.avg||b.count-a.count||(a.activity<b.activity?-1:1));
+}
+function calendarMonth(year,month,entries){
+  const first=new Date(Date.UTC(year,month,1)); let dow=(first.getUTCDay()+6)%7;
+  const startIso=addDays(first.toISOString().slice(0,10),-dow);
+  const cells=[];
+  for(let i=0;i<42;i++){
+    const iso=addDays(startIso,i); const e=entries?entries[iso]:null;
+    cells.push({iso:iso,day:+iso.slice(8,10),inMonth:+iso.slice(5,7)===month+1,mood:e?e.mood:null});
+  }
+  return cells;
+}
+function exportData(state){
+  return JSON.stringify({app:'d-mood',version:1,entries:state.entries||{},customActivities:state.customActivities||[]},null,2);
+}
+function moodDistribution(entries){
+  const dist={1:0,2:0,3:0,4:0,5:0};
+  sortedDates(entries).forEach(d=>{ const m=entries[d].mood; if(dist[m]!=null) dist[m]++; });
+  return dist;
+}
+function csvEscape(s){ const v=String(s==null?'':s); return /[",\n]/.test(v)? '"'+v.replace(/"/g,'""')+'"' : v; }
+function exportCSV(state){
+  const entries=(state&&state.entries)||{};
+  const rows=['date,mood,mood_label,activities,note'];
+  sortedDates(entries).forEach(d=>{ const e=entries[d];
+    rows.push([d,e.mood,MOOD_LABELS[e.mood]||'',(e.activities||[]).join('; '),e.note||''].map(csvEscape).join(','));
+  });
+  return rows.join('\n');
+}
+function parseImport(text){
+  let j; try{ j=JSON.parse(text); }catch(e){ return {ok:false,errors:['that file is not valid JSON'],state:null}; }
+  if(!j||typeof j!=='object'||typeof j.entries!=='object'||j.entries===null||Array.isArray(j.entries)) return {ok:false,errors:['that file does not look like a D Mood export'],state:null};
+  const errors=[]; const custom=[];
+  (Array.isArray(j.customActivities)?j.customActivities:[]).forEach(v=>{ const n=validateActivityName(v); if(n&&!BASE_ACTIVITIES.includes(n)&&!custom.includes(n)) custom.push(n); });
+  const allowed=BASE_ACTIVITIES.concat(custom);
+  const entries={};
+  Object.keys(j.entries).forEach(k=>{ const raw=Object.assign({},j.entries[k],{date:k}); const v=validateEntry(raw,allowed); if(v.ok) entries[v.entry.date]=v.entry; else errors.push('a saved day was skipped ('+k+'): '+v.errors.join('; ')); });
+  return {ok:errors.length===0,errors:errors,state:{entries:entries,customActivities:custom}};
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let saved=loadJSON('dmood',{entries:{},customActivities:[]});
+let state={entries:{},customActivities:[]};
+if(saved&&Array.isArray(saved.customActivities)) saved.customActivities.forEach(v=>{ const n=validateActivityName(v); if(n&&!BASE_ACTIVITIES.includes(n)&&!state.customActivities.includes(n)) state.customActivities.push(n); });
+if(saved&&saved.entries&&typeof saved.entries==='object') Object.keys(saved.entries).forEach(k=>{ const v=validateEntry(Object.assign({},saved.entries[k],{date:k}),BASE_ACTIVITIES.concat(state.customActivities)); if(v.ok) state.entries[v.entry.date]=v.entry; });
+function save(){ try{ localStorage.setItem('dmood', JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function allowedActs(){ return BASE_ACTIVITIES.concat(state.customActivities); }
+let pickedMood=null; const pickedActs=new Set();
+function renderMoodBox(){
+  const box=document.getElementById('moodBox'); box.innerHTML='';
+  [1,2,3,4,5].forEach(n=>{ const b=document.createElement('button'); b.type='button'; b.className='small'+(pickedMood===n?' sel':''); b.textContent=n+' '+MOOD_LABELS[n];
+    b.addEventListener('click',()=>{ pickedMood=n; renderMoodBox(); }); box.appendChild(b); });
+}
+function renderActBox(){
+  const box=document.getElementById('actBox'); box.innerHTML='';
+  allowedActs().forEach(a=>{ const b=document.createElement('button'); b.type='button'; b.className='small'+(pickedActs.has(a)?' sel':''); b.textContent=a;
+    b.addEventListener('click',()=>{ if(pickedActs.has(a)) pickedActs.delete(a); else pickedActs.add(a); renderActBox(); }); box.appendChild(b); });
+}
+function todayIso(){ return new Date().toLocaleDateString('en-CA'); }
+let viewD=new Date(); viewD.setDate(1);
+function renderCal(){
+  const y=viewD.getFullYear(), m=viewD.getMonth();
+  document.getElementById('calTitle').textContent=viewD.toLocaleString('en-AU',{month:'long',year:'numeric'});
+  const cells=calendarMonth(y,m,state.entries); const t=todayIso();
+  document.getElementById('cal').innerHTML=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>'<div class="hd">'+d+'</div>').join('')+
+    cells.map(c=>'<div class="'+(c.mood?'m'+c.mood:'')+(c.iso===t?' today':'')+'" style="'+(c.inMonth?'':'opacity:.35')+'">'+c.day+'</div>').join('');
+  const streak=computeStreak(state.entries,t);
+  document.getElementById('streakInfo').innerHTML='<span class="tag">Current streak: '+streak+' day'+(streak===1?'':'s')+'</span><span class="tag">Check-ins logged: '+sortedDates(state.entries).length+'</span>'+(averageMood(state.entries)!=null?'<span class="tag">Average mood: '+averageMood(state.entries)+' / 5</span>':'')+(function(){ const dist=moodDistribution(state.entries); return sortedDates(state.entries).length? '<br>'+[1,2,3,4,5].map(n=>'<span class="tag">'+esc(MOOD_LABELS[n])+': '+dist[n]+'</span>').join('') : ''; })();
+}
+function renderTrend(){
+  const box=document.getElementById('trend'); const s=trendSeries(state.entries,todayIso(),14);
+  if(!s.some(x=>x.mood!=null)){ box.innerHTML='<p>No check-ins in the last 14 days yet — trends build from your own entries, nothing is guessed.</p>'; return; }
+  box.innerHTML='<div class="bar">'+s.map(x=>'<div title="'+esc(x.date)+(x.mood?': '+x.mood+' '+esc(MOOD_LABELS[x.mood]):': no check-in')+'" style="height:'+(x.mood?x.mood/5*100:3)+'%'+(x.mood?'':';background:#3a4753')+'"></div>').join('')+'</div><p>'+esc(s[0].date)+' → '+esc(s[s.length-1].date)+' · bar height = mood 1–5, grey = no check-in.</p>';
+}
+function renderLifts(){
+  const box=document.getElementById('lifts'); const stats=activityStats(state.entries);
+  if(!stats.length){ box.innerHTML='<p>No activities logged yet — save a check-in with activities and your ranked list appears here.</p>'; return; }
+  box.innerHTML=stats.map(s=>'<div class="hist"><strong>'+esc(s.activity)+'</strong> — average mood '+s.avg+' / 5 across '+s.count+' day'+(s.count===1?'':'s')+'</div>').join('');
+}
+function renderRecent(){
+  const box=document.getElementById('recent'); const dates=sortedDates(state.entries).reverse().slice(0,14);
+  if(!dates.length){ box.innerHTML='<p>No check-ins yet.</p>'; return; }
+  box.innerHTML=dates.map(d=>{ const e=state.entries[d]; return '<div class="hist"><strong>'+esc(d)+'</strong> · '+e.mood+' '+esc(MOOD_LABELS[e.mood])+(e.activities.length?' · '+esc(e.activities.join(', ')):'')+(e.note?' · '+esc(e.note):'')+' <button class="small" data-del="'+esc(d)+'">Delete</button></div>'; }).join('');
+}
+function renderAll(){ renderCal(); renderTrend(); renderLifts(); renderRecent(); }
+document.getElementById('prevMonth').addEventListener('click',()=>{ viewD.setMonth(viewD.getMonth()-1); renderCal(); });
+document.getElementById('nextMonth').addEventListener('click',()=>{ viewD.setMonth(viewD.getMonth()+1); renderCal(); });
+document.getElementById('addActBtn').addEventListener('click',()=>{
+  const err=document.getElementById('eErr'); const n=validateActivityName(document.getElementById('customAct').value);
+  if(!n){ err.textContent='Type an activity name first.'; return; }
+  if(allowedActs().includes(n)){ err.textContent='That activity is already on the list.'; return; }
+  err.textContent=''; state.customActivities.push(n); document.getElementById('customAct').value=''; save(); renderActBox();
+});
+document.getElementById('saveEntry').addEventListener('click',()=>{
+  const err=document.getElementById('eErr');
+  const v=validateEntry({date:document.getElementById('eDate').value,mood:pickedMood,activities:Array.from(pickedActs),note:document.getElementById('eNote').value},allowedActs());
+  if(!v.ok){ err.textContent='Check the check-in: '+v.errors.join('; ')+'.'; return; }
+  err.textContent=''; state.entries[v.entry.date]=v.entry; save();
+  document.getElementById('entryInfo').textContent='Saved for '+v.entry.date+'. Saving again for the same day replaces that day\'s check-in.';
+  renderAll();
+});
+document.getElementById('recent').addEventListener('click',e=>{ const b=e.target.closest('button[data-del]'); if(!b) return; delete state.entries[b.dataset.del]; save(); renderAll(); });
+document.getElementById('exportBtn').addEventListener('click',()=>{
+  const blob=new Blob([exportData(state)],{type:'application/json'}); const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='d-mood-data.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),300);
+});
+document.getElementById('exportCsvBtn').addEventListener('click',()=>{
+  const blob=new Blob([exportCSV(state)],{type:'text/csv'}); const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='d-mood-data.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),300);
+});
+document.getElementById('importFile').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0]; const msg=document.getElementById('ioMsg'); if(!f) return;
+  const r=new FileReader(); r.onload=()=>{ const res=parseImport(String(r.result||'')); if(res.state){ state=res.state; save(); renderActBox(); renderAll(); msg.textContent=res.ok?'':'Imported with notes: '+res.errors.join('; '); } else { msg.textContent='Import failed: '+res.errors.join('; '); } };
+  r.readAsText(f);
+});
+document.getElementById('clearBtn').addEventListener('click',()=>{ if(!sortedDates(state.entries).length&&!state.customActivities.length) return; if(!confirm('Delete ALL your D Mood data from this device? Download a copy first if you want to keep it.')) return; state={entries:{},customActivities:[]}; pickedActs.clear(); save(); renderActBox(); renderAll(); });
+(function(){ document.getElementById('eDate').value=todayIso(); })();
+renderMoodBox(); renderActBox(); renderAll();
+</script>
+</body>
+</html>

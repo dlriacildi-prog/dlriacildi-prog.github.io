@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D BPLog — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800;width:100%} button.small{font-size:13px;padding:8px}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .hist{border-bottom:1px solid #2e3944;padding:8px 0;font-size:14px;color:#d7dee5}.hist:last-child{border-bottom:none}
+ table{width:100%;border-collapse:collapse;font-size:13px;color:#d7dee5} th,td{border:1px solid #2e3944;padding:6px;text-align:left} th{color:#ffea00}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+ .note{font-size:12px;color:#aeb9c2;border:1px solid #3a4753;border-radius:8px;padding:8px}
+ .limit{border:2px solid #ffea00}
+ @media print{ body{background:#fff;color:#000} header,footer,.d-suite-footer,.noprint{display:none} .card{border:none;background:#fff} p,td,th{color:#000} }
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D BPLog</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card limit"><h2>A log only — read this first</h2>
+ <p><strong>D BPLog cannot measure blood pressure.</strong> No app on this phone can. You take a reading with your own cuff, then type the numbers in here.</p>
+ <p>This app only records and averages the numbers you enter. It does not interpret your readings and it does not tell you what they mean.</p>
+ <p><strong>Talk to your doctor about your readings.</strong> Take the printable log below to your appointment.</p>
+ <p>No account, no cloud, no data taken. Everything stays in this browser on this device.</p></div>
+
+ <div class="card"><h2>Profile</h2>
+ <p>More than one person can keep a separate log on this one device.</p>
+ <label for="profileName">Profile name</label>
+ <div class="row"><input id="profileName" placeholder="e.g. Dean"><button class="small" id="addProfile">Add profile</button></div>
+ <label for="profileSel">Active profile</label><select id="profileSel"></select>
+ <div class="err" id="profErr"></div></div>
+
+ <div class="card"><h2>Log a reading</h2>
+ <div class="row"><div><label for="rSys">Top number (systolic)</label><input id="rSys" type="number" inputmode="numeric" min="0"></div>
+ <div><label for="rDia">Bottom number (diastolic)</label><input id="rDia" type="number" inputmode="numeric" min="0"></div>
+ <div><label for="rPulse">Pulse (bpm, optional)</label><input id="rPulse" type="number" inputmode="numeric" min="0"></div></div>
+ <div class="row"><div><label for="rWhen">Date and time</label><input id="rWhen" type="datetime-local"></div>
+ <div><label for="rArm">Arm</label><select id="rArm"><option value="left">Left</option><option value="right">Right</option></select></div>
+ <div><label for="rPos">Position (optional)</label><select id="rPos"><option value="">—</option><option value="sitting">Sitting</option><option value="standing">Standing</option><option value="lying">Lying down</option></select></div></div>
+ <label for="rNote">Note (optional)</label><input id="rNote" placeholder="Anything you want to remember">
+ <div class="err" id="rErr"></div><button class="primary" id="addReading">Save reading</button></div>
+
+ <div class="card"><h2>Your averages</h2><div id="avgs"></div>
+ <p class="note">Averages are simple maths on your own entries, shown exactly as numbers. Nothing here is a verdict on your readings — talk to your doctor about your readings.</p></div>
+
+ <div class="card"><h2>Trend — your own numbers over time</h2><div id="chart"></div></div>
+
+ <div class="card"><h2>History</h2><div id="history"></div></div>
+
+ <div class="card"><h2>Appointment sheet — 7-day averages</h2>
+ <p>The twice-daily, 7-day format many GPs ask for: one tap builds a sheet with the morning and evening average for each of the last 7 days, ending on your most recent reading day.</p>
+ <div id="sheet"></div>
+ <div class="row noprint"><button class="small" id="printBtn">Print log / save as PDF</button>
+ <button class="small" id="csvBtn">Download CSV</button></div></div>
+
+ <div class="card"><h2>Your data — you own it</h2>
+ <div class="row"><button class="small" id="exportBtn">Download my data (JSON)</button>
+ <button class="small" id="clearBtn">Delete everything</button></div>
+ <label for="importFile">Import a D BPLog JSON file</label><input id="importFile" type="file" accept=".json,application/json">
+ <div class="err" id="ioMsg"></div></div>
+</main>
+<footer><div class="banner-slot"><!-- PENDING ADSENSE REACTIVATION -->Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D BPLog — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const ARMS = ['left','right'];
+const POSITIONS = ['','sitting','standing','lying'];
+function isValidDateTime(s){
+  if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s)) return false;
+  const d=new Date(s); if(isNaN(d)) return false;
+  const p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())===s;
+}
+function datePart(dt){ return dt.slice(0,10); }
+function addDaysISO(iso,days){ const d=new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+days); return d.toISOString().slice(0,10); }
+function hourOf(dt){ return +dt.slice(11,13); }
+function validateReading(raw){
+  const errors=[];
+  if(!raw||typeof raw!=='object') return {ok:false,errors:['reading is missing'],entry:null};
+  const sys=+raw.sys, dia=+raw.dia, pulse=(raw.pulse===''||raw.pulse==null)?null:+raw.pulse;
+  if(!isValidDateTime(raw.dt)) errors.push('a real date and time is required');
+  if(!Number.isFinite(sys)||sys<40||sys>300) errors.push('top number must be between 40 and 300');
+  if(!Number.isFinite(dia)||dia<20||dia>200) errors.push('bottom number must be between 20 and 200');
+  if(Number.isFinite(sys)&&Number.isFinite(dia)&&dia>=sys) errors.push('bottom number must be lower than the top number');
+  if(pulse!==null&&(!Number.isFinite(pulse)||pulse<20||pulse>250)) errors.push('pulse must be between 20 and 250');
+  const arm=raw.arm||'left'; if(!ARMS.includes(arm)) errors.push('pick an arm from the list');
+  const pos=raw.pos||''; if(!POSITIONS.includes(pos)) errors.push('pick a position from the list');
+  if(errors.length) return {ok:false,errors:errors,entry:null};
+  return {ok:true,errors:[],entry:{dt:raw.dt,sys:Math.round(sys),dia:Math.round(dia),pulse:pulse===null?null:Math.round(pulse),arm:arm,pos:pos,note:typeof raw.note==='string'?raw.note.trim().slice(0,300):''}};
+}
+function sortEntries(list){ return (Array.isArray(list)?list.slice():[]).sort((a,b)=>a.dt<b.dt?-1:a.dt>b.dt?1:0); }
+function meanRound(list,key){
+  const vals=list.map(e=>e[key]).filter(v=>typeof v==='number'&&isFinite(v));
+  if(!vals.length) return null;
+  return Math.round(vals.reduce((x,y)=>x+y,0)/vals.length);
+}
+function summarise(list){
+  if(!list.length) return null;
+  return {count:list.length, sys:meanRound(list,'sys'), dia:meanRound(list,'dia'), pulse:meanRound(list,'pulse')};
+}
+function averages(entries){
+  const es=sortEntries(entries);
+  if(!es.length) return {all:null,last7:null,last30:null,morning:null,evening:null,refDate:null};
+  const ref=datePart(es[es.length-1].dt);
+  const inWindow=days=>es.filter(e=>{ const d=datePart(e.dt); return d>addDaysISO(ref,-days)&&d<=ref; });
+  return { all:summarise(es), last7:summarise(inWindow(7)), last30:summarise(inWindow(30)),
+    morning:summarise(es.filter(e=>hourOf(e.dt)<12)), evening:summarise(es.filter(e=>hourOf(e.dt)>=12)), refDate:ref };
+}
+function sevenDaySheet(entries){
+  const es=sortEntries(entries);
+  if(!es.length) return [];
+  const ref=datePart(es[es.length-1].dt);
+  const rows=[];
+  for(let i=6;i>=0;i--){
+    const day=addDaysISO(ref,-i);
+    const dayEntries=es.filter(e=>datePart(e.dt)===day);
+    rows.push({date:day, morning:summarise(dayEntries.filter(e=>hourOf(e.dt)<12)), evening:summarise(dayEntries.filter(e=>hourOf(e.dt)>=12)), count:dayEntries.length});
+  }
+  return rows;
+}
+function trendPoints(entries){
+  const es=sortEntries(entries);
+  return es.map(e=>({dt:e.dt,sys:e.sys,dia:e.dia}));
+}
+function trendChartSVG(entries,w,h){
+  w=w||600; h=h||180;
+  const pts=trendPoints(entries);
+  if(pts.length<2) return '';
+  const vals=[]; pts.forEach(p=>{ vals.push(p.sys); vals.push(p.dia); });
+  let min=Math.min.apply(null,vals), max=Math.max.apply(null,vals);
+  if(max-min<10){ max+=5; min-=5; }
+  const X=i=>Math.round(10+i*(w-20)/(pts.length-1));
+  const Y=v=>Math.round(h-10-(v-min)*(h-20)/(max-min));
+  const line=key=>pts.map((p,i)=>(i===0?'M':'L')+X(i)+','+Y(p[key])).join(' ');
+  return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" role="img" aria-label="Trend chart of your logged numbers"><path d="'+line('sys')+'" fill="none" stroke="#ffea00" stroke-width="2"/><path d="'+line('dia')+'" fill="none" stroke="#aeb9c2" stroke-width="2"/></svg>';
+}
+function csvEscape(v){ const s=v==null?'':String(v); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }
+function toCSV(entries){
+  const rows=[['date_time','systolic','diastolic','pulse','arm','position','note'].join(',')];
+  sortEntries(entries).forEach(e=>rows.push([e.dt,e.sys,e.dia,e.pulse==null?'':e.pulse,e.arm,e.pos||'',e.note||''].map(csvEscape).join(',')));
+  return rows.join('\n')+'\n';
+}
+function exportData(state){
+  return JSON.stringify({app:'d-bplog',version:1,profiles:state.profiles||['Default'],entries:state.entries||{}},null,2);
+}
+function parseImport(text){
+  let j; try{ j=JSON.parse(text); }catch(e){ return {ok:false,errors:['that file is not valid JSON'],state:null}; }
+  if(!j||typeof j!=='object'||j.app!=='d-bplog'||!Array.isArray(j.profiles)||typeof j.entries!=='object'||j.entries===null) return {ok:false,errors:['that file does not look like a D BPLog export'],state:null};
+  const errors=[]; const entries={};
+  j.profiles.forEach(p=>{ entries[p]=[]; (Array.isArray(j.entries[p])?j.entries[p]:[]).forEach(r=>{ const v=validateReading(r); if(v.ok) entries[p].push(v.entry); else errors.push('a saved reading was skipped: '+v.errors.join('; ')); }); entries[p]=sortEntries(entries[p]); });
+  return {ok:errors.length===0,errors:errors,state:{profiles:j.profiles.slice(),entries:entries}};
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let saved=loadJSON('dbplog',null);
+let state={profiles:['Default'],entries:{Default:[]},active:'Default'};
+if(saved&&Array.isArray(saved.profiles)&&saved.profiles.length){ const res=parseImport(JSON.stringify(Object.assign({app:'d-bplog'},saved))); if(res.state){ state.profiles=res.state.profiles; state.entries=res.state.entries; state.active=state.profiles.includes(saved.active)?saved.active:state.profiles[0]; } }
+function save(){ try{ localStorage.setItem('dbplog', JSON.stringify({profiles:state.profiles,entries:state.entries,active:state.active})); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function myEntries(){ return state.entries[state.active]||[]; }
+function fmtSum(s){ return s? s.sys+' / '+s.dia+(s.pulse!=null?' · pulse '+s.pulse:'')+' ('+s.count+' reading'+(s.count===1?'':'s')+')' : 'no readings'; }
+function renderProfiles(){
+  document.getElementById('profileSel').innerHTML=state.profiles.map(p=>'<option value="'+esc(p)+'"'+(p===state.active?' selected':'')+'>'+esc(p)+'</option>').join('');
+}
+function renderAvgs(){
+  const a=averages(myEntries()); const box=document.getElementById('avgs');
+  if(!a.all){ box.innerHTML='<p>No readings yet — averages appear once you log your first reading.</p>'; return; }
+  box.innerHTML='<p><span class="tag">Last 7 days: '+esc(fmtSum(a.last7))+'</span></p><p><span class="tag">Last 30 days: '+esc(fmtSum(a.last30))+'</span></p><p><span class="tag">All time: '+esc(fmtSum(a.all))+'</span></p><p><span class="tag">Morning (before midday): '+esc(fmtSum(a.morning))+'</span><span class="tag">Evening (midday on): '+esc(fmtSum(a.evening))+'</span></p>';
+}
+function renderChart(){
+  const svg=trendChartSVG(myEntries());
+  document.getElementById('chart').innerHTML=svg? svg+'<p><span class="tag">Yellow line = top number</span><span class="tag">Grey line = bottom number</span></p>' : '<p>Log at least two readings to see your trend line.</p>';
+}
+function renderHistory(){
+  const es=sortEntries(myEntries()).slice().reverse();
+  document.getElementById('history').innerHTML=es.length? es.slice(0,50).map(e=>'<div class="hist"><strong>'+esc(e.dt.replace('T',' '))+'</strong> — '+e.sys+' / '+e.dia+(e.pulse!=null?' · pulse '+e.pulse:'')+' · '+esc(e.arm)+' arm'+(e.pos?' · '+esc(e.pos):'')+(e.note?' · '+esc(e.note):'')+' <button class="small" data-del="'+esc(e.dt)+'|'+e.sys+'|'+e.dia+'">Delete</button></div>').join('') : '<p>No readings logged yet.</p>';
+}
+function renderSheet(){
+  const rows=sevenDaySheet(myEntries()); const box=document.getElementById('sheet');
+  if(!rows.length){ box.innerHTML='<p>Your appointment sheet appears once you log a reading.</p>'; return; }
+  const cell=s=>s? s.sys+' / '+s.dia : '—';
+  box.innerHTML='<table><tr><th>Date</th><th>Morning average</th><th>Evening average</th><th>Readings</th></tr>'+rows.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+cell(r.morning)+'</td><td>'+cell(r.evening)+'</td><td>'+r.count+'</td></tr>').join('')+'</table><p class="note">D BPLog — a record of readings you entered yourself. Talk to your doctor about your readings.</p>';
+}
+function renderAll(){ renderProfiles(); renderAvgs(); renderChart(); renderHistory(); renderSheet(); }
+document.getElementById('addProfile').addEventListener('click',()=>{
+  const name=document.getElementById('profileName').value.trim().slice(0,40); const err=document.getElementById('profErr');
+  if(!name){ err.textContent='Type a profile name first.'; return; }
+  if(state.profiles.includes(name)){ err.textContent='That profile already exists.'; return; }
+  err.textContent=''; state.profiles.push(name); state.entries[name]=[]; state.active=name; save(); renderAll();
+});
+document.getElementById('profileSel').addEventListener('change',e=>{ state.active=e.target.value; save(); renderAll(); });
+document.getElementById('addReading').addEventListener('click',()=>{
+  const err=document.getElementById('rErr');
+  const v=validateReading({dt:document.getElementById('rWhen').value,sys:document.getElementById('rSys').value,dia:document.getElementById('rDia').value,pulse:document.getElementById('rPulse').value,arm:document.getElementById('rArm').value,pos:document.getElementById('rPos').value,note:document.getElementById('rNote').value});
+  if(!v.ok){ err.textContent='Check the reading: '+v.errors.join('; ')+'.'; return; }
+  err.textContent=''; state.entries[state.active]=sortEntries(myEntries().concat([v.entry])); save(); renderAll();
+});
+document.getElementById('history').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-del]'); if(!b) return;
+  const parts=b.dataset.del.split('|');
+  state.entries[state.active]=myEntries().filter(x=>!(x.dt===parts[0]&&String(x.sys)===parts[1]&&String(x.dia)===parts[2]));
+  save(); renderAll();
+});
+function download(name,text,type){ const blob=new Blob([text],{type:type}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),300); }
+document.getElementById('csvBtn').addEventListener('click',()=>download('d-bplog-log.csv',toCSV(myEntries()),'text/csv'));
+document.getElementById('printBtn').addEventListener('click',()=>window.print());
+document.getElementById('exportBtn').addEventListener('click',()=>download('d-bplog-data.json',exportData(state),'application/json'));
+document.getElementById('importFile').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0]; const msg=document.getElementById('ioMsg'); if(!f) return;
+  const r=new FileReader(); r.onload=()=>{ const res=parseImport(String(r.result||'')); if(res.state){ state.profiles=res.state.profiles; state.entries=res.state.entries; state.active=state.profiles[0]; save(); renderAll(); msg.textContent=res.ok?'':'Imported with notes: '+res.errors.join('; '); } else { msg.textContent='Import failed: '+res.errors.join('; '); } };
+  r.readAsText(f);
+});
+document.getElementById('clearBtn').addEventListener('click',()=>{ if(!confirm('Delete ALL your D BPLog data from this device? Download a copy first if you want to keep it.')) return; state={profiles:['Default'],entries:{Default:[]},active:'Default'}; save(); renderAll(); });
+(function(){ const n=new Date(); const p=x=>String(x).padStart(2,'0'); document.getElementById('rWhen').value=n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate())+'T'+p(n.getHours())+':'+p(n.getMinutes()); })();
+renderAll();
+</script>
+</body>
+</html>

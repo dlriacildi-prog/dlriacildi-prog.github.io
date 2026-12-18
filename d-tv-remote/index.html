@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D TV Remote — free</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:10px;padding:14px 16px}
+  .logo{font-size:42px;font-weight:900;color:#FFD500;line-height:1;position:relative}
+  .logo sup{font-size:14px;position:absolute;top:2px;right:-12px}
+  h1{font-size:20px;margin:0}.free{color:#FFD500;font-weight:700}
+  main{flex:1;padding:16px;max-width:480px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+  select,input{font-size:16px;padding:12px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;width:100%}
+  button{font-size:16px;padding:14px;border-radius:10px;border:2px solid #FFD500;background:#222;color:#fff;cursor:pointer}
+  button:active{background:#FFD500;color:#111}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .pad .spacer{visibility:hidden}
+  .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .row{display:flex;gap:8px}.row button{flex:1}
+  .note{font-size:13px;color:#999}
+  #status{font-size:14px;color:#FFD500;min-height:20px}
+  footer{padding:10px;text-align:center}.adslot{border:1px dashed #555;color:#888;font-size:12px;padding:10px;border-radius:8px;max-width:520px;margin:0 auto}
+  .touchpad{height:140px;border:2px dashed #FFD500;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#999;touch-action:none;user-select:none;-webkit-user-select:none;text-align:center;padding:8px}
+  .apps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .apps button{padding:10px 6px;font-size:14px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid #FFD500;border-radius:999px;padding:8px 12px;font-size:14px}
+  .chip small{color:#999}
+  .macroitem{display:flex;gap:8px}.macroitem button{flex:1}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D TV Remote</h1><div class="free">free</div></div></header>
+<main>
+  <p class="note">This web version works over your Wi-Fi only — a web page cannot use an infrared (IR) blaster, and cannot search your network for TVs, so you type the TV's IP address yourself. Roku is the best-supported option here; Samsung usually works after you tap “Allow” on the TV; LG support is experimental. Android TV / Google TV can't be reached from a web page at all, so they aren't listed. A full version would need a native app. Nothing here has been tested on a real TV yet.</p>
+  <select id="brand">
+    <option value="roku">Roku TV / Roku stick</option>
+    <option value="samsung">Samsung Smart TV (2016+)</option>
+    <option value="lg">LG webOS TV (experimental)</option>
+  </select>
+  <input id="ip" placeholder="TV's IP address (e.g. 192.168.1.50)">
+  <p class="note">Find the IP in your TV's network settings. Phone and TV must be on the same Wi-Fi. On a Roku, also turn on Settings → System → Advanced system settings → Control by mobile apps. The address is saved on this phone only.</p>
+  <div class="row"><button id="connectBtn">Connect</button><button id="disconnectBtn">Disconnect</button></div>
+  <div class="row"><input id="tvName" placeholder="Name this TV (e.g. Lounge)"><button id="saveTvBtn" style="flex:0 0 auto">Save TV</button></div>
+  <div class="chips" id="tvChips"></div>
+  <p class="note">Save as many TVs as you like — they stay on this phone only. Tap a saved TV to use it, tap its ✕ to remove it.</p>
+  <div id="status"></div>
+  <div class="pad">
+    <span aria-hidden="true"></span><button data-k="up" aria-label="Up">▲</button><span aria-hidden="true"></span>
+    <button data-k="left" aria-label="Left">◀</button><button data-k="select">OK</button><button data-k="right" aria-label="Right">▶</button>
+    <span aria-hidden="true"></span><button data-k="down" aria-label="Down">▼</button><span aria-hidden="true"></span>
+  </div>
+  <div class="touchpad" id="touchpad">Swipe here to move · tap to OK</div>
+  <div class="row"><button data-k="back">Back</button><button data-k="home">Home</button><button data-k="power">Power</button></div>
+  <div class="row"><button data-k="volup">Vol +</button><button data-k="voldown">Vol −</button><button data-k="mute">Mute</button></div>
+  <div class="row"><button data-k="chup">Ch +</button><button data-k="chdown">Ch −</button><button data-k="playpause">Play/Pause</button></div>
+  <div class="row"><button data-k="rew">⏪ Rew</button><button data-k="ff">FF ⏩</button><button data-k="stop">Stop</button></div>
+  <div class="row"><button data-k="menu">Menu</button><button data-k="exit">Exit</button><button data-k="source">Source</button></div>
+  <div class="row"><button data-k="poweron">Power On</button><button data-k="search">Search</button><button data-k="info">* Info</button><button data-k="replay">Replay</button><button data-k="enter">Enter ⏎</button></div>
+  <p class="note">Power On is a real Roku key; on Samsung/LG it sends their power toggle (so it can turn an already-on TV off). Search, Info and Enter work on Roku and Samsung; Enter and Info also work on LG. Replay is Roku-only, and Menu, Exit, Stop and Source work on Samsung (Menu, Exit and Stop also on LG). Anything not mapped for your brand says it's not supported instead of sending something wrong.</p>
+  <div class="nums">
+    <button data-k="n1">1</button><button data-k="n2">2</button><button data-k="n3">3</button>
+    <button data-k="n4">4</button><button data-k="n5">5</button><button data-k="n6">6</button>
+    <button data-k="n7">7</button><button data-k="n8">8</button><button data-k="n9">9</button>
+    <span aria-hidden="true"></span><button data-k="n0">0</button><span aria-hidden="true"></span>
+  </div>
+  <p class="note" id="numNote">Number keys: Roku sends them as digits. Samsung channel entry varies by model. LG number entry is not supported in this experimental path.</p>
+  <div class="row"><input id="textEntry" placeholder="Type search text (Roku only)"><button id="sendTextBtn" style="flex:0 0 auto">Send text</button></div>
+  <p class="note">Text entry sends your typing letter by letter to a Roku over your own Wi-Fi — handy for search boxes and logins. Samsung/LG text entry isn't available in this web version, and the app says so instead of pretending it sent.</p>
+  <div class="row"><button id="voiceBtn">🎤 Voice search (Roku)</button></div>
+  <p class="note">Voice search uses your browser's speech recognition (where it provides it) and sends the words to a Roku as a search. If the browser has no speech recognition, the app says so and you can type instead.</p>
+  <div class="row"><button id="macroBtn">▶ Movie night macro (On → Home → OK)</button></div>
+  <div class="row"><input id="macroName" placeholder="Name your own macro"><button id="recordBtn" style="flex:0 0 auto">● Record macro</button></div>
+  <div id="macroList"></div>
+  <p class="note">Macros run a sequence of button presses for you. Record your own: tap Record, tap remote buttons in order, then Stop &amp; save. Macros are stored on this phone only. On Samsung/LG the first Movie night step is their power toggle.</p>
+  <p class="note" style="color:#fff;font-size:15px">Open an app (Roku)</p>
+  <div class="apps" id="appBtns"></div>
+  <p class="note">One tap opens the app on a Roku, using Roku’s standard channel numbers. If an app isn’t installed, the Roku offers it in its store instead. Samsung/LG app launching isn’t available in this web version, and the app says so instead of pretending.</p>
+  <p class="note">Samsung TVs will ask you to allow the remote on the TV screen the first time. Nothing is sent anywhere except to your TV on your own Wi-Fi.</p>
+</main>
+<footer>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: insert the real AdSense unit here when AdSense is reactivated; no live ad code until then -->
+<div class="adslot">Ad</div>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>D TV Remote</strong> &mdash; part of the Big D system.</p><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>We're not here to f spiders.</p></div>
+</footer>
+<script>
+let ws=null, lgPointer=null, brand='roku';
+function closeSockets(){ if(ws){ try{ws.close();}catch(e){} ws=null; } if(lgPointer){ try{lgPointer.close();}catch(e){} lgPointer=null; } }
+const ipEl=document.getElementById('ip'), statusEl=document.getElementById('status');
+ipEl.value=localStorage.getItem('dtvremote-ip')||'';
+const savedBrand=localStorage.getItem('dtvremote-brand');
+document.getElementById('brand').value=['roku','samsung','lg'].includes(savedBrand)?savedBrand:'roku';
+brand=document.getElementById('brand').value;
+document.getElementById('brand').addEventListener('change',e=>{ brand=e.target.value; localStorage.setItem('dtvremote-brand',brand); closeSockets(); statusEl.textContent=''; });
+function ip(){ return ipEl.value.trim(); }
+const ROKU={stop:null,menu:null,exit:null,source:null,up:'Up',down:'Down',left:'Left',right:'Right',select:'Select',back:'Back',home:'Home',power:'PowerOff',poweron:'PowerOn',volup:'VolumeUp',voldown:'VolumeDown',mute:'VolumeMute',chup:'ChannelUp',chdown:'ChannelDown',playpause:'Play',rew:'Rev',ff:'Fwd',search:'Search',info:'Info',replay:'InstantReplay',enter:'Enter',n0:'Lit_0',n1:'Lit_1',n2:'Lit_2',n3:'Lit_3',n4:'Lit_4',n5:'Lit_5',n6:'Lit_6',n7:'Lit_7',n8:'Lit_8',n9:'Lit_9'};
+const SAMSUNG={poweron:'KEY_POWER',stop:'KEY_STOP',menu:'KEY_MENU',info:'KEY_INFO',exit:'KEY_EXIT',source:'KEY_SOURCE',search:'KEY_SEARCH',enter:'KEY_ENTER',replay:null,up:'KEY_UP',down:'KEY_DOWN',left:'KEY_LEFT',right:'KEY_RIGHT',select:'KEY_ENTER',back:'KEY_RETURN',home:'KEY_HOME',power:'KEY_POWER',volup:'KEY_VOLUP',voldown:'KEY_VOLDOWN',mute:'KEY_MUTE',chup:'KEY_CHUP',chdown:'KEY_CHDOWN',playpause:'KEY_PLAY',rew:'KEY_REWIND',ff:'KEY_FF',n0:'KEY_0',n1:'KEY_1',n2:'KEY_2',n3:'KEY_3',n4:'KEY_4',n5:'KEY_5',n6:'KEY_6',n7:'KEY_7',n8:'KEY_8',n9:'KEY_9'};
+const LG={poweron:'POWER',stop:'STOP',menu:'MENU',info:'INFO',exit:'EXIT',source:null,search:null,enter:'ENTER',replay:null,up:'UP',down:'DOWN',left:'LEFT',right:'RIGHT',select:'ENTER',back:'BACK',home:'HOME',power:'POWER',volup:'VOLUP',voldown:'VOLDOWN',mute:'MUTE',chup:'CHANNELUP',chdown:'CHANNELDOWN',playpause:'PLAY',rew:'REWIND',ff:'FASTFORWARD'};
+const MACRO_MOVIE=['poweron','home','select'];
+function mapKey(b,key){ const m=b==='roku'?ROKU:(b==='samsung'?SAMSUNG:LG); return Object.prototype.hasOwnProperty.call(m,key)?m[key]:null; }
+function rokuLit(ch){ return 'Lit_'+encodeURIComponent(ch); }
+function rokuTextKeys(text){ return String(text||'').split('').map(rokuLit); }
+const ROKU_APPS=[['Netflix','12'],['YouTube','837'],['Prime Video','13'],['Disney+','291097'],['Hulu','2285'],['Spotify','22297'],['Apple TV','551887'],['Plex','13535']];
+function launchPath(id){ return '/launch/'+encodeURIComponent(id); }
+function swipeDir(dx,dy){ const ax=Math.abs(dx),ay=Math.abs(dy); if(Math.max(ax,ay)<24) return null; return ax>ay?(dx>0?'right':'left'):(dy>0?'down':'up'); }
+function parseTvs(json){ try{ const v=JSON.parse(json||'[]'); return Array.isArray(v)?v.filter(x=>x&&x.name&&x.ip&&['roku','samsung','lg'].includes(x.brand)):[]; }catch(e){ return []; } }
+function validAddr(a){
+  if(!a||/\s/.test(a)) return false;
+  // Digits-and-dots input must be a real IPv4 address: 4 octets, each 0-255
+  // (the old check accepted 999.999.999.999, which no TV can have).
+  if(/^[0-9.]+$/.test(a)){
+    const p=a.split('.');
+    return p.length===4&&p.every(o=>/^\d{1,3}$/.test(o)&&+o<=255);
+  }
+  // Otherwise a hostname of valid labels (no leading/trailing hyphens or dots).
+  return /^[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)*$/.test(a);
+}
+function connect(){
+  const addr=ip(); if(!addr){ statusEl.textContent='Enter your TV\u2019s IP address first.'; return; }
+  if(!validAddr(addr)){ statusEl.textContent='That doesn\u2019t look like an IP address — check the TV\u2019s network settings.'; return; }
+  localStorage.setItem('dtvremote-ip',addr);
+  if(brand==='roku'){ statusEl.textContent='Roku: ready — buttons send straight to the TV.'; return; }
+  if(brand==='lg'){ statusEl.textContent='Trying LG… heads-up: LG support is experimental and most LG TVs refuse browser connections.'; }
+  closeSockets();
+  const url=brand==='samsung'?`ws://${addr}:8001/api/v2/channels/samsung.remote.control?name=${encodeURIComponent(btoa('D TV Remote'))}`:`ws://${addr}:3000`;
+  try{
+    ws=new WebSocket(url);
+    ws.onopen=()=>{ statusEl.textContent='Connected. If your TV asks, choose Allow.'; if(brand==='lg') lgRegister(); };
+    ws.onerror=()=>{ statusEl.textContent='Could not connect — check the IP, same Wi-Fi, and that the TV is on.'; };
+    ws.onclose=()=>{ ws=null; if(lgPointer){ try{lgPointer.close();}catch(e){} lgPointer=null; } };
+    if(brand==='lg'){ ws.onmessage=lgOnMessage; }
+  }catch(e){ statusEl.textContent='Connection failed: '+e.message; }
+}
+document.getElementById('connectBtn').addEventListener('click',connect);
+document.getElementById('disconnectBtn').addEventListener('click',()=>{ closeSockets(); statusEl.textContent='Disconnected.'; });
+// LG webOS (ported from D Remote): proper SSAP registration, then buttons go
+// over the pointer-input socket the TV hands back. Still best-effort in a
+// browser (the TV's secure socket uses a self-signed certificate a page
+// cannot accept), so the experimental label stays.
+function lgRegister(){
+  if(!ws||ws.readyState!==1) return;
+  const payload={forcePairing:false,pairingType:'PROMPT',manifest:{manifestVersion:1,appVersion:'1.0',permissions:['LAUNCH','CONTROL_AUDIO','CONTROL_DISPLAY','CONTROL_INPUT_JOYSTICK','CONTROL_INPUT_MEDIA_PLAYBACK','CONTROL_INPUT_TV','CONTROL_POWER','READ_INPUT_DEVICE_LIST','READ_NETWORK_STATE']}};
+  const ck=localStorage.getItem('dtvremote-lg-key'); if(ck) payload['client-key']=ck;
+  try{ ws.send(JSON.stringify({type:'register',id:'register_0',payload:payload})); }catch(e){}
+}
+function lgOnMessage(ev){
+  let msg; try{ msg=JSON.parse(ev.data); }catch(e){ return; }
+  const p=msg.payload||{};
+  if(p['client-key']){ try{ localStorage.setItem('dtvremote-lg-key',p['client-key']); }catch(e){} }
+  if(msg.type==='registered'&&ws&&ws.readyState===1){
+    try{ ws.send(JSON.stringify({type:'request',id:'pointer_0',uri:'ssap://com.webos.service.networkinput/getPointerInputSocket'})); }catch(e){}
+  }
+  if(p.socketPath&&!lgPointer){
+    try{ lgPointer=new WebSocket(p.socketPath); }catch(e){ lgPointer=null; }
+  }
+}
+function ensureConnected(){
+  return new Promise(res=>{
+    if(brand==='roku') return res(true);
+    if(ws&&ws.readyState===1) return res(true);
+    connect();
+    let n=0; const iv=setInterval(()=>{ n++; if(ws&&ws.readyState===1){ clearInterval(iv); res(true); } else if(n>40){ clearInterval(iv); res(false); } },100);
+  });
+}
+ipEl.addEventListener('keydown',e=>{ if(e.key==='Enter') connect(); });
+let recording=false, recorded=[];
+async function send(key){
+  const addr=ip(); if(!addr){ statusEl.textContent='Enter your TV\u2019s IP address first.'; return false; }
+  if(!validAddr(addr)){ statusEl.textContent='That doesn\u2019t look like an IP address \u2014 check the TV\u2019s network settings.'; return false; }
+  const mapped=mapKey(brand,key);
+  if(mapped==null){ statusEl.textContent='That button is not supported for this brand in the web version.'; return false; }
+  if(brand==='roku'){
+    try{ await fetch(`http://${addr}:8060/keypress/${mapped}`,{method:'POST',mode:'no-cors'}); statusEl.textContent='Sent: '+key; }
+    catch(e){ statusEl.textContent='Could not reach the Roku — check IP and Wi-Fi.'; return false; }
+  } else {
+    const ok=await ensureConnected();
+    if(!ok||!ws||ws.readyState!==1){ statusEl.textContent='Could not connect — check the IP, same Wi-Fi, and that the TV is on.'; return false; }
+    let lgFallback=false;
+    try{
+      if(brand==='samsung'){
+        ws.send(JSON.stringify({method:'ms.remote.control',params:{Cmd:'Click',DataOfCmd:mapped,Option:'false',TypeOfRemote:'SendRemoteKey'}}));
+      } else if(lgPointer&&lgPointer.readyState===1){
+        lgPointer.send('type:button\nname:'+mapped+'\n\n');
+      } else {
+        lgFallback=true;
+        ws.send(JSON.stringify({type:'button',button:mapped}));
+      }
+    }catch(e){ statusEl.textContent='Send failed — try Connect again.'; return false; }
+    statusEl.textContent=lgFallback?'Sent: '+key+' (LG experimental — the TV may ignore this)':'Sent: '+key;
+  }
+  if(navigator.vibrate){ try{ navigator.vibrate(10); }catch(e){} }
+  if(recording) recorded.push(key);
+  return true;
+}
+let lastPtrSend=0;
+document.querySelectorAll('button[data-k]').forEach(b=>b.addEventListener('click',()=>{ if(Date.now()-lastPtrSend<400) return; send(b.dataset.k); }));
+async function sendText(){
+  const addr=ip(); if(!addr){ statusEl.textContent='Enter your TV\u2019s IP address first.'; return; }
+  if(!validAddr(addr)){ statusEl.textContent='That doesn\u2019t look like an IP address \u2014 check the TV\u2019s network settings.'; return; }
+  if(brand!=='roku'){ statusEl.textContent='Text entry is Roku-only in this web version — nothing was sent.'; return; }
+  const keys=rokuTextKeys(document.getElementById('textEntry').value);
+  if(!keys.length){ statusEl.textContent='Type some text first.'; return; }
+  statusEl.textContent='Sending text…';
+  try{
+    for(const k of keys){ await fetch(`http://${addr}:8060/keypress/${k}`,{method:'POST',mode:'no-cors'}); await new Promise(r=>setTimeout(r,60)); }
+    statusEl.textContent='Text sent ('+keys.length+' characters).';
+  }catch(e){ statusEl.textContent='Could not reach the Roku — check IP and Wi-Fi.'; }
+}
+document.getElementById('sendTextBtn').addEventListener('click',sendText);
+document.getElementById('textEntry').addEventListener('keydown',e=>{ if(e.key==='Enter') sendText(); });
+// --- Roku app launcher ---
+async function launchApp(id,name){
+  const addr=ip(); if(!addr){ statusEl.textContent='Enter your TV\u2019s IP address first.'; return; }
+  if(!validAddr(addr)){ statusEl.textContent='That doesn\u2019t look like an IP address \u2014 check the TV\u2019s network settings.'; return; }
+  if(brand!=='roku'){ statusEl.textContent='App launching is Roku-only in this web version \u2014 nothing was sent.'; return; }
+  try{ await fetch(`http://${addr}:8060${launchPath(id)}`,{method:'POST',mode:'no-cors'}); statusEl.textContent='Opening '+name+'\u2026'; }
+  catch(e){ statusEl.textContent='Could not reach the Roku \u2014 check IP and Wi-Fi.'; }
+}
+ROKU_APPS.forEach(function(pair){ const b=document.createElement('button'); b.textContent=pair[0]; b.addEventListener('click',()=>launchApp(pair[1],pair[0])); document.getElementById('appBtns').appendChild(b); });
+// --- Saved TVs (unlimited, on-device only) ---
+function loadTvs(){ return parseTvs(localStorage.getItem('dtvremote-tvs')); }
+function renderTvs(){
+  const c=document.getElementById('tvChips'); c.innerHTML='';
+  loadTvs().forEach((tv,i)=>{
+    const b=document.createElement('button'); b.className='chip'; b.textContent=tv.name+' ';
+    const sm=document.createElement('small'); sm.textContent=tv.brand; b.appendChild(sm);
+    b.addEventListener('click',()=>{ ipEl.value=tv.ip; document.getElementById('brand').value=tv.brand; brand=tv.brand; localStorage.setItem('dtvremote-brand',brand); closeSockets(); statusEl.textContent='Using '+tv.name+'.'; });
+    const x=document.createElement('span'); x.textContent=' \u2715';
+    x.addEventListener('click',ev=>{ ev.stopPropagation(); const list=loadTvs(); list.splice(i,1); localStorage.setItem('dtvremote-tvs',JSON.stringify(list)); renderTvs(); });
+    b.appendChild(x); c.appendChild(b);
+  });
+}
+document.getElementById('saveTvBtn').addEventListener('click',()=>{
+  const addr=ip(); const name=document.getElementById('tvName').value.trim();
+  if(!addr){ statusEl.textContent='Enter the TV\u2019s IP address first.'; return; }
+  if(!validAddr(addr)){ statusEl.textContent='That doesn\u2019t look like an IP address \u2014 check the TV\u2019s network settings.'; return; }
+  const list=loadTvs().filter(t=>!(t.ip===addr&&t.brand===brand));
+  list.push({name:name||addr,ip:addr,brand:brand});
+  localStorage.setItem('dtvremote-tvs',JSON.stringify(list)); renderTvs();
+  statusEl.textContent='Saved '+(name||addr)+'.';
+});
+renderTvs();
+// --- Touchpad: swipe to move, tap for OK ---
+const tp=document.getElementById('touchpad'); let tpX=0,tpY=0,tpActive=false;
+tp.addEventListener('pointerdown',e=>{ tpX=e.clientX; tpY=e.clientY; tpActive=true; });
+tp.addEventListener('pointercancel',()=>{ tpActive=false; });
+tp.addEventListener('pointerup',e=>{ if(!tpActive) return; tpActive=false; const d=swipeDir(e.clientX-tpX,e.clientY-tpY); send(d||'select'); });
+// --- Hold to repeat (ported from D Remote): immediate send on pointerdown,
+// then repeat while held; stop() refreshes lastPtrSend so the trailing click
+// is suppressed and nothing double-sends or leaks an interval. ---
+const REPEAT_KEYS=['volup','voldown','chup','chdown','up','down','left','right'];
+document.querySelectorAll('button[data-k]').forEach(b=>{
+  if(!REPEAT_KEYS.includes(b.dataset.k)) return;
+  const k=b.dataset.k; let t1=null,t2=null,held=false;
+  const stop=()=>{ if(t1)clearTimeout(t1); if(t2)clearInterval(t2); t1=t2=null; if(held){ held=false; lastPtrSend=Date.now(); } };
+  b.addEventListener('pointerdown',()=>{ stop(); held=true; lastPtrSend=Date.now(); send(k); t1=setTimeout(()=>{ t2=setInterval(()=>send(k),160); },450); });
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,stop));
+  window.addEventListener('blur',stop);
+});
+// --- Physical keyboard control (handy on a laptop/desktop browser) ---
+const KEYMAP={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Enter:'select',Escape:'back',Backspace:'back'};
+document.addEventListener('keydown',e=>{
+  const t=e.target;
+  if(t&&(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA')) return;
+  if(e.key==='Enter'&&t&&t.tagName==='BUTTON') return;
+  const k=KEYMAP[e.key]; if(k){ e.preventDefault(); send(k); }
+});
+// --- Voice search (ported from D Remote): browser speech recognition -> Roku search + text + Enter ---
+document.getElementById('voiceBtn').addEventListener('click',()=>{
+  if(brand!=='roku'){ statusEl.textContent='Voice search here sends Roku text — switch the brand to Roku to use it.'; return; }
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ statusEl.textContent='This browser has no speech recognition — type the search instead.'; return; }
+  const addr=ip(); if(!addr){ statusEl.textContent='Enter your TV\u2019s IP address first.'; return; }
+  if(!validAddr(addr)){ statusEl.textContent='That doesn\u2019t look like an IP address — check the TV\u2019s network settings.'; return; }
+  const rec=new SR(); rec.lang='en-AU'; statusEl.textContent='Listening… say what to search for.';
+  rec.onresult=async e=>{
+    const t=e.results[0][0].transcript;
+    try{ await send('search'); for(const ch of t){ await fetch('http://'+addr+':8060/keypress/'+rokuLit(ch),{method:'POST',mode:'no-cors'}); await new Promise(r=>setTimeout(r,60)); } await send('enter'); statusEl.textContent='Searched Roku for: '+t; }
+    catch(err){ statusEl.textContent='Could not reach the Roku — check IP and Wi-Fi.'; }
+  };
+  rec.onerror=()=>{ statusEl.textContent='Voice search didn\u2019t catch that — try again or type it.'; };
+  try{ rec.start(); }catch(e){ statusEl.textContent='Voice search could not start in this browser.'; }
+});
+// --- Macros (ported from D Remote): built-in Movie night + record-your-own, on-device only ---
+async function runMacro(steps,label){
+  statusEl.textContent=label+' running…';
+  for(let i=0;i<steps.length;i++){ const ok=await send(steps[i]); if(!ok){ statusEl.textContent=label+' stopped — a step could not be sent.'; return; } if(i<steps.length-1) await new Promise(r=>setTimeout(r,700)); }
+  statusEl.textContent=label+' done.';
+}
+document.getElementById('macroBtn').addEventListener('click',()=>runMacro(MACRO_MOVIE,'Movie night macro'));
+function loadMacros(){ try{ const m=JSON.parse(localStorage.getItem('dtvremote-macros')||'[]'); return Array.isArray(m)?m.filter(x=>x&&x.name&&Array.isArray(x.steps)):[]; }catch(e){ return []; } }
+function storeMacros(m){ try{ localStorage.setItem('dtvremote-macros',JSON.stringify(m)); }catch(e){} }
+const macroListEl=document.getElementById('macroList');
+function renderMacros(){ const list=loadMacros(); macroListEl.innerHTML=''; list.forEach((m,i)=>{ const row=document.createElement('div'); row.className='macroitem'; const run=document.createElement('button'); run.textContent='▶ '+m.name+' ('+m.steps.length+' steps)'; run.addEventListener('click',()=>runMacro(m.steps,'Macro "'+m.name+'"')); const del=document.createElement('button'); del.textContent='Delete'; del.style.flex='0 0 auto'; del.addEventListener('click',()=>{ const l=loadMacros(); l.splice(i,1); storeMacros(l); renderMacros(); statusEl.textContent='Deleted macro: '+m.name; }); row.appendChild(run); row.appendChild(del); macroListEl.appendChild(row); }); }
+const recordBtn=document.getElementById('recordBtn');
+recordBtn.addEventListener('click',()=>{
+  if(!recording){ recording=true; recorded=[]; recordBtn.textContent='■ Stop & save macro'; statusEl.textContent='Recording — tap remote buttons in order, then Stop & save.'; return; }
+  recording=false; recordBtn.textContent='● Record macro';
+  const name=document.getElementById('macroName').value.trim();
+  if(!recorded.length){ statusEl.textContent='Nothing was recorded — no buttons were sent.'; return; }
+  if(!name){ statusEl.textContent='Give the macro a name (the box above Record) and record again.'; recorded=[]; return; }
+  const list=loadMacros().filter(m=>m.name!==name); list.push({name:name,steps:recorded.slice()}); storeMacros(list); renderMacros();
+  statusEl.textContent='Saved macro: '+name+' ('+recorded.length+' steps). Stored on this phone only.'; recorded=[];
+});
+renderMacros();
+</script>
+</body>
+</html>

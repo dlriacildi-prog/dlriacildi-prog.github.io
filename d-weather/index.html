@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Weather — free</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+  .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+  .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+  h1{font-size:22px;margin:0}
+  .free{color:#ffea00;font-weight:700;font-size:14px}
+  main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+  .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}
+  .card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+  p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+  label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+  input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+  .row{display:flex;gap:8px}.row>*{flex:1}
+  button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+  button.primary{background:#ffea00;color:#111;font-weight:800;width:100%}
+  button.accent{border-color:#ff8c00}
+  button.small{font-size:13px;padding:8px}
+  .err{color:#ff9d7a;font-size:14px;min-height:18px}
+  .day{border-left:5px solid #ff8c00}
+  .day h3{margin:0 0 4px;font-size:16px}
+  .big{font-size:26px;font-weight:900;color:#ffea00}
+  .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px 2px 2px 0;color:#ffd94d}
+  ul{margin:6px 0;padding-left:20px;font-size:14px;color:#d7dee5;line-height:1.5}
+  .place-btn{display:block;width:100%;text-align:left;margin:4px 0;font-size:14px;padding:10px}
+  .fav-chip{display:inline-block;margin:2px 4px 2px 0}
+  .hours{display:flex;gap:8px;overflow-x:auto;padding:6px 0}
+  .hour{flex:none;background:#12181e;border:1px solid #2e3944;border-radius:10px;padding:8px;text-align:center;min-width:64px;font-size:12px;color:#d7dee5}
+  .hour b{display:block;font-size:15px;color:#fff}
+  .liveday{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #2e3944;font-size:14px;color:#d7dee5;flex-wrap:wrap}
+  .liveday:last-child{border-bottom:none}
+  .liveday .d{font-weight:700;color:#fff;min-width:96px}
+  footer{padding:10px 16px;text-align:center}
+  .banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+  .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}
+  a{color:#ffd94d}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">D<sup>e</sup></div>
+  <div><h1>D Weather</h1><div class="free">free — part of the Big D system</div></div>
+</header>
+<main>
+  <div class="card">
+    <h2>Live weather</h2>
+    <p>Live conditions and forecasts come from Open-Meteo, a free weather data service that needs no key and no account. Searching for a place sends just that place name to Open-Meteo so it can find it — D Weather itself stores nothing off your device, and your saved places and plan stay on this device only.</p>
+    <label for="placeSearch">Search for a place</label>
+    <input id="placeSearch" placeholder="e.g. River Heads, Brisbane, Sydney">
+    <div class="row" style="margin-top:8px">
+      <button class="primary" id="searchBtn">Search</button>
+      <button id="useLocBtn">Use my location</button>
+    </div>
+    <div class="err" id="liveErr"></div>
+    <div id="placeResults"></div>
+    <div id="favs" style="margin-top:6px"></div>
+    <div id="live"></div>
+    <p style="font-size:12px;color:#aeb9c2">Weather data: Open-Meteo.com (free, no key). For official severe weather warnings in Australia, check the Bureau of Meteorology — <a href="https://www.bom.gov.au/" target="_blank" rel="noopener">bom.gov.au</a>. Rain radar: <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer live radar</a>.</p>
+  </div>
+
+  <div class="card">
+    <h2>Your place label &amp; plan</h2>
+    <label for="location">Location label for your plan (typed by you — saved on this device only)</label>
+    <input id="location" placeholder="e.g. River Heads, QLD">
+    <label for="unit">Temperature unit for entering and showing temperatures</label>
+    <select id="unit"><option value="C">Celsius (°C)</option><option value="F">Fahrenheit (°F)</option></select>
+  </div>
+
+  <div class="card">
+    <h2>Add a day</h2>
+    <div class="row">
+      <div><label for="date">Date</label><input id="date" type="date"></div>
+      <div><label for="kind">Type</label><select id="kind"><option value="forecast">Forecast (planned)</option><option value="observed">Observed (actually happened)</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="condition">Conditions</label><select id="condition"></select></div>
+      <div><label for="activity">Outdoors plan</label><select id="activity"></select></div>
+    </div>
+    <div class="row">
+      <div><label for="high">High</label><input id="high" type="number" step="0.5" placeholder="e.g. 29"></div>
+      <div><label for="low">Low</label><input id="low" type="number" step="0.5" placeholder="e.g. 19"></div>
+    </div>
+    <div class="row">
+      <div><label for="rain">Chance of rain (%)</label><input id="rain" type="number" min="0" max="100" step="1" placeholder="e.g. 20"></div>
+      <div><label for="wind">Wind (km/h)</label><input id="wind" type="number" min="0" step="1" placeholder="e.g. 15"></div>
+    </div>
+    <label for="note">Note (optional)</label>
+    <input id="note" placeholder="e.g. Markets in the morning, fishing after lunch">
+    <div class="err" id="err"></div>
+    <button class="primary" id="addBtn">Add day to my plan</button>
+    <p>Tip: in the live forecast above, tap <strong>Plan this day</strong> on any day and this form fills itself in — then pick your activity and add it. Adding a day with the same date and type replaces the old one for that date.</p>
+  </div>
+
+  <div class="card">
+    <h2>My weather plan</h2>
+    <div id="summary" style="font-size:14px;color:#d7dee5">No days yet. Add your first day above.</div>
+    <div style="height:10px"></div>
+    <div id="days"></div>
+    <div class="row">
+      <button class="small accent" id="exportBtn">Download plan (CSV)</button>
+      <button class="small" id="clearBtn">Clear all days</button>
+    </div>
+  </div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Weather — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const CONDITIONS = ['Sunny','Partly cloudy','Cloudy','Rain','Storm','Snow','Windy','Fog','Clear night'];
+const ACTIVITIES = ['General outdoors','Hiking','Camping','Beach','Fishing','Boating','Outdoor work','Sport','Gardening','Travel / road trip'];
+const KINDS = ['forecast','observed'];
+function round1(n){ return Math.round(n*10)/10; }
+function cToF(c){ return round1(c*9/5+32); }
+function fToC(f){ return round1((f-32)*5/9); }
+function convertTemp(v,from,to){ if(typeof v!=='number'||!isFinite(v)) return null; if(from===to) return round1(v); return from==='C'?cToF(v):fToC(v); }
+function isValidDateString(s){
+  if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d=new Date(s+'T00:00:00Z'); return !isNaN(d) && d.toISOString().slice(0,10)===s;
+}
+function tempBand(c){
+  if(typeof c!=='number'||!isFinite(c)) return null;
+  if(c<0) return 'freezing'; if(c<10) return 'cold'; if(c<18) return 'mild';
+  if(c<26) return 'warm'; if(c<33) return 'hot'; return 'extreme heat';
+}
+function formatTemp(c,unit){
+  if(typeof c!=='number'||!isFinite(c)) return '—';
+  const v = unit==='F' ? cToF(c) : round1(c);
+  return (Number.isInteger(v)?v:v.toFixed(1)) + '°' + (unit==='F'?'F':'C');
+}
+function windDisplay(kph,unit){
+  if(typeof kph!=='number'||!isFinite(kph)) return '—';
+  if(unit==='F') return Math.round(kph*0.621371)+' mph';
+  return Math.round(kph)+' km/h';
+}
+function uvLabel(uv){
+  if(typeof uv!=='number'||!isFinite(uv)) return '—';
+  if(uv<3) return 'Low'; if(uv<6) return 'Moderate'; if(uv<8) return 'High'; if(uv<11) return 'Very high'; return 'Extreme';
+}
+// WMO weather codes (the codes the free Open-Meteo service returns) -> readable label.
+function wmoLabel(code){
+  const m={0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Cloudy',45:'Fog',48:'Fog',
+    51:'Light drizzle',53:'Drizzle',55:'Drizzle',56:'Freezing drizzle',57:'Freezing drizzle',
+    61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',
+    71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',
+    80:'Light showers',81:'Showers',82:'Heavy showers',85:'Snow showers',86:'Snow showers',
+    95:'Storm',96:'Storm with hail',99:'Storm with hail'};
+  return Object.prototype.hasOwnProperty.call(m,code)?m[code]:'—';
+}
+// Map a WMO code onto this app's own condition list, for planning a live forecast day.
+function wmoToCondition(code,isDay){
+  if(code===0) return isDay===0?'Clear night':'Sunny';
+  if(code===1||code===2) return 'Partly cloudy';
+  if(code===3) return 'Cloudy';
+  if(code===45||code===48) return 'Fog';
+  if(code>=95) return 'Storm';
+  if((code>=71&&code<=77)||code===85||code===86) return 'Snow';
+  if(code>=51&&code<=82) return 'Rain';
+  return 'Cloudy';
+}
+function buildGeocodeUrl(name){
+  return 'https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&format=json&name='+encodeURIComponent(String(name||''));
+}
+function buildForecastUrl(lat,lon){
+  return 'https://api.open-meteo.com/v1/forecast?latitude='+encodeURIComponent(lat)+'&longitude='+encodeURIComponent(lon)+
+    '&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m'+
+    '&hourly=temperature_2m,precipitation_probability,weather_code'+
+    '&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max'+
+    '&forecast_days=10&timezone=auto';
+}
+// Turn a raw forecast-service reply into plain display data. Returns null on anything unusable — never invents values.
+function parseLive(j){
+  if(!j||typeof j!=='object'||!j.current||!j.daily||!Array.isArray(j.daily.time)) return null;
+  const num=v=>(typeof v==='number'&&isFinite(v))?v:null;
+  const at=(arr,i)=>Array.isArray(arr)?num(arr[i]):null;
+  const days=j.daily.time.map((date,i)=>({
+    date:date, code:num(j.daily.weather_code&&j.daily.weather_code[i]),
+    highC:at(j.daily.temperature_2m_max,i), lowC:at(j.daily.temperature_2m_min,i),
+    sunrise:Array.isArray(j.daily.sunrise)?j.daily.sunrise[i]:null, sunset:Array.isArray(j.daily.sunset)?j.daily.sunset[i]:null,
+    uvMax:at(j.daily.uv_index_max,i), rainMm:at(j.daily.precipitation_sum,i),
+    rainProb:at(j.daily.precipitation_probability_max,i),
+    windMaxKph:at(j.daily.wind_speed_10m_max,i), gustMaxKph:at(j.daily.wind_gusts_10m_max,i)
+  }));
+  let hours=[];
+  if(j.hourly&&Array.isArray(j.hourly.time)){
+    let start=j.hourly.time.findIndex(t=>typeof j.current.time==='string'&&String(t).slice(0,13)>=j.current.time.slice(0,13));
+    if(start<0) start=0;
+    hours=j.hourly.time.slice(start,start+24).map((time,i)=>({
+      time:time, tempC:at(j.hourly.temperature_2m,start+i),
+      rainProb:at(j.hourly.precipitation_probability,start+i),
+      code:num(j.hourly.weather_code&&j.hourly.weather_code[start+i])
+    }));
+  }
+  return { timezone:typeof j.timezone==='string'?j.timezone:'',
+    current:{ time:j.current.time||'', tempC:num(j.current.temperature_2m), feelsC:num(j.current.apparent_temperature),
+      humidity:num(j.current.relative_humidity_2m), pressure:num(j.current.surface_pressure),
+      windKph:num(j.current.wind_speed_10m), gustKph:num(j.current.wind_gusts_10m),
+      windDir:num(j.current.wind_direction_10m), code:num(j.current.weather_code), isDay:num(j.current.is_day) },
+    days:days, hours:hours };
+}
+function validateEntry(raw){
+  const errors=[];
+  if(!raw||typeof raw!=='object') return {ok:false,errors:['entry is missing'],entry:null};
+  if(!isValidDateString(raw.date)) errors.push('a real date is required');
+  if(!CONDITIONS.includes(raw.condition)) errors.push('pick a condition from the list');
+  if(raw.kind!==undefined && !KINDS.includes(raw.kind)) errors.push('type must be forecast or observed');
+  if(raw.activity!==undefined && !ACTIVITIES.includes(raw.activity)) errors.push('pick an outdoors plan from the list');
+  const high=+raw.highC, low=+raw.lowC;
+  if(!isFinite(high)) errors.push('high temperature is required');
+  if(!isFinite(low)) errors.push('low temperature is required');
+  if(isFinite(high)&&(high<-60||high>60)) errors.push('high is outside the believable range (-60 to 60 °C)');
+  if(isFinite(low)&&(low<-60||low>60)) errors.push('low is outside the believable range (-60 to 60 °C)');
+  if(isFinite(high)&&isFinite(low)&&low>high) errors.push('low cannot be higher than the high');
+  const rain = raw.rainChance===''||raw.rainChance==null?0:+raw.rainChance;
+  if(!isFinite(rain)||rain<0||rain>100) errors.push('rain chance must be 0 to 100');
+  const wind = raw.windKph===''||raw.windKph==null?0:+raw.windKph;
+  if(!isFinite(wind)||wind<0||wind>400) errors.push('wind must be 0 to 400 km/h');
+  if(errors.length) return {ok:false,errors,entry:null};
+  return {ok:true,errors:[],entry:{
+    date:raw.date, kind:raw.kind||'forecast', condition:raw.condition,
+    activity:raw.activity||'General outdoors',
+    highC:round1(high), lowC:round1(low), rainChance:Math.round(rain), windKph:Math.round(wind),
+    note:typeof raw.note==='string'?raw.note.trim().slice(0,200):''
+  }};
+}
+function entryFromInput(raw,unit){
+  if(!raw||typeof raw!=='object') return validateEntry(raw);
+  const conv = v => (v===''||v==null) ? v : convertTemp(+v, unit==='F'?'F':'C', 'C');
+  return validateEntry(Object.assign({},raw,{highC:conv(raw.high),lowC:conv(raw.low)}));
+}
+function sortEntries(list){
+  return (Array.isArray(list)?list.slice():[]).sort((a,b)=> a.date<b.date?-1 : a.date>b.date?1 : (a.kind<b.kind?-1:a.kind>b.kind?1:0));
+}
+function upsertEntry(list,entry){
+  const base=(Array.isArray(list)?list:[]).filter(e=>!(e.date===entry.date&&e.kind===entry.kind));
+  base.push(entry); return sortEntries(base);
+}
+function removeEntry(list,date,kind){
+  return (Array.isArray(list)?list:[]).filter(e=>!(e.date===date&&e.kind===kind));
+}
+function mean(nums){ return nums.length? round1(nums.reduce((a,b)=>a+b,0)/nums.length) : null; }
+function summarize(list){
+  const es=sortEntries(list);
+  if(!es.length) return null;
+  let warmest=es[0], coldest=es[0], wettest=es[0], windiest=es[0];
+  es.forEach(e=>{
+    if(e.highC>warmest.highC) warmest=e;
+    if(e.lowC<coldest.lowC) coldest=e;
+    if(e.rainChance>wettest.rainChance) wettest=e;
+    if(e.windKph>windiest.windKph) windiest=e;
+  });
+  return { count:es.length,
+    forecasts:es.filter(e=>e.kind==='forecast').length,
+    observed:es.filter(e=>e.kind==='observed').length,
+    avgHighC:mean(es.map(e=>e.highC)), avgLowC:mean(es.map(e=>e.lowC)),
+    avgRainChance:mean(es.map(e=>e.rainChance)),
+    warmest, coldest, wettest, windiest };
+}
+// Forecast accuracy: compare forecast vs observed entries the user entered for the same date.
+// Purely from the user's own entries — no external data. Returns null when there are no paired dates.
+function forecastAccuracy(list){
+  const es=sortEntries(list);
+  const byDate={};
+  es.forEach(e=>{ (byDate[e.date]=byDate[e.date]||{})[e.kind]=e; });
+  const pairs=Object.keys(byDate).filter(d=>byDate[d].forecast&&byDate[d].observed).map(d=>({forecast:byDate[d].forecast,observed:byDate[d].observed}));
+  if(!pairs.length) return null;
+  return { pairs:pairs.length,
+    avgHighErrorC:mean(pairs.map(p=>Math.abs(p.forecast.highC-p.observed.highC))),
+    avgLowErrorC:mean(pairs.map(p=>Math.abs(p.forecast.lowC-p.observed.lowC))),
+    avgRainErrorPct:mean(pairs.map(p=>Math.abs(p.forecast.rainChance-p.observed.rainChance))),
+    conditionMatches:pairs.filter(p=>p.forecast.condition===p.observed.condition).length };
+}
+function packListFor(entry){
+  if(!entry) return [];
+  const pack=[];
+  if(entry.rainChance>=30||entry.condition==='Rain'||entry.condition==='Storm') pack.push('Rain jacket or umbrella');
+  if(entry.highC>=26) pack.push('Sunscreen, hat and extra water');
+  if(entry.highC>=33) pack.push('Extra water and a shade plan — extreme heat in your entry');
+  if(entry.lowC<10) pack.push('Warm layers for the cold start');
+  if(entry.lowC<0) pack.push('Frost gear — gloves and insulated layers');
+  if(entry.condition==='Snow') pack.push('Snow gear and waterproof boots');
+  if(entry.condition==='Fog') pack.push('Torch and high-vis — low visibility in your entry');
+  if(entry.windKph>=40) pack.push('Windproof layer — strong wind in your entry');
+  if(entry.activity==='Camping') pack.push('Tent pegs checked and spare batteries for the torch');
+  if(entry.activity==='Beach'||entry.activity==='Boating') pack.push('Dry bag for phone and keys');
+  if(entry.activity==='Fishing') pack.push('Tackle checked and a bucket for the catch');
+  if(entry.activity==='Hiking') pack.push('Water, snacks and a charged phone for the track');
+  if(!pack.length) pack.push('Nothing special — conditions in your entry look easy');
+  return pack;
+}
+// Whole-plan pack list: every pack item across all entered days, de-duplicated
+// in date order. Purely from the user's own entries — empty plan -> empty list.
+// The per-day "Nothing special" placeholder only survives if no day needs anything.
+function planPackList(list){
+  const es=sortEntries(list);
+  if(!es.length) return [];
+  const out=[];
+  es.forEach(e=>{ packListFor(e).forEach(p=>{ if(!out.includes(p)) out.push(p); }); });
+  const real=out.filter(p=>!p.startsWith('Nothing special'));
+  return real.length?real:out;
+}
+function cautionsFor(entry){
+  if(!entry) return [];
+  const out=[];
+  if(entry.condition==='Storm') out.push('Storm in your entry: plan an indoor backup and stay off the water');
+  if(entry.windKph>=60) out.push('Very strong wind in your entry: secure loose gear and rethink boating or exposed tracks');
+  if(entry.highC>=38) out.push('Extreme heat in your entry: move hard work to early morning');
+  if(entry.rainChance>=70) out.push('Rain is very likely in your entry: expect wet ground and slippery tracks');
+  if(entry.lowC<=0) out.push('Freezing low in your entry: watch for ice and frost');
+  return out;
+}
+function escapeCSVCell(v){
+  const s=String(v==null?'':v);
+  return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+}
+function entriesToCSV(list){
+  const head='date,type,condition,activity,high_c,low_c,rain_chance_pct,wind_kph,note';
+  const rows=sortEntries(list).map(e=>[e.date,e.kind,e.condition,e.activity,e.highC,e.lowC,e.rainChance,e.windKph,e.note].map(escapeCSVCell).join(','));
+  return [head].concat(rows).join('\n');
+}
+// === LOGIC END ===
+
+function loadJSON(key,fallback){ try{ const v=JSON.parse(localStorage.getItem(key)); return v==null?fallback:v; }catch(e){ return fallback; } }
+function save(){ try{ localStorage.setItem('dweather',JSON.stringify({location:state.location,unit:state.unit,entries:state.entries,favs:state.favs,lastPlace:state.lastPlace})); }catch(e){} }
+let saved=loadJSON('dweather',{});
+let state={ location:typeof saved.location==='string'?saved.location:'', unit:saved.unit==='F'?'F':'C', entries:[], favs:Array.isArray(saved.favs)?saved.favs.filter(f=>f&&isFinite(+f.lat)&&isFinite(+f.lon)):[], lastPlace:(saved.lastPlace&&isFinite(+saved.lastPlace.lat)&&isFinite(+saved.lastPlace.lon))?saved.lastPlace:null };
+if(Array.isArray(saved.entries)){ saved.entries.forEach(r=>{ const v=validateEntry(r); if(v.ok) state.entries=upsertEntry(state.entries,v.entry); }); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+const condSel=document.getElementById('condition'); CONDITIONS.forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=c; condSel.appendChild(o); });
+const actSel=document.getElementById('activity'); ACTIVITIES.forEach(a=>{ const o=document.createElement('option'); o.value=a; o.textContent=a; actSel.appendChild(o); });
+document.getElementById('location').value=state.location;
+document.getElementById('unit').value=state.unit;
+(function(){ const t=new Date(); const iso=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); document.getElementById('date').value=iso; })();
+function accuracyLine(){
+  const a=forecastAccuracy(state.entries);
+  if(!a) return '';
+  const dHigh=state.unit==='F'?round1(a.avgHighErrorC*9/5):a.avgHighErrorC;
+  const dLow=state.unit==='F'?round1(a.avgLowErrorC*9/5):a.avgLowErrorC;
+  const deg=state.unit==='F'?'\u00B0F':'\u00B0C';
+  return '<br><strong>Forecast accuracy (from your own entries):</strong> '+a.pairs+' paired day'+(a.pairs===1?'':'s')+
+    ' &middot; highs out by '+dHigh+deg+' on average &middot; lows out by '+dLow+deg+
+    ' &middot; rain chance out by '+a.avgRainErrorPct+' points &middot; conditions matched '+a.conditionMatches+' of '+a.pairs;
+}
+function render(){
+  const days=document.getElementById('days'), sum=document.getElementById('summary');
+  days.innerHTML='';
+  const s=summarize(state.entries);
+  if(!s){ sum.textContent='No days yet. Add your first day above.'; return; }
+  sum.innerHTML='<strong>'+s.count+' day'+(s.count===1?'':'s')+'</strong> ('+s.forecasts+' forecast, '+s.observed+' observed)'+
+    ' &middot; Average high '+formatTemp(s.avgHighC,state.unit)+' &middot; Average low '+formatTemp(s.avgLowC,state.unit)+
+    '<br>Warmest: '+esc(s.warmest.date)+' at '+formatTemp(s.warmest.highC,state.unit)+
+    ' &middot; Coldest night: '+esc(s.coldest.date)+' at '+formatTemp(s.coldest.lowC,state.unit)+
+    '<br>Wettest: '+esc(s.wettest.date)+' ('+s.wettest.rainChance+'% rain) &middot; Windiest: '+esc(s.windiest.date)+' ('+windDisplay(s.windiest.windKph,state.unit)+')'+accuracyLine()+
+    '<br><strong>Whole-plan pack list (every day combined):</strong> '+esc(planPackList(state.entries).join('; '));
+  sortEntries(state.entries).forEach(e=>{
+    const card=document.createElement('div'); card.className='card day';
+    const pack=packListFor(e).map(p=>'<li>'+esc(p)+'</li>').join('');
+    const cautions=cautionsFor(e).map(c=>'<li>'+esc(c)+'</li>').join('');
+    card.innerHTML='<h3>'+esc(e.date)+' — '+esc(e.condition)+'</h3>'+
+      '<div class="big">'+formatTemp(e.highC,state.unit)+' <span style="font-size:16px;color:#aeb9c2">/ '+formatTemp(e.lowC,state.unit)+'</span></div>'+
+      '<div><span class="tag">'+esc(e.kind)+'</span><span class="tag">'+esc(e.activity)+'</span><span class="tag">'+esc(tempBand(e.highC))+'</span>'+
+      '<span class="tag">Rain '+e.rainChance+'%</span><span class="tag">Wind '+windDisplay(e.windKph,state.unit)+'</span></div>'+
+      (e.note?'<p>'+esc(e.note)+'</p>':'')+
+      '<p><strong>Pack:</strong></p><ul>'+pack+'</ul>'+
+      (cautions?'<p><strong>Watch out:</strong></p><ul>'+cautions+'</ul>':'')+
+      '<button class="small" data-del="'+esc(e.date)+'|'+esc(e.kind)+'">Delete this day</button>';
+    days.appendChild(card);
+  });
+}
+// --- Live weather (Open-Meteo, free, no key) ---
+let lastLive=null, lastPlaceName='';
+function fmtTime(t){ return typeof t==='string'&&t.length>=16?t.slice(11,16):''; }
+function renderFavs(){
+  const box=document.getElementById('favs');
+  if(!state.favs.length){ box.innerHTML=''; return; }
+  box.innerHTML='<p style="margin:2px 0"><strong>Saved places:</strong></p>'+state.favs.map((f,i)=>'<span class="fav-chip"><button class="small" data-fav="'+i+'">'+esc(f.name)+'</button> <button class="small" data-unfav="'+i+'" aria-label="Remove">×</button></span>').join('');
+}
+function renderLive(){
+  const box=document.getElementById('live');
+  if(!lastLive){ box.innerHTML=''; return; }
+  const u=state.unit, c=lastLive.current;
+  const hours=lastLive.hours.map(h=>'<div class="hour">'+esc(fmtTime(h.time))+'<b>'+formatTemp(h.tempC,u)+'</b>'+esc(wmoLabel(h.code))+'<br>Rain '+(h.rainProb==null?'—':h.rainProb+'%')+'</div>').join('');
+  const daysHtml=lastLive.days.map((d,i)=>'<div class="liveday"><span class="d">'+esc(d.date)+'</span><span>'+esc(wmoLabel(d.code))+'</span>'+
+    '<span><strong>'+formatTemp(d.highC,u)+'</strong> / '+formatTemp(d.lowC,u)+'</span>'+
+    '<span>Rain '+(d.rainProb==null?'—':d.rainProb+'%')+(d.rainMm!=null?' · '+d.rainMm+' mm':'')+'</span>'+
+    '<span>Wind '+windDisplay(d.windMaxKph,u)+(d.gustMaxKph!=null?' · gusts '+windDisplay(d.gustMaxKph,u):'')+'</span>'+
+    '<span>UV '+(d.uvMax==null?'—':d.uvMax+' '+uvLabel(d.uvMax))+'</span>'+
+    '<span>↑ '+esc(fmtTime(d.sunrise))+' ↓ '+esc(fmtTime(d.sunset))+'</span>'+
+    '<button class="small accent" data-plan="'+i+'">Plan this day</button></div>').join('');
+  box.innerHTML='<div style="margin-top:10px"><div class="big">'+formatTemp(c.tempC,u)+'</div>'+
+    '<p style="margin:2px 0"><strong>'+esc(lastPlaceName)+'</strong> — '+esc(wmoLabel(c.code))+' &middot; Feels like '+formatTemp(c.feelsC,u)+'</p>'+
+    '<div><span class="tag">Humidity '+(c.humidity==null?'—':c.humidity+'%')+'</span><span class="tag">Pressure '+(c.pressure==null?'—':Math.round(c.pressure)+' hPa')+'</span>'+
+    '<span class="tag">Wind '+windDisplay(c.windKph,u)+'</span><span class="tag">Gusts '+windDisplay(c.gustKph,u)+'</span></div>'+
+    '<p style="font-size:12px;color:#aeb9c2">Updated '+esc(fmtTime(c.time))+(lastLive.timezone?' · '+esc(lastLive.timezone):'')+' · Source: Open-Meteo</p>'+
+    '<button class="small" id="favBtn">Save this place</button></div>'+
+    '<h3 style="margin:14px 0 4px;font-size:15px;color:#ffea00">Next 24 hours</h3><div class="hours">'+hours+'</div>'+
+    '<h3 style="margin:10px 0 4px;font-size:15px;color:#ffea00">10-day forecast</h3>'+daysHtml;
+  const fb=document.getElementById('favBtn');
+  if(fb) fb.addEventListener('click',()=>{
+    if(!state.lastPlace) return;
+    if(!state.favs.some(f=>+f.lat===+state.lastPlace.lat&&+f.lon===+state.lastPlace.lon)) state.favs.push(state.lastPlace);
+    save(); renderFavs();
+  });
+}
+async function loadLive(lat,lon,name){
+  const err=document.getElementById('liveErr'); err.textContent='Loading…';
+  try{
+    const r=await fetch(buildForecastUrl(lat,lon));
+    if(!r.ok) throw new Error('bad response');
+    const parsed=parseLive(await r.json());
+    if(!parsed) throw new Error('unusable data');
+    lastLive=parsed; lastPlaceName=name||'';
+    state.lastPlace={name:lastPlaceName,lat:+lat,lon:+lon}; save();
+    err.textContent=''; renderLive();
+  }catch(e){ err.textContent='Could not load live weather — check your connection and try again. Nothing was made up.'; }
+}
+document.getElementById('searchBtn').addEventListener('click',async()=>{
+  const q=document.getElementById('placeSearch').value.trim();
+  const err=document.getElementById('liveErr'), box=document.getElementById('placeResults');
+  box.innerHTML='';
+  if(q.length<2){ err.textContent='Type at least 2 letters of a place name.'; return; }
+  err.textContent='Searching…';
+  try{
+    const r=await fetch(buildGeocodeUrl(q));
+    if(!r.ok) throw new Error('bad response');
+    const j=await r.json();
+    const results=Array.isArray(j.results)?j.results:[];
+    err.textContent='';
+    if(!results.length){ err.textContent='No places found for that search.'; return; }
+    results.forEach(res=>{
+      const b=document.createElement('button'); b.className='place-btn';
+      b.textContent=res.name+(res.admin1?', '+res.admin1:'')+(res.country?', '+res.country:'');
+      b.addEventListener('click',()=>{ box.innerHTML=''; loadLive(res.latitude,res.longitude,b.textContent); });
+      box.appendChild(b);
+    });
+  }catch(e){ err.textContent='Place search failed — check your connection and try again.'; }
+});
+document.getElementById('useLocBtn').addEventListener('click',()=>{
+  const err=document.getElementById('liveErr');
+  if(!('geolocation' in navigator)){ err.textContent='This device does not offer location.'; return; }
+  err.textContent='Getting your location…';
+  navigator.geolocation.getCurrentPosition(
+    pos=>{ err.textContent=''; loadLive(pos.coords.latitude,pos.coords.longitude,'My location'); },
+    ()=>{ err.textContent='Location was not shared — search for a place instead.'; },
+    {timeout:10000});
+});
+document.getElementById('favs').addEventListener('click',e=>{
+  const f=e.target.closest('button[data-fav]'), u=e.target.closest('button[data-unfav]');
+  if(f){ const p=state.favs[+f.dataset.fav]; if(p) loadLive(p.lat,p.lon,p.name); }
+  if(u){ state.favs.splice(+u.dataset.unfav,1); save(); renderFavs(); }
+});
+document.getElementById('live').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-plan]'); if(!b||!lastLive) return;
+  const d=lastLive.days[+b.dataset.plan]; if(!d) return;
+  const toUnit=v=>v==null?'':(state.unit==='F'?cToF(v):round1(v));
+  document.getElementById('date').value=d.date;
+  document.getElementById('kind').value='forecast';
+  condSel.value=wmoToCondition(d.code,1);
+  document.getElementById('high').value=toUnit(d.highC);
+  document.getElementById('low').value=toUnit(d.lowC);
+  document.getElementById('rain').value=d.rainProb==null?0:d.rainProb;
+  document.getElementById('wind').value=d.windMaxKph==null?0:Math.round(d.windMaxKph);
+  document.getElementById('note').value='From live forecast for '+lastPlaceName;
+  document.getElementById('addBtn').scrollIntoView({behavior:'smooth',block:'center'});
+});
+document.getElementById('addBtn').addEventListener('click',()=>{
+  const err=document.getElementById('err');
+  const res=entryFromInput({
+    date:document.getElementById('date').value, kind:document.getElementById('kind').value,
+    condition:condSel.value, activity:actSel.value,
+    high:document.getElementById('high').value, low:document.getElementById('low').value,
+    rainChance:document.getElementById('rain').value, windKph:document.getElementById('wind').value,
+    note:document.getElementById('note').value
+  }, state.unit);
+  if(!res.ok){ err.textContent='Check the day: '+res.errors.join('; ')+'.'; return; }
+  err.textContent='';
+  state.entries=upsertEntry(state.entries,res.entry); save(); render();
+});
+document.getElementById('days').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-del]'); if(!b) return;
+  const parts=b.dataset.del.split('|');
+  state.entries=removeEntry(state.entries,parts[0],parts[1]); save(); render();
+});
+document.getElementById('location').addEventListener('input',e=>{ state.location=e.target.value; save(); });
+document.getElementById('unit').addEventListener('change',e=>{ state.unit=e.target.value; save(); render(); renderLive(); });
+document.getElementById('clearBtn').addEventListener('click',()=>{
+  if(!state.entries.length) return;
+  if(!confirm('Clear all '+state.entries.length+' day(s) from your plan? This cannot be undone.')) return;
+  state.entries=[]; save(); render();
+});
+document.getElementById('exportBtn').addEventListener('click',()=>{
+  const blob=new Blob([entriesToCSV(state.entries)],{type:'text/csv'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='d-weather-plan.csv'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),300);
+});
+render(); renderFavs();
+if(state.lastPlace) loadLive(state.lastPlace.lat,state.lastPlace.lon,state.lastPlace.name);
+</script>
+</body>
+</html>

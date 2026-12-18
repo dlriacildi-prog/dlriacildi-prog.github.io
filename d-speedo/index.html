@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Speedo — free</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:10px;padding:14px 16px}
+  .logo{font-size:42px;font-weight:900;color:#ffea00;line-height:1;position:relative}
+  .logo sup{font-size:14px;color:#ff8c00;position:absolute;top:2px;right:-12px}
+  h1{font-size:20px;margin:0}.free{color:#ffea00;font-weight:700}
+  main{flex:1;padding:16px;max-width:520px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+  .big{font-size:110px;font-weight:900;text-align:center;color:#ffea00;line-height:1}
+  .unit{text-align:center;color:#ccc;font-size:18px}
+  .stats{display:flex;gap:8px}.stat{flex:1;background:#1c1c1c;border:1px solid #333;border-radius:10px;padding:10px;text-align:center}
+  .stat b{display:block;font-size:20px;color:#ffea00}
+  button{font-size:17px;padding:14px;border-radius:10px;border:2px solid #ffea00;background:#222;color:#fff;cursor:pointer;width:100%}
+  button.on{background:#ffea00;color:#111;font-weight:800}
+  .row{display:flex;gap:8px}.row button{flex:1}
+  .note{font-size:13px;color:#999}
+  input{font-size:16px;padding:10px;border-radius:8px;width:100%;background:#222;color:#fff;border:1px solid #444}
+  label{font-size:14px;color:#ccc}
+  #gaugeWrap{display:none;text-align:center}
+  #routeCanvas{width:100%;height:160px;background:#1c1c1c;border:1px solid #333;border-radius:10px}
+  #history{font-size:14px;color:#ccc}
+  #history div{padding:6px 0;border-bottom:1px solid #2a2a2a}
+  body.hud main{justify-content:center}
+  body.hud .big{font-size:150px}
+  footer{padding:10px;text-align:center}.adslot{border:1px dashed #555;color:#888;font-size:12px;padding:10px;border-radius:8px;max-width:520px;margin:0 auto}
+  @media (orientation:landscape){ .big{font-size:80px} body.hud .big{font-size:110px} }
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Speedo</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+  <div id="display">
+    <div id="gaugeWrap">
+      <svg id="gauge" viewBox="0 0 200 130" width="260" aria-hidden="true">
+        <g id="ticks"></g>
+        <line id="needle" x1="100" y1="105" x2="100" y2="35" stroke="#ff8c00" stroke-width="4" stroke-linecap="round" transform="rotate(-120 100 105)"/>
+        <circle cx="100" cy="105" r="8" fill="#ffea00"/>
+      </svg>
+    </div>
+    <div class="big" id="speed">0</div>
+    <div class="unit" id="unitLabel">km/h</div>
+  </div>
+  <div class="stats">
+    <div class="stat">Trip<b id="dist">0.00 km</b></div>
+    <div class="stat">Max<b id="max">0</b></div>
+    <div class="stat">Avg<b id="avg">0</b></div>
+  </div>
+  <div class="stats">
+    <div class="stat">Time<b id="etime">0:00</b></div>
+    <div class="stat">Altitude<b id="alt">—</b></div>
+    <div class="stat">GPS ±<b id="acc">—</b></div>
+    <div class="stat">Heading<b id="head">—</b></div>
+  </div>
+  <div class="stats">
+    <div class="stat">Odometer<b id="odo">0.00 km</b></div>
+    <div class="stat">Fuel est.<b id="fuel">$0.00</b></div>
+    <div class="stat">0–100 timer<b id="drag">—</b></div>
+  </div>
+  <button id="toggle">Start trip</button>
+  <div class="row">
+    <button id="pauseBtn" disabled>Pause</button>
+    <button id="gaugeBtn">Analog gauge</button>
+  </div>
+  <div class="row">
+    <button id="hudBtn">HUD mirror mode</button>
+    <button id="exportBtn">Trip CSV (D extra)</button>
+    <button id="gpxBtn">Trip GPX — free</button>
+  </div>
+  <label>Speed alert — warn me over (in current unit, 0 = off)
+    <input id="alertSpeed" type="number" min="0" value="0">
+  </label>
+  <div class="row">
+    <label style="flex:1">Fuel use (L/100km)<input id="fuelRate" type="number" min="0" step="0.1" value="9"></label>
+    <label style="flex:1">Fuel price ($/L)<input id="fuelPrice" type="number" min="0" step="0.01" value="1.90"></label>
+  </div>
+  <div class="row">
+    <button id="unitBtn">km/h / mph / knots</button>
+    <button id="resetBtn">Reset trip</button>
+  </div>
+  <canvas id="routeCanvas" width="480" height="160"></canvas>
+  <p class="note">Your route so far, drawn on this phone from GPS points — no map tiles, nothing uploaded.</p>
+  <div id="history"></div>
+  <div class="row"><button id="clearHistBtn">Clear trip history</button></div>
+  <p class="note">Made for boats, bikes and old cars with a broken dash. GPS speed can lag a second or two and needs a clear view of the sky. The 0–100 timer is for closed courses only — never on public roads. Your location never leaves this phone.</p>
+  <p class="note" id="status"></p>
+</main>
+<!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+<footer><div class="adslot">Ad</div></footer>
+<script>
+let watchId=null, unit='km/h', dist=0, maxV=0, last=null, lastT=null, curSpeed=0;
+let elapsedMs=0, lastTick=null, timerInt=null, hudOn=false, samples=[], lastAlertAt=0, paused=false;
+let movingMs=0, odoM=0, wakeLock=null, audioCtx=null, gaugeOn=false;
+let dragStart=null, dragBest=null, dragLast=null, dragPrevKmh=null;
+try{ odoM=+localStorage.getItem('dspeedo_odo')||0; dragBest=+localStorage.getItem('dspeedo_dragBest')||null; }catch(e){}
+function fmtTime(ms){ const s=Math.floor(ms/1000); const h=Math.floor(s/3600); if(h>0) return h+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+const FACTOR={'km/h':3.6,'mph':2.23694,'knots':1.94384};
+const DISTUNIT={'km/h':'km','mph':'mi','knots':'nm'};
+const DISTDIV={'km/h':1000,'mph':1609.344,'knots':1852};
+const GAUGEMAX={'km/h':240,'mph':160,'knots':140};
+const COMPASS=['N','NE','E','SE','S','SW','W','NW'];
+function compass(deg){ if(deg==null||!isFinite(deg)) return '\u2014'; return COMPASS[Math.round(((deg%360)+360)%360/45)%8]+' '+Math.round(deg)+'\u00b0'; }
+function fmtAlt(m,unit){ if(m==null||!isFinite(m)) return '\u2014'; return unit==='mph'?Math.round(m*3.28084)+' ft':Math.round(m)+' m'; }
+function fuelCost(distM,rateL100,pricePerL){ if(!(distM>0)||!(rateL100>0)||!(pricePerL>0)) return 0; return (distM/1000)*(rateL100/100)*pricePerL; }
+function plausibleSpeed(ms){ return ms!=null&&isFinite(ms)&&ms>=0&&ms<=120; }
+function buildGPX(list){ const pts=list.map(s=>'<trkpt lat="'+s.lat+'" lon="'+s.lon+'">'+(s.ele!=null&&isFinite(s.ele)?'<ele>'+Math.round(s.ele)+'</ele>':'')+'<time>'+s.t+'</time></trkpt>').join(''); return '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="D Speedo" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>D Speedo trip</name><trkseg>'+pts+'</trkseg></trk></gpx>'; }
+function haversine(a,b){ const R=6371000, dLa=(b.lat-a.lat)*Math.PI/180, dLo=(b.lon-a.lon)*Math.PI/180;
+  const h=Math.sin(dLa/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLo/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h)); }
+function render(speedMs){
+  const v=speedMs*FACTOR[unit];
+  document.getElementById('speed').textContent=Math.round(v);
+  document.getElementById('unitLabel').textContent=unit;
+  document.getElementById('dist').textContent=(dist/DISTDIV[unit]).toFixed(2)+' '+DISTUNIT[unit];
+  document.getElementById('odo').textContent=(odoM/DISTDIV[unit]).toFixed(2)+' '+DISTUNIT[unit];
+  document.getElementById('max').textContent=Math.round(maxV*FACTOR[unit]);
+  document.getElementById('avg').textContent=movingMs>0?Math.round((dist/(movingMs/1000))*FACTOR[unit]):0;
+  const rate=+document.getElementById('fuelRate').value||0, price=+document.getElementById('fuelPrice').value||0;
+  document.getElementById('fuel').textContent='$'+fuelCost(dist,rate,price).toFixed(2);
+  document.getElementById('drag').textContent=dragLast!=null?dragLast.toFixed(1)+' s':(dragBest!=null?'best '+dragBest.toFixed(1)+' s':'—');
+  const frac=Math.min(1,Math.max(0,v/GAUGEMAX[unit]));
+  document.getElementById('needle').setAttribute('transform','rotate('+(-120+frac*240)+' 100 105)');
+}
+function drawRoute(){
+  const cv=document.getElementById('routeCanvas'), ctx=cv.getContext('2d');
+  ctx.clearRect(0,0,cv.width,cv.height);
+  if(samples.length<2){ ctx.fillStyle='#888'; ctx.font='14px system-ui'; ctx.fillText('Route appears here once you are moving.',12,24); return; }
+  let minLa=1e9,maxLa=-1e9,minLo=1e9,maxLo=-1e9;
+  samples.forEach(s=>{ minLa=Math.min(minLa,s.lat); maxLa=Math.max(maxLa,s.lat); minLo=Math.min(minLo,s.lon); maxLo=Math.max(maxLo,s.lon); });
+  const pad=12, sx=(cv.width-2*pad)/Math.max(1e-9,(maxLo-minLo)), sy=(cv.height-2*pad)/Math.max(1e-9,(maxLa-minLa)), sc=Math.min(sx,sy);
+  ctx.strokeStyle='#ffea00'; ctx.lineWidth=2; ctx.beginPath();
+  samples.forEach((s,i)=>{ const x=pad+(s.lon-minLo)*sc, y=cv.height-pad-(s.lat-minLa)*sc; i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+  ctx.stroke();
+  const lastS=samples[samples.length-1];
+  ctx.fillStyle='#ff8c00'; ctx.beginPath(); ctx.arc(pad+(lastS.lon-minLo)*sc, cv.height-pad-(lastS.lat-minLa)*sc, 5, 0, 7); ctx.fill();
+}
+function beep(){
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.frequency.value=880; o.connect(g); g.connect(audioCtx.destination);
+    g.gain.setValueAtTime(0.15,audioCtx.currentTime); o.start(); o.stop(audioCtx.currentTime+0.25);
+  }catch(e){}
+}
+function onPos(p){
+  const {latitude:lat,longitude:lon,speed,altitude,accuracy,heading}=p.coords;
+  document.getElementById('head').textContent=compass(heading);
+  document.getElementById('alt').textContent=fmtAlt(altitude,unit);
+  document.getElementById('acc').textContent=(accuracy!=null&&isFinite(accuracy))?Math.round(accuracy)+' m':'—';
+  const cur={lat,lon};
+  const nowT=(typeof p.timestamp==='number'&&p.timestamp>0)?p.timestamp:Date.now();
+  const weak=accuracy!=null&&isFinite(accuracy)&&accuracy>100;
+  let d=0;
+  if(last&&!weak){ const raw=haversine(last,cur); const dt0=lastT!=null?(nowT-lastT)/1000:0; if(raw>1&&dt0>0&&raw/dt0<=80) { d=raw; dist+=d; odoM+=d; try{localStorage.setItem('dspeedo_odo',String(odoM));}catch(e){} } }
+  let s=plausibleSpeed(speed)?speed:null;
+  if(s==null){
+    // Many phones report no GPS speed — derive it from distance over time instead of showing 0.
+    const dt=lastT!=null?(nowT-lastT)/1000:0;
+    s=(d>0&&dt>0&&dt<=30)?d/dt:0;
+  }
+  if(!plausibleSpeed(s)) s=0;
+  const dtMs=lastT!=null?nowT-lastT:0;
+  if(s>0.3&&dtMs>0&&dtMs<=30000) movingMs+=dtMs;
+  last=cur; lastT=nowT; curSpeed=s;
+  if(s>maxV)maxV=s;
+  samples.push({t:new Date(nowT).toISOString(),lat,lon,ele:(altitude!=null&&isFinite(altitude))?altitude:null,speed_kmh:+(s*3.6).toFixed(2),dist_m:Math.round(dist)});
+  // 0-100 km/h drag timer: starts when pulling away from near-standstill, stops at 100 km/h.
+  const kmh=s*3.6;
+  if(dragStart===null&&dragPrevKmh!=null&&dragPrevKmh<3&&kmh>3&&kmh<100) dragStart=nowT;
+  if(dragStart!==null&&kmh>=100){ dragLast=(nowT-dragStart)/1000; dragStart=null; if(dragBest===null||dragLast<dragBest){ dragBest=dragLast; try{localStorage.setItem('dspeedo_dragBest',String(dragBest));}catch(e){} } document.getElementById('status').textContent='0–100 km/h in '+dragLast.toFixed(1)+' s (closed courses only).'; }
+  if(kmh<3) dragStart=null;
+  dragPrevKmh=kmh;
+  render(s);
+  drawRoute();
+  const lim=+document.getElementById('alertSpeed').value||0;
+  const vNow=s*FACTOR[unit];
+  if(lim>0 && vNow>lim && nowT-lastAlertAt>5000){
+    lastAlertAt=nowT;
+    document.getElementById('status').textContent='Speed alert: over '+lim+' '+unit+'.';
+    document.getElementById('speed').style.color='#ff8c00';
+    setTimeout(()=>{ document.getElementById('speed').style.color='#ffea00'; },1500);
+    if(navigator.vibrate) navigator.vibrate(200);
+    beep();
+  }
+}
+function onErr(e){ document.getElementById('status').textContent='Location problem: '+e.message; }
+function startTimer(){
+  if(timerInt) clearInterval(timerInt);
+  lastTick=Date.now();
+  timerInt=setInterval(()=>{ const now=Date.now(); if(!paused){ elapsedMs+=now-lastTick; document.getElementById('etime').textContent=fmtTime(elapsedMs); } lastTick=now; },500);
+}
+async function lockScreen(){ try{ if(navigator.wakeLock) wakeLock=await navigator.wakeLock.request('screen'); }catch(e){} }
+function saveTrip(){
+  if(dist<10||elapsedMs<5000) return;
+  try{
+    const hist=JSON.parse(localStorage.getItem('dspeedo_history')||'[]');
+    hist.unshift({when:new Date().toISOString(),dist_m:Math.round(dist),time_s:Math.round(elapsedMs/1000),max_kmh:+(maxV*3.6).toFixed(1),avg_kmh:movingMs>0?+(dist/(movingMs/1000)*3.6).toFixed(1):0});
+    localStorage.setItem('dspeedo_history',JSON.stringify(hist.slice(0,30)));
+  }catch(e){}
+  renderHistory();
+}
+function renderHistory(){
+  let hist=[]; try{ hist=JSON.parse(localStorage.getItem('dspeedo_history')||'[]'); }catch(e){}
+  const el=document.getElementById('history');
+  if(!hist.length){ el.innerHTML=''; return; }
+  el.innerHTML='<strong style="color:#ffea00">Trip history (on this phone only)</strong>'+hist.map(h=>{
+    const d=new Date(h.when);
+    return '<div>'+d.toLocaleDateString()+' '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' — '+(h.dist_m/DISTDIV[unit]).toFixed(2)+' '+DISTUNIT[unit]+', '+fmtTime(h.time_s*1000)+', max '+Math.round(h.max_kmh/3.6*FACTOR[unit])+' '+unit+', avg '+Math.round(h.avg_kmh/3.6*FACTOR[unit])+' '+unit+'</div>';
+  }).join('');
+}
+document.getElementById('toggle').addEventListener('click',e=>{
+  if(watchId===null){
+    if(!navigator.geolocation){ document.getElementById('status').textContent='No GPS on this device.'; return; }
+    watchId=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:1000});
+    try{ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); }catch(err){}
+    e.target.textContent='Stop'; e.target.classList.add('on');
+    document.getElementById('pauseBtn').disabled=false;
+    paused=false; document.getElementById('pauseBtn').textContent='Pause'; document.getElementById('pauseBtn').classList.remove('on');
+    startTimer(); lockScreen();
+  } else {
+    navigator.geolocation.clearWatch(watchId); watchId=null; e.target.textContent='Start trip'; e.target.classList.remove('on');
+    document.getElementById('pauseBtn').disabled=true;
+    if(timerInt){ clearInterval(timerInt); timerInt=null; }
+    if(wakeLock){ try{wakeLock.release();}catch(err){} wakeLock=null; }
+    saveTrip();
+  }
+});
+document.getElementById('pauseBtn').addEventListener('click',e=>{
+  if(watchId===null) return;
+  paused=!paused;
+  if(paused){ navigator.geolocation.clearWatch(watchId); e.target.textContent='Resume'; e.target.classList.add('on'); }
+  else { watchId=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:1000}); last=null; lastT=null; dragStart=null; dragPrevKmh=null; e.target.textContent='Pause'; e.target.classList.remove('on'); }
+});
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&watchId!==null&&!paused) lockScreen(); });
+document.getElementById('gaugeBtn').addEventListener('click',e=>{
+  gaugeOn=!gaugeOn; e.target.classList.toggle('on',gaugeOn);
+  document.getElementById('gaugeWrap').style.display=gaugeOn?'block':'none';
+});
+document.getElementById('unitBtn').addEventListener('click',()=>{
+  unit=unit==='km/h'?'mph':unit==='mph'?'knots':'km/h'; render(curSpeed); renderHistory();
+  document.getElementById('alt').textContent='—';
+});
+document.getElementById('resetBtn').addEventListener('click',()=>{ dist=0;maxV=0;last=null;lastT=null;curSpeed=0;samples=[];elapsedMs=0;movingMs=0;dragStart=null;dragLast=null;dragPrevKmh=null;document.getElementById('etime').textContent='0:00'; render(0); drawRoute(); });
+document.getElementById('hudBtn').addEventListener('click',e=>{
+  hudOn=!hudOn; e.target.classList.toggle('on',hudOn);
+  document.body.classList.toggle('hud',hudOn);
+  const disp=document.getElementById('display');
+  disp.style.transform=hudOn?'scaleX(-1)':'';
+  document.getElementById('status').textContent=hudOn?'HUD mode: put the phone on the dashboard at night and read the mirrored speed in the windscreen. Keep your eyes on the road.':'';
+});
+document.getElementById('exportBtn').addEventListener('click',()=>{
+  if(!samples.length){ document.getElementById('status').textContent='No trip recorded yet — start a trip first.'; return; }
+  const csv='time,lat,lon,speed_kmh,trip_distance_m\n'+samples.map(s=>`${s.t},${s.lat},${s.lon},${s.speed_kmh},${s.dist_m}`).join('\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='d-speedo-trip.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),300);
+});
+document.getElementById('gpxBtn').addEventListener('click',()=>{
+  if(!samples.length){ document.getElementById('status').textContent='No trip recorded yet — start a trip first.'; return; }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([buildGPX(samples)],{type:'application/gpx+xml'})); a.download='d-speedo-trip.gpx'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),300);
+});
+document.getElementById('clearHistBtn').addEventListener('click',()=>{ try{localStorage.removeItem('dspeedo_history');}catch(e){} renderHistory(); });
+document.getElementById('fuelRate').addEventListener('input',()=>render(curSpeed));
+document.getElementById('fuelPrice').addEventListener('input',()=>render(curSpeed));
+// Build analog gauge ticks: -120deg to +120deg sweep.
+(function(){
+  const g=document.getElementById('ticks'); const NS='http://www.w3.org/2000/svg';
+  for(let i=0;i<=12;i++){ const a=(-120+i*20)*Math.PI/180; const x1=100+Math.sin(a)*78, y1=105-Math.cos(a)*78, x2=100+Math.sin(a)*88, y2=105-Math.cos(a)*88;
+    const l=document.createElementNS(NS,'line'); l.setAttribute('x1',x1); l.setAttribute('y1',y1); l.setAttribute('x2',x2); l.setAttribute('y2',y2); l.setAttribute('stroke','#ccc'); l.setAttribute('stroke-width','2'); g.appendChild(l); }
+})();
+render(0);
+drawRoute();
+renderHistory();
+</script>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>D Speedo</strong> &mdash; part of the Big D system.</p><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>We're not here to f spiders.</p></div>
+</body>
+</html>

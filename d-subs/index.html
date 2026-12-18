@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Subs — free</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px}.logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}.logo sup{font-size:13px;position:absolute;top:3px;right:5px}
+h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+.card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+.row{display:flex;gap:8px}.row>*{flex:1}button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+button.primary{background:#ffea00;color:#111;font-weight:800;width:100%}button.small{font-size:13px;padding:8px}
+.err{color:#ff9d7a;font-size:14px;min-height:18px}.big{font-size:30px;font-weight:900;color:#ffea00}
+.tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+.tag.rise{background:#5a2b12;color:#ffb37a}.tag.soon{background:#5a4a00;color:#ffe45e}.tag.over{background:#5a1616;color:#ff9d7a}
+footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+.d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}a{color:#ffd94d}
+.sub{border-top:1px solid #2e3944;padding:10px 0}.sub:first-of-type{border-top:none}
+@media print{button,form{display:none}body{background:#fff;color:#000}.card{border-color:#999;background:#fff}.card h2,p{color:#000}}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Subs</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+<div class="card"><h2>Your spend</h2><div id="stats">No subscriptions yet.</div></div>
+
+<div class="card"><h2>Add a subscription</h2>
+<form id="subForm">
+<label for="fName">Service name</label><input id="fName" type="text" maxlength="60" placeholder="e.g. Music streaming">
+<div class="row"><div><label for="fCost">Cost ($)</label><input id="fCost" type="number" min="0" step="0.01" placeholder="12.99"></div>
+<div><label for="fCycle">Billing cycle</label><select id="fCycle"><option value="weekly">Weekly</option><option value="fortnightly">Fortnightly</option><option value="monthly" selected>Monthly</option><option value="quarterly">Quarterly</option><option value="yearly">Yearly</option></select></div></div>
+<label for="fNext">Next renewal date</label><input id="fNext" type="date">
+<label for="fCancel">Cancel link (optional — paste the service's own cancel page)</label><input id="fCancel" type="url" maxlength="300" placeholder="https://…">
+<label for="fNotes">Cancel notes (optional — the steps or deadline you want to remember)</label><textarea id="fNotes" rows="2" maxlength="300" placeholder="e.g. Cancel before the 20th to avoid the next charge"></textarea>
+<div class="err" id="formErr"></div>
+<button class="primary" type="submit" style="margin-top:8px">Add subscription</button>
+</form></div>
+
+<div class="card"><h2>Renewal reminders — next 30 days</h2><div id="reminders">Nothing due in the next 30 days.</div></div>
+
+<div class="card"><h2>Renewal-cost forecast</h2>
+<p>What your current list will actually charge you over the coming months, worked out from each renewal date and cycle.</p>
+<div class="row"><button class="small" data-fc="90">Next 3 months</button><button class="small" data-fc="180">Next 6 months</button><button class="small" data-fc="365">Next 12 months</button></div>
+<div id="forecast" style="margin-top:8px">Add a subscription to see the forecast.</div></div>
+
+<div class="card"><h2>Your subscriptions</h2><div id="subList">No subscriptions yet.</div></div>
+
+<div class="card"><h2>Renewal-week hit-list</h2>
+<p>Your whole list on one printable page, with the cancel link and notes you saved for each service — ready for a clean-out session.</p>
+<button class="small" id="printBtn">Print my hit-list</button></div>
+
+<p style="font-size:12px;color:#aeb9c2">Honest limits: D Subs is a manual register. It does not connect to your bank or cards, so it cannot automatically detect subscriptions or find charges for you — you add each one yourself. There is no concierge cancellation service and no bill negotiation; the cancel links and notes are ones you save yourself. Reminders show when you open this app. Everything is stored on this device only.</p>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+<p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+<p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+<p>What app do you want free next?</p>
+<p>We're not here to f spiders</p>
+<p>D Subs — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const CYCLES={
+ weekly:{label:'Weekly',perYear:52,days:7},
+ fortnightly:{label:'Fortnightly',perYear:26,days:14},
+ monthly:{label:'Monthly',perYear:12,days:30.4375},
+ quarterly:{label:'Quarterly',perYear:4,days:91.3125},
+ yearly:{label:'Yearly',perYear:1,days:365.25}
+};
+function round2(n){ return Math.round((+n||0)*100)/100; }
+function formatMoney(n){ return '$'+round2(n).toFixed(2); }
+function isDateStr(s){ if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; const d=new Date(s+'T00:00:00'); return !isNaN(d)&&dateKey(d)===s; }
+function dateKey(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function parseDate(s){ return new Date(s+'T00:00:00'); }
+function addDays(s,n){ const d=parseDate(s); d.setDate(d.getDate()+n); return dateKey(d); }
+function daysUntil(dateStr,todayStr){ if(!isDateStr(dateStr)||!isDateStr(todayStr)) return null; return Math.round((parseDate(dateStr)-parseDate(todayStr))/86400000); }
+function validateSub(e){
+ if(!e||typeof e!=='object') return {ok:false,errors:['entry missing'],sub:null};
+ const errs=[];
+ const name=typeof e.name==='string'?e.name.trim().slice(0,60):'';
+ if(!name) errs.push('name is required');
+ const cost=+e.cost; if(!isFinite(cost)||cost<=0||cost>100000) errs.push('cost must be more than 0');
+ if(!CYCLES[e.cycle]) errs.push('pick a billing cycle');
+ if(!isDateStr(e.next)) errs.push('next renewal must be a real date');
+ let cancelUrl=''; if(typeof e.cancelUrl==='string'&&e.cancelUrl.trim()){ const u=e.cancelUrl.trim().slice(0,300); if(!/^https?:\/\//i.test(u)) errs.push('cancel link must start with http:// or https://'); else cancelUrl=u; }
+ const notes=typeof e.notes==='string'?e.notes.trim().slice(0,300):'';
+ return errs.length?{ok:false,errors:errs,sub:null}:{ok:true,errors:[],sub:{name,cost:round2(cost),cycle:e.cycle,next:e.next,cancelUrl,notes}};
+}
+function yearlyCost(s){ return s&&CYCLES[s.cycle]? round2(s.cost*CYCLES[s.cycle].perYear):0; }
+function monthlyCost(s){ return round2(yearlyCost(s)/12); }
+function spendTotals(subs){ const list=Array.isArray(subs)?subs:[]; const yearly=round2(list.reduce((a,s)=>a+yearlyCost(s),0)); return {count:list.length,monthly:round2(yearly/12),yearly}; }
+function renewalStatus(s,todayStr){ const d=daysUntil(s.next,todayStr); if(d===null) return {days:null,label:'No date'}; if(d<0) return {days:d,label:'Overdue'}; if(d===0) return {days:d,label:'Due today'}; if(d<=7) return {days:d,label:'Due soon'}; return {days:d,label:'Upcoming'}; }
+function upcomingRenewals(subs,todayStr,withinDays){
+ const list=Array.isArray(subs)?subs:[];
+ return list.map(s=>({sub:s,days:daysUntil(s.next,todayStr)})).filter(x=>x.days!==null&&x.days<=withinDays).sort((a,b)=>a.days-b.days);
+}
+function detectPriceRise(oldCost,newCost){ const o=+oldCost,n=+newCost; if(!isFinite(o)||!isFinite(n)||o<=0) return {rose:false,pct:0,delta:0}; const delta=round2(n-o); const pct=Math.round((delta/o)*1000)/10; return {rose:delta>0,pct,delta}; }
+function applyPriceEdit(sub,newCost,todayStr){
+ const v=validateSub(Object.assign({},sub,{cost:newCost})); if(!v.ok) return {ok:false,errors:v.errors,sub:null,rise:null};
+ const rise=detectPriceRise(sub.cost,v.sub.cost);
+ const out=Object.assign({},v.sub,{priceHistory:Array.isArray(sub.priceHistory)?sub.priceHistory.slice():[],priceRise:!!sub.priceRise,lastRise:null});
+ if(rise.rose){ out.priceHistory.push({date:todayStr,from:round2(sub.cost),to:v.sub.cost,pct:rise.pct}); out.priceRise=true; out.lastRise={date:todayStr,from:round2(sub.cost),to:v.sub.cost,pct:rise.pct}; }
+ return {ok:true,errors:[],sub:out,rise};
+}
+function nextRenewalAfter(s,dateStr){
+ if(!s||!CYCLES[s.cycle]||!isDateStr(s.next)||!isDateStr(dateStr)) return null;
+ let cur=s.next; const step=CYCLES[s.cycle].days; let guard=0;
+ while(cur<dateStr&&guard<1000){ cur=addDays(cur,Math.round(step)); guard++; }
+ return cur;
+}
+function forecastCharges(subs,startStr,days){
+ const list=Array.isArray(subs)?subs:[]; if(!isDateStr(startStr)||!(days>0)) return {total:0,charges:[]};
+ const endStr=addDays(startStr,Math.round(days)); const charges=[];
+ list.forEach(s=>{ if(!s||!CYCLES[s.cycle]||!isDateStr(s.next)) return; let cur=s.next<startStr? nextRenewalAfter(s,startStr):s.next; let guard=0;
+  while(cur&&cur<endStr&&guard<1000){ charges.push({name:s.name,date:cur,cost:round2(s.cost)}); cur=addDays(cur,Math.round(CYCLES[s.cycle].days)); guard++; } });
+ charges.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+ return {total:round2(charges.reduce((a,c)=>a+c.cost,0)),charges};
+}
+function forecastTotal(subs,startStr,days){ return forecastCharges(subs,startStr,days).total; }
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let state=loadJSON('dsubs',{subs:[]});
+if(!Array.isArray(state.subs)) state.subs=[];
+function save(){ try{ localStorage.setItem('dsubs',JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function todayStr(){ return dateKey(new Date()); }
+let forecastDays=90;
+function renderStats(){ const t=spendTotals(state.subs); document.getElementById('stats').innerHTML= state.subs.length? '<div class="big">'+formatMoney(t.monthly)+' / month</div><p>'+formatMoney(t.yearly)+' per year across '+t.count+' subscription'+(t.count===1?'':'s')+'.</p>' : 'No subscriptions yet.'; }
+function renderReminders(){ const box=document.getElementById('reminders'); const up=upcomingRenewals(state.subs,todayStr(),30);
+ if(!up.length){ box.textContent='Nothing due in the next 30 days.'; return; }
+ box.innerHTML=up.map(x=>{ const st=renewalStatus(x.sub,todayStr()); const cls=st.label==='Overdue'?'over':(st.days<=7?'soon':''); return '<p><strong>'+esc(x.sub.name)+'</strong> — '+formatMoney(x.sub.cost)+' on '+esc(x.sub.next)+' <span class="tag '+cls+'">'+esc(st.label)+(x.days>=0?' · '+x.days+' day'+(x.days===1?'':'s'):'')+'</span></p>'; }).join(''); }
+function renderForecast(){ const box=document.getElementById('forecast'); if(!state.subs.length){ box.textContent='Add a subscription to see the forecast.'; return; }
+ const f=forecastCharges(state.subs,todayStr(),forecastDays);
+ box.innerHTML='<div class="big">'+formatMoney(f.total)+'</div><p>'+f.charges.length+' charge'+(f.charges.length===1?'':'s')+' in the next '+forecastDays+' days.</p>'+f.charges.slice(0,8).map(c=>'<p>'+esc(c.date)+' — '+esc(c.name)+': '+formatMoney(c.cost)+'</p>').join(''); }
+function renderList(){ const box=document.getElementById('subList'); if(!state.subs.length){ box.textContent='No subscriptions yet.'; return; }
+ box.innerHTML=state.subs.map((s,i)=>{ const st=renewalStatus(s,todayStr());
+  return '<div class="sub"><p><strong>'+esc(s.name)+'</strong> — '+formatMoney(s.cost)+' / '+esc(CYCLES[s.cycle].label.toLowerCase())+' <span class="tag">'+esc(st.label)+'</span>'+(s.priceRise?' <span class="tag rise">Price rise'+(s.lastRise?': '+formatMoney(s.lastRise.from)+' → '+formatMoney(s.lastRise.to)+' (+'+s.lastRise.pct+'%)':'')+'</span>':'')+'</p>'
+  +'<p>Next renewal: '+esc(s.next)+' · '+formatMoney(yearlyCost(s))+' per year</p>'
+  +(s.cancelUrl?'<p>Cancel: <a href="'+esc(s.cancelUrl)+'" target="_blank" rel="noopener">'+esc(s.cancelUrl)+'</a></p>':'')
+  +(s.notes?'<p>Notes: '+esc(s.notes)+'</p>':'')
+  +'<div class="row"><button class="small" data-act="renewed" data-i="'+i+'">Mark renewed</button><button class="small" data-act="edit" data-i="'+i+'">Edit price</button><button class="small" data-act="del" data-i="'+i+'">Delete</button></div></div>'; }).join(''); }
+function render(){ renderStats(); renderReminders(); renderForecast(); renderList(); }
+document.getElementById('subForm').addEventListener('submit',e=>{ e.preventDefault();
+ const v=validateSub({name:document.getElementById('fName').value,cost:document.getElementById('fCost').value,cycle:document.getElementById('fCycle').value,next:document.getElementById('fNext').value,cancelUrl:document.getElementById('fCancel').value,notes:document.getElementById('fNotes').value});
+ const err=document.getElementById('formErr'); if(!v.ok){ err.textContent=v.errors.join('; '); return; } err.textContent='';
+ const sub=Object.assign({},v.sub,{priceHistory:[],priceRise:false,lastRise:null}); state.subs.push(sub); save(); e.target.reset(); render(); });
+document.querySelectorAll('[data-fc]').forEach(b=>b.addEventListener('click',()=>{ forecastDays=+b.dataset.fc; renderForecast(); }));
+document.getElementById('subList').addEventListener('click',e=>{ const b=e.target.closest('button[data-act]'); if(!b) return; const i=+b.dataset.i; const s=state.subs[i]; if(!s) return;
+ if(b.dataset.act==='del'){ state.subs.splice(i,1); }
+ else if(b.dataset.act==='renewed'){ s.next=nextRenewalAfter(s,addDays(todayStr(),1))||addDays(s.next,Math.round(CYCLES[s.cycle].days)); }
+ else if(b.dataset.act==='edit'){ const nv=prompt('New price for '+s.name+' (was '+formatMoney(s.cost)+'):',s.cost); if(nv===null) return; const r=applyPriceEdit(s,+nv,todayStr()); if(!r.ok){ alert(r.errors.join('; ')); return; } state.subs[i]=r.sub; if(r.rise&&r.rise.rose) alert('Price rise flagged: '+formatMoney(r.rise.delta)+' more per '+CYCLES[s.cycle].label.toLowerCase()+' (+'+r.rise.pct+'%).'); }
+ save(); render(); });
+document.getElementById('printBtn').addEventListener('click',()=>window.print());
+render();
+</script>
+</body>
+</html>

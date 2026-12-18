@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Baby — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800}
+ .big{font-size:28px;font-weight:900;color:#ffea00;text-align:center;padding:10px 0}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}.ok{color:#8fe388;font-size:14px}
+ .item{border-bottom:1px solid #2e3944;padding:8px 0;font-size:14px;color:#d7dee5}.item:last-child{border-bottom:none}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}
+ img.photo{max-width:100%;border-radius:8px;margin-top:6px}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Baby</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>Multiple children and full history — all free, on-device only</h2>
+ <p>Log feeds, sleep and nappies for as many children as you need, with your full history kept. Everything stays on this device only — nothing is sent anywhere. This app logs and tracks only; it does not give medical advice. Talk to your care provider about any health concerns.</p>
+ <p id="summary"></p></div>
+ <div class="card"><h2>Children</h2><label for="childSel">Active child</label><select id="childSel"></select>
+ <div class="row"><div><label for="childName">Name</label><input id="childName" placeholder="Name"></div><div><label for="childDob">Date of birth</label><input type="date" id="childDob"></div></div>
+ <button class="primary" id="addChild" style="width:100%;margin-top:8px">Add child profile</button></div>
+ <div class="card"><h2>Feeding</h2><p>Breast — pick a side, start the timer, stop when done.</p>
+ <div class="row"><div><label for="side">Side</label><select id="side"><option value="L">Left</option><option value="R">Right</option></select></div></div>
+ <div class="row"><button id="breastStart">Start breast timer</button><button id="breastStop">Stop &amp; log</button></div><p id="breastMsg" class="ok"></p>
+ <div class="row"><div><label for="ml">Bottle (ml)</label><input type="number" id="ml" value="120"></div><div style="display:flex;align-items:flex-end"><button id="bottleAdd" style="width:100%">Log bottle</button></div></div>
+ <div class="row"><div><label for="food">Solids — what</label><input id="food" placeholder="e.g. pumpkin puree"></div><div style="display:flex;align-items:flex-end"><button id="solidAdd" style="width:100%">Log solids</button></div></div></div>
+ <div class="card"><h2>Sleep</h2><div class="row"><button id="sleepStart">Start sleep</button><button id="sleepStop">Wake — log sleep</button></div><p id="sleepMsg" class="ok"></p>
+ <div class="row"><div><label for="sleepFrom">Manual start</label><input type="datetime-local" id="sleepFrom"></div><div><label for="sleepTo">Manual end</label><input type="datetime-local" id="sleepTo"></div></div>
+ <button id="sleepManual" style="width:100%;margin-top:8px">Log manual sleep</button>
+ <p id="napGuide"></p></div>
+ <div class="card"><h2>Nappy</h2><div class="row"><div><label for="nappyKind">Kind</label><select id="nappyKind"><option>wet</option><option>dirty</option><option>mixed</option></select></div><div style="display:flex;align-items:flex-end"><button id="nappyAdd" style="width:100%">Log nappy</button></div></div></div>
+ <div class="card"><h2>Today</h2><div id="todayList"></div></div>
+ <div class="card"><h2>Export</h2><button class="primary" id="exp" style="width:100%">Export all as JSON</button></div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Baby — part of the Big D system</p>
+</div>
+<script>
+
+// === LOGIC START ===
+function emptyState(){ return {children:[], activeId:'', logs:[]}; }
+function addChild(state,name,dob,id){
+  const s=state&&typeof state==='object'?state:emptyState(); if(!Array.isArray(s.children)) s.children=[];
+  const c={id:String(id||('c'+Date.now())), name:String(name||'Baby').trim()||'Baby', dob:String(dob||'')};
+  s.children.push(c); if(!s.activeId) s.activeId=c.id; return c;
+}
+function makeLog(input,id){
+  const e=input||{}; const kinds=['breast','bottle','solid','sleep','nappy'];
+  return {id:String(id||('l'+Date.now())), childId:String(e.childId||''), kind:kinds.includes(e.kind)?e.kind:'bottle',
+    ts:Number(e.ts)||Date.now(), side:e.side==='R'?'R':'L', durationSec:Math.max(0,Number(e.durationSec)||0),
+    ml:Math.max(0,Number(e.ml)||0), food:String(e.food||''), nappy:['wet','dirty','mixed'].includes(e.nappy)?e.nappy:'wet',
+    start:Number(e.start)||0, end:Number(e.end)||0, note:String(e.note||'')};
+}
+function dateKey(ts){ const d=new Date(ts); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function logsFor(state,childId,date){ return ((state&&state.logs)||[]).filter(l=>l.childId===childId && (!date||dateKey(l.ts)===date)); }
+function dailySummary(state,childId,date){
+  const ls=logsFor(state,childId,date); const sum={feeds:0,breast:0,bottleMl:0,solids:0,sleepMin:0,nappies:0,wet:0,dirty:0,mixed:0};
+  ls.forEach(l=>{ if(l.kind==='breast'){sum.feeds++;sum.breast++;} if(l.kind==='bottle'){sum.feeds++;sum.bottleMl+=l.ml;} if(l.kind==='solid'){sum.feeds++;sum.solids++;}
+    if(l.kind==='sleep'){ const st=l.start||l.ts, en=l.end||st; sum.sleepMin+=Math.max(0,Math.round((en-st)/60000)); }
+    if(l.kind==='nappy'){ sum.nappies++; sum[l.nappy]++; } });
+  return sum;
+}
+function lastOf(state,childId,kinds){ const ls=((state&&state.logs)||[]).filter(l=>l.childId===childId&&kinds.includes(l.kind)).sort((a,b)=>b.ts-a.ts); return ls[0]||null; }
+function timeSince(ts,now){ if(!ts) return 'not logged yet'; const mins=Math.max(0,Math.floor(((now||Date.now())-ts)/60000)); if(mins<60) return mins+'m ago'; const h=Math.floor(mins/60), m=mins%60; if(h<24) return h+'h '+(m?m+'m ':'')+'ago'; return Math.floor(h/24)+'d '+(h%24)+'h ago'; }
+function formatDur(sec){ sec=Math.max(0,Math.round(sec||0)); return Math.floor(sec/60)+'m '+String(sec%60).padStart(2,'0')+'s'; }
+function typicalNapWindow(state,childId){
+  const sleeps=((state&&state.logs)||[]).filter(l=>l.childId===childId&&l.kind==='sleep').sort((a,b)=>a.ts-b.ts);
+  if(sleeps.length<2) return {enough:false, avgSleepMin:0, avgWakeMin:0, note:'Log at least 2 sleeps to see a simple average pattern. General information only — not a prediction.'};
+  let sleepTot=0, wakeTot=0, wakeN=0;
+  sleeps.forEach((s,i)=>{ const st=s.start||s.ts, en=s.end||st; sleepTot+=Math.max(0,(en-st)/60000); if(i>0){ const prevEnd=sleeps[i-1].end||sleeps[i-1].ts; const w=(st-prevEnd)/60000; if(w>0&&w<1440){ wakeTot+=w; wakeN++; } } });
+  return {enough:wakeN>0, avgSleepMin:Math.round(sleepTot/sleeps.length), avgWakeMin:wakeN?Math.round(wakeTot/wakeN):0, note:'Simple averages from your own logs. General information only — not a prediction and not medical advice.'};
+}
+function exportJSON(state){ return JSON.stringify({app:'D Baby',exported:'on-device',state:state||emptyState()},null,2); }
+// === LOGIC END ===
+
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let state=loadJSON('dbaby',emptyState()); if(!state.children) state=emptyState();
+let breastTimer=null, breastStart=0, sleepStart=0;
+function save(){ try{ localStorage.setItem('dbaby',JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function active(){ return state.children.find(c=>c.id===state.activeId)||state.children[0]||null; }
+function render(){
+ const sel=document.getElementById('childSel'); sel.innerHTML=state.children.map(c=>'<option value="'+esc(c.id)+'"'+(active()&&c.id===active().id?' selected':'')+'>'+esc(c.name)+'</option>').join('');
+ const a=active(); const today=dateKey(Date.now());
+ if(!a){ document.getElementById('summary').innerHTML='<p>Add a child profile to start logging.</p>'; return; }
+ const s=dailySummary(state,a.id,today); const lf=lastOf(state,a.id,['breast','bottle','solid']); const ls=lastOf(state,a.id,['sleep']);
+ document.getElementById('summary').innerHTML='<span class="tag">Today: '+s.feeds+' feeds</span><span class="tag">Bottle '+s.bottleMl+' ml</span><span class="tag">Sleep '+s.sleepMin+' min</span><span class="tag">Nappies '+s.nappies+' (wet '+s.wet+', dirty '+s.dirty+', mixed '+s.mixed+')</span><br><span class="tag">Last fed: '+timeSince(lf?lf.ts:0)+'</span><span class="tag">Last slept: '+timeSince(ls?ls.ts:0)+'</span>';
+ const tw=typicalNapWindow(state,a.id); document.getElementById('napGuide').textContent=tw.enough?('Typical pattern from your logs: naps average '+tw.avgSleepMin+' min, awake stretches average '+tw.avgWakeMin+' min. '+tw.note):tw.note;
+ const ls2=logsFor(state,a.id,today).slice().sort((x,y)=>y.ts-x.ts);
+ document.getElementById('todayList').innerHTML=ls2.length?ls2.map(l=>'<div class="item">'+esc(new Date(l.ts).toLocaleTimeString())+' — '+esc(l.kind)+(l.kind==='breast'?' '+esc(l.side)+' '+formatDur(l.durationSec):'')+(l.kind==='bottle'?' '+l.ml+' ml':'')+(l.kind==='solid'?' '+esc(l.food):'')+(l.kind==='nappy'?' '+esc(l.nappy):'')+(l.kind==='sleep'?' '+Math.round(((l.end||l.ts)-(l.start||l.ts))/60000)+' min':'')+'</div>').join(''):'<p>Nothing logged today yet.</p>';
+}
+function push(log){ state.logs.push(makeLog(log)); save(); render(); }
+document.getElementById('addChild').addEventListener('click',()=>{ const c=addChild(state,document.getElementById('childName').value,document.getElementById('childDob').value); state.activeId=c.id; save(); render(); });
+document.getElementById('childSel').addEventListener('change',e=>{ state.activeId=e.target.value; save(); render(); });
+document.getElementById('breastStart').addEventListener('click',()=>{ breastStart=Date.now(); document.getElementById('breastMsg').textContent='Timer running…'; });
+document.getElementById('breastStop').addEventListener('click',()=>{ const a=active(); if(!a||!breastStart) return; push({childId:a.id,kind:'breast',ts:breastStart,side:document.getElementById('side').value,durationSec:Math.round((Date.now()-breastStart)/1000)}); breastStart=0; document.getElementById('breastMsg').textContent='Feed logged.'; });
+document.getElementById('bottleAdd').addEventListener('click',()=>{ const a=active(); if(a) push({childId:a.id,kind:'bottle',ts:Date.now(),ml:Number(document.getElementById('ml').value)||0}); });
+document.getElementById('solidAdd').addEventListener('click',()=>{ const a=active(); if(a) push({childId:a.id,kind:'solid',ts:Date.now(),food:document.getElementById('food').value}); });
+document.getElementById('sleepStart').addEventListener('click',()=>{ sleepStart=Date.now(); document.getElementById('sleepMsg').textContent='Sleep timer running…'; });
+document.getElementById('sleepStop').addEventListener('click',()=>{ const a=active(); if(!a||!sleepStart) return; push({childId:a.id,kind:'sleep',ts:sleepStart,start:sleepStart,end:Date.now()}); sleepStart=0; document.getElementById('sleepMsg').textContent='Sleep logged.'; });
+document.getElementById('sleepManual').addEventListener('click',()=>{ const a=active(); if(!a) return; const st=new Date(document.getElementById('sleepFrom').value).getTime(), en=new Date(document.getElementById('sleepTo').value).getTime(); if(!st||!en||en<=st){ document.getElementById('sleepMsg').textContent='Pick a start and a later end time.'; return; } push({childId:a.id,kind:'sleep',ts:st,start:st,end:en}); });
+document.getElementById('nappyAdd').addEventListener('click',()=>{ const a=active(); if(a) push({childId:a.id,kind:'nappy',ts:Date.now(),nappy:document.getElementById('nappyKind').value}); });
+document.getElementById('exp').addEventListener('click',()=>{ const aEl=document.createElement('a'); aEl.href=URL.createObjectURL(new Blob([exportJSON(state)],{type:'application/json'})); aEl.download='d-baby.json'; aEl.click(); setTimeout(()=>URL.revokeObjectURL(aEl.href),500); });
+render();
+
+</script>
+</body>
+</html>

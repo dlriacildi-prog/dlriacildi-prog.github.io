@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Typing — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ textarea{min-height:90px;line-height:1.6;font-family:ui-monospace,monospace}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800;width:100%} button.small{font-size:13px;padding:8px}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}.ok{color:#8fe388;font-size:14px}
+ .prompt{font-family:ui-monospace,monospace;font-size:19px;line-height:1.7;background:#12181e;border:1px solid #3a4753;border-radius:8px;padding:12px;white-space:pre-wrap;word-break:break-word}
+ .prompt .good{color:#8fe388}.prompt .bad{color:#111;background:#ff9d7a;border-radius:2px}.prompt .cur{background:#ffea00;color:#111;border-radius:2px}
+ .key{display:inline-block;min-width:30px;text-align:center;background:#2a343f;border-radius:6px;padding:4px 6px;font-size:13px;margin:2px;color:#fff}
+ .key.hot{background:#8a2f1d;color:#ffd9cf}.key.warm{background:#6b5410;color:#ffe98a}
+ .line{border-bottom:1px solid #2e3944;padding:6px 0;font-size:14px;color:#d7dee5}.line:last-child{border-bottom:none}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+ @media print{ button,textarea,select,input{display:none} }
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Typing</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>Every lesson unlocked from first open</h2>
+ <p>The extra: the whole course — home row to full keyboard, every speed test and every drill — is open from your first visit. No lessons locked behind a premium tier, no class code, no sign-up. Your progress and per-key stats live on this device only.</p>
+ <p><strong>Honest note:</strong> lessons need a physical keyboard — a phone touchscreen will not build real touch-typing skill, so plug in a keyboard or use a computer for lessons and tests.</p>
+ <p id="stats"></p></div>
+
+ <div class="card"><h2>Lessons — home row to full keyboard</h2>
+ <label for="lessonSel">Lesson (all unlocked)</label><select id="lessonSel"></select>
+ <p id="lessonInfo"></p>
+ <div class="prompt" id="lessonPrompt"></div>
+ <label for="lessonInput">Type the text above here</label>
+ <textarea id="lessonInput" placeholder="Click here and start typing…"></textarea>
+ <p id="lessonLive"></p>
+ <div class="row"><button class="primary" id="lessonFinish" style="width:auto">Finish lesson</button><button id="lessonReset">Restart</button></div>
+ <p id="lessonMsg"></p></div>
+
+ <div class="card"><h2>Speed test</h2>
+ <div class="row"><div><label for="testSel">Test text</label><select id="testSel"></select></div>
+ <div><label for="testDur">Timer</label><select id="testDur"><option value="30">30 seconds</option><option value="60" selected>60 seconds</option><option value="120">120 seconds</option></select></div></div>
+ <div class="prompt" id="testPrompt"></div>
+ <label for="testInput">Type here — the clock starts on your first keystroke</label>
+ <textarea id="testInput" placeholder="Start typing to start the clock…"></textarea>
+ <p id="testLive"></p>
+ <div class="row"><button class="primary" id="testFinish" style="width:auto">Finish test</button><button id="testReset">New test</button><button id="testPrint">Print result</button></div>
+ <p id="testMsg"></p></div>
+
+ <div class="card"><h2>Your worst keys — auto-drill</h2>
+ <p>The extra drill: D Typing builds a practice lesson out of the exact keys you miss most, fresh every session.</p>
+ <div id="keyStats"></div>
+ <div class="row" style="margin-top:8px"><button class="primary" id="drillGo" style="width:auto">Build my worst-keys drill</button></div>
+ <p id="drillMsg"></p></div>
+
+ <div class="card"><h2>History</h2><div id="history"></div></div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Typing — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const LESSONS = [
+ {id:'home-1',title:'1 · Home row — middle keys',focus:'f j d k',text:'fff jjj ddd kkk fjf jfj dkdk fjd kjd ff jj dd kk fjdk kdjf'},
+ {id:'home-2',title:'2 · Home row — full row',focus:'a s d f j k l ;',text:'asdf jkl; asdf jkl; sad lad fall asks dad adds salad fall; ask; lass'},
+ {id:'home-3',title:'3 · Home row — words',focus:'home row words',text:'a sad lad falls; dad adds a salad; a lass asks; all fall; flask; glass'},
+ {id:'top-1',title:'4 · Top row — e i',focus:'e i',text:'die lie file life like ride side idea desk file life like die; lied; idle'},
+ {id:'top-2',title:'5 · Top row — r u',focus:'r u',text:'fur rug run rude rule true sure fire user rural ruler surf turf urge'},
+ {id:'top-3',title:'6 · Top row — q w t y p o',focus:'q w t y p o',text:'two toy top pot tow wet yet you your quote power tower yellow poetry'},
+ {id:'bottom-1',title:'7 · Bottom row — v b n m',focus:'v b n m',text:'van ban man mob mob; brave never move; numb; verb; banner; november'},
+ {id:'bottom-2',title:'8 · Bottom row — z x c , .',focus:'z x c , .',text:'zoo, box. fox, zip. mix, exact. jazz, cozy. zinc, next. taxi, zone.'},
+ {id:'shift-1',title:'9 · Capitals and sentences',focus:'Shift + capitals',text:'Sam fed Jake. Lisa read a red book. Dad left at six. Kate fed a Jade eel.'},
+ {id:'nums-1',title:'10 · Numbers row',focus:'1 2 3 4 5 6 7 8 9 0',text:'12 cats, 34 dogs, 56 birds, 78 fish, 90 bees, 123 eggs, 456 cups, 7890'},
+ {id:'punct-1',title:'11 · Punctuation and symbols',focus:"' - ? ! ( )",text:"don't stop! is it ready? well-known, half-done; (yes) it's fine — go!"},
+ {id:'full-1',title:'12 · Full keyboard — fluency',focus:'all keys',text:'The quick brown fox jumps over the lazy dog while five boxing wizards jump quickly and pack my box with five dozen liquor jugs.'}
+];
+const TEST_TEXTS = [
+ {id:'harbour',title:'The harbour at dawn',text:'The harbour wakes before the town does. Gulls argue over the first catch, ropes creak against wet timber, and the ferry crew shares strong tea while the sky turns the colour of a ripe peach.'},
+ {id:'workshop',title:'The old workshop',text:'In the back of the workshop there is a bench worn smooth by forty years of hands. Every tool has its place, every jar is labelled, and the radio plays the cricket whenever Australia is batting.'},
+ {id:'rain',title:'Rain on a tin roof',text:'Rain on a tin roof is the sound of a slow afternoon. It drums, it pauses, it drums again, and somewhere inside a kettle clicks off and somebody says we should make scones while we wait it out.'},
+ {id:'train',title:'The night train',text:'The night train carries sleepers, students and one very awake toddler across the dark plains. Windows fog, pages turn, and the conductor walks the aisle punching tickets with a rhythm like a heartbeat.'}
+];
+function computeWPM(correctChars, elapsedMs){
+  if(!elapsedMs||elapsedMs<=0||!correctChars||correctChars<=0) return 0;
+  return Math.round((correctChars/5)/(elapsedMs/60000));
+}
+function grossWPM(totalChars, elapsedMs){
+  if(!elapsedMs||elapsedMs<=0||!totalChars||totalChars<=0) return 0;
+  return Math.round((totalChars/5)/(elapsedMs/60000));
+}
+function computeAccuracy(correct,total){
+  if(!total||total<=0) return 100;
+  return Math.round(1000*Math.max(0,correct)/total)/10;
+}
+function scoreAttempt(target, typed){
+  const t=String(target||''), y=String(typed||'');
+  let correct=0, errors=0; const perKey={};
+  const n=Math.min(t.length,y.length);
+  for(let i=0;i<n;i++){
+    const exp=t[i];
+    if(!perKey[exp]) perKey[exp]={total:0,errors:0};
+    perKey[exp].total++;
+    if(y[i]===exp) correct++; else { errors++; perKey[exp].errors++; }
+  }
+  errors += Math.max(0, y.length-t.length);
+  return {correct:correct, errors:errors, total:n, accuracy:computeAccuracy(correct,n), perKey:perKey};
+}
+function mergeKeyStats(stats, perKey){
+  const out={}; Object.keys(stats||{}).forEach(k=>{ out[k]={total:stats[k].total,errors:stats[k].errors}; });
+  Object.keys(perKey||{}).forEach(k=>{ if(!out[k]) out[k]={total:0,errors:0}; out[k].total+=perKey[k].total; out[k].errors+=perKey[k].errors; });
+  return out;
+}
+function worstKeys(stats, count){
+  return Object.keys(stats||{}).filter(k=>stats[k].total>0)
+    .map(k=>({key:k,total:stats[k].total,errors:stats[k].errors,rate:stats[k].errors/stats[k].total}))
+    .filter(x=>x.errors>0)
+    .sort((a,b)=> b.rate-a.rate || b.errors-a.errors || (a.key<b.key?-1:1))
+    .slice(0,count||5);
+}
+function seededRng(seed){ let s=Number(seed)||1; return function(){ s=(s*1103515245+12345)%2147483648; return s/2147483648; }; }
+function buildDrill(stats, rng){
+  const worst=worstKeys(stats,5).map(x=>x.key).filter(k=>/[a-z]/.test(k));
+  const keys=worst.length? worst : ['f','j','d','k'];
+  const r=typeof rng==='function'?rng:Math.random;
+  const chunks=[];
+  for(let c=0;c<10;c++){ let chunk=''; const len=3+Math.floor(r()*3);
+    for(let i=0;i<len;i++) chunk+=keys[Math.floor(r()*keys.length)];
+    chunks.push(chunk); }
+  const words=chunks.concat(chunks.slice(0,4).map(c=>c.split('').reverse().join('')));
+  return {keys:keys, text:words.join(' ')};
+}
+function gradeFor(wpm, accuracy){
+  if(accuracy<80) return 'Keep practising — accuracy first, speed follows.';
+  if(wpm>=60) return 'Fast — office-fluent and then some.';
+  if(wpm>=40) return 'Solid — around the average adult typing speed.';
+  if(wpm>=25) return 'Getting there — steady practice will lift this quickly.';
+  return 'Beginner pace — every typist started exactly here.';
+}
+function emptyProgress(){ return {keyStats:{}, lessonsDone:{}, tests:[], bestWpm:0, totalTests:0}; }
+function recordTest(progress, entry){
+  const p=progress&&typeof progress==='object'?progress:emptyProgress();
+  if(!Array.isArray(p.tests)) p.tests=[];
+  p.tests.unshift(entry); p.tests=p.tests.slice(0,50);
+  p.totalTests=(p.totalTests||0)+1;
+  if(entry&&entry.wpm>p.bestWpm) p.bestWpm=entry.wpm;
+  return p;
+}
+function recordLesson(progress, lessonId, score){
+  const p=progress&&typeof progress==='object'?progress:emptyProgress();
+  if(!p.lessonsDone||typeof p.lessonsDone!=='object') p.lessonsDone={};
+  const prev=p.lessonsDone[lessonId];
+  if(!prev||score.accuracy>prev.accuracy) p.lessonsDone[lessonId]={accuracy:score.accuracy, at:Date.now()};
+  return p;
+}
+function renderPromptHTML(target, typed){
+  const t=String(target||''), y=String(typed||''); let out='';
+  for(let i=0;i<t.length;i++){
+    const ch=t[i]===' '? '&nbsp;' : t[i].replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    if(i<y.length) out+='<span class="'+(y[i]===t[i]?'good':'bad')+'">'+ch+'</span>';
+    else if(i===y.length) out+='<span class="cur">'+ch+'</span>';
+    else out+='<span>'+ch+'</span>';
+  }
+  return out;
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let progress=loadJSON('dtyping', emptyProgress());
+if(!progress.keyStats) progress=emptyProgress();
+function save(){ try{ localStorage.setItem('dtyping', JSON.stringify(progress)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+const lessonSel=document.getElementById('lessonSel'), testSel=document.getElementById('testSel');
+LESSONS.forEach(l=>{ const o=document.createElement('option'); o.value=l.id; o.textContent=l.title; lessonSel.appendChild(o); });
+TEST_TEXTS.forEach(t=>{ const o=document.createElement('option'); o.value=t.id; o.textContent=t.title; testSel.appendChild(o); });
+let lessonStart=null, testStart=null, testTimer=null;
+function curLesson(){ return LESSONS.find(l=>l.id===lessonSel.value)||LESSONS[0]; }
+function curTest(){ return TEST_TEXTS.find(t=>t.id===testSel.value)||TEST_TEXTS[0]; }
+function renderStats(){
+  const done=Object.keys(progress.lessonsDone||{}).length;
+  document.getElementById('stats').innerHTML='<span class="tag">Lessons done: '+done+'/'+LESSONS.length+'</span><span class="tag">Tests taken: '+(progress.totalTests||0)+'</span><span class="tag">Best WPM: '+(progress.bestWpm||0)+'</span>';
+}
+function renderLesson(){
+  const l=curLesson(); lessonStart=null;
+  document.getElementById('lessonInfo').textContent='Focus keys: '+l.focus+' — unlocked, like every lesson here.';
+  document.getElementById('lessonPrompt').innerHTML=renderPromptHTML(l.text,'');
+  document.getElementById('lessonInput').value=''; document.getElementById('lessonLive').textContent=''; document.getElementById('lessonMsg').textContent='';
+}
+function lessonLive(){
+  const l=curLesson(); const typed=document.getElementById('lessonInput').value;
+  if(typed.length&&lessonStart===null) lessonStart=Date.now();
+  document.getElementById('lessonPrompt').innerHTML=renderPromptHTML(l.text,typed);
+  const s=scoreAttempt(l.text,typed); const ms=lessonStart?Date.now()-lessonStart:0;
+  document.getElementById('lessonLive').innerHTML='Accuracy so far: '+s.accuracy+'% · Speed so far: '+computeWPM(s.correct,ms)+' WPM';
+}
+document.getElementById('lessonInput').addEventListener('input',lessonLive);
+lessonSel.addEventListener('change',renderLesson);
+document.getElementById('lessonReset').addEventListener('click',renderLesson);
+document.getElementById('lessonFinish').addEventListener('click',()=>{
+  const l=curLesson(); const typed=document.getElementById('lessonInput').value; const s=scoreAttempt(l.text,typed);
+  const ms=lessonStart?Date.now()-lessonStart:0; const wpm=computeWPM(s.correct,ms);
+  progress.keyStats=mergeKeyStats(progress.keyStats,s.perKey); recordLesson(progress,l.id,s); save(); renderStats(); renderKeys();
+  document.getElementById('lessonMsg').innerHTML='<span class="ok">Lesson scored:</span> '+wpm+' WPM · '+s.accuracy+'% accuracy · '+s.errors+' error(s). '+(s.accuracy>=95?'Lesson complete — nicely done.':'Aim for 95% accuracy, then move on.');
+});
+function renderTest(){
+  const t=curTest(); testStart=null; if(testTimer){ clearInterval(testTimer); testTimer=null; }
+  document.getElementById('testPrompt').innerHTML=renderPromptHTML(t.text,'');
+  document.getElementById('testInput').value=''; document.getElementById('testLive').textContent=''; document.getElementById('testMsg').textContent='';
+}
+function finishTest(auto){
+  const t=curTest(); const typed=document.getElementById('testInput').value; const s=scoreAttempt(t.text,typed);
+  const ms=testStart?Date.now()-testStart:0; const wpm=computeWPM(s.correct,ms);
+  if(testTimer){ clearInterval(testTimer); testTimer=null; }
+  progress.keyStats=mergeKeyStats(progress.keyStats,s.perKey);
+  recordTest(progress,{title:t.title,wpm:wpm,accuracy:s.accuracy,errors:s.errors,at:new Date().toISOString().slice(0,10)});
+  save(); renderStats(); renderKeys(); renderHistory();
+  document.getElementById('testMsg').innerHTML='<span class="ok">Result'+(auto?' (time up)':'')+':</span> <strong>'+wpm+' WPM</strong> · '+s.accuracy+'% accuracy · '+s.errors+' error(s). '+esc(gradeFor(wpm,s.accuracy))+' Print this page for a paper result.';
+}
+function testLive(){
+  const t=curTest(); const typed=document.getElementById('testInput').value;
+  if(typed.length&&testStart===null){ testStart=Date.now();
+    const dur=Number(document.getElementById('testDur').value)*1000;
+    testTimer=setInterval(()=>{ if(testStart&&Date.now()-testStart>=dur) finishTest(true); },250);
+  }
+  document.getElementById('testPrompt').innerHTML=renderPromptHTML(t.text,typed);
+  const s=scoreAttempt(t.text,typed); const ms=testStart?Date.now()-testStart:0;
+  const left=testStart? Math.max(0, Math.ceil((Number(document.getElementById('testDur').value)*1000-ms)/1000)) : Number(document.getElementById('testDur').value);
+  document.getElementById('testLive').innerHTML='Live: '+computeWPM(s.correct,ms)+' WPM · '+s.accuracy+'% accuracy · '+left+'s left';
+}
+document.getElementById('testInput').addEventListener('input',testLive);
+testSel.addEventListener('change',renderTest);
+document.getElementById('testDur').addEventListener('change',renderTest);
+document.getElementById('testReset').addEventListener('click',renderTest);
+document.getElementById('testFinish').addEventListener('click',()=>finishTest(false));
+document.getElementById('testPrint').addEventListener('click',()=>{ try{ window.print(); }catch(e){} });
+function renderKeys(){
+  const stats=progress.keyStats||{}; const keys=Object.keys(stats).filter(k=>stats[k].total>0);
+  if(!keys.length){ document.getElementById('keyStats').innerHTML='<p>No key data yet — finish a lesson or a test and your per-key trouble spots will show here.</p>'; return; }
+  const worst=worstKeys(stats,5);
+  document.getElementById('keyStats').innerHTML='<p>Per-key trouble stats (errors / attempts):</p>'+keys.sort().map(k=>{
+    const s=stats[k]; const rate=s.total? s.errors/s.total:0; const cls=rate>=0.25?' hot':rate>=0.1?' warm':'';
+    return '<span class="key'+cls+'" title="'+esc(k)+'">'+esc(k===' '?'space':k)+'<br>'+s.errors+'/'+s.total+'</span>';
+  }).join('')+(worst.length? '<p>Worst right now: <strong>'+worst.map(w=>esc(w.key===' '?'space':w.key)+' ('+w.errors+'/'+w.total+')').join(', ')+'</strong></p>':'<p>No errors recorded yet — flawless.</p>');
+}
+document.getElementById('drillGo').addEventListener('click',()=>{
+  const d=buildDrill(progress.keyStats, seededRng(Date.now()%100000));
+  lessonSel.innerHTML=''; LESSONS.forEach(l=>{ const o=document.createElement('option'); o.value=l.id; o.textContent=l.title; lessonSel.appendChild(o); });
+  const opt=document.createElement('option'); opt.value='drill'; opt.textContent='★ Your worst-keys drill'; opt.selected=true; lessonSel.appendChild(opt);
+  document.getElementById('lessonInfo').textContent='Auto-drill built from your worst keys: '+d.keys.join(' ')+' — finish it like a lesson, then build a fresh one next session.';
+  document.getElementById('lessonPrompt').innerHTML=renderPromptHTML(d.text,'');
+  document.getElementById('lessonInput').value=''; lessonStart=null;
+  document.getElementById('drillMsg').innerHTML='<span class="ok">Drill loaded in the lesson box above</span> — keys targeted: '+d.keys.map(esc).join(', ');
+  curLessonOverride={id:'drill',title:'Your worst-keys drill',focus:d.keys.join(' '),text:d.text};
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+let curLessonOverride=null;
+const _curLesson=curLesson;
+curLesson=function(){ if(lessonSel.value==='drill'&&curLessonOverride) return curLessonOverride; return LESSONS.find(l=>l.id===lessonSel.value)||LESSONS[0]; };
+function renderHistory(){
+  document.getElementById('history').innerHTML=progress.tests&&progress.tests.length? progress.tests.map(t=>'<div class="line"><strong>'+esc(t.title)+'</strong> — '+t.wpm+' WPM · '+t.accuracy+'% · '+t.errors+' error(s) · '+esc(t.at)+'</div>').join('') : '<p>No tests yet. Your results will be kept here, on this device only.</p>';
+}
+renderStats(); renderLesson(); renderTest(); renderKeys(); renderHistory();
+</script>
+</body>
+</html>

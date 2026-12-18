@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Gifts — free</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px}.logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}.logo sup{font-size:13px;position:absolute;top:3px;right:5px}
+h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+.card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+.row{display:flex;gap:8px}.row>*{flex:1}button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+button.primary{background:#ffea00;color:#111;font-weight:800;width:100%}button.small{font-size:13px;padding:8px}
+.err{color:#ff9d7a;font-size:14px;min-height:18px}
+.item{border:1px solid #2e3944;border-radius:10px;padding:10px;margin-top:8px;background:#12181e}
+.badge{display:inline-block;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;font-weight:700}
+.b-idea{background:#2a343f;color:#aeb9c2}.b-bought{background:#5a4a1f;color:#ffd94d}.b-wrapped{background:#1f4a2a;color:#8fe6a8}
+.bar{height:12px;background:#12181e;border:1px solid #3a4753;border-radius:6px;overflow:hidden;margin:4px 0}.bar>div{height:100%;background:#ffea00}
+.big{font-size:34px;font-weight:900;color:#ffea00;text-align:center}
+footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+.d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}a{color:#ffd94d}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Gifts</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+<div class="card"><h2>Totals</h2><div id="totals">No gifts planned yet.</div></div>
+
+<div class="card"><h2>Add a person</h2>
+<label for="pName">Name</label><input id="pName" type="text" maxlength="60" placeholder="e.g. Mum">
+<label for="pBudget">Budget for this person ($, optional)</label><input id="pBudget" type="number" min="0" step="0.01" placeholder="e.g. 100">
+<div class="err" id="personErr"></div>
+<button class="primary" id="addPersonBtn">Add person</button>
+<div id="peopleBox"></div></div>
+
+<div class="card"><h2>Add a gift</h2>
+<p>Year-round planning — birthdays, Christmas, anniversaries, or any occasion you type in.</p>
+<label for="gPerson">Person</label><select id="gPerson"></select>
+<label for="gOccasion">Occasion</label><select id="gOccasion"><option>Birthday</option><option>Christmas</option><option>Anniversary</option><option>Mother's Day</option><option>Father's Day</option><option>Thank-you</option><option>Other</option></select>
+<label for="gCustomOccasion">Custom occasion (only if you picked “Other”)</label><input id="gCustomOccasion" type="text" maxlength="40">
+<label for="gDate">Occasion date</label><input id="gDate" type="date">
+<label for="gIdea">Gift idea</label><input id="gIdea" type="text" maxlength="120" placeholder="e.g. Gardening book">
+<label for="gPrice">Price ($, what it cost or will cost)</label><input id="gPrice" type="number" min="0" step="0.01" placeholder="e.g. 39.95">
+<label for="gStatus">Status</label><select id="gStatus"><option value="idea">Idea</option><option value="bought">Bought</option><option value="wrapped">Wrapped</option></select>
+<label for="gNotes">Notes (optional)</label><textarea id="gNotes" rows="2" maxlength="300"></textarea>
+<div class="err" id="giftErr"></div>
+<button class="primary" id="addGiftBtn">Add gift</button></div>
+
+<div class="card"><h2>Gift list</h2>
+<label for="occFilter">Show occasion</label><select id="occFilter"><option value="all">All occasions</option></select>
+<div id="giftBox">No gifts planned yet.</div></div>
+
+<div class="card"><h2>Secret Santa draw</h2>
+<p>Our extra: a full Secret Santa draw on this one phone — no accounts, no emails. Enter at least 3 names, draw, then pass the phone around: each person taps their own name to privately see who they got. Nobody draws themselves, and the same draw is never just handed back in pairs unless that is the only way the draw can work.</p>
+<label for="ssNames">Names (one per line)</label><textarea id="ssNames" rows="5" placeholder="Dean&#10;Alex&#10;Sam&#10;Jo"></textarea>
+<div class="err" id="ssErr"></div>
+<button class="primary" id="ssDrawBtn">Run the draw</button>
+<div id="ssReveal"></div></div>
+
+<div class="card"><h2>About this planner</h2>
+<p><strong>Honest limit:</strong> D Gifts is your own buyer-side planner on this device only. It does not do shared wish-lists, gift registries or letting other people reserve gifts on your list — that needs accounts and a server, and this app has neither. To share your plan, show someone this phone or read the list out; everything here stays on this device.</p></div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+<p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+<p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+<p>What app do you want free next?</p>
+<p>We're not here to f spiders</p>
+<p>D Gifts — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const OCCASIONS=['Birthday','Christmas','Anniversary',"Mother's Day","Father's Day",'Thank-you','Other'];
+const STATUSES=['idea','bought','wrapped'];
+function isValidDateStr(s){ if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; const d=new Date(s+'T00:00:00'); if(isNaN(d)) return false; const p=s.split('-'); return d.getFullYear()===+p[0]&&d.getMonth()+1===+p[1]&&d.getDate()===+p[2]; }
+function money(n){ const v=+n; return isFinite(v)?Math.round(v*100)/100:0; }
+function validatePerson(p){
+ if(!p||typeof p!=='object') return {ok:false,errors:['person missing'],person:null};
+ const errs=[]; const name=typeof p.name==='string'?p.name.trim():'';
+ if(!name) errs.push('name is required');
+ let budget=null; if(p.budget!==null&&p.budget!==undefined&&p.budget!==''){ budget=+p.budget; if(!isFinite(budget)||budget<0) errs.push('budget must be 0 or more'); else budget=money(budget); }
+ return errs.length?{ok:false,errors:errs,person:null}:{ok:true,errors:[],person:{name:name.slice(0,60),budget:budget}};
+}
+function validateGift(g,peopleNames){
+ if(!g||typeof g!=='object') return {ok:false,errors:['gift missing'],gift:null};
+ const errs=[];
+ const person=typeof g.person==='string'?g.person.trim():'';
+ if(!person) errs.push('person is required');
+ else if(Array.isArray(peopleNames)&&!peopleNames.includes(person)) errs.push('person is not in your people list');
+ let occ=typeof g.occasion==='string'?g.occasion.trim():'';
+ if(occ==='Other'){ occ=typeof g.customOccasion==='string'?g.customOccasion.trim():''; if(!occ) errs.push('custom occasion name is required'); }
+ else if(!OCCASIONS.includes(occ)) errs.push('pick an occasion');
+ if(!isValidDateStr(g.date)) errs.push('occasion date must be a real date');
+ const idea=typeof g.idea==='string'?g.idea.trim():'';
+ if(!idea) errs.push('gift idea is required');
+ const price=+g.price; if(!isFinite(price)||price<0) errs.push('price must be 0 or more');
+ const status=STATUSES.includes(g.status)?g.status:'idea';
+ return errs.length?{ok:false,errors:errs,gift:null}:{ok:true,errors:[],gift:{person:person,occasion:occ,date:g.date,idea:idea.slice(0,120),price:money(price),status:status,notes:typeof g.notes==='string'?g.notes.slice(0,300):''}};
+}
+function personTotals(person,gifts){
+ const mine=(Array.isArray(gifts)?gifts:[]).filter(g=>g.person===person.name);
+ const spent=money(mine.reduce((a,g)=>a+(g.status==='bought'||g.status==='wrapped'?money(g.price):0),0));
+ const planned=money(mine.reduce((a,g)=>a+money(g.price),0));
+ const budget=(person&&typeof person.budget==='number')?person.budget:null;
+ const remaining=budget===null?null:money(budget-spent);
+ const pct=budget===null||budget===0?null:Math.round((spent/budget)*1000)/10;
+ return {count:mine.length,spent:spent,planned:planned,budget:budget,remaining:remaining,pct:pct,over:budget!==null&&spent>budget};
+}
+function grandTotals(people,gifts){
+ let spent=0,planned=0,budget=0,hasBudget=false;
+ (Array.isArray(gifts)?gifts:[]).forEach(g=>{ planned+=money(g.price); if(g.status==='bought'||g.status==='wrapped') spent+=money(g.price); });
+ (Array.isArray(people)?people:[]).forEach(p=>{ if(typeof p.budget==='number'){ budget+=p.budget; hasBudget=true; } });
+ return {giftCount:(Array.isArray(gifts)?gifts.length:0),peopleCount:(Array.isArray(people)?people.length:0),spent:money(spent),planned:money(planned),budget:hasBudget?money(budget):null,remaining:hasBudget?money(budget-spent):null};
+}
+function statusCounts(gifts){ const out={idea:0,bought:0,wrapped:0}; (Array.isArray(gifts)?gifts:[]).forEach(g=>{ if(out.hasOwnProperty(g.status)) out[g.status]++; }); return out; }
+function cycleStatus(s){ if(s==='idea') return 'bought'; if(s==='bought') return 'wrapped'; return 'idea'; }
+function secretSantaDraw(names,rng){
+ const rand=typeof rng==='function'?rng:Math.random;
+ const clean=(Array.isArray(names)?names:[]).map(n=>String(n).trim()).filter(Boolean);
+ if(clean.length<3) return {ok:false,errors:['need at least 3 names'],pairs:[]};
+ const seen={}; for(const n of clean){ const k=n.toLowerCase(); if(seen[k]) return {ok:false,errors:['names must be unique'],pairs:[]}; seen[k]=1; }
+ for(let attempt=0;attempt<500;attempt++){
+  const receivers=clean.slice();
+  for(let i=receivers.length-1;i>0;i--){ const j=Math.floor(rand()*(i+1)); const t=receivers[i]; receivers[i]=receivers[j]; receivers[j]=t; }
+  let valid=true, mutual=0;
+  for(let i=0;i<clean.length;i++){ if(receivers[i]===clean[i]){ valid=false; break; } }
+  if(!valid) continue;
+  for(let i=0;i<clean.length;i++){ const j=clean.indexOf(receivers[i]); if(receivers[j]===clean[i]) mutual++; }
+  // Prefer draws with no mutual pairs; accept mutual only if nothing better appears.
+  if(mutual===0||attempt>450) return {ok:true,errors:[],pairs:clean.map((g,i)=>({giver:g,receiver:receivers[i]}))};
+ }
+ return {ok:false,errors:['could not complete a fair draw — try again'],pairs:[]};
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let state=loadJSON('dgifts',{people:[],gifts:[]});
+if(!Array.isArray(state.people)) state.people=[]; if(!Array.isArray(state.gifts)) state.gifts=[];
+function save(){ try{ localStorage.setItem('dgifts',JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function $(id){ return document.getElementById(id); }
+let santaPairs=[];
+function render(){
+ const gt=grandTotals(state.people,state.gifts); const sc=statusCounts(state.gifts);
+ $('totals').innerHTML= state.gifts.length||state.people.length? '<p><strong>'+gt.peopleCount+' people &middot; '+gt.giftCount+' gifts</strong></p><p>Spent so far: <strong>$'+gt.spent.toFixed(2)+'</strong> &middot; planned total $'+gt.planned.toFixed(2)+(gt.budget!==null?' &middot; combined budget $'+gt.budget.toFixed(2)+' &middot; remaining $'+gt.remaining.toFixed(2):'')+'</p><p>'+sc.idea+' ideas &middot; '+sc.bought+' bought &middot; '+sc.wrapped+' wrapped</p>' : 'No gifts planned yet.';
+ const pb=$('peopleBox');
+ pb.innerHTML= state.people.length? state.people.map((p,i)=>{ const t=personTotals(p,state.gifts); const barW=t.pct===null?0:Math.min(100,t.pct);
+   return '<div class="item"><strong>'+esc(p.name)+'</strong> — '+t.count+' gift'+(t.count===1?'':'s')+' &middot; spent $'+t.spent.toFixed(2)+(t.budget!==null?' of $'+t.budget.toFixed(2)+' budget'+(t.over?' — <strong style="color:#ff9d7a">over by $'+Math.abs(t.remaining).toFixed(2)+'</strong>':' — $'+t.remaining.toFixed(2)+' left'):' (no budget set)')+(t.pct!==null?'<div class="bar"><div style="width:'+barW+'%"></div></div>':'')+'<div class="row" style="margin-top:6px"><button class="small" data-delperson="'+i+'">Remove person</button></div></div>'; }).join('') : '';
+ const sel=$('gPerson'); sel.innerHTML= state.people.length? state.people.map(p=>'<option>'+esc(p.name)+'</option>').join('') : '<option value="">— add a person first —</option>';
+ const occs=[...new Set(state.gifts.map(g=>g.occasion))]; const f=$('occFilter'); const cur=f.value;
+ f.innerHTML='<option value="all">All occasions</option>'+occs.map(o=>'<option'+(o===cur?' selected':'')+'>'+esc(o)+'</option>').join('');
+ const list=state.gifts.filter(g=>cur==='all'||g.occasion===cur);
+ $('giftBox').innerHTML= state.gifts.length? (list.length? list.map(g=>{ const idx=state.gifts.indexOf(g); const badge=g.status==='wrapped'?'<span class="badge b-wrapped">Wrapped</span>':g.status==='bought'?'<span class="badge b-bought">Bought</span>':'<span class="badge b-idea">Idea</span>';
+   return '<div class="item"><strong>'+esc(g.idea)+'</strong> '+badge+'<br><span style="color:#aeb9c2;font-size:13px">For '+esc(g.person)+' &middot; '+esc(g.occasion)+' &middot; '+esc(g.date)+' &middot; $'+money(g.price).toFixed(2)+'</span>'+(g.notes?'<br><span style="font-size:13px">'+esc(g.notes)+'</span>':'')+'<div class="row" style="margin-top:8px"><button class="small" data-cycle="'+idx+'">Next status</button><button class="small" data-delgift="'+idx+'">Delete</button></div></div>'; }).join('') : '<p>Nothing for this occasion.</p>') : 'No gifts planned yet.';
+}
+$('addPersonBtn').addEventListener('click',()=>{ const err=$('personErr'); const v=validatePerson({name:$('pName').value,budget:$('pBudget').value});
+ if(!v.ok){ err.textContent=v.errors.join('; '); return; }
+ if(state.people.some(p=>p.name.toLowerCase()===v.person.name.toLowerCase())){ err.textContent='That person is already on your list.'; return; }
+ err.textContent=''; state.people.push(v.person); save(); render(); });
+$('peopleBox').addEventListener('click',e=>{ const b=e.target.closest('button[data-delperson]'); if(!b) return; const p=state.people[+b.dataset.delperson]; if(!p) return; state.people.splice(+b.dataset.delperson,1); state.gifts=state.gifts.filter(g=>g.person!==p.name); save(); render(); });
+$('addGiftBtn').addEventListener('click',()=>{ const err=$('giftErr'); const v=validateGift({person:$('gPerson').value,occasion:$('gOccasion').value,customOccasion:$('gCustomOccasion').value,date:$('gDate').value,idea:$('gIdea').value,price:$('gPrice').value,status:$('gStatus').value,notes:$('gNotes').value},state.people.map(p=>p.name));
+ if(!v.ok){ err.textContent=v.errors.join('; '); return; } err.textContent=''; state.gifts.push(v.gift); save(); render(); });
+$('occFilter').addEventListener('change',render);
+$('giftBox').addEventListener('click',e=>{ const c=e.target.closest('button[data-cycle]'), d=e.target.closest('button[data-delgift]'); if(c){ const g=state.gifts[+c.dataset.cycle]; if(g){ g.status=cycleStatus(g.status); save(); render(); } } if(d){ state.gifts.splice(+d.dataset.delgift,1); save(); render(); } });
+$('ssDrawBtn').addEventListener('click',()=>{ const err=$('ssErr'); const names=$('ssNames').value.split('\n'); const r=secretSantaDraw(names);
+ if(!r.ok){ err.textContent=r.errors.join('; '); $('ssReveal').innerHTML=''; santaPairs=[]; return; }
+ err.textContent='Draw done. Pass the phone around — tap your own name to see your person.'; santaPairs=r.pairs;
+ $('ssReveal').innerHTML=r.pairs.map((p,i)=>'<div class="item"><strong>'+esc(p.giver)+'</strong> <button class="small" data-ss="'+i+'">Tap to reveal yours</button> <span data-ssout="'+i+'"></span></div>').join(''); });
+$('ssReveal').addEventListener('click',e=>{ const b=e.target.closest('button[data-ss]'); if(!b) return; const p=santaPairs[+b.dataset.ss]; if(!p) return; const out=document.querySelector('[data-ssout="'+b.dataset.ss+'"]'); if(out) out.textContent='You are buying for: '+p.receiver; b.disabled=true; });
+render();
+</script>
+</body>
+</html>

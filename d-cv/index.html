@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D CV — free</title>
+<meta name="description" content="Build a CV, write a cover letter and track your job applications, free">
+<style>
+:root{--yellow:#ffea00;--green:#3dff2e;--green-dark:#12b76a;--ink:#101400;--paper:#fdfff2;--muted:#5a633f;--card:#ffffff;--line:#dfe8b0}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);font-size:16px}
+header{background:linear-gradient(100deg,var(--yellow),var(--green));border-bottom:4px solid var(--ink);padding:14px 16px}
+header h1{margin:6px 0 0;font-size:26px}
+.wrap{max-width:980px;margin:0 auto;padding:0 12px}
+.store-link{display:inline-block;background:var(--ink);color:var(--yellow);font-weight:800;font-size:14px;padding:8px 18px;border-radius:999px;text-decoration:none;min-height:44px;line-height:28px}
+.free-badge{background:var(--ink);color:var(--green);font-size:13px;padding:3px 10px;border-radius:999px;vertical-align:middle}
+main{padding:16px 0 8px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px}
+.card h2{margin:0 0 10px;font-size:20px}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;font-size:16px;min-height:44px;background:#fff;color:var(--ink)}
+textarea{min-height:64px}
+button{cursor:pointer;border:2px solid var(--ink);border-radius:10px;background:var(--yellow);color:var(--ink);font-weight:800;font-size:15px;padding:12px 16px;min-height:44px}
+button.green{background:var(--green)}
+button.small{padding:6px 12px;min-height:36px;font-size:14px}
+button.danger{background:#fff;border-color:#c0392b;color:#c0392b}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>div{flex:1;min-width:140px}
+.item{border:2px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:#fff}
+.item .meta{color:var(--muted);font-size:14px}
+.pill{display:inline-block;background:var(--green);border:1.5px solid var(--ink);border-radius:999px;padding:1px 10px;font-size:13px;font-weight:800}
+.msg{min-height:22px;font-weight:700;color:#c0392b;font-size:14px}
+pre{white-space:pre-wrap;background:#fff;border:2px solid var(--line);border-radius:10px;padding:14px;font-size:14px;line-height:1.5}
+.cv-preview{background:#fff;border:2px solid var(--ink);padding:20px;border-radius:6px}
+.cv-preview h3{margin:0;font-size:22px}.cv-preview h4{margin:14px 0 4px;text-transform:uppercase;font-size:14px;border-bottom:2px solid var(--ink)}
+.cv-modern h4{border-bottom-color:var(--green-dark);color:var(--green-dark)}
+.cv-compact{font-size:14px}.cv-compact h4{margin:8px 0 2px}
+@media print{header,#landing,.no-print,.d-suite-footer{display:none!important}}
+#landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 16px;background:linear-gradient(160deg,var(--yellow) 0%,var(--green) 100%)}
+#landing .d-mark{display:inline-flex;align-items:center;justify-content:center;width:84px;height:84px;background:#fffbe6;color:#ffea00;-webkit-text-stroke:2px #111827;position:relative;border:4px solid #101400;border-radius:18px;font-weight:900;font-size:52px;line-height:1}
+#landing .d-mark span{position:absolute;right:6px;bottom:2px;font-size:18px;line-height:1;color:#111827;-webkit-text-stroke:0}
+#landing h1{margin:18px 0 0}
+#landing .one-line{margin:10px 0 26px;font-size:clamp(16px,4.5vw,20px);font-weight:600}
+.big-btn{font-size:18px;padding:16px 28px}
+body.app-hidden header,body.app-hidden main,body.app-hidden .d-suite-footer{display:none}
+</style>
+</head>
+<body class="app-hidden">
+<section id="landing">
+  <span class="d-mark" aria-hidden="true">D<span>e</span></span>
+  <h1>D CV</h1>
+  <p class="one-line">Build a CV, write a cover letter and track your applications.</p>
+  <button class="big-btn" id="enterBtn" type="button">Start building</button>
+</section>
+<header>
+  <div class="wrap">
+    <a class="store-link" href="../">&#8592; D Store</a>
+    <h1>D CV <span class="free-badge">Free</span></h1>
+  </div>
+</header>
+<main class="wrap">
+  <section class="card">
+    <h2>Your CV</h2>
+    <p class="msg" id="cvMsg"></p>
+    <div class="row"><div><label for="fName">Full name</label><input id="fName"></div><div><label for="fTitle">Job title</label><input id="fTitle"></div></div>
+    <div class="row"><div><label for="fEmail">Email</label><input id="fEmail"></div><div><label for="fPhone">Phone</label><input id="fPhone"></div></div>
+    <div class="row"><div><label for="fLocation">Location</label><input id="fLocation"></div><div><label for="fWebsite">Website</label><input id="fWebsite"></div></div>
+    <label for="fSummary">Professional summary</label><textarea id="fSummary"></textarea>
+    <label for="fSkills">Skills (comma separated)</label><input id="fSkills">
+    <p><button type="button" onclick="saveContact()">Save details</button></p>
+    <p>Completeness: <strong id="scoreOut">0%</strong> <span id="missingOut" class="meta"></span></p>
+  </section>
+  <section class="card">
+    <h2>Experience</h2>
+    <div class="row"><div><label for="eRole">Role</label><input id="eRole"></div><div><label for="eCompany">Company</label><input id="eCompany"></div></div>
+    <div class="row"><div><label for="eStart">Start (e.g. Jan 2022)</label><input id="eStart"></div><div><label for="eEnd">End (or Present)</label><input id="eEnd"></div></div>
+    <label for="eDesc">What you did</label><textarea id="eDesc"></textarea>
+    <p><button type="button" onclick="addExp()">Add experience</button></p>
+    <div id="expList"></div>
+  </section>
+  <section class="card">
+    <h2>Education</h2>
+    <div class="row"><div><label for="edQual">Qualification</label><input id="edQual"></div><div><label for="edSchool">School / provider</label><input id="edSchool"></div></div>
+    <div class="row"><div><label for="edYear">Year</label><input id="edYear"></div></div>
+    <p><button type="button" onclick="addEdu()">Add education</button></p>
+    <div id="eduList"></div>
+  </section>
+  <section class="card no-print">
+    <h2>Preview &amp; export</h2>
+    <label for="templateSel">Template</label>
+    <select id="templateSel" onchange="renderAll()"><option value="classic">Classic</option><option value="modern">Modern</option><option value="compact">Compact</option></select>
+    <div id="preview" class="cv-preview" style="margin-top:12px"></div>
+    <p class="row"><button type="button" onclick="printCV()">Print / save PDF</button> <button type="button" class="green" onclick="showPlain()">ATS plain-text export</button></p>
+    <pre id="plainOut"></pre>
+  </section>
+  <section class="card">
+    <h2>Cover letter</h2>
+    <label for="clType">Letter type</label>
+    <select id="clType"><option value="standard">Standard application</option><option value="speculative">Speculative</option><option value="internal">Internal move</option></select>
+    <div class="row"><div><label for="clRole">Role</label><input id="clRole"></div><div><label for="clCompany">Company</label><input id="clCompany"></div></div>
+    <label for="clPoints">Three key points (one per line)</label><textarea id="clPoints"></textarea>
+    <p><button type="button" onclick="makeLetter()">Generate letter</button></p>
+    <label for="clOut">Your letter — edit freely</label><textarea id="clOut" style="min-height:220px"></textarea>
+  </section>
+  <section class="card">
+    <h2>Application tracker</h2>
+    <p class="msg" id="appMsg"></p>
+    <div class="row"><div><label for="aCompany">Company</label><input id="aCompany"></div><div><label for="aRole">Role</label><input id="aRole"></div></div>
+    <div class="row"><div><label for="aDate">Date applied</label><input id="aDate" type="date"></div><div><label for="aStage">Stage</label><select id="aStage"><option value="applied">Applied</option><option value="interview">Interview</option><option value="offer">Offer</option><option value="rejected">Rejected</option></select></div><div><label for="aNext">Next action date</label><input id="aNext" type="date"></div></div>
+    <p><button type="button" onclick="addApp()">Add application</button></p>
+    <div id="appList"></div>
+    <p id="appStats"></p>
+  </section>
+  <!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+</main>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>D CV — part of the Big D system</p><p>We're not here to f spiders</p></div>
+<script>
+// === LOGIC START ===
+var TEMPLATES = ['classic','modern','compact'];
+var STAGES = ['applied','interview','offer','rejected'];
+var LETTER_TYPES = ['standard','speculative','internal'];
+function trimStr(v){ return String(v==null?'':v).trim(); }
+function isValidDateStr(s){ if(!/^\d{4}-\d{2}-\d{2}$/.test(s||'')) return false; var d=new Date(s+'T00:00:00Z'); return !isNaN(d) && d.toISOString().slice(0,10)===s; }
+function daysBetween(a,b){ if(!isValidDateStr(a)||!isValidDateStr(b)) return null; return Math.round((new Date(b+'T00:00:00Z')-new Date(a+'T00:00:00Z'))/86400000); }
+function emptyCV(){ return {contact:{name:'',title:'',email:'',phone:'',location:'',website:''},summary:'',experience:[],education:[],skills:[]}; }
+function parseSkills(text){ var seen={},out=[]; String(text||'').split(',').forEach(function(p){ var s=trimStr(p); var k=s.toLowerCase(); if(s&&!seen[k]){seen[k]=1;out.push(s);} }); return out; }
+function completeness(cv){
+  var sections={
+    contact: !!(trimStr(cv.contact.name)&&trimStr(cv.contact.email)),
+    summary: !!trimStr(cv.summary),
+    experience: Array.isArray(cv.experience)&&cv.experience.length>0,
+    education: Array.isArray(cv.education)&&cv.education.length>0,
+    skills: Array.isArray(cv.skills)&&cv.skills.length>0
+  };
+  var names=Object.keys(sections); var done=names.filter(function(k){return sections[k];}).length;
+  var missing=names.filter(function(k){return !sections[k];});
+  return {score: Math.round(done/names.length*100), sections:sections, missing:missing};
+}
+function previewSections(cv){
+  var out=[]; var c=cv.contact;
+  var contactLine=[c.email,c.phone,c.location,c.website].filter(function(x){return trimStr(x);}).join(' | ');
+  out.push({heading:'', lines:[trimStr(c.name)||'Your name'].concat(c.title?[trimStr(c.title)]:[]).concat(contactLine?[contactLine]:[])});
+  if(trimStr(cv.summary)) out.push({heading:'Summary', lines:[trimStr(cv.summary)]});
+  if(cv.experience.length) out.push({heading:'Experience', lines: cv.experience.map(function(e){ return e.role+' — '+e.company+' ('+e.start+' – '+e.end+')'+(e.desc?': '+e.desc:''); })});
+  if(cv.education.length) out.push({heading:'Education', lines: cv.education.map(function(e){ return e.qual+' — '+e.school+(e.year?' ('+e.year+')':''); })});
+  if(cv.skills.length) out.push({heading:'Skills', lines:[cv.skills.join(', ')]});
+  return out;
+}
+function cvToPlainText(cv){
+  var c=cv.contact; var lines=[];
+  lines.push((trimStr(c.name)||'YOUR NAME').toUpperCase());
+  if(trimStr(c.title)) lines.push(trimStr(c.title));
+  var cl=[c.email,c.phone,c.location,c.website].filter(function(x){return trimStr(x);}).join(' | ');
+  if(cl) lines.push(cl);
+  lines.push('');
+  if(trimStr(cv.summary)){ lines.push('SUMMARY'); lines.push(trimStr(cv.summary)); lines.push(''); }
+  if(cv.experience.length){ lines.push('EXPERIENCE'); cv.experience.forEach(function(e){ lines.push(e.role+' | '+e.company+' | '+e.start+' - '+e.end); if(e.desc) lines.push(e.desc); }); lines.push(''); }
+  if(cv.education.length){ lines.push('EDUCATION'); cv.education.forEach(function(e){ lines.push(e.qual+' | '+e.school+(e.year?' | '+e.year:'')); }); lines.push(''); }
+  if(cv.skills.length){ lines.push('SKILLS'); lines.push(cv.skills.join(', ')); lines.push(''); }
+  return lines.join('\n').replace(/\n{3,}/g,'\n\n').trim()+'\n';
+}
+function generateCoverLetter(type, f){
+  if(LETTER_TYPES.indexOf(type)<0) type='standard';
+  var name=trimStr(f.name)||'Your Name'; var role=trimStr(f.role); var company=trimStr(f.company);
+  var points=(f.points||[]).map(trimStr).filter(Boolean).slice(0,3);
+  var L=[];
+  if(type==='speculative'){ L.push('Dear Hiring Manager,'); L.push(''); L.push('I am writing to express my interest in opportunities at '+company+'. '+(role?'I am particularly interested in work as a '+role+'.':'')); }
+  else if(type==='internal'){ L.push('Dear Hiring Manager,'); L.push(''); L.push('I am writing to apply for the '+role+' position at '+company+' as a current team member keen to take on a new challenge.'); }
+  else { L.push('Dear Hiring Manager,'); L.push(''); L.push('I am writing to apply for the '+role+' position at '+company+'.'); }
+  if(points.length){ L.push(''); L.push('What I bring to the role:'); points.forEach(function(p){ L.push('- '+p); }); }
+  L.push(''); L.push('I would welcome the chance to discuss how I can contribute to '+company+'. Thank you for your time and consideration.');
+  L.push(''); L.push('Kind regards,'); L.push(name);
+  return L.join('\n');
+}
+var _id=1; function nextId(p){ return p+(_id++)+'-'+Date.now().toString(36); }
+function addExperience(cv, inp){ if(!trimStr(inp.role)||!trimStr(inp.company)) return {ok:false,error:'Role and company are required'}; var e={id:nextId('exp'),role:trimStr(inp.role),company:trimStr(inp.company),start:trimStr(inp.start),end:trimStr(inp.end)||'Present',desc:trimStr(inp.desc)}; cv.experience.push(e); return {ok:true,entry:e}; }
+function addEducation(cv, inp){ if(!trimStr(inp.qual)||!trimStr(inp.school)) return {ok:false,error:'Qualification and school are required'}; var e={id:nextId('edu'),qual:trimStr(inp.qual),school:trimStr(inp.school),year:trimStr(inp.year)}; cv.education.push(e); return {ok:true,entry:e}; }
+function emptyTracker(){ return {apps:[]}; }
+function addApplication(tr, inp, today){
+  if(!trimStr(inp.company)||!trimStr(inp.role)) return {ok:false,error:'Company and role are required'};
+  if(!isValidDateStr(inp.date)) return {ok:false,error:'Valid date applied is required'};
+  if(inp.next && !isValidDateStr(inp.next)) return {ok:false,error:'Next action date is invalid'};
+  var stage=STAGES.indexOf(inp.stage)>=0?inp.stage:'applied';
+  var a={id:nextId('app'),company:trimStr(inp.company),role:trimStr(inp.role),date:inp.date,stage:stage,next:inp.next||''};
+  tr.apps.push(a); return {ok:true,app:a};
+}
+function stageCounts(tr){ var c={applied:0,interview:0,offer:0,rejected:0}; tr.apps.forEach(function(a){ if(c.hasOwnProperty(a.stage)) c[a.stage]++; }); return c; }
+function daysUntilNext(app, today){ if(!app.next||!isValidDateStr(today)) return null; return daysBetween(today, app.next); }
+function isOverdue(app, today){ var d=daysUntilNext(app,today); return d!==null && d<0 && app.stage!=='rejected' && app.stage!=='offer'; }
+function daysSinceApplied(app, today){ return daysBetween(app.date, today); }
+// === LOGIC END ===
+</script>
+<script>
+var KEY='d-cv:state';
+var state={cv:emptyCV(), tracker:emptyTracker(), template:'classic', letter:''};
+try{ var saved=JSON.parse(localStorage.getItem(KEY)); if(saved&&saved.cv) state=saved; }catch(e){}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function saveContact(){
+  state.cv.contact={name:document.getElementById('fName').value,title:document.getElementById('fTitle').value,email:document.getElementById('fEmail').value,phone:document.getElementById('fPhone').value,location:document.getElementById('fLocation').value,website:document.getElementById('fWebsite').value};
+  state.cv.summary=document.getElementById('fSummary').value;
+  state.cv.skills=parseSkills(document.getElementById('fSkills').value);
+  document.getElementById('cvMsg').textContent=''; save(); renderAll();
+}
+function addExp(){ var r=addExperience(state.cv,{role:document.getElementById('eRole').value,company:document.getElementById('eCompany').value,start:document.getElementById('eStart').value,end:document.getElementById('eEnd').value,desc:document.getElementById('eDesc').value}); document.getElementById('cvMsg').textContent=r.ok?'':r.error; if(r.ok){save();renderAll();} }
+function addEdu(){ var r=addEducation(state.cv,{qual:document.getElementById('edQual').value,school:document.getElementById('edSchool').value,year:document.getElementById('edYear').value}); document.getElementById('cvMsg').textContent=r.ok?'':r.error; if(r.ok){save();renderAll();} }
+function removeExp(id){ state.cv.experience=state.cv.experience.filter(function(e){return e.id!==id;}); save(); renderAll(); }
+function removeEdu(id){ state.cv.education=state.cv.education.filter(function(e){return e.id!==id;}); save(); renderAll(); }
+function removeApp(id){ state.tracker.apps=state.tracker.apps.filter(function(a){return a.id!==id;}); save(); renderAll(); }
+function printCV(){ window.print(); }
+function showPlain(){ document.getElementById('plainOut').textContent=cvToPlainText(state.cv); }
+function makeLetter(){ var pts=document.getElementById('clPoints').value.split('\n'); state.letter=generateCoverLetter(document.getElementById('clType').value,{name:state.cv.contact.name,role:document.getElementById('clRole').value,company:document.getElementById('clCompany').value,points:pts}); document.getElementById('clOut').value=state.letter; save(); }
+function addApp(){ var r=addApplication(state.tracker,{company:document.getElementById('aCompany').value,role:document.getElementById('aRole').value,date:document.getElementById('aDate').value,stage:document.getElementById('aStage').value,next:document.getElementById('aNext').value},todayStr()); document.getElementById('appMsg').textContent=r.ok?'':r.error; if(r.ok){save();renderAll();} }
+function renderAll(){
+  state.template=document.getElementById('templateSel').value||'classic';
+  var comp=completeness(state.cv);
+  document.getElementById('scoreOut').textContent=comp.score+'%';
+  document.getElementById('missingOut').textContent=comp.missing.length?('Missing: '+comp.missing.join(', ')):'All sections complete';
+  var secs=previewSections(state.cv); var html='';
+  secs.forEach(function(s,i){ if(s.heading) html+='<h4>'+esc(s.heading)+'</h4>'; if(i===0){ html+='<h3>'+esc(s.lines[0])+'</h3>'; s.lines.slice(1).forEach(function(l){html+='<p>'+esc(l)+'</p>';}); } else { s.lines.forEach(function(l){html+='<p>'+esc(l)+'</p>';}); } });
+  var pv=document.getElementById('preview'); pv.innerHTML=html; pv.className='cv-preview cv-'+state.template;
+  document.getElementById('expList').innerHTML=state.cv.experience.map(function(e){return '<div class="item"><strong>'+esc(e.role)+'</strong> — '+esc(e.company)+' <span class="meta">'+esc(e.start)+' – '+esc(e.end)+'</span> <button type="button" class="small danger" onclick="removeExp(\''+e.id+'\')">Remove</button></div>';}).join('');
+  document.getElementById('eduList').innerHTML=state.cv.education.map(function(e){return '<div class="item"><strong>'+esc(e.qual)+'</strong> — '+esc(e.school)+' <button type="button" class="small danger" onclick="removeEdu(\''+e.id+'\')">Remove</button></div>';}).join('');
+  var today=todayStr();
+  document.getElementById('appList').innerHTML=state.tracker.apps.map(function(a){ var d=daysUntilNext(a,today); return '<div class="item"><strong>'+esc(a.role)+'</strong> — '+esc(a.company)+' <span class="pill">'+esc(a.stage)+'</span><div class="meta">Applied '+esc(a.date)+(a.next?(' · Next: '+esc(a.next)+(d!==null?(' ('+d+' days)'):'')):'')+(isOverdue(a,today)?' · OVERDUE':'')+'</div> <button type="button" class="small danger" onclick="removeApp(\''+a.id+'\')">Remove</button></div>';}).join('');
+  var c=stageCounts(state.tracker); document.getElementById('appStats').textContent='Applied: '+c.applied+' · Interview: '+c.interview+' · Offer: '+c.offer+' · Rejected: '+c.rejected;
+}
+document.getElementById('enterBtn').addEventListener('click',function(){ document.body.classList.remove('app-hidden'); document.getElementById('landing').style.display='none'; });
+// populate form
+document.getElementById('fName').value=state.cv.contact.name||''; document.getElementById('fTitle').value=state.cv.contact.title||''; document.getElementById('fEmail').value=state.cv.contact.email||''; document.getElementById('fPhone').value=state.cv.contact.phone||''; document.getElementById('fLocation').value=state.cv.contact.location||''; document.getElementById('fWebsite').value=state.cv.contact.website||''; document.getElementById('fSummary').value=state.cv.summary||''; document.getElementById('fSkills').value=(state.cv.skills||[]).join(', '); document.getElementById('templateSel').value=state.template||'classic'; document.getElementById('clOut').value=state.letter||'';
+renderAll();
+</script>
+</body>
+</html>

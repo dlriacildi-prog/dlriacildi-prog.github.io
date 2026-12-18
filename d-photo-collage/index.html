@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Photo Collage — free</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:10px;padding:14px 16px}
+  .logo{font-size:42px;font-weight:900;color:#ffea00;line-height:1;position:relative}
+  .logo sup{font-size:14px;color:#ffea00;position:absolute;top:2px;right:-12px}
+  h1{font-size:20px;margin:0} .free{color:#ffea00;font-weight:700}
+  main{flex:1;padding:16px;display:flex;flex-direction:column;gap:14px;max-width:640px;margin:0 auto;width:100%}
+  input,select{font-size:16px;padding:12px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;width:100%}
+  input[type=range]{padding:0}
+  input[type=color]{padding:4px;height:46px}
+  button{font-size:17px;padding:14px;border-radius:12px;border:2px solid #ffea00;background:#ffea00;color:#111;font-weight:800;cursor:pointer;width:100%}
+  button.secondary{background:#222;color:#fff;font-weight:400}
+  canvas{background:#222;border-radius:8px;align-self:center;max-width:100%;height:auto}
+  .note{font-size:13px;color:#999}
+  .row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+  footer{padding:10px;text-align:center}
+  .adslot{border:1px dashed #555;color:#888;font-size:12px;padding:10px;border-radius:8px;max-width:520px;margin:0 auto}
+  #thumbs{display:flex;gap:8px;flex-wrap:wrap}
+  .thumb{border:2px solid #444;border-radius:8px;padding:4px;width:92px;text-align:center;background:#1a1a1a}
+  .thumb.sel{border-color:#ffea00}
+  .thumb img{width:80px;height:60px;object-fit:cover;border-radius:4px;display:block;margin:0 auto}
+  .thumb .tbtns{display:flex;gap:2px;margin-top:4px}
+  .thumb .tbtns button{font-size:13px;padding:5px 0;border-width:1px;border-radius:6px}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Photo Collage</h1><div class="free">free</div></div></header>
+<main>
+  <label>Pick photos (your originals are never changed)
+    <input id="files" type="file" accept="image/*" multiple>
+  </label>
+  <div id="thumbs" aria-label="Your photos — tap one to select it, arrows reorder, × removes it"></div>
+  <div class="row">
+    <label>Move selected photo ↔
+      <input id="fx" type="range" min="0" max="100" value="50">
+    </label>
+    <label>Move selected photo ↕
+      <input id="fy" type="range" min="0" max="100" value="50">
+    </label>
+  </div>
+  <div class="row">
+    <label>Background
+      <select id="bg"><option value="#ffffff">White</option><option value="#000000">Black</option><option value="#ffea00">D yellow</option><option value="custom">Custom colour…</option></select>
+    </label>
+    <label>Custom colour
+      <input id="bgcustom" type="color" value="#7ec8e3">
+    </label>
+  </div>
+  <div class="row">
+    <label>Background pattern
+      <select id="pattern"><option value="none">None</option><option value="dots">Dots</option><option value="stripes">Stripes</option><option value="checker">Checker</option></select>
+    </label>
+    <label>Gap / border width
+      <input id="gap" type="range" min="0" max="60" value="10">
+    </label>
+  </div>
+  <div class="row">
+    <label>Layout
+      <select id="template"><option value="grid">Grid</option><option value="hero">Hero — one big photo, side column</option><option value="bigtop">Big on top</option><option value="bigbottom">Big at bottom</option><option value="mosaic">Mosaic — mixed rows</option><option value="strip">Strip — one row / column</option></select>
+    </label>
+    <label>Shape (for social posts)
+      <select id="ratio"><option value="1:1">Square 1:1</option><option value="4:5">Portrait 4:5</option><option value="3:2">Photo 3:2</option><option value="16:9">Wide 16:9</option><option value="9:16">Story 9:16</option></select>
+    </label>
+  </div>
+  <div class="row">
+    <label>Photo effect
+      <select id="effect"><option value="none">None</option><option value="mono">Black &amp; white</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="vivid">Vivid</option></select>
+    </label>
+    <label>Photo fit
+      <select id="fit"><option value="fill">Fill — crop to cell</option><option value="fit">Fit — whole photo, no crop</option></select>
+    </label>
+  </div>
+  <div class="row">
+    <label>Corners
+      <select id="corners"><option value="square">Square</option><option value="soft">Soft</option><option value="round">Round</option></select>
+    </label>
+    <label>Sticker
+      <select id="sticker"><option value="">None</option><option value="★">Star ★</option><option value="♥">Heart ♥</option><option value="✿">Flower ✿</option><option value="☀">Sun ☀</option><option value="♪">Music ♪</option></select>
+    </label>
+  </div>
+  <div class="row">
+    <label>Sticker corner
+      <select id="stickerpos"><option value="br">Bottom right</option><option value="tr">Top right</option><option value="bl">Bottom left</option><option value="tl">Top left</option></select>
+    </label>
+    <label>Export format
+      <select id="format"><option value="png">PNG</option><option value="jpg">JPG (smaller file)</option></select>
+    </label>
+  </div>
+  <label style="display:flex;gap:8px;align-items:center">High-resolution export 2× (extra — free)
+    <input id="hd" type="checkbox" style="width:auto">
+  </label>
+  <label>Caption / text
+    <input id="caption" type="text" maxlength="90" placeholder="e.g. Hervey Bay, summer 2026">
+  </label>
+  <div class="row">
+    <label>Text style
+      <select id="font"><option value="sans">Bold</option><option value="serif">Classic serif</option><option value="mono">Typewriter</option><option value="cursive">Handwritten</option></select>
+    </label>
+    <label>Text where
+      <select id="captionpos"><option value="bar">Bar under collage</option><option value="overlay">Over the bottom</option><option value="top">Over the top</option></select>
+    </label>
+  </div>
+  <div class="row">
+    <label>Text colour
+      <input id="capcolor" type="color" value="#ffffff">
+    </label>
+    <label>Shuffle photos (extra — surprise me)
+      <button id="shuffle" class="secondary" type="button">Shuffle order</button>
+    </label>
+  </div>
+  <canvas id="cv" width="640" height="400" aria-label="Your collage"></canvas>
+  <button id="dl">Download</button>
+  <button id="share" class="secondary">Share…</button>
+  <p class="note" id="info">Photos are combined on this device into one new picture. Nothing is uploaded, and your original photos are untouched.</p>
+</main>
+<footer>
+  <p><strong>D Photo Collage</strong> &mdash; part of the Big D system.</p>
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders.</p>
+  <!-- PENDING ADSENSE REACTIVATION -->
+  <div class="adslot">Ad</div>
+</footer>
+<script src="logic.js"></script>
+<script>
+const cv=document.getElementById('cv'), info=document.getElementById('info');
+let items=[]; /* {img,url,fx,fy} in the order the user picked them */
+let selected=0;
+const $=id=>document.getElementById(id);
+function bgValue(){ const b=$('bg').value; return b==='custom'?$('bgcustom').value:b; }
+function clipCell(ctx,x,y,w,h,rad){
+  ctx.beginPath();
+  if(rad<=0){ ctx.rect(x,y,w,h); return; }
+  if(ctx.roundRect){ ctx.roundRect(x,y,w,h,rad); return; }
+  /* Fallback for browsers without roundRect (older Android WebViews). */
+  ctx.moveTo(x+rad,y); ctx.arcTo(x+w,y,x+w,y+h,rad); ctx.arcTo(x+w,y+h,x,y+h,rad);
+  ctx.arcTo(x,y+h,x,y,rad); ctx.arcTo(x,y,x+w,y,rad); ctx.closePath();
+}
+function drawPattern(ctx,W,H,bg,scale){
+  const p=$('pattern').value; if(p==='none') return;
+  ctx.save(); ctx.globalAlpha=0.16; ctx.fillStyle=(bg==='#000000')?'#ffffff':'#000000';
+  const s=36*scale;
+  if(p==='dots'){ ctx.beginPath(); for(let x=s/2;x<W;x+=s) for(let y=s/2;y<H;y+=s){ ctx.moveTo(x+6*scale,y); ctx.arc(x,y,6*scale,0,7); } ctx.fill(); }
+  else if(p==='stripes'){ ctx.save(); ctx.translate(W/2,H/2); ctx.rotate(-0.5); for(let x=-W;x<W;x+=s) ctx.fillRect(x,-H,s/2,H*2); ctx.restore(); }
+  else if(p==='checker'){ for(let x=0,i=0;x<W;x+=s,i++) for(let y=0,j=0;y<H;y+=s,j++) if((i+j)%2===0) ctx.fillRect(x,y,s,s); }
+  ctx.restore();
+}
+function fontCss(scale){
+  const f=$('font').value;
+  const fam={sans:'system-ui,sans-serif',serif:'Georgia,serif',mono:'"Courier New",monospace',cursive:'"Segoe Script","Comic Sans MS",cursive'}[f]||'system-ui,sans-serif';
+  return '700 '+(40*scale)+'px '+fam;
+}
+function draw(){
+  const ctx=cv.getContext('2d');
+  const scale=$('hd').checked?2:1;
+  const gap=(+$('gap').value)*scale, bg=bgValue();
+  const ready=items.filter(it=>it.img);
+  if(!ready.length){
+    cv.width=640; cv.height=400;
+    ctx.fillStyle=bg; ctx.fillRect(0,0,cv.width,cv.height);
+    drawPattern(ctx,cv.width,cv.height,bg,1);
+    ctx.fillStyle='#888'; ctx.font='20px system-ui'; ctx.textAlign='center';
+    ctx.fillText('Pick some photos to start', cv.width/2, cv.height/2);
+    return;
+  }
+  const size=DCollage.aspectSize($('ratio').value, DCollage.exportBase(scale));
+  const caption=$('caption').value.trim();
+  const pos=$('captionpos').value;
+  const barH=(caption&&pos==='bar')?84*scale:0;
+  cv.width=size.width; cv.height=size.height+barH;
+  ctx.fillStyle=bg; ctx.fillRect(0,0,cv.width,cv.height);
+  drawPattern(ctx,cv.width,cv.height,bg,scale);
+  const lay=DCollage.layoutTemplate($('template').value, ready.length, cv.width, size.height, gap);
+  const filt=DCollage.filterCss($('effect').value);
+  const radName=$('corners').value;
+  const fitMode=$('fit').value;
+  ready.forEach((it,i)=>{
+    const cell=lay.cells[i]; if(!cell) return;
+    const img=it.img;
+    const rad=DCollage.cornerRadius(radName, cell.w, cell.h);
+    ctx.save();
+    clipCell(ctx, cell.x, cell.y, cell.w, cell.h, rad); ctx.clip();
+    try{ ctx.filter=filt; }catch(e){}
+    if(fitMode==='fit'){
+      const r=DCollage.containRect(img.naturalWidth, img.naturalHeight, cell.x, cell.y, cell.w, cell.h);
+      ctx.drawImage(img, r.x, r.y, r.w, r.h);
+    } else {
+      const crop=DCollage.coverCrop(img.naturalWidth, img.naturalHeight, cell.w, cell.h, it.fx, it.fy);
+      ctx.drawImage(img, crop.sx, crop.sy, crop.sw, crop.sh, cell.x, cell.y, cell.w, cell.h);
+    }
+    try{ ctx.filter='none'; }catch(e){}
+    ctx.restore();
+  });
+  if(caption){
+    ctx.font=fontCss(scale); ctx.textAlign='center'; ctx.fillStyle=$('capcolor').value;
+    if(pos==='bar'){ if($('capcolor').value==='#ffffff' && bg!=='#000000') ctx.fillStyle='#111'; else if($('capcolor').value==='#000000' && bg==='#000000') ctx.fillStyle='#fff'; ctx.fillText(caption, cv.width/2, size.height+56*scale, cv.width-40*scale); }
+    else{
+      const yBand=(pos==='top')?0:size.height-84*scale;
+      ctx.save(); ctx.globalAlpha=0.45; ctx.fillStyle='#000'; ctx.fillRect(0,yBand,cv.width,84*scale); ctx.restore();
+      ctx.fillText(caption, cv.width/2, yBand+56*scale, cv.width-40*scale);
+    }
+  }
+  const st=$('sticker').value;
+  if(st){
+    const s=Math.round(Math.min(cv.width,cv.height)*0.16), p=$('stickerpos').value;
+    const x=(p==='tr'||p==='br')?cv.width-s*0.7:s*0.7, y=(p==='bl'||p==='br')?cv.height-s*0.45:s*0.75;
+    ctx.save(); ctx.font=s+'px system-ui'; ctx.textAlign='center'; ctx.fillStyle='#ffea00';
+    ctx.shadowColor='rgba(0,0,0,.55)'; ctx.shadowBlur=6*scale; ctx.fillText(st,x,y); ctx.restore();
+  }
+  info.textContent=ready.length+' photos, '+cv.width+'×'+cv.height+'. Your originals are untouched.';
+}
+function renderThumbs(){
+  const cur=items[selected]; if(cur){ $('fx').value=cur.fx*100; $('fy').value=cur.fy*100; }
+  const box=$('thumbs'); box.innerHTML='';
+  items.forEach((it,i)=>{
+    if(!it.url) return;
+    const d=document.createElement('div'); d.className='thumb'+(i===selected?' sel':'');
+    const im=document.createElement('img'); im.src=it.url; im.alt='Photo '+(i+1);
+    im.addEventListener('click',()=>{ selected=i; $('fx').value=it.fx*100; $('fy').value=it.fy*100; renderThumbs(); });
+    const btns=document.createElement('div'); btns.className='tbtns';
+    [['‹',()=>{ if(i>0){ const t=items[i-1]; items[i-1]=items[i]; items[i]=t; selected=i-1; } }],
+     ['›',()=>{ if(i<items.length-1){ const t=items[i+1]; items[i+1]=items[i]; items[i]=t; selected=i+1; } }],
+     ['×',()=>{ URL.revokeObjectURL(it.url); items.splice(i,1); if(selected>=items.length) selected=Math.max(0,items.length-1); }]]
+    .forEach(([label,fn])=>{ const b=document.createElement('button'); b.type='button'; b.textContent=label; b.addEventListener('click',()=>{ fn(); renderThumbs(); draw(); }); btns.appendChild(b); });
+    d.appendChild(im); d.appendChild(btns); box.appendChild(d);
+  });
+}
+$('files').addEventListener('change',e=>{
+  const files=Array.from(e.target.files||[]);
+  items.forEach(it=>{ if(it.url) URL.revokeObjectURL(it.url); });
+  items=[]; selected=0;
+  if(!files.length){ renderThumbs(); draw(); return; }
+  let settled=0;
+  items=files.map(()=>({img:null,url:null,fx:0.5,fy:0.5}));
+  files.forEach((f,i)=>{
+    const url=URL.createObjectURL(f);
+    items[i].url=url;
+    const img=new Image();
+    img.onload=()=>{ items[i].img=img; if(++settled===files.length){ renderThumbs(); draw(); } };
+    img.onerror=()=>{ items[i].url=null; URL.revokeObjectURL(url); if(++settled===files.length){ renderThumbs(); draw(); } };
+    img.src=url;
+  });
+});
+$('fx').addEventListener('input',()=>{ const it=items[selected]; if(it){ it.fx=$('fx').value/100; draw(); } });
+$('fy').addEventListener('input',()=>{ const it=items[selected]; if(it){ it.fy=$('fy').value/100; draw(); } });
+$('shuffle').addEventListener('click',()=>{ for(let i=items.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=items[i]; items[i]=items[j]; items[j]=t; } selected=0; renderThumbs(); draw(); });
+['bg','bgcustom','pattern','gap','template','ratio','effect','fit','corners','sticker','stickerpos','hd','font','captionpos','capcolor'].forEach(id=>{
+  $(id).addEventListener('change',draw); $(id).addEventListener('input',draw);
+});
+$('caption').addEventListener('input',draw);
+function exportBlob(cb){ const fmt=$('format').value; if(fmt==='jpg') cv.toBlob(cb,'image/jpeg',0.92); else cv.toBlob(cb,'image/png'); }
+$('dl').addEventListener('click',()=>{
+  if(!items.some(it=>it.img)){ info.textContent='Pick some photos first.'; return; }
+  exportBlob(b=>{ if(!b) return; const u=URL.createObjectURL(b); const a=document.createElement('a'); a.href=u; a.download='d-collage.'+$('format').value; a.click(); setTimeout(()=>URL.revokeObjectURL(u),4000); });
+});
+$('share').addEventListener('click',()=>{
+  if(!items.some(it=>it.img)){ info.textContent='Pick some photos first.'; return; }
+  exportBlob(async b=>{
+    if(!b) return;
+    const file=new File([b],'d-collage.'+$('format').value,{type:b.type});
+    if(navigator.canShare && navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file]}); }catch(e){ if(!e || e.name!=='AbortError') info.textContent='Sharing failed in this browser — use Download instead.'; } }
+    else info.textContent='Sharing is not available in this browser — use Download instead.';
+  });
+});
+draw();
+</script>
+</body>
+</html>

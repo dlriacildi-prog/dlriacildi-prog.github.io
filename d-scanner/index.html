@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Scanner — Free Document Scanner</title>
+<style>
+  :root{--yellow:#ffea00;--green:#14532d;--lime:#84cc16;--ink:#111827;--muted:#6b7280;--bg:#f9fafb;--card:#ffffff;--line:#e5e7eb}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  header{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--card);border-bottom:3px solid var(--yellow);position:sticky;top:0;z-index:5}
+  .dlogo{width:44px;height:44px;background:#fffbe6;border:3px solid var(--lime);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:28px;color:#ffea00;-webkit-text-stroke:1.5px #111827;position:relative;flex:0 0 auto}.dlogo .e{position:absolute;right:3px;bottom:1px;font-size:10px;line-height:1;color:#111827;-webkit-text-stroke:0;font-weight:900}
+  header h1{font-size:20px;margin:0} header p{margin:2px 0 0;color:var(--muted);font-size:13px}
+  .badge{margin-left:auto;background:var(--yellow);color:var(--green);font-weight:800;padding:6px 10px;border-radius:999px;font-size:13px;white-space:nowrap}
+  main{max-width:980px;margin:0 auto;padding:16px}
+  .banner{min-height:0;max-height:110px;overflow:hidden;text-align:center;color:var(--muted);font-size:12px;padding:6px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  button,.btn{background:var(--green);color:#fff;border:0;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer;font-size:15px}
+  button.secondary,.btn.secondary{background:#fff;color:var(--green);border:2px solid var(--green)}
+  button.yellow{background:var(--yellow);color:var(--green)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  input[type=file]{display:none}
+  video,canvas.preview{width:100%;max-width:640px;background:#000;border-radius:12px;display:block;margin:10px auto}
+  canvas.preview.adjusting{touch-action:none;cursor:crosshair}
+  .thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .thumb{width:92px;border:3px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;background:#fff;text-align:center;font-size:12px;padding-bottom:6px}
+  .thumb.active{border-color:var(--yellow);outline:2px solid var(--green)}
+  .thumb img{width:100%;height:110px;object-fit:cover;display:block}
+  label{font-size:13px;font-weight:600;display:block;margin-top:10px}
+  input[type=range]{width:100%}
+  textarea{width:100%;min-height:130px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+  .hint{color:var(--muted);font-size:13px;line-height:1.5}
+  .status{font-weight:700;margin-top:8px;min-height:20px}
+  footer{padding:22px 18px;text-align:center;color:var(--muted);font-size:13px;border-top:3px solid var(--yellow);background:var(--card);margin-top:24px}
+  footer .dlogo{margin:0 auto 8px;width:36px;height:36px;font-size:22px}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+  .modal.open{display:flex}
+  .modal .box{background:#fff;border-radius:16px;max-width:420px;width:100%;padding:20px;text-align:center}
+  .modal h2{margin-top:0}
+  @media(max-width:560px){header h1{font-size:17px}.badge{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="dlogo" aria-hidden="true">D<span class="e" aria-hidden="true">e</span></div>
+  <div><h1>D Scanner</h1><p>Scan paper to PDF. Free. No watermark. No account.</p></div>
+  <div class="badge">Free</div>
+</header>
+<main>
+  <section class="card">
+    <h2>1. Capture a page</h2>
+    <p class="hint">Use your camera, or pick a photo of a page. Everything happens on this device — your scans are not uploaded by this app.</p>
+    <div class="row">
+      <button id="startCam" type="button">Open camera</button>
+      <button id="snap" type="button" class="yellow" disabled>Take photo</button>
+      <button id="stopCam" type="button" class="secondary" disabled>Stop camera</button>
+      <label class="btn secondary" for="fileInput" style="margin:0">Pick a photo</label>
+      <input id="fileInput" type="file" accept="image/*" multiple>
+    </div>
+    <video id="video" autoplay playsinline style="display:none"></video>
+    <div class="status" id="camStatus"></div>
+  </section>
+
+  <section class="card">
+    <h2>2. Your pages (<span id="pageCount">0</span>)</h2>
+    <div class="row">
+      <button id="newDocBtn" type="button" class="secondary">New document</button>
+      <button id="undoNewBtn" type="button" class="secondary" style="display:none">Undo — bring back the cleared scan</button>
+    </div>
+    <div class="status" id="docStatus"></div>
+    <p class="hint">Your scan is saved on this device as you work, so a refresh will not lose it. Nothing is uploaded. New document clears the saved scan from this device.</p>
+    <div class="thumbs" id="thumbs"><p class="hint">No pages yet. Capture or pick a photo to start.</p></div>
+    <canvas id="preview" class="preview" style="display:none"></canvas>
+
+    <div id="editor" style="display:none">
+      <h3>Edit this page</h3>
+      <div class="row">
+        <label style="margin:0">Filter
+        <select id="filterSel">
+          <option value="original">Original colour</option>
+          <option value="colour">Colour enhance</option>
+          <option value="grey">Document (grey)</option>
+          <option value="bw">Black &amp; white</option>
+        </select></label>
+        <button id="rotateBtn" type="button" class="secondary">Rotate 90°</button>
+        <button id="deleteBtn" type="button" class="secondary">Delete page</button>
+        <button id="dupBtn" type="button" class="secondary">Duplicate page</button>
+        <button id="upBtn" type="button" class="secondary">Move earlier</button>
+        <button id="downBtn" type="button" class="secondary">Move later</button>
+      </div>
+      <label>Brightness <span id="brV">0</span><input type="range" id="bright" min="-50" max="50" value="0"></label>
+      <label>Contrast <span id="coV">100%</span><input type="range" id="contrast" min="50" max="160" value="100"></label>
+      <div class="row" style="margin-top:10px">
+        <button id="splitBtn" type="button" class="secondary">Split spread into 2 pages (book mode)</button>
+        <button id="undoDelBtn" type="button" class="secondary" disabled>Undo delete</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <label style="margin:0">Text stamp <input id="stampText" type="text" placeholder="e.g. COPY or your name" style="width:170px"></label>
+        <button id="stampBtn" type="button" class="secondary">Apply stamp</button>
+        <button id="signBtn" type="button" class="secondary">Sign this page</button>
+        <button id="annotateBtn" type="button" class="secondary">Annotate this page</button>
+        <button id="clearSignBtn" type="button" class="secondary">Clear stamp / signature</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button id="autoBtn" type="button" class="yellow">Auto-detect page</button>
+        <button id="adjustBtn" type="button" class="secondary">Adjust corners</button>
+        <button id="resetCornersBtn" type="button" class="secondary">Reset corners</button>
+      </div>
+      <div class="status" id="cornerStatus"></div>
+      <p class="hint">Auto-detect looks for the page corners on this device and flattens the page. Tap Adjust corners, then drag the yellow corner dots if the outline is not quite on the page edges. Detection is automatic when a page is added; if it cannot find a page it says so and you can set the corners by hand.</p>
+      <label>Crop left <span id="clV">0%</span><input type="range" id="cropL" min="0" max="40" value="0"></label>
+      <label>Crop top <span id="ctV">0%</span><input type="range" id="cropT" min="0" max="40" value="0"></label>
+      <label>Crop right <span id="crV">0%</span><input type="range" id="cropR" min="0" max="40" value="0"></label>
+      <label>Crop bottom <span id="cbV">0%</span><input type="range" id="cropB" min="0" max="40" value="0"></label>
+      <p class="hint">Crop trims the edges of this page. Document enhance lifts brightness and contrast and can turn a page black-and-white for clearer text.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3. Read the text (OCR)</h2>
+    <p class="hint">OCR runs on this device in your browser. It works best on clear, straight, well-lit pages. Check the result — OCR is an estimate, not a guarantee.</p>
+    <div class="row">
+      <button id="ocrBtn" type="button" disabled>Read text from this page</button>
+      <button id="copyOcr" type="button" class="secondary" disabled>Copy text</button>
+      <button id="txtOcr" type="button" class="secondary" disabled>Download text (.txt)</button>
+      <button id="ocrAllBtn" type="button" class="secondary">Read text from all pages</button>
+      <button id="docOcr" type="button" class="secondary" disabled>Download as Word (.doc)</button>
+      <span class="hint" id="ocrStats"></span>
+    </div>
+    <div class="status" id="ocrStatus"></div>
+    <textarea id="ocrText" placeholder="Recognised text will appear here. You can edit it before copying."></textarea>
+  </section>
+
+  <section class="card">
+    <h2>4. Save your scan</h2>
+    <p class="hint">Export a multi-page PDF made on this device, or save the current page as a PNG image. No watermark, ever.</p>
+    <div class="row">
+      <label>Document name <input id="docTitle" type="text" placeholder="d-scanner" style="width:180px"></label>
+      <button id="pdfBtn" type="button" class="yellow" disabled>Save as PDF</button>
+      <button id="pngBtn" type="button" class="secondary" disabled>Save page as PNG</button>
+      <button id="jpgBtn" type="button" class="secondary" disabled>Save page as JPG</button>
+      <button id="shareBtn" type="button" class="secondary" disabled>Share PDF</button>
+      <button id="printBtn" type="button" class="secondary" disabled>Print PDF</button>
+      <label style="margin:0">PDF layout
+        <select id="pdfLayout"><option value="single">One page per sheet</option><option value="id">ID card size</option><option value="2up">Collage: 2 pages per sheet</option></select></label>
+      <label style="margin:0">PDF quality
+        <select id="pdfQuality"><option value="0.92">High</option><option value="0.75">Medium (smaller file)</option><option value="0.55">Low (smallest file)</option></select></label>
+    </div>
+    <div class="status" id="saveStatus"></div>
+  </section>
+</main>
+
+
+<footer>
+  <div class="dlogo" aria-hidden="true">D<span class="e" aria-hidden="true">e</span></div>
+  <div><strong>D Scanner</strong> &bull; Part of the Big D system<br>Free. Same job or better, free. No subscription, no purchases, no account, no data taken, no cookies. Scans stay on your device.<br>Rival: CamScanner Premium — $4.99/month or $49.99/year on Google Play; $9.99/month or $59.99/year on the US App Store (price varies by store and region). D Scanner: free — no subscription, no purchases, not a paid app. The rival price is shown for comparison only.<br>Does the paid version do something we don't? Tell us and we'll build it.<br>We're not here to f spiders</div>
+  <!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+  <div class="banner" id="bannerTop" aria-hidden="true"><!-- passive banner slot: loads last, app works fully if it never loads --></div>
+</footer>
+
+<div class="modal" id="signModal" role="dialog" aria-modal="false" aria-labelledby="signT">
+  <div class="box"><h2 id="signT">Sign this page</h2>
+    <p class="hint">Draw your signature with your finger or mouse. It is placed at the bottom of this page, on this device only.</p>
+    <canvas id="signPad" width="360" height="140" style="width:100%;background:#fff;border:1px solid #e5e7eb;border-radius:10px;touch-action:none"></canvas>
+    <div class="row" style="justify-content:center;margin-top:10px"><button type="button" id="signClear" class="secondary">Clear</button><button type="button" id="signSave" class="yellow">Use signature</button><button type="button" class="secondary" data-close="signModal">Cancel</button></div>
+  </div>
+</div>
+
+<div class="modal" id="annotateModal" role="dialog" aria-modal="false" aria-labelledby="annotT">
+  <div class="box" style="max-width:640px"><h2 id="annotT">Annotate this page</h2>
+    <p class="hint">Draw on the page with your finger or mouse — circle a total, underline a line, cross something out. Apply bakes the drawing onto the page, so it appears in the PNG, JPG and PDF like a signature does. Cancel leaves the page untouched.</p>
+    <canvas id="annotCanvas" width="360" height="480" style="width:100%;background:#fff;border:1px solid #e5e7eb;border-radius:10px;touch-action:none"></canvas>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button type="button" class="secondary annotColour" data-colour="#dc2626">Red pen</button>
+      <button type="button" class="secondary annotColour" data-colour="#111827">Black pen</button>
+      <button type="button" class="secondary annotColour" data-colour="#14532d">Green pen</button>
+      <button type="button" class="secondary annotColour" data-colour="#2563eb">Blue pen</button>
+      <label style="margin:0">Pen size
+        <select id="annotWidth"><option value="2">Thin</option><option value="5" selected>Medium</option><option value="10">Thick</option></select></label>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px"><button type="button" id="annotUndo" class="secondary">Undo stroke</button><button type="button" id="annotClear" class="secondary">Clear</button><button type="button" id="annotApply" class="yellow">Apply to page</button><button type="button" class="secondary" data-close="annotateModal">Cancel</button></div>
+  </div>
+</div>
+
+<!-- Gentle pop-up 1 of 2: sign-up invite, always skippable, never blocks use -->
+<div class="modal" id="popup1" role="dialog" aria-modal="false" aria-labelledby="p1t">
+  <div class="box"><h2 id="p1t">Welcome to D Scanner</h2>
+    <p class="hint">It's free for everyone, no account needed to scan. Just start scanning — or skip this and start anyway.</p>
+    <div class="row" style="justify-content:center"><button type="button" class="yellow" data-close="popup1">Start scanning</button><button type="button" class="secondary" data-close="popup1">Skip</button></div>
+  </div>
+</div>
+
+<!-- Gentle pop-up 2 of 2: after an export, always skippable -->
+<div class="modal" id="popup2" role="dialog" aria-modal="false" aria-labelledby="p2t">
+  <div class="box"><h2 id="p2t">Saved</h2>
+    <p class="hint">Your scan is saved. D Scanner stays free for everyone — if it earned it, please consider leaving a rating one day. No need to do anything now.</p>
+    <div class="row" style="justify-content:center"><button type="button" class="yellow" data-close="popup2">Done</button><button type="button" class="secondary" data-close="popup2">Skip</button></div>
+  </div>
+</div>
+
+<!-- PERF (low-end audit): defer both — jsPDF and Tesseract are only used
+     inside the Save-PDF / OCR tap handlers, which already handle them
+     being absent ("could not load"). Deferred scripts still run, in order,
+     before DOMContentLoaded, i.e. before any realistic tap. -->
+<script defer src="vendor/jspdf.umd.min.js"></script>
+<script defer src="vendor/tesseract.min.js"></script>
+<script>
+/* D Scanner core: corner detection + perspective warp. Pure functions on raw
+   pixel arrays — no DOM, no network, everything on-device.
+   Exposed as window.DScanCore so the audit can exercise them in Node. */
+// === PURE-START ===
+var DScanCore = (function(){
+  "use strict";
+
+  // Solve for homography H (3x3, h33=1) mapping src[i] -> dst[i], 4 points each.
+  function solveHomography(src, dst){
+    var A = [], b = [];
+    for (var i = 0; i < 4; i++){
+      var x = src[i].x, y = src[i].y, X = dst[i].x, Y = dst[i].y;
+      A.push([x, y, 1, 0, 0, 0, -X * x, -X * y]); b.push(X);
+      A.push([0, 0, 0, x, y, 1, -Y * x, -Y * y]); b.push(Y);
+    }
+    // Gaussian elimination with partial pivoting (8x8).
+    var n = 8, r, c, k, piv, f;
+    for (c = 0; c < n; c++){
+      piv = c;
+      for (r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[piv][c])) piv = r;
+      if (Math.abs(A[piv][c]) < 1e-12) return null;
+      if (piv !== c){ var ta = A[piv]; A[piv] = A[c]; A[c] = ta; var tb = b[piv]; b[piv] = b[c]; b[c] = tb; }
+      for (r = 0; r < n; r++){
+        if (r === c) continue;
+        f = A[r][c] / A[c][c];
+        if (f === 0) continue;
+        for (k = c; k < n; k++) A[r][k] -= f * A[c][k];
+        b[r] -= f * b[c];
+      }
+    }
+    var h = [];
+    for (r = 0; r < n; r++) h.push(b[r] / A[r][r]);
+    return [h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], 1];
+  }
+
+  function applyH(H, x, y){
+    var w = H[6] * x + H[7] * y + H[8];
+    return { x: (H[0] * x + H[1] * y + H[2]) / w, y: (H[3] * x + H[4] * y + H[5]) / w };
+  }
+
+  // Warp the quad `corners` (TL,TR,BR,BL in src pixels) flat into an
+  // outW x outH RGBA image. srcData is a Uint8ClampedArray of srcW*srcH*4.
+  // Returns a Uint8ClampedArray, or null if the quad is degenerate.
+  function warpPixels(srcData, srcW, srcH, corners, outW, outH){
+    var dst = [{x:0,y:0},{x:outW-1,y:0},{x:outW-1,y:outH-1},{x:0,y:outH-1}];
+    var Hinv = solveHomography(dst, corners); // output pixel -> source pixel
+    if (!Hinv) return null;
+    var out = new Uint8ClampedArray(outW * outH * 4);
+    for (var oy = 0; oy < outH; oy++){
+      for (var ox = 0; ox < outW; ox++){
+        var s = applyH(Hinv, ox, oy);
+        var oi = (oy * outW + ox) * 4;
+        if (s.x < 0 || s.y < 0 || s.x > srcW - 1 || s.y > srcH - 1){ out[oi + 3] = 255; continue; }
+        var x0 = Math.floor(s.x), y0 = Math.floor(s.y);
+        var x1 = Math.min(x0 + 1, srcW - 1), y1 = Math.min(y0 + 1, srcH - 1);
+        var fx = s.x - x0, fy = s.y - y0;
+        for (var ch = 0; ch < 4; ch++){
+          var top = srcData[(y0 * srcW + x0) * 4 + ch] * (1 - fx) + srcData[(y0 * srcW + x1) * 4 + ch] * fx;
+          var bot = srcData[(y1 * srcW + x0) * 4 + ch] * (1 - fx) + srcData[(y1 * srcW + x1) * 4 + ch] * fx;
+          out[oi + ch] = top * (1 - fy) + bot * fy;
+        }
+      }
+    }
+    return out;
+  }
+
+  function dist(a, b){ var dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx * dx + dy * dy); }
+
+  // Output size for a quad, capped so modest phones stay responsive.
+  function quadOutputSize(corners, capW){
+    var w = Math.max(dist(corners[0], corners[1]), dist(corners[3], corners[2]));
+    var h = Math.max(dist(corners[0], corners[3]), dist(corners[1], corners[2]));
+    if (!(w > 10 && h > 10)) return null;
+    var cap = capW || 1600;
+    if (w > cap){ h = h * cap / w; w = cap; }
+    if (h > 2000){ w = w * 2000 / h; h = 2000; }
+    return { w: Math.max(10, Math.round(w)), h: Math.max(10, Math.round(h)) };
+  }
+
+  // Order 4 raw points as TL, TR, BR, BL. Sorting by polar angle around
+  // the centroid works at any rotation; picking extrema of x+y / x-y
+  // (the old way) ties and collapses on a page rotated ~45 degrees,
+  // where two corners share the same x+y.
+  function orderCorners(pts){
+    var cx = 0, cy = 0;
+    pts.forEach(function(p){ cx += p.x; cy += p.y; });
+    cx /= pts.length; cy /= pts.length;
+    var sorted = pts.slice().sort(function(a, b){
+      return Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx);
+    });
+    // Start at the corner with the smallest x+y (tie-break: smallest x),
+    // which is the top-left; polar order from there runs TL,TR,BR,BL.
+    var start = 0;
+    for (var i = 1; i < sorted.length; i++){
+      var s = sorted[i].x + sorted[i].y, bs = sorted[start].x + sorted[start].y;
+      if (s < bs - 1e-9 || (Math.abs(s - bs) <= 1e-9 && sorted[i].x < sorted[start].x)) start = i;
+    }
+    var out = [];
+    for (i = 0; i < sorted.length; i++) out.push(sorted[(start + i) % sorted.length]);
+    return out;
+  }
+
+  // Detect the largest document quadrilateral in a grayscale image.
+  // gray: Float32Array (or array) of W*H values 0..255.
+  // Returns {corners:[TL,TR,BR,BL] in pixel coords, support:0..1} or null.
+  // Hardened (Pass 3): illumination flattening so soft shadows and uneven
+  // light do not bend the edges; percentile-based thresholds so dark text
+  // cannot drown out a faint page edge (white page on a white surface);
+  // gradient-direction Hough voting so clutter texture votes diffusely
+  // while a real straight edge votes coherently; line pairs matched by
+  // relative angle (parallel / perpendicular) instead of absolute
+  // horizontal/vertical, so rotated pages are found; and acceptance needs
+  // every side supported, not just the average, so accidental alignments
+  // in clutter are rejected instead of inventing a page.
+  function detectQuad(gray, W, H){
+    function boxBlur(src, r){
+      var tmp = new Float32Array(W * H), out = new Float32Array(W * H), x, y, i, s, c;
+      for (y = 0; y < H; y++) for (x = 0; x < W; x++){
+        s = 0; c = 0;
+        for (i = -r; i <= r; i++){ var xx = x + i; if (xx < 0) xx = 0; if (xx > W - 1) xx = W - 1; s += src[y * W + xx]; c++; }
+        tmp[y * W + x] = s / c;
+      }
+      for (y = 0; y < H; y++) for (x = 0; x < W; x++){
+        s = 0; c = 0;
+        for (i = -r; i <= r; i++){ var yy = y + i; if (yy < 0) yy = 0; if (yy > H - 1) yy = H - 1; s += tmp[yy * W + x]; c++; }
+        out[y * W + x] = s / c;
+      }
+      return out;
+    }
+    // Illumination flattening: divide by a heavily blurred copy of the
+    // image (the local background light level), rescaled to the mean.
+    var mean = 0, i;
+    for (i = 0; i < W * H; i++) mean += gray[i];
+    mean /= (W * H);
+    var R = Math.max(8, Math.min(28, Math.round(Math.min(W, H) / 9)));
+    var bg = boxBlur(boxBlur(gray, R), R);
+    var flat = new Float32Array(W * H);
+    for (i = 0; i < W * H; i++){
+      var v = gray[i] * mean / Math.max(bg[i], 10);
+      flat[i] = v < 0 ? 0 : (v > 255 ? 255 : v);
+    }
+
+    function angDiffPi(a, b){ var d = Math.abs(a - b) % Math.PI; return d > Math.PI / 2 ? Math.PI - d : d; }
+
+    function detectIn(img){
+      // 3x3 box blur to steady the gradients.
+      var blur = new Float32Array(W * H), x, y, j;
+      for (y = 0; y < H; y++) for (x = 0; x < W; x++){
+        var sum = 0, cnt = 0;
+        for (j = -1; j <= 1; j++) for (var ii = -1; ii <= 1; ii++){
+          var xx = x + ii, yy = y + j;
+          if (xx >= 0 && yy >= 0 && xx < W && yy < H){ sum += img[yy * W + xx]; cnt++; }
+        }
+        blur[y * W + x] = sum / cnt;
+      }
+      // Sobel magnitude + gradient direction (the edge normal, mod PI).
+      var mag = new Float32Array(W * H);
+      var dirB = new Int16Array(W * H); // direction bin 0..89 (2-degree steps), -1 none
+      var hist = new Float32Array(2048);
+      for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++){
+        var idx = y * W + x;
+        var gx = -blur[idx - W - 1] - 2 * blur[idx - 1] - blur[idx + W - 1]
+                 + blur[idx - W + 1] + 2 * blur[idx + 1] + blur[idx + W + 1];
+        var gy = -blur[idx - W - 1] - 2 * blur[idx - W] - blur[idx - W + 1]
+                 + blur[idx + W - 1] + 2 * blur[idx + W] + blur[idx + W + 1];
+        var m = Math.abs(gx) + Math.abs(gy);
+        mag[idx] = m;
+        hist[Math.min(2047, m | 0)]++;
+        if (m > 0){
+          var a = Math.atan2(gy, gx); if (a < 0) a += Math.PI;
+          dirB[idx] = Math.round(a / Math.PI * 90) % 90;
+        } else dirB[idx] = -1;
+      }
+      // Robust "strong gradient" level: 99.9th percentile of magnitude.
+      // (A plain max is set by the darkest text glyph and would price a
+      // faint page edge out of the map entirely.)
+      var total = (W - 2) * (H - 2), cum = 0, p999 = 0;
+      for (i = 2047; i >= 0; i--){ cum += hist[i]; if (cum >= total * 0.001){ p999 = i; break; } }
+      if (p999 <= 24) return null; // essentially no real edges at all
+      var tWeak = Math.max(14, Math.min(42, 0.05 * p999));
+      var edge = new Uint8Array(W * H), edgePts = [];
+      for (i = 0; i < W * H; i++) if (mag[i] >= tWeak){ edge[i] = 1; edgePts.push(i); }
+      if (edgePts.length < 80 || edgePts.length > W * H * 0.6) return null;
+
+      // Hough transform with directional voting: an edge point only votes
+      // for line normals within ~5 degrees of its own gradient direction.
+      var diag = Math.ceil(Math.sqrt(W * W + H * H));
+      var rhoStep = 2, nRho = Math.ceil(2 * diag / rhoStep) + 1, nTheta = 90;
+      var acc = new Float32Array(nTheta * nRho);
+      var cosT = [], sinT = [], t;
+      for (t = 0; t < nTheta; t++){ var th0 = t * Math.PI / nTheta; cosT.push(Math.cos(th0)); sinT.push(Math.sin(th0)); }
+      edgePts.forEach(function(idx){
+        var px = idx % W, py = (idx / W) | 0, c = dirB[idx];
+        if (c < 0) return;
+        for (var o = -2; o <= 2; o++){
+          var tt = ((c + o) % nTheta + nTheta) % nTheta;
+          var rho = px * cosT[tt] + py * sinT[tt];
+          var ri = Math.round((rho + diag) / rhoStep);
+          acc[tt * nRho + ri] += (o === 0 ? 1 : 0.6);
+        }
+      });
+      var bins = [];
+      for (i = 0; i < acc.length; i++) if (acc[i] > 0) bins.push({ v: acc[i], t: (i / nRho) | 0, r: i % nRho });
+      bins.sort(function(a, b){ return b.v - a.v; });
+      if (!bins.length) return null;
+      var minVotes = Math.max(22, 0.09 * Math.min(W, H));
+      var lines = [];
+      for (i = 0; i < bins.length && lines.length < 20; i++){
+        var bn = bins[i];
+        if (bn.v < minVotes || bn.v < 0.2 * bins[0].v) break;
+        var clash = false;
+        for (j = 0; j < lines.length; j++){
+          var dt = Math.abs(lines[j].t - bn.t); dt = Math.min(dt, nTheta - dt);
+          if (dt <= 2 && Math.abs(lines[j].r - bn.r) <= 5){ clash = true; break; }
+        }
+        if (!clash) lines.push({ t: bn.t, r: bn.r, v: bn.v, theta: bn.t * Math.PI / nTheta, rho: bn.r * rhoStep - diag });
+      }
+      if (lines.length < 4) return null;
+
+      function intersect(a, b){
+        var d = Math.cos(a.theta) * Math.sin(b.theta) - Math.cos(b.theta) * Math.sin(a.theta);
+        if (Math.abs(d) < 1e-6) return null;
+        return {
+          x: (a.rho * Math.sin(b.theta) - b.rho * Math.sin(a.theta)) / d,
+          y: (b.rho * Math.cos(a.theta) - a.rho * Math.cos(b.theta)) / d
+        };
+      }
+      // Support for one side: fraction of samples with an edge pixel nearby,
+      // and the fraction whose gradient direction also matches the side's
+      // normal (a real page edge agrees on both; a shadow or an accidental
+      // alignment of clutter usually only agrees on one).
+      function sideSupport(p, q){
+        var n = 40, hit = 0, dHit = 0, s;
+        var dx = q.x - p.x, dy = q.y - p.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
+        var nAng = Math.atan2(dy, dx) - Math.PI / 2; if (nAng < 0) nAng += Math.PI; if (nAng >= Math.PI) nAng -= Math.PI;
+        var nBin = Math.round(nAng / Math.PI * 90) % 90;
+        for (s = 0; s <= n; s++){
+          var px = p.x + dx * s / n, py = p.y + dy * s / n;
+          var found = false, foundDir = false;
+          for (var oy = -2; oy <= 2 && !foundDir; oy++) for (var ox = -2; ox <= 2; ox++){
+            var xx = Math.round(px) + ox, yy = Math.round(py) + oy;
+            if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+            var id2 = yy * W + xx;
+            if (!edge[id2]) continue;
+            found = true;
+            var db = Math.abs(dirB[id2] - nBin); db = Math.min(db, 90 - db);
+            if (db <= 7) foundDir = true;
+          }
+          if (found) hit++;
+          if (foundDir) dHit++;
+        }
+        return { sup: hit / (n + 1), dirSup: dHit / (n + 1) };
+      }
+      // Inside-vs-outside brightness step for one side, sampled on the
+      // (possibly flattened) source image. A real page edge separates the
+      // page from whatever is behind it, so the step keeps one sign and a
+      // non-trivial size along the whole side. An accidental alignment of
+      // clutter edges crosses several objects, so its step flips sign or
+      // vanishes along the side.
+      function sideStep(p, q, cx, cy){
+        var steps = [], s;
+        for (s = 2; s <= 38; s += 2){
+          var t = s / 40, px = p.x + (q.x - p.x) * t, py = p.y + (q.y - p.y) * t;
+          var nx = cx - px, ny = cy - py, L = Math.sqrt(nx * nx + ny * ny) || 1;
+          var ix = Math.round(px + nx / L * 5), iy = Math.round(py + ny / L * 5);
+          var ox = Math.round(px - nx / L * 5), oy = Math.round(py - ny / L * 5);
+          if (ix < 0 || iy < 0 || ix >= W || iy >= H || ox < 0 || oy < 0 || ox >= W || oy >= H) continue;
+          steps.push(img[iy * W + ix] - img[oy * W + ox]);
+        }
+        if (steps.length < 8) return { med: 0, agree: 0 };
+        var sorted = steps.slice().sort(function(a, b){ return a - b; });
+        var med = sorted[(sorted.length / 2) | 0], agree = 0;
+        steps.forEach(function(v){ if (Math.sign(v) === Math.sign(med) && Math.abs(v) >= 3) agree++; });
+        return { med: med, agree: agree / steps.length };
+      }
+      // Margin-band edge density: sample a grid just inside the quad,
+      // in the strip a real page keeps as its margin. A real page's
+      // margins are quiet; a quad that has swallowed a strip of desk
+      // (or an accidental quad drawn around clutter) has shape edges
+      // running through that strip.
+      function bandDensity(cs, cx, cy){
+        var hits = 0, total = 0, si, fi;
+        for (si = 0; si < 4; si++){
+          var p = cs[si], q = cs[(si + 1) % 4];
+          for (var t = 0.06; t <= 0.95; t += 0.05){
+            var px = p.x + (q.x - p.x) * t, py = p.y + (q.y - p.y) * t;
+            for (fi = 0; fi < 3; fi++){
+              var f = 0.04 + fi * 0.04;
+              var gx = Math.round(px + (cx - px) * f), gy = Math.round(py + (cy - py) * f);
+              if (gx < 0 || gy < 0 || gx >= W || gy >= H) continue;
+              total++; if (edge[gy * W + gx]) hits++;
+            }
+          }
+        }
+        return total ? hits / total : 0;
+      }
+      // Line pairs: two lines are a candidate pair of opposite sides when
+      // they are roughly parallel and far enough apart.
+      function parallelPairs(){
+        var pairs = [];
+        for (var a = 0; a < lines.length; a++) for (var b = a + 1; b < lines.length; b++){
+          var dth = angDiffPi(lines[a].theta, lines[b].theta);
+          if (dth > 0.21) continue; // > ~12 degrees apart: not parallel
+          if (Math.abs(lines[a].rho - lines[b].rho) < 0.16 * diag) continue; // too close together
+          pairs.push([lines[a], lines[b]]);
+        }
+        return pairs;
+      }
+      var pairs = parallelPairs();
+      var best = null;
+      var cheap = [];
+      for (var pi = 0; pi < pairs.length; pi++) for (var pj = pi + 1; pj < pairs.length; pj++){
+        var P = pairs[pi], Q = pairs[pj];
+        var dth = angDiffPi(P[0].theta, Q[0].theta);
+        if (Math.abs(dth - Math.PI / 2) > 0.30) continue; // pairs must be ~perpendicular (within ~17 deg)
+        var pts = [intersect(P[0], Q[0]), intersect(P[0], Q[1]), intersect(P[1], Q[0]), intersect(P[1], Q[1])];
+        if (pts.some(function(p){ return !p; })) continue;
+        var cs = orderCorners(pts);
+        var ok = true;
+        cs.forEach(function(p){ if (p.x < -0.10 * W || p.x > 1.10 * W || p.y < -0.10 * H || p.y > 1.10 * H) ok = false; });
+        if (!ok) continue;
+        var sign = 0;
+        for (i = 0; i < 4; i++){
+          var p0 = cs[i], p1 = cs[(i + 1) % 4], p2 = cs[(i + 2) % 4];
+          var cr = (p1.x - p0.x) * (p2.y - p1.y) - (p1.y - p0.y) * (p2.x - p1.x);
+          if (i === 0) sign = Math.sign(cr);
+          else if (Math.sign(cr) !== sign || Math.abs(cr) < 1) { ok = false; break; }
+        }
+        if (!ok) continue;
+        var area = 0;
+        for (i = 0; i < 4; i++){ var q1 = cs[i], q2 = cs[(i + 1) % 4]; area += q1.x * q2.y - q2.x * q1.y; }
+        var areaFrac = Math.abs(area) / 2 / (W * H);
+        if (areaFrac < 0.10 || areaFrac > 0.99) continue;
+        var s0 = sideSupport(cs[0], cs[1]), s1 = sideSupport(cs[1], cs[2]),
+            s2 = sideSupport(cs[2], cs[3]), s3 = sideSupport(cs[3], cs[0]);
+        var sup = (s0.sup + s1.sup + s2.sup + s3.sup) / 4;
+        var minSup = Math.min(s0.sup, s1.sup, s2.sup, s3.sup);
+        var dirSup = (s0.dirSup + s1.dirSup + s2.dirSup + s3.dirSup) / 4;
+        var score = sup * (0.5 + 0.5 * dirSup) * Math.sqrt(areaFrac);
+        if (sup >= 0.55 && minSup >= 0.32 && dirSup >= 0.38){
+          cheap.push({ corners: cs, support: sup, score: score, areaFrac: areaFrac, minSup: minSup, dirSup: dirSup });
+        }
+      }
+      // Expensive gates (brightness-step consistency, margin-band density)
+      // only run on the best few cheap candidates — same verdicts, much
+      // less work on a modest phone.
+      cheap.sort(function(a, b){ return b.score - a.score; });
+      for (var qi = 0; qi < Math.min(12, cheap.length); qi++){
+        var cand = cheap[qi], cs = cand.corners;
+        var ccx = (cs[0].x + cs[1].x + cs[2].x + cs[3].x) / 4, ccy = (cs[0].y + cs[1].y + cs[2].y + cs[3].y) / 4;
+        var st0 = sideStep(cs[0], cs[1], ccx, ccy), st1 = sideStep(cs[1], cs[2], ccx, ccy),
+            st2 = sideStep(cs[2], cs[3], ccx, ccy), st3 = sideStep(cs[3], cs[0], ccx, ccy);
+        var minStep = Math.min(Math.abs(st0.med), Math.abs(st1.med), Math.abs(st2.med), Math.abs(st3.med));
+        var minAgree = Math.min(st0.agree, st1.agree, st2.agree, st3.agree);
+        var band = bandDensity(cs, ccx, ccy);
+        if (minStep < 5 || minAgree < 0.5 || band > 0.5) continue;
+        cand.score = cand.score * (1 - 0.75 * Math.max(0, band - 0.15));
+        if (!best || cand.score > best.score) best = cand;
+      }
+      if (best){
+        // Least-squares side refit (two rounds) for corner accuracy.
+        for (var round = 0; round < 2; round++){
+          var cs2 = best.corners, fitted = [];
+          for (var sd = 0; sd < 4; sd++){
+            var p = cs2[sd], q = cs2[(sd + 1) % 4];
+            var dx = q.x - p.x, dy = q.y - p.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
+            var ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
+            var nAng = Math.atan2(ny, nx); if (nAng < 0) nAng += Math.PI;
+            var nBin = Math.round(nAng / Math.PI * 90) % 90;
+            var pts = [];
+            edgePts.forEach(function(idx){
+              var ex = idx % W, ey = (idx / W) | 0;
+              var rx = ex - p.x, ry = ey - p.y;
+              var along = rx * ux + ry * uy, off = rx * nx + ry * ny;
+              if (along < -4 || along > len + 4 || Math.abs(off) > 3) return;
+              var db = Math.abs(dirB[idx] - nBin); db = Math.min(db, 90 - db);
+              if (db <= 6) pts.push({ x: ex, y: ey, off: off });
+            });
+            if (pts.length < 12){ fitted.push(null); continue; }
+            var mx = 0, my = 0;
+            pts.forEach(function(pt){ mx += pt.x; my += pt.y; });
+            mx /= pts.length; my /= pts.length;
+            var sxx = 0, syy = 0, sxy = 0;
+            pts.forEach(function(pt){ var ax = pt.x - mx, ay = pt.y - my; sxx += ax * ax; syy += ay * ay; sxy += ax * ay; });
+            var ang = 0.5 * Math.atan2(2 * sxy, sxx - syy); // direction of greatest variance
+            var dirx = Math.cos(ang), diry = Math.sin(ang);
+            if (dirx * ux + diry * uy < 0){ dirx = -dirx; diry = -diry; }
+            var fnx = -diry, fny = dirx, ft = Math.atan2(fny, fnx), frho = fnx * mx + fny * my;
+            if (ft < 0){ ft += Math.PI; frho = -frho; } // wrapping the angle flips the normal, so rho flips too
+            fitted.push({ theta: ft, rho: frho });
+          }
+          if (fitted.some(function(f){ return !f; })) break;
+          var nc = [];
+          for (var ci = 0; ci < 4; ci++){
+            var A = fitted[(ci + 3) % 4], B = fitted[ci];
+            var dd = Math.cos(A.theta) * Math.sin(B.theta) - Math.cos(B.theta) * Math.sin(A.theta);
+            if (Math.abs(dd) < 1e-6){ nc = null; break; }
+            nc.push({
+              x: (A.rho * Math.sin(B.theta) - B.rho * Math.sin(A.theta)) / dd,
+              y: (B.rho * Math.cos(A.theta) - A.rho * Math.cos(B.theta)) / dd
+            });
+          }
+          if (!nc) break;
+          var okR = true;
+          nc.forEach(function(pt){ if (pt.x < -0.1 * W || pt.x > 1.1 * W || pt.y < -0.1 * H || pt.y > 1.1 * H) okR = false; });
+          if (!okR) break;
+          var moved = 0;
+          for (var mi = 0; mi < 4; mi++) moved = Math.max(moved, Math.abs(nc[mi].x - cs2[mi].x) + Math.abs(nc[mi].y - cs2[mi].y));
+          best = { corners: orderCorners(nc), support: best.support, score: best.score, areaFrac: best.areaFrac, minSup: best.minSup, dirSup: best.dirSup };
+          if (moved < 0.5) break;
+        }
+      }
+      return best;
+    }
+
+    var best = detectIn(flat);
+    var raw = detectIn(gray);
+    if (raw && (!best || raw.score > best.score)) best = raw;
+    if (!best) return null;
+    return { corners: best.corners, support: best.support, score: best.score, areaFrac: best.areaFrac };
+  }
+
+  // Memory cap (Pass 3 follow-up): the working base for a page is capped
+  // at 2048px on its long side. A 12 MP photo otherwise costs ~49 MB per
+  // full-res RGBA buffer and several such buffers are alive at once in
+  // the warp/preview path (~154-195 MB peak); capped, each buffer is
+  // ~12.6 MB (~46-58 MB peak). Detection runs at 320px and warp output
+  // is capped at 1600px wide, so the cap costs no output size — see
+  // warpPlan, which sizes the output from the FULL dimensions.
+  var BASE_CAP = 2048;
+  function cappedSize(w, h, cap){
+    cap = cap || BASE_CAP;
+    var m = Math.max(w, h);
+    if (m <= cap) return { w: w, h: h, scale: 1 };
+    var s = cap / m;
+    return { w: Math.max(1, Math.round(w * s)), h: Math.max(1, Math.round(h * s)), scale: s };
+  }
+
+  // Plan a warp from the capped working base: output size is computed
+  // from the corners in FULL-resolution pixels (so a large page still
+  // gets its full 1600px-capped output), while the source corners are
+  // in capped-base pixels (what warpPixels actually samples).
+  function warpPlan(corners, fullW, fullH, srcW, srcH){
+    var fullPx = corners.map(function(c){ return { x: c.x * fullW, y: c.y * fullH }; });
+    var size = quadOutputSize(fullPx, 1600);
+    if (!size) return null;
+    return { w: size.w, h: size.h,
+             srcCorners: corners.map(function(c){ return { x: c.x * srcW, y: c.y * srcH }; }) };
+  }
+
+  return { solveHomography: solveHomography, applyH: applyH, warpPixels: warpPixels,
+           quadOutputSize: quadOutputSize, orderCorners: orderCorners, detectQuad: detectQuad,
+           BASE_CAP: BASE_CAP, cappedSize: cappedSize, warpPlan: warpPlan };
+})();
+// === PURE-END ===
+</script>
+<script>
+/* D Scanner document persistence: pure serialise / restore logic plus a
+   thin store interface ({get,set,remove} returning promises). The browser
+   glue supplies an IndexedDB-backed store; the Node suite exercises this
+   whole block against a fake in-memory store. No DOM in here. */
+// === PERSIST-START ===
+var DScanStore = (function(){
+  "use strict";
+  var FILTERS = ["original", "colour", "grey", "bw"];
+
+  function clamp(n, lo, hi, dflt){
+    n = Number(n);
+    if (!isFinite(n)) return dflt;
+    return Math.min(hi, Math.max(lo, n));
+  }
+  function isDataImg(s){ return typeof s === "string" && s.indexOf("data:image/") === 0; }
+
+  function cleanCorners(c){
+    if (!Array.isArray(c) || c.length !== 4) return null;
+    var out = [];
+    for (var i = 0; i < 4; i++){
+      var p = c[i];
+      if (!p || !isFinite(Number(p.x)) || !isFinite(Number(p.y))) return null;
+      out.push({ x: clamp(p.x, 0, 1, 0), y: clamp(p.y, 0, 1, 0) });
+    }
+    return out;
+  }
+
+  // Validate + normalise one page descriptor. Returns null when the page
+  // has no usable image, so a corrupt entry can never resurrect as a
+  // broken page. Unknown fields are dropped; numbers are clamped to the
+  // same ranges the editor UI allows.
+  function cleanPage(p){
+    if (!p || !isDataImg(p.img)) return null;
+    var crop = p.crop || {};
+    return {
+      img: p.img,
+      filter: FILTERS.indexOf(p.filter) >= 0 ? p.filter : "original",
+      bright: Math.round(clamp(p.bright, -50, 50, 0)),
+      contrast: Math.round(clamp(p.contrast, 50, 160, 100)),
+      crop: {
+        l: Math.round(clamp(crop.l, 0, 40, 0)),
+        t: Math.round(clamp(crop.t, 0, 40, 0)),
+        r: Math.round(clamp(crop.r, 0, 40, 0)),
+        b: Math.round(clamp(crop.b, 0, 40, 0))
+      },
+      rot: Math.round(clamp(p.rot, 0, 3, 0)),
+      corners: cleanCorners(p.corners),
+      stamp: typeof p.stamp === "string" ? p.stamp.slice(0, 80) : "",
+      sign: isDataImg(p.sign) ? p.sign : null,
+      annot: isDataImg(p.annot) ? p.annot : null,
+      ocrText: typeof p.ocrText === "string" ? p.ocrText : "",
+      detectMsg: typeof p.detectMsg === "string" ? p.detectMsg : ""
+    };
+  }
+
+  // pages: array of descriptors whose img/sign/annot are data URLs.
+  // Returns {v:1, pages:[...], current:n} or null when nothing is worth
+  // saving (no valid pages).
+  function serializeDoc(pages, current){
+    if (!Array.isArray(pages)) return null;
+    var out = [];
+    for (var i = 0; i < pages.length; i++){
+      var c = cleanPage(pages[i]);
+      if (c) out.push(c);
+    }
+    if (!out.length) return null;
+    return { v: 1, pages: out, current: Math.round(clamp(current, 0, out.length - 1, 0)) };
+  }
+
+  // Accepts the object serializeDoc produced, or its JSON string.
+  // Returns a freshly cleaned doc, or null for anything else.
+  function deserializeDoc(raw){
+    var obj = raw;
+    if (typeof raw === "string"){
+      try { obj = JSON.parse(raw); } catch (e) { return null; }
+    }
+    if (!obj || obj.v !== 1 || !Array.isArray(obj.pages)) return null;
+    return serializeDoc(obj.pages, obj.current);
+  }
+
+  // All three never reject: storage trouble (private mode, quota, no
+  // IndexedDB) resolves to false / null so the app can show an honest
+  // note instead of crashing.
+  function saveDoc(store, key, pages, current){
+    return Promise.resolve().then(function(){
+      var doc = serializeDoc(pages, current);
+      if (!doc) return store.remove(key).then(function(){ return true; });
+      return store.set(key, JSON.stringify(doc)).then(function(){ return true; });
+    }).catch(function(){ return false; });
+  }
+  function loadDoc(store, key){
+    return Promise.resolve().then(function(){
+      return store.get(key);
+    }).then(function(raw){
+      return deserializeDoc(raw);
+    }).catch(function(){ return null; });
+  }
+  function clearDoc(store, key){
+    return Promise.resolve().then(function(){
+      return store.remove(key);
+    }).then(function(){ return true; }).catch(function(){ return false; });
+  }
+
+  // Debounce with injectable timers so the suite can drive it honestly.
+  function debounce(fn, wait, timers){
+    var setT = (timers && timers.set) || function(f, ms){ return setTimeout(f, ms); };
+    var clearT = (timers && timers.clear) || function(h){ clearTimeout(h); };
+    var handle = null, lastArgs = null, lastThis = null;
+    function debounced(){
+      lastArgs = arguments; lastThis = this;
+      if (handle !== null) clearT(handle);
+      handle = setT(function(){
+        handle = null;
+        fn.apply(lastThis, lastArgs);
+      }, wait);
+    }
+    debounced.cancel = function(){
+      if (handle !== null) clearT(handle);
+      handle = null;
+    };
+    return debounced;
+  }
+
+  return { cleanPage: cleanPage, serializeDoc: serializeDoc, deserializeDoc: deserializeDoc,
+           saveDoc: saveDoc, loadDoc: loadDoc, clearDoc: clearDoc, debounce: debounce };
+})();
+// === PERSIST-END ===
+</script>
+<script>
+(function(){
+  "use strict";
+  var pages=[]; // {img, crop:{l,t,r,b}, enhance:bool, rot:int, corners:null|[{x,y}x4] normalised to rotated base, TL,TR,BR,BL}
+  var current=-1;
+  var stream=null;
+  var adjusting=false; // corner-adjust overlay showing on the preview canvas
+  var dragIdx=-1;
+  var $=function(id){return document.getElementById(id);};
+  var video=$("video"), preview=$("preview"), ctx=preview.getContext("2d");
+
+  function setStatus(id,msg){ $(id).textContent=msg||""; }
+
+  function addImage(img){
+    pages.push({img:img,crop:{l:0,t:0,r:0,b:0},filter:"original",bright:0,contrast:100,stamp:"",sign:null,annot:null,annotImg:null,ocrText:"",rot:0,corners:null,detectMsg:""});
+    undoDoc=null; var unb=$("undoNewBtn"); if(unb) unb.style.display="none";
+    current=pages.length-1;
+    render();
+    var idx=current;
+    // Auto-detect the page corners on-device, shortly after the page lands.
+    setTimeout(function(){ if(pages[idx]) autoDetect(idx,false); },60);
+  }
+  function loadFile(file){
+    var url=URL.createObjectURL(file);
+    var img=new Image();
+    img.onload=function(){ URL.revokeObjectURL(url); addImage(img); setStatus("camStatus","Page added."); };
+    img.onerror=function(){ URL.revokeObjectURL(url); setStatus("camStatus","That file could not be read as an image."); };
+    img.src=url;
+  }
+  $("fileInput").addEventListener("change",function(e){
+    var files=Array.prototype.slice.call(e.target.files||[]);
+    files.forEach(loadFile);
+    e.target.value="";
+  });
+
+  $("startCam").addEventListener("click",function(){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ setStatus("camStatus","Camera is not available in this browser — use Pick a photo instead."); return; }
+    navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false}).then(function(s){
+      stream=s; video.srcObject=s; video.style.display="block"; $("snap").disabled=false; $("stopCam").disabled=false;
+      setStatus("camStatus","Camera open. Line the page up and tap Take photo.");
+    }).catch(function(){ setStatus("camStatus","Camera permission was not given — use Pick a photo instead."); });
+  });
+  function stopCamera(){ if(stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream=null; } video.style.display="none"; $("snap").disabled=true; $("stopCam").disabled=true; }
+  $("stopCam").addEventListener("click",function(){ stopCamera(); setStatus("camStatus","Camera stopped."); });
+  $("snap").addEventListener("click",function(){
+    if(!stream||video.videoWidth===0) return;
+    var c=document.createElement("canvas"); c.width=video.videoWidth; c.height=video.videoHeight;
+    c.getContext("2d").drawImage(video,0,0);
+    var img=new Image(); img.onload=function(){ addImage(img); setStatus("camStatus","Page captured. Take another, or edit below."); };
+    img.src=c.toDataURL("image/jpeg",0.92);
+  });
+
+  // Full (uncapped) rotated dimensions of a page's source image.
+  function fullDims(p){
+    var turns=((p.rot%4)+4)%4;
+    var sw=p.img.naturalWidth, sh=p.img.naturalHeight;
+    return { turns:turns, sw:sw, sh:sh, w:(turns%2===0)?sw:sh, h:(turns%2===0)?sh:sw };
+  }
+
+  // The page image with rotation applied, before corners/crop/enhance.
+  // Memory cap: the working base is downscaled so its long side is at
+  // most DScanCore.BASE_CAP (2048px). Corners are stored normalised, so
+  // detection, corner adjustment and cropping are unaffected; the warp
+  // output size is still planned from the full dimensions (warpCanvas).
+  function baseCanvas(p){
+    var fd=fullDims(p);
+    var cap=(typeof DScanCore!=="undefined") ? DScanCore.cappedSize(fd.w,fd.h) : {w:fd.w,h:fd.h,scale:1};
+    var base=document.createElement("canvas");
+    base.width=cap.w; base.height=cap.h;
+    var b=base.getContext("2d");
+    b.save(); b.translate(base.width/2,base.height/2); b.rotate(fd.turns*Math.PI/2);
+    b.drawImage(p.img,-fd.sw*cap.scale/2,-fd.sh*cap.scale/2,fd.sw*cap.scale,fd.sh*cap.scale); b.restore();
+    return base;
+  }
+
+  // Flatten the page using its corners (perspective warp), on-device.
+  // The source sampled is the capped base, but the output size comes
+  // from DScanCore.warpPlan using the FULL dimensions, so capping the
+  // base never shrinks the flattened page.
+  function warpCanvas(base,p){
+    if(!p.corners||typeof DScanCore==="undefined") return base;
+    var fd=fullDims(p);
+    var plan=DScanCore.warpPlan(p.corners,fd.w,fd.h,base.width,base.height);
+    if(!plan) return base;
+    var bctx=base.getContext("2d");
+    var src=bctx.getImageData(0,0,base.width,base.height);
+    var out=DScanCore.warpPixels(src.data,base.width,base.height,plan.srcCorners,plan.w,plan.h);
+    if(!out) return base;
+    var c=document.createElement("canvas"); c.width=plan.w; c.height=plan.h;
+    c.getContext("2d").putImageData(new ImageData(out,plan.w,plan.h),0,0);
+    return c;
+  }
+
+  function pageCanvas(i){
+    var p=pages[i]; if(!p) return null;
+    var base=warpCanvas(baseCanvas(p),p);
+    var cl=Math.floor(base.width*p.crop.l/100), ct=Math.floor(base.height*p.crop.t/100);
+    var cr=Math.floor(base.width*p.crop.r/100), cb=Math.floor(base.height*p.crop.b/100);
+    var w=Math.max(10,base.width-cl-cr), h=Math.max(10,base.height-ct-cb);
+    var out=document.createElement("canvas"); out.width=w; out.height=h;
+    var o=out.getContext("2d"); o.drawImage(base,cl,ct,w,h,0,0,w,h);
+    var mode=p.filter||"original", cf=(p.contrast||100)/100, br=p.bright||0;
+    if(mode!=="original"||cf!==1||br!==0){
+      var data=o.getImageData(0,0,w,h), d=data.data;
+      for(var j=0;j<d.length;j+=4){
+        var r=d[j], gg=d[j+1], bl=d[j+2];
+        if(mode==="colour"){ // keep colour, lift contrast/brightness and saturation a little
+          r=(r-128)*cf+128+br; gg=(gg-128)*cf+128+br; bl=(bl-128)*cf+128+br;
+          var avg=(r+gg+bl)/3; r=avg+(r-avg)*1.18; gg=avg+(gg-avg)*1.18; bl=avg+(bl-avg)*1.18;
+          d[j]=r; d[j+1]=gg; d[j+2]=bl;
+        } else {
+          var g=0.299*r+0.587*gg+0.114*bl;
+          var v=(g-128)*(mode==="bw"?cf*1.2:cf*1.35)+128+br+(mode==="grey"?22:0);
+          if(mode==="bw") v=v>165?255:(v<70?0:v);
+          v=v<0?0:(v>255?255:v);
+          d[j]=d[j+1]=d[j+2]=v;
+        }
+      }
+      o.putImageData(data,0,0);
+    }
+    if(p.stamp){ o.save(); o.font="700 "+Math.max(14,Math.round(w/28))+"px sans-serif"; o.fillStyle="rgba(20,83,45,0.75)"; o.textAlign="right"; o.fillText(p.stamp,w-14,h-14); o.restore(); }
+    if(p.signImg){ var sw=Math.round(w*0.32), sh=Math.round(sw*p.signImg.naturalHeight/Math.max(1,p.signImg.naturalWidth)); o.fillStyle="rgba(255,255,255,0.85)"; o.fillRect(w-sw-12,h-sh-34,sw+8,sh+8); o.drawImage(p.signImg,w-sw-8,h-sh-30,sw,sh); }
+    if(p.annotImg){ o.drawImage(p.annotImg,0,0,w,h); }
+    return out;
+  }
+
+  // Run corner detection on a page. manual=true when Dean taps the button.
+  function autoDetect(i,manual){
+    var p=pages[i]; if(!p||typeof DScanCore==="undefined") return;
+    var base=baseCanvas(p);
+    var W=320, scale=W/base.width, H=Math.max(10,Math.round(base.height*scale));
+    var work=document.createElement("canvas"); work.width=W; work.height=H;
+    var wctx=work.getContext("2d"); wctx.drawImage(base,0,0,W,H);
+    var data=wctx.getImageData(0,0,W,H).data;
+    var gray=new Float32Array(W*H);
+    for(var k=0;k<W*H;k++) gray[k]=0.299*data[k*4]+0.587*data[k*4+1]+0.114*data[k*4+2];
+    var res=null;
+    try{ res=DScanCore.detectQuad(gray,W,H); }catch(e){ res=null; }
+    if(res){
+      p.corners=res.corners.map(function(c){ return {x:c.x/W,y:c.y/H}; });
+      p.detectMsg=(res.support&&res.support<0.7)
+        ? "Page corners found, but the edges were faint — please check the outline with Adjust corners and drag any dot that is off the page."
+        : "Page corners found — the page has been flattened flat. Drag the corners if the outline is off.";
+    } else if(manual||!p.corners){
+      // Never invent a page: keep the photo exactly as it is and say so.
+      p.detectMsg="Could not find the page edges on this one — the full photo has been kept exactly as-is, nothing was cropped or flattened. Try again with the page on a plainer background in stronger, even light, or tap Adjust corners and drag the dots onto the page corners by hand.";
+    }
+    if(i===current) render();
+  }
+
+  // Corner-adjust view: the unwarped page with a draggable corner outline.
+  function renderAdjust(){
+    var p=pages[current]; if(!p) return;
+    var base=baseCanvas(p);
+    preview.width=base.width; preview.height=base.height;
+    var maxW=900, scale=Math.min(1,maxW/base.width);
+    preview.style.maxWidth=(base.width*scale)+"px";
+    ctx.drawImage(base,0,0); preview.style.display="block";
+    if(!p.corners){
+      p.corners=[{x:0.06,y:0.06},{x:0.94,y:0.06},{x:0.94,y:0.94},{x:0.06,y:0.94}];
+    }
+    var pts=p.corners.map(function(c){ return {x:c.x*base.width,y:c.y*base.height}; });
+    ctx.lineWidth=Math.max(3,base.width/220); ctx.strokeStyle="#ffea00";
+    ctx.beginPath();
+    pts.forEach(function(pt,i){ if(i===0) ctx.moveTo(pt.x,pt.y); else ctx.lineTo(pt.x,pt.y); });
+    ctx.closePath(); ctx.stroke();
+    var rad=Math.max(12,base.width/60);
+    pts.forEach(function(pt){
+      ctx.beginPath(); ctx.arc(pt.x,pt.y,rad,0,Math.PI*2);
+      ctx.fillStyle="#ffea00"; ctx.fill(); ctx.lineWidth=Math.max(2,base.width/300); ctx.strokeStyle="#14532d"; ctx.stroke();
+    });
+    preview.classList.add("adjusting");
+  }
+
+  function render(){
+    $("pageCount").textContent=String(pages.length);
+    var t=$("thumbs"); t.innerHTML="";
+    if(pages.length===0){ t.innerHTML='<p class="hint">No pages yet. Capture or pick a photo to start.</p>'; }
+    pages.forEach(function(p,i){
+      var div=document.createElement("div"); div.className="thumb"+(i===current?" active":"");
+      var c=pageCanvas(i); var img=document.createElement("img"); img.alt="Page "+(i+1); img.src=c.toDataURL("image/jpeg",0.7);
+      div.appendChild(img);
+      var lab=document.createElement("div"); lab.textContent="Page "+(i+1); div.appendChild(lab);
+      div.addEventListener("click",function(){ current=i; render(); });
+      t.appendChild(div);
+    });
+    var has=pages.length>0 && current>=0;
+    $("editor").style.display=has?"block":"none";
+    $("ocrBtn").disabled=!has; $("pdfBtn").disabled=!has; $("pngBtn").disabled=!has; $("jpgBtn").disabled=!has; $("shareBtn").disabled=!has; $("printBtn").disabled=!has; $("ocrAllBtn").disabled=!has;
+    if(has){
+      setStatus("cornerStatus",pages[current].detectMsg||"");
+      if(adjusting){ renderAdjust(); }
+      else{
+        preview.classList.remove("adjusting");
+        var c=pageCanvas(current);
+        var maxW=900, scale=Math.min(1,maxW/c.width);
+        preview.width=c.width; preview.height=c.height;
+        preview.style.maxWidth=(c.width*scale)+"px";
+        ctx.drawImage(c,0,0); preview.style.display="block";
+      }
+      var p=pages[current];
+      $("filterSel").value=p.filter||"original"; $("bright").value=p.bright||0; $("contrast").value=p.contrast||100;
+      $("brV").textContent=String(p.bright||0); $("coV").textContent=String(p.contrast||100)+"%";
+      if($("ocrText").value!==undefined && p.ocrText!==undefined){ /* keep user's edited OCR text; per-page text is stored on OCR run */ }
+      $("cropL").value=p.crop.l; $("cropT").value=p.crop.t; $("cropR").value=p.crop.r; $("cropB").value=p.crop.b;
+      syncCropLabels();
+    } else { preview.style.display="none"; adjusting=false; $("adjustBtn").textContent="Adjust corners"; }
+    scheduleSave();
+  }
+  function syncCropLabels(){
+    $("clV").textContent=$("cropL").value+"%"; $("ctV").textContent=$("cropT").value+"%";
+    $("crV").textContent=$("cropR").value+"%"; $("cbV").textContent=$("cropB").value+"%";
+  }
+  [["cropL","l"],["cropT","t"],["cropR","r"],["cropB","b"]].forEach(function(pair){
+    $(pair[0]).addEventListener("input",function(){
+      if(current<0) return; pages[current].crop[pair[1]]=parseInt($(pair[0]).value,10)||0; render();
+    });
+  });
+  $("filterSel").addEventListener("change",function(){ if(current>=0){ pages[current].filter=$("filterSel").value; render(); }});
+  $("bright").addEventListener("input",function(){ if(current>=0){ pages[current].bright=parseInt($("bright").value,10)||0; $("brV").textContent=$("bright").value; render(); }});
+  $("contrast").addEventListener("input",function(){ if(current>=0){ pages[current].contrast=parseInt($("contrast").value,10)||100; $("coV").textContent=$("contrast").value+"%"; render(); }});
+  var lastDeleted=null;
+  $("splitBtn").addEventListener("click",function(){
+    if(current<0) return; var s=pages[current]; if(!s.corners){ setStatus("cornerStatus","Split works on the page as shown — set or detect corners first if it needs flattening."); }
+    // Book mode: split the current page image down the middle into two pages.
+    var src=s.img;
+    function halfImg(left){ var c=document.createElement("canvas"); var sw=src.naturalWidth, sh=src.naturalHeight; var hw=Math.floor(sw/2); c.width=left?hw:(sw-hw); c.height=sh; c.getContext("2d").drawImage(src,left?0:-hw,0); var im=new Image(); im.src=c.toDataURL("image/jpeg",0.92); return im; }
+    var a=halfImg(true), b=halfImg(false), done=0;
+    function fin(){ if(++done<2) return; var base={crop:{l:0,t:0,r:0,b:0},filter:s.filter,bright:s.bright,contrast:s.contrast,stamp:"",sign:null,signImg:null,annot:null,annotImg:null,ocrText:"",rot:0,corners:null,detectMsg:"Split from a two-page spread (book mode)."}; var pa=Object.assign({},base,{img:a,crop:{l:0,t:0,r:0,b:0}}); var pb=Object.assign({},base,{img:b,crop:{l:0,t:0,r:0,b:0}}); pages.splice(current,1,pa,pb); render(); setStatus("cornerStatus","Spread split into two pages."); }
+    a.onload=fin; b.onload=fin; a.onerror=fin; b.onerror=fin;
+  });
+  $("stampBtn").addEventListener("click",function(){ if(current>=0){ pages[current].stamp=$("stampText").value.trim(); render(); setStatus("saveStatus",pages[current].stamp?"Stamp applied to this page.":"Stamp cleared."); }});
+  $("clearSignBtn").addEventListener("click",function(){ if(current>=0){ pages[current].stamp=""; pages[current].sign=null; pages[current].signImg=null; pages[current].annot=null; pages[current].annotImg=null; render(); }});
+  // Signature pad
+  var signCtx=$("signPad").getContext("2d"), signing=false;
+  function signPos(e){ var r=$("signPad").getBoundingClientRect(); return {x:(e.clientX-r.left)*$("signPad").width/r.width, y:(e.clientY-r.top)*$("signPad").height/r.height}; }
+  $("signPad").addEventListener("pointerdown",function(e){ signing=true; var pt=signPos(e); signCtx.beginPath(); signCtx.moveTo(pt.x,pt.y); $("signPad").setPointerCapture(e.pointerId); });
+  $("signPad").addEventListener("pointermove",function(e){ if(!signing) return; var pt=signPos(e); signCtx.lineWidth=2.4; signCtx.strokeStyle="#111827"; signCtx.lineTo(pt.x,pt.y); signCtx.stroke(); });
+  $("signPad").addEventListener("pointerup",function(){ signing=false; });
+  $("signPad").addEventListener("pointercancel",function(){ signing=false; });
+  $("signClear").addEventListener("click",function(){ signCtx.clearRect(0,0,$("signPad").width,$("signPad").height); });
+  $("signBtn").addEventListener("click",function(){ if(current>=0){ signCtx.clearRect(0,0,$("signPad").width,$("signPad").height); $("signModal").classList.add("open"); }});
+  $("signSave").addEventListener("click",function(){ if(current>=0){ var url=$("signPad").toDataURL("image/png"); var im=new Image(); im.onload=function(){ pages[current].signImg=im; pages[current].sign=url; $("signModal").classList.remove("open"); render(); setStatus("saveStatus","Signature placed on this page."); }; im.src=url; }});
+  $("rotateBtn").addEventListener("click",function(){ if(current>=0){ pages[current].rot=(pages[current].rot+1)%4; pages[current].corners=null; render(); var idx=current; setTimeout(function(){ if(pages[idx]) autoDetect(idx,false); },60); }});
+  $("deleteBtn").addEventListener("click",function(){ if(current>=0){ lastDeleted={page:pages.splice(current,1)[0],index:current}; current=Math.min(current,pages.length-1); $("undoDelBtn").disabled=false; render(); setStatus("saveStatus","Page deleted — Undo delete brings it back."); }});
+  $("undoDelBtn").addEventListener("click",function(){ if(lastDeleted){ pages.splice(Math.min(lastDeleted.index,pages.length),0,lastDeleted.page); current=lastDeleted.index; lastDeleted=null; $("undoDelBtn").disabled=true; render(); }});
+  $("upBtn").addEventListener("click",function(){ if(current>0){ var p=pages.splice(current,1)[0]; pages.splice(current-1,0,p); current--; render(); }});
+  $("downBtn").addEventListener("click",function(){ if(current>=0&&current<pages.length-1){ var p=pages.splice(current,1)[0]; pages.splice(current+1,0,p); current++; render(); }});
+  $("autoBtn").addEventListener("click",function(){ if(current>=0){ setStatus("cornerStatus","Looking for the page edges on this device…"); setTimeout(function(){ autoDetect(current,true); },30); }});
+  $("adjustBtn").addEventListener("click",function(){
+    if(current<0) return;
+    adjusting=!adjusting;
+    $("adjustBtn").textContent=adjusting?"Done adjusting":"Adjust corners";
+    render();
+  });
+  $("resetCornersBtn").addEventListener("click",function(){
+    if(current<0) return;
+    pages[current].corners=null; pages[current].detectMsg="Corners reset — the full photo is used. Auto-detect can look again any time.";
+    render();
+  });
+
+  // Drag the corner handles on the preview while adjusting.
+  function previewPos(e){
+    var r=preview.getBoundingClientRect();
+    return { x:(e.clientX-r.left)*preview.width/r.width, y:(e.clientY-r.top)*preview.height/r.height };
+  }
+  preview.addEventListener("pointerdown",function(e){
+    if(!adjusting||current<0||!pages[current].corners) return;
+    var pos=previewPos(e), p=pages[current], best=-1, bestD=1e18;
+    p.corners.forEach(function(c,i){
+      var dx=c.x*preview.width-pos.x, dy=c.y*preview.height-pos.y, d=dx*dx+dy*dy;
+      if(d<bestD){ bestD=d; best=i; }
+    });
+    var hitR=Math.max(26,preview.width/22);
+    if(best>=0&&bestD<=hitR*hitR){ dragIdx=best; preview.setPointerCapture(e.pointerId); }
+  });
+  preview.addEventListener("pointermove",function(e){
+    if(dragIdx<0||current<0) return;
+    var pos=previewPos(e), p=pages[current];
+    p.corners[dragIdx]={ x:Math.min(1,Math.max(0,pos.x/preview.width)), y:Math.min(1,Math.max(0,pos.y/preview.height)) };
+    p.detectMsg="Corners set by hand — the page has been flattened flat.";
+    renderAdjust();
+  });
+  function endDrag(){ dragIdx=-1; if(adjusting&&current>=0){ setStatus("cornerStatus",pages[current].detectMsg||""); } }
+  preview.addEventListener("pointerup",endDrag);
+  preview.addEventListener("pointercancel",endDrag);
+
+  var dupBtn=$("dupBtn"); if(dupBtn) dupBtn.addEventListener("click",function(){ if(current<0) return; var s=pages[current]; pages.splice(current+1,0,{img:s.img,imgSrc:s.imgSrc||null,crop:Object.assign({},s.crop),filter:s.filter,bright:s.bright,contrast:s.contrast,stamp:s.stamp,sign:s.sign,signImg:s.signImg||null,annot:s.annot||null,annotImg:s.annotImg||null,ocrText:s.ocrText||"",rot:s.rot,corners:s.corners? s.corners.map(function(c){return {x:c.x,y:c.y};}):null,detectMsg:s.detectMsg||""}); current++; render(); setStatus("saveStatus","Page duplicated — handy for filling the same form twice."); });
+  $("ocrBtn").addEventListener("click",function(){
+    if(current<0) return;
+    if(typeof Tesseract==="undefined"){ setStatus("ocrStatus","OCR could not load (its bundled local files are missing). Your scan and PDF still work."); return; }
+    setStatus("ocrStatus","Reading text on this device… this can take a little while.");
+    var idx=current;
+    var c=pageCanvas(idx);
+    Tesseract.recognize(c,"eng",{workerPath:"vendor/tesseract/worker.min.js",corePath:"vendor/tesseract",langPath:"vendor/tesseract",lstmOnly:true}).then(function(res){
+      $("ocrText").value=(res.data.text||"").trim(); if(pages[idx]) pages[idx].ocrText=$("ocrText").value; scheduleSave(); var db=$("docOcr"); if(db) db.disabled=!$("ocrText").value.trim();
+      $("copyOcr").disabled=!(res.data.text||"").trim(); var tw=$("txtOcr"); if(tw) tw.disabled=$("copyOcr").disabled; var st=$("ocrStats"); if(st){ var w=(res.data.text||"").trim()? (res.data.text||"").trim().split(/\s+/).length:0; st.textContent=w? (" "+w+" words · ~"+Math.max(1,Math.round(w/200))+" min read"):""; }
+      setStatus("ocrStatus","Done. Check the text — OCR is an estimate.");
+    }).catch(function(){ setStatus("ocrStatus","OCR did not finish on this page. Try Document enhance, then run it again."); });
+  });
+  $("ocrAllBtn").addEventListener("click",function(){
+    if(pages.length===0) return;
+    if(typeof Tesseract==="undefined"){ setStatus("ocrStatus","OCR could not load (its bundled local files are missing). Your scan and PDF still work."); return; }
+    var i=0, all=[];
+    function next(){
+      if(i>=pages.length){ $("ocrText").value=all.join("\n\n"); var db=$("docOcr"); if(db) db.disabled=!all.join("").trim(); $("copyOcr").disabled=!all.join("").trim(); setStatus("ocrStatus","Done — text from all "+pages.length+" pages. Check it — OCR is an estimate."); return; }
+      setStatus("ocrStatus","Reading page "+(i+1)+" of "+pages.length+" on this device…");
+      Tesseract.recognize(pageCanvas(i),"eng",{workerPath:"vendor/tesseract/worker.min.js",corePath:"vendor/tesseract",langPath:"vendor/tesseract",lstmOnly:true}).then(function(res){
+        var t=(res.data.text||"").trim(); pages[i].ocrText=t; scheduleSave(); all.push(t); i++; next();
+      }).catch(function(){ all.push(""); i++; next(); });
+    }
+    next();
+  });
+  $("docOcr").addEventListener("click",function(){
+    var txt=$("ocrText").value; if(!txt.trim()) return;
+    var htmlDoc="<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'><title>"+safeName()+"</title></head><body>"+txt.split(/\n\n+/).map(function(par){ return "<p>"+par.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/\n/g,"<br>")+"</p>"; }).join("")+"</body></html>";
+    var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([htmlDoc],{type:"application/msword"})); a.download=safeName()+".doc"; a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);},300);
+    setStatus("ocrStatus","Word file saved from the recognised text.");
+  });
+  $("copyOcr").addEventListener("click",function(){
+    $("ocrText").select();
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText($("ocrText").value); }
+    else { document.execCommand("copy"); }
+    setStatus("ocrStatus","Text copied.");
+  });
+
+  function safeName(){ var s=($("docTitle").value||"d-scanner").trim().replace(/[\\/:*?"<>|]+/g,"-").replace(/\s+/g,"-"); return s||"d-scanner"; }
+  var txtBtn=$("txtOcr"); if(txtBtn) txtBtn.addEventListener("click",function(){ var txt=$("ocrText").value; if(!txt.trim()) return; var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"})); a.download=safeName()+".txt"; a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);},300); });
+  $("jpgBtn").addEventListener("click",function(){
+    if(current<0) return;
+    var a=document.createElement("a");
+    a.href=pageCanvas(current).toDataURL("image/jpeg",0.92); a.download=safeName()+"-page-"+(current+1)+".jpg"; a.click();
+    setStatus("saveStatus","Page saved as JPG."); showPopup2();
+  });
+  $("pngBtn").addEventListener("click",function(){
+    if(current<0) return;
+    var a=document.createElement("a");
+    a.href=pageCanvas(current).toDataURL("image/png"); a.download=safeName()+"-page-"+(current+1)+".png"; a.click();
+    setStatus("saveStatus","Page saved as PNG."); showPopup2();
+  });
+  function buildPdf(){
+    var doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
+    var q=parseFloat($("pdfQuality").value)||0.92, layout=$("pdfLayout").value;
+    var pw=210, ph=297, margin=10;
+    function place(c,x,y,maxW,maxH,ocr){
+      var iw=maxW, ih=iw*(c.height/c.width);
+      if(ih>maxH){ ih=maxH; iw=ih*(c.width/c.height); }
+      var px=x+(maxW-iw)/2, py=y;
+      if(ocr){ doc.setFontSize(1); doc.setTextColor(255,255,255); doc.text(doc.splitTextToSize(ocr,iw),px,py+2); }
+      doc.addImage(c.toDataURL("image/jpeg",q),"JPEG",px,py,iw,ih);
+    }
+    if(layout==="2up"){
+      for(var i=0;i<pages.length;i+=2){
+        if(i>0) doc.addPage();
+        place(pageCanvas(i),margin,margin,pw-margin*2,(ph-margin*3)/2,pages[i].ocrText||"");
+        if(pages[i+1]) place(pageCanvas(i+1),margin,margin*2+(ph-margin*3)/2,pw-margin*2,(ph-margin*3)/2,pages[i+1].ocrText||"");
+      }
+    } else if(layout==="id"){
+      pages.forEach(function(pg,i){ if(i>0) doc.addPage(); var c=pageCanvas(i); place(c,(pw-85.6)/2,margin,85.6,85.6*(c.height/c.width)>53.98?53.98:85.6*(c.height/c.width),pg.ocrText||""); });
+    } else {
+      pages.forEach(function(pg,i){ if(i>0) doc.addPage(); place(pageCanvas(i),margin,margin,pw-margin*2,ph-margin*2,pg.ocrText||""); });
+    }
+    return doc;
+  }
+  $("pdfBtn").addEventListener("click",function(){
+    if(pages.length===0) return;
+    if(!window.jspdf||!window.jspdf.jsPDF){ setStatus("saveStatus","The PDF maker could not load (its bundled local file is missing). PNG saving still works."); return; }
+    setStatus("saveStatus","Building your PDF on this device…");
+    buildPdf().save(safeName()+".pdf");
+    setStatus("saveStatus","PDF saved — "+pages.length+" page"+(pages.length===1?"":"s")+", no watermark.");
+    showPopup2();
+  });
+  $("shareBtn").addEventListener("click",function(){
+    if(pages.length===0||!window.jspdf||!window.jspdf.jsPDF){ setStatus("saveStatus","PDF maker unavailable for sharing."); return; }
+    var blob=buildPdf().output("blob"); var file=new File([blob],safeName()+".pdf",{type:"application/pdf"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){ navigator.share({files:[file],title:safeName()}).catch(function(){}); }
+    else if(navigator.share){ var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=safeName()+".pdf"; a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);},300); setStatus("saveStatus","Sharing files is not supported in this browser — the PDF was downloaded instead."); }
+    else { setStatus("saveStatus","Sharing is not supported in this browser — use Save as PDF."); }
+  });
+  $("printBtn").addEventListener("click",function(){
+    if(pages.length===0||!window.jspdf||!window.jspdf.jsPDF){ setStatus("saveStatus","PDF maker unavailable for printing."); return; }
+    var url=URL.createObjectURL(buildPdf().output("blob")); var w=window.open(url,"_blank"); if(w){ setStatus("saveStatus","PDF opened — use its Print button."); } else { setStatus("saveStatus","Pop-ups are blocked — Save as PDF, then print that file."); }
+    setTimeout(function(){URL.revokeObjectURL(url);},60000);
+  });
+
+  // Gentle pop-ups: max two, always skippable, never blocking use of the app.
+  var shown1=false, shown2=false;
+  function open(id){ $(id).classList.add("open"); }
+  function showPopup2(){ if(shown2) return; shown2=true; setTimeout(function(){ open("popup2"); },600); }
+  document.querySelectorAll(".modal").forEach(function(m){ m.addEventListener("click",function(e){ if(e.target===m) m.classList.remove("open"); }); });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape") document.querySelectorAll(".modal.open").forEach(function(m){ m.classList.remove("open"); }); });
+  document.querySelectorAll("[data-close]").forEach(function(b){
+    b.addEventListener("click",function(){ $(b.getAttribute("data-close")).classList.remove("open"); });
+  });
+  setTimeout(function(){ if(!shown1){ shown1=true; open("popup1"); } },900);
+
+  // ---- Document persistence (IndexedDB autosave) ----
+  // The pure serialise/restore logic lives in DScanStore (tested in Node
+  // against a fake store). The IndexedDB glue below is the only part that
+  // cannot run in Node — it is phone-test-pending, and every failure path
+  // resolves quietly so a storage problem can never break scanning.
+  var DOC_KEY="currentDoc";
+  var restoring=true, restoreDone=false, saveNoteShown=false, undoDoc=null;
+  var idbPromise=null;
+  function idbOpen(){
+    if(idbPromise) return idbPromise;
+    idbPromise=new Promise(function(res,rej){
+      if(!window.indexedDB){ rej(new Error("IndexedDB unavailable")); return; }
+      var rq=indexedDB.open("d-scanner",1);
+      rq.onupgradeneeded=function(){ rq.result.createObjectStore("kv"); };
+      rq.onsuccess=function(){ res(rq.result); };
+      rq.onerror=function(){ rej(rq.error||new Error("IndexedDB open failed")); };
+    });
+    return idbPromise;
+  }
+  var docStore={
+    get:function(key){ return idbOpen().then(function(db){ return new Promise(function(res,rej){ var rq=db.transaction("kv","readonly").objectStore("kv").get(key); rq.onsuccess=function(){ res(rq.result); }; rq.onerror=function(){ rej(rq.error); }; }); }); },
+    set:function(key,val){ return idbOpen().then(function(db){ return new Promise(function(res,rej){ var rq=db.transaction("kv","readwrite").objectStore("kv").put(val,key); rq.onsuccess=function(){ res(); }; rq.onerror=function(){ rej(rq.error); }; }); }); },
+    remove:function(key){ return idbOpen().then(function(db){ return new Promise(function(res,rej){ var rq=db.transaction("kv","readwrite").objectStore("kv").delete(key); rq.onsuccess=function(){ res(); }; rq.onerror=function(){ rej(rq.error); }; }); }); }
+  };
+  // A page image as a data URL, cached on the page (picked photos arrive
+  // as blob URLs, which do not survive a refresh; camera shots and split
+  // halves are already data URLs).
+  function pageImgSrc(p){
+    if(p.imgSrc) return p.imgSrc;
+    var s=(p.img&&p.img.src)||"";
+    if(s.indexOf("data:")===0){ p.imgSrc=s; return s; }
+    try{
+      var c=document.createElement("canvas"); c.width=p.img.naturalWidth; c.height=p.img.naturalHeight;
+      c.getContext("2d").drawImage(p.img,0,0);
+      p.imgSrc=c.toDataURL("image/jpeg",0.85);
+    }catch(e){ p.imgSrc=""; }
+    return p.imgSrc;
+  }
+  function pageDescriptor(p){
+    return { img:pageImgSrc(p), filter:p.filter, bright:p.bright, contrast:p.contrast,
+             crop:p.crop, rot:p.rot, corners:p.corners, stamp:p.stamp||"",
+             sign:p.sign||null, annot:p.annot||null, ocrText:p.ocrText||"", detectMsg:p.detectMsg||"" };
+  }
+  function persistNow(){
+    if(restoring||!restoreDone||typeof DScanStore==="undefined") return;
+    var descs=pages.map(pageDescriptor);
+    DScanStore.saveDoc(docStore,DOC_KEY,descs,current).then(function(ok){
+      if(!ok&&!saveNoteShown){
+        saveNoteShown=true;
+        setStatus("docStatus","Note: this browser could not save your scan for next time (storage is off, blocked or full). Your scan still works — it just will not be here after a refresh.");
+      }
+    });
+  }
+  var persistDebounced=(typeof DScanStore!=="undefined") ? DScanStore.debounce(persistNow,700) : function(){};
+  function scheduleSave(){ if(restoring||!restoreDone) return; persistDebounced(); }
+
+  function loadImgEl(src){
+    return new Promise(function(res){
+      if(!src){ res(null); return; }
+      var im=new Image();
+      im.onload=function(){ res(im); };
+      im.onerror=function(){ res(null); };
+      im.src=src;
+    });
+  }
+  function applyDoc(doc){
+    return Promise.all(doc.pages.map(function(dp){
+      return Promise.all([loadImgEl(dp.img),loadImgEl(dp.sign),loadImgEl(dp.annot)]).then(function(imgs){
+        if(!imgs[0]) return null;
+        return { img:imgs[0], imgSrc:dp.img, crop:dp.crop, filter:dp.filter, bright:dp.bright,
+                 contrast:dp.contrast, stamp:dp.stamp, sign:dp.sign, signImg:imgs[1],
+                 annot:dp.annot, annotImg:imgs[2], ocrText:dp.ocrText, rot:dp.rot,
+                 corners:dp.corners, detectMsg:dp.detectMsg };
+      });
+    })).then(function(made){
+      pages=made.filter(function(p){ return !!p; });
+      current=pages.length?Math.min(doc.current,pages.length-1):-1;
+      render();
+      return pages.length;
+    });
+  }
+  function restoreDoc(){
+    if(typeof DScanStore==="undefined"){ restoring=false; restoreDone=true; return; }
+    DScanStore.loadDoc(docStore,DOC_KEY).then(function(doc){
+      if(!doc){ restoring=false; restoreDone=true; return; }
+      applyDoc(doc).then(function(n){
+        restoring=false; restoreDone=true;
+        if(n>0) setStatus("docStatus","Restored your last scan — "+n+" page"+(n===1?"":"s")+".");
+        persistNow();
+      }).catch(function(){ restoring=false; restoreDone=true; });
+    }).catch(function(){ restoring=false; restoreDone=true; });
+  }
+  $("newDocBtn").addEventListener("click",function(){
+    if(pages.length===0){ setStatus("docStatus","Nothing to clear — no pages yet."); return; }
+    if(typeof DScanStore!=="undefined") undoDoc=DScanStore.serializeDoc(pages.map(pageDescriptor),current);
+    pages=[]; current=-1; lastDeleted=null; $("undoDelBtn").disabled=true;
+    if(typeof DScanStore!=="undefined") DScanStore.clearDoc(docStore,DOC_KEY);
+    $("undoNewBtn").style.display=undoDoc?"inline-block":"none";
+    render();
+    setStatus("docStatus","New document started — your last scan was cleared from this device."+(undoDoc?" Undo brings it back until you add a new page.":""));
+  });
+  $("undoNewBtn").addEventListener("click",function(){
+    if(!undoDoc) return;
+    var doc=undoDoc; undoDoc=null; $("undoNewBtn").style.display="none";
+    restoring=true;
+    applyDoc(doc).then(function(n){
+      restoring=false;
+      setStatus("docStatus","Your cleared scan is back — "+n+" page"+(n===1?"":"s")+".");
+      persistNow();
+    }).catch(function(){ restoring=false; });
+  });
+
+  // ---- Freehand annotation (reuses the signature-pad pattern) ----
+  var annotStrokes=[], annotBase=null, annotDrawing=false, annotColour="#dc2626", annotPage=-1;
+  var annotCanvas=$("annotCanvas"), annotCtx=annotCanvas.getContext("2d");
+  function annotPos(e){ var r=annotCanvas.getBoundingClientRect(); return { x:(e.clientX-r.left)*annotCanvas.width/r.width, y:(e.clientY-r.top)*annotCanvas.height/r.height }; }
+  function annotRedraw(){
+    annotCtx.clearRect(0,0,annotCanvas.width,annotCanvas.height);
+    if(annotBase) annotCtx.drawImage(annotBase,0,0,annotCanvas.width,annotCanvas.height);
+    annotStrokes.forEach(function(st){
+      if(!st.pts.length) return;
+      annotCtx.save(); annotCtx.strokeStyle=st.colour; annotCtx.lineWidth=st.width; annotCtx.lineJoin="round"; annotCtx.lineCap="round";
+      annotCtx.beginPath();
+      st.pts.forEach(function(pt,i){ if(i===0) annotCtx.moveTo(pt.x,pt.y); else annotCtx.lineTo(pt.x,pt.y); });
+      if(st.pts.length===1) annotCtx.lineTo(st.pts[0].x+0.1,st.pts[0].y+0.1);
+      annotCtx.stroke(); annotCtx.restore();
+    });
+  }
+  $("annotateBtn").addEventListener("click",function(){
+    if(current<0) return;
+    annotPage=current;
+    annotBase=pageCanvas(current);
+    if(!annotBase) return;
+    annotCanvas.width=annotBase.width; annotCanvas.height=annotBase.height;
+    annotStrokes=[]; annotRedraw();
+    $("annotateModal").classList.add("open");
+  });
+  annotCanvas.addEventListener("pointerdown",function(e){ annotDrawing=true; annotStrokes.push({colour:annotColour,width:parseInt($("annotWidth").value,10)||5,pts:[annotPos(e)]}); annotCanvas.setPointerCapture(e.pointerId); annotRedraw(); });
+  annotCanvas.addEventListener("pointermove",function(e){ if(!annotDrawing||!annotStrokes.length) return; annotStrokes[annotStrokes.length-1].pts.push(annotPos(e)); annotRedraw(); });
+  annotCanvas.addEventListener("pointerup",function(){ annotDrawing=false; });
+  annotCanvas.addEventListener("pointercancel",function(){ annotDrawing=false; });
+  document.querySelectorAll(".annotColour").forEach(function(b){ b.addEventListener("click",function(){ annotColour=b.getAttribute("data-colour")||"#dc2626"; }); });
+  $("annotUndo").addEventListener("click",function(){ annotStrokes.pop(); annotRedraw(); });
+  $("annotClear").addEventListener("click",function(){ annotStrokes=[]; annotRedraw(); });
+  $("annotApply").addEventListener("click",function(){
+    if(annotPage<0||!pages[annotPage]){ $("annotateModal").classList.remove("open"); return; }
+    var idx=annotPage;
+    var url=annotCanvas.toDataURL("image/jpeg",0.92);
+    loadImgEl(url).then(function(im){
+      if(im&&pages[idx]){ pages[idx].annot=url; pages[idx].annotImg=im; }
+      $("annotateModal").classList.remove("open");
+      render();
+      setStatus("saveStatus","Annotation applied to this page — it will appear in the PNG, JPG and PDF.");
+    });
+  });
+
+  render();
+  restoreDoc();
+})();
+</script>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>We're not here to f spiders</p></div>
+</body>
+</html>

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D GlucoseLog — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800;width:100%} button.small{font-size:13px;padding:8px}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .hist{border-bottom:1px solid #2e3944;padding:8px 0;font-size:14px;color:#d7dee5}.hist:last-child{border-bottom:none}
+ table{width:100%;border-collapse:collapse;font-size:13px;color:#d7dee5} th,td{border:1px solid #2e3944;padding:6px;text-align:left} th{color:#ffea00}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+ .note{font-size:12px;color:#aeb9c2;border:1px solid #3a4753;border-radius:8px;padding:8px}
+ .limit{border:2px solid #ffea00}
+ @media print{ body{background:#fff;color:#000} header,footer,.d-suite-footer,.noprint{display:none} .card{border:none;background:#fff} p,td,th{color:#000} }
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D GlucoseLog</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card limit"><h2>A manual log only — read this first</h2>
+ <p><strong>Manual log only.</strong> D GlucoseLog does not connect to any meter or sensor — there is no meter or CGM sync. You take a reading your usual way, then type the number in here.</p>
+ <p>There is no insulin or dose calculator in this app, and it does not estimate HbA1c. It records and averages the numbers you enter, in the units you choose, and nothing more.</p>
+ <p><strong>This app is not medical advice.</strong> Talk to your doctor or diabetes care team about your readings.</p>
+ <p>No account, no cloud, no data taken. Everything stays in this browser on this device.</p></div>
+
+ <div class="card"><h2>Log a reading</h2>
+ <div class="row"><div><label for="gValue">Glucose value</label><input id="gValue" type="number" inputmode="decimal" step="any" min="0"></div>
+ <div><label for="gUnit">Unit</label><select id="gUnit"><option value="mmol">mmol/L</option><option value="mgdl">mg/dL</option></select></div>
+ <div><label for="gCtx">When</label><select id="gCtx"><option value="fasting">Fasting</option><option value="pre-meal">Pre-meal</option><option value="post-meal">Post-meal</option><option value="bedtime">Bedtime</option></select></div></div>
+ <p id="convPreview" class="note">Type a value to see it in the other unit.</p>
+ <label for="gWhen">Date and time</label><input id="gWhen" type="datetime-local">
+ <label for="gNote">Note (optional — e.g. food or medication you want to remember)</label><input id="gNote" placeholder="Anything you want to remember">
+ <div class="err" id="gErr"></div><button class="primary" id="addReading">Save reading</button></div>
+
+ <div class="card"><h2>Your averages</h2><div id="avgs"></div>
+ <p class="note">Averages are simple maths on your own entries, shown in both units. Nothing here is a verdict on your readings — this app is not medical advice.</p></div>
+
+ <div class="card"><h2>Trend — your own numbers over time</h2><div id="chart"></div></div>
+
+ <div class="card"><h2>Checking reminders</h2>
+ <p>Save the times of day you usually check. Reminders on a web page are best-effort only — they can only show while this page is open on this device, so never rely on them as your only prompt.</p>
+ <div class="row"><input id="remTime" type="time"><button class="small" id="addRem">Add time</button></div>
+ <div id="remList"></div></div>
+
+ <div class="card"><h2>History</h2><div id="history"></div></div>
+
+ <div class="card"><h2>Appointment pack</h2>
+ <p>One printable page for your appointment: pick a window and the pack shows every reading in both units, with averages by context.</p>
+ <div class="row noprint"><button class="small" data-pack="14">Last 14 days</button><button class="small" data-pack="30">Last 30 days</button><button class="small" data-pack="90">Last 90 days</button></div>
+ <div id="pack"></div>
+ <div class="row noprint"><button class="small" id="printBtn">Print pack / save as PDF</button>
+ <button class="small" id="csvBtn">Download CSV</button></div></div>
+
+ <div class="card"><h2>Your data — you own it</h2>
+ <div class="row"><button class="small" id="exportBtn">Download my data (JSON)</button>
+ <button class="small" id="clearBtn">Delete everything</button></div>
+ <label for="importFile">Import a D GlucoseLog JSON file</label><input id="importFile" type="file" accept=".json,application/json">
+ <div class="err" id="ioMsg"></div></div>
+</main>
+<footer><div class="banner-slot"><!-- PENDING ADSENSE REACTIVATION -->Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D GlucoseLog — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const CONTEXTS = ['fasting','pre-meal','post-meal','bedtime'];
+const UNITS = ['mgdl','mmol'];
+const MG_PER_MMOL = 18.01559;
+function round1(x){ return Math.round(x*10)/10; }
+function mgToMmol(mg){ return round1(mg/MG_PER_MMOL); }
+function mmolToMg(mmol){ return Math.round(mmol*MG_PER_MMOL); }
+function convertValue(value,fromUnit){
+  // Returns both units for a value entered in fromUnit. mg/dL is rounded to a whole number; mmol/L to 1 decimal.
+  if(fromUnit==='mgdl'){ const mg=Math.round(value); return {mgdl:mg, mmol:mgToMmol(mg)}; }
+  const mg=mmolToMg(value); return {mgdl:mg, mmol:mgToMmol(mg)};
+}
+function isValidDateTime(s){
+  if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s)) return false;
+  const d=new Date(s); if(isNaN(d)) return false;
+  const p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())===s;
+}
+function datePart(dt){ return dt.slice(0,10); }
+function addDaysISO(iso,days){ const d=new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+days); return d.toISOString().slice(0,10); }
+function validateReading(raw){
+  const errors=[];
+  if(!raw||typeof raw!=='object') return {ok:false,errors:['reading is missing'],entry:null};
+  if(!isValidDateTime(raw.dt)) errors.push('a real date and time is required');
+  if(!UNITS.includes(raw.unit)) errors.push('pick a unit from the list');
+  if(!CONTEXTS.includes(raw.context)) errors.push('pick a context from the list');
+  const value=+raw.value;
+  if(!Number.isFinite(value)||value<=0) errors.push('a glucose value above zero is required');
+  let conv=null;
+  if(errors.length===0){
+    conv=convertValue(value,raw.unit);
+    if(conv.mgdl<10||conv.mgdl>900) errors.push('that value is outside what this log accepts (10–900 mg/dL) — check the number and unit');
+  }
+  if(errors.length) return {ok:false,errors:errors,entry:null};
+  return {ok:true,errors:[],entry:{dt:raw.dt,value:value,unit:raw.unit,mgdl:conv.mgdl,mmol:conv.mmol,context:raw.context,note:typeof raw.note==='string'?raw.note.trim().slice(0,300):''}};
+}
+function sortEntries(list){ return (Array.isArray(list)?list.slice():[]).sort((a,b)=>a.dt<b.dt?-1:a.dt>b.dt?1:0); }
+function averageBoth(list){
+  if(!list.length) return null;
+  const meanMg=list.reduce((x,e)=>x+e.mgdl,0)/list.length;
+  return {count:list.length, mgdl:Math.round(meanMg), mmol:mgToMmol(meanMg)};
+}
+function averagesByContext(entries){
+  const out={};
+  CONTEXTS.forEach(c=>{ out[c]=averageBoth(entries.filter(e=>e.context===c)); });
+  out.all=averageBoth(entries);
+  return out;
+}
+function appointmentPack(entries,days){
+  const es=sortEntries(entries);
+  if(!es.length) return {rows:[],byContext:averagesByContext([]),days:days,from:null,to:null};
+  const ref=datePart(es[es.length-1].dt);
+  const from=addDaysISO(ref,-(days-1));
+  const rows=es.filter(e=>{ const d=datePart(e.dt); return d>=from&&d<=ref; });
+  return {rows:rows, byContext:averagesByContext(rows), days:days, from:from, to:ref};
+}
+function trendChartSVG(entries,w,h){
+  w=w||600; h=h||180;
+  const pts=sortEntries(entries);
+  if(pts.length<2) return '';
+  const vals=pts.map(p=>p.mgdl);
+  let min=Math.min.apply(null,vals), max=Math.max.apply(null,vals);
+  if(max-min<20){ max+=10; min-=10; }
+  const X=i=>Math.round(10+i*(w-20)/(pts.length-1));
+  const Y=v=>Math.round(h-10-(v-min)*(h-20)/(max-min));
+  const d=pts.map((p,i)=>(i===0?'M':'L')+X(i)+','+Y(p.mgdl)).join(' ');
+  return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" role="img" aria-label="Trend chart of your logged numbers"><path d="'+d+'" fill="none" stroke="#ffea00" stroke-width="2"/></svg>';
+}
+function csvEscape(v){ const s=v==null?'':String(v); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }
+function toCSV(entries){
+  const rows=[['date_time','value_entered','unit_entered','mg_dl','mmol_l','context','note'].join(',')];
+  sortEntries(entries).forEach(e=>rows.push([e.dt,e.value,e.unit,e.mgdl,e.mmol,e.context,e.note||''].map(csvEscape).join(',')));
+  return rows.join('\n')+'\n';
+}
+function validateReminder(t){
+  return typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+}
+function exportData(state){
+  return JSON.stringify({app:'d-glucoselog',version:1,entries:sortEntries(state.entries||[]),reminders:state.reminders||[]},null,2);
+}
+function parseImport(text){
+  let j; try{ j=JSON.parse(text); }catch(e){ return {ok:false,errors:['that file is not valid JSON'],state:null}; }
+  if(!j||typeof j!=='object'||j.app!=='d-glucoselog'||!Array.isArray(j.entries)) return {ok:false,errors:['that file does not look like a D GlucoseLog export'],state:null};
+  const errors=[]; const entries=[];
+  j.entries.forEach(r=>{ const v=validateReading(r); if(v.ok) entries.push(v.entry); else errors.push('a saved reading was skipped: '+v.errors.join('; ')); });
+  const reminders=(Array.isArray(j.reminders)?j.reminders:[]).filter(validateReminder);
+  return {ok:errors.length===0,errors:errors,state:{entries:sortEntries(entries),reminders:reminders}};
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let state={entries:[],reminders:[]};
+(function(){ const saved=loadJSON('dglucose',null); if(saved){ const res=parseImport(JSON.stringify(Object.assign({app:'d-glucoselog'},saved))); if(res.state) state=res.state; } })();
+function save(){ try{ localStorage.setItem('dglucose', JSON.stringify({entries:state.entries,reminders:state.reminders})); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmtAvg(a){ return a? a.mmol+' mmol/L · '+a.mgdl+' mg/dL ('+a.count+' reading'+(a.count===1?'':'s')+')' : 'no readings'; }
+function renderAvgs(){
+  const a=averagesByContext(state.entries); const box=document.getElementById('avgs');
+  if(!a.all){ box.innerHTML='<p>No readings yet — averages appear once you log your first reading.</p>'; return; }
+  box.innerHTML=CONTEXTS.map(c=>'<p><span class="tag">'+esc(c)+': '+esc(fmtAvg(a[c]))+'</span></p>').join('')+'<p><span class="tag">All readings: '+esc(fmtAvg(a.all))+'</span></p>';
+}
+function renderChart(){
+  const svg=trendChartSVG(state.entries);
+  document.getElementById('chart').innerHTML=svg? svg+'<p><span class="tag">Line = your logged values (mg/dL)</span></p>' : '<p>Log at least two readings to see your trend line.</p>';
+}
+function renderHistory(){
+  const es=sortEntries(state.entries).slice().reverse();
+  document.getElementById('history').innerHTML=es.length? es.slice(0,50).map(e=>'<div class="hist"><strong>'+esc(e.dt.replace('T',' '))+'</strong> — '+e.mmol+' mmol/L · '+e.mgdl+' mg/dL · '+esc(e.context)+(e.note?' · '+esc(e.note):'')+' <button class="small" data-del="'+esc(e.dt)+'|'+e.mgdl+'|'+esc(e.context)+'">Delete</button></div>').join('') : '<p>No readings logged yet.</p>';
+}
+let packDays=30;
+function renderPack(){
+  const pack=appointmentPack(state.entries,packDays); const box=document.getElementById('pack');
+  if(!pack.rows.length){ box.innerHTML='<p>Your appointment pack appears once you log a reading.</p>'; return; }
+  box.innerHTML='<p><strong>Last '+pack.days+' days</strong> ('+esc(pack.from)+' to '+esc(pack.to)+') — '+pack.rows.length+' readings</p>'+
+   CONTEXTS.map(c=>'<p><span class="tag">'+esc(c)+': '+esc(fmtAvg(pack.byContext[c]))+'</span></p>').join('')+
+   '<table><tr><th>Date and time</th><th>mmol/L</th><th>mg/dL</th><th>Context</th><th>Note</th></tr>'+
+   pack.rows.map(e=>'<tr><td>'+esc(e.dt.replace('T',' '))+'</td><td>'+e.mmol+'</td><td>'+e.mgdl+'</td><td>'+esc(e.context)+'</td><td>'+esc(e.note||'')+'</td></tr>').join('')+'</table><p class="note">D GlucoseLog — a record of readings you entered yourself. This app is not medical advice.</p>';
+}
+function renderReminders(){
+  document.getElementById('remList').innerHTML=state.reminders.length? state.reminders.slice().sort().map(t=>'<span class="tag">'+esc(t)+' <button class="small" data-rem="'+esc(t)+'">Remove</button></span>').join('') : '<p>No reminder times saved.</p>';
+}
+function renderAll(){ renderAvgs(); renderChart(); renderHistory(); renderPack(); renderReminders(); }
+function updatePreview(){
+  const v=+document.getElementById('gValue').value; const unit=document.getElementById('gUnit').value; const box=document.getElementById('convPreview');
+  if(!v||v<=0){ box.textContent='Type a value to see it in the other unit.'; return; }
+  const c=convertValue(v,unit);
+  box.textContent='That is '+c.mmol+' mmol/L · '+c.mgdl+' mg/dL.';
+}
+document.getElementById('gValue').addEventListener('input',updatePreview);
+document.getElementById('gUnit').addEventListener('change',updatePreview);
+document.getElementById('addReading').addEventListener('click',()=>{
+  const err=document.getElementById('gErr');
+  const v=validateReading({dt:document.getElementById('gWhen').value,value:document.getElementById('gValue').value,unit:document.getElementById('gUnit').value,context:document.getElementById('gCtx').value,note:document.getElementById('gNote').value});
+  if(!v.ok){ err.textContent='Check the reading: '+v.errors.join('; ')+'.'; return; }
+  err.textContent=''; state.entries=sortEntries(state.entries.concat([v.entry])); save(); renderAll();
+});
+document.getElementById('history').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-del]'); if(!b) return;
+  const parts=b.dataset.del.split('|');
+  state.entries=state.entries.filter(x=>!(x.dt===parts[0]&&String(x.mgdl)===parts[1]&&x.context===parts[2]));
+  save(); renderAll();
+});
+document.getElementById('addRem').addEventListener('click',()=>{
+  const t=document.getElementById('remTime').value;
+  if(validateReminder(t)&&!state.reminders.includes(t)){ state.reminders.push(t); save(); renderReminders(); }
+});
+document.getElementById('remList').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-rem]'); if(!b) return;
+  state.reminders=state.reminders.filter(t=>t!==b.dataset.rem); save(); renderReminders();
+});
+document.querySelectorAll('button[data-pack]').forEach(b=>b.addEventListener('click',()=>{ packDays=+b.dataset.pack; renderPack(); }));
+function download(name,text,type){ const blob=new Blob([text],{type:type}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),300); }
+document.getElementById('csvBtn').addEventListener('click',()=>download('d-glucoselog-log.csv',toCSV(state.entries),'text/csv'));
+document.getElementById('printBtn').addEventListener('click',()=>window.print());
+document.getElementById('exportBtn').addEventListener('click',()=>download('d-glucoselog-data.json',exportData(state),'application/json'));
+document.getElementById('importFile').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0]; const msg=document.getElementById('ioMsg'); if(!f) return;
+  const r=new FileReader(); r.onload=()=>{ const res=parseImport(String(r.result||'')); if(res.state){ state=res.state; save(); renderAll(); msg.textContent=res.ok?'':'Imported with notes: '+res.errors.join('; '); } else { msg.textContent='Import failed: '+res.errors.join('; '); } };
+  r.readAsText(f);
+});
+document.getElementById('clearBtn').addEventListener('click',()=>{ if(!confirm('Delete ALL your D GlucoseLog data from this device? Download a copy first if you want to keep it.')) return; state={entries:[],reminders:[]}; save(); renderAll(); });
+(function(){ const n=new Date(); const p=x=>String(x).padStart(2,'0'); document.getElementById('gWhen').value=n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate())+'T'+p(n.getHours())+':'+p(n.getMinutes()); })();
+renderAll();
+</script>
+</body>
+</html>

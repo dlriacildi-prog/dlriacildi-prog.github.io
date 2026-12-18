@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Find D</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+      * { box-sizing: border-box; }
+      :root{ --bigd:#ffea00;
+        --bg:#f5f6f3; --surface:#ffffff; --surface2:#eceee8; --ink:#101208; --ink2:#4c5145;
+        --line:#d8dbd0; --yellow:#ffd400; --yellow-ink:#111200; --green:#12b76a; --green-dark:#0a8a4e;
+        --red:#e5484d; --blue:#5b7fa6; --tile:#101208;
+        --shadow:0 1px 0 rgba(16,18,8,.06), 0 10px 28px rgba(16,18,8,.07);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#0e100c; --surface:#171a14; --surface2:#20241c; --ink:#f2f4ec; --ink2:#a9ae9f;
+          --line:#2e332a; --tile:#000000;
+          --shadow:0 1px 0 rgba(0,0,0,.4), 0 10px 28px rgba(0,0,0,.35);
+        }
+      }
+      html{ -webkit-text-size-adjust:100%; }
+      body{ margin:0; background:var(--bg); color:var(--ink);
+        font-family:system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+        font-size:16px; line-height:1.45; }
+      .wrap{ max-width:680px; margin:0 auto; padding:18px 16px 40px; }
+
+      /* ---------- D mark ---------- */
+      .dmark{ position:relative; flex:none; width:46px; height:46px; border-radius:9px;
+        background:var(--tile); border:1.5px solid rgba(128,128,100,.45);
+        display:flex; align-items:center; justify-content:center;
+        box-shadow:inset 0 0 0 2px rgba(255,212,0,.14); }
+      .dmark .d{ font-weight:900; font-size:30px; line-height:1; color:var(--yellow);
+        transform:translate(-2px,-1px); letter-spacing:-.02em; }
+      .dmark .e{ position:absolute; right:5px; bottom:3px; font-size:11px; font-weight:700;
+        color:var(--yellow); opacity:.85; line-height:1; }
+      .dmark.sm{ width:34px; height:34px; border-radius:7px; }
+      .dmark.sm .d{ font-size:21px; }
+      .dmark.sm .e{ font-size:9px; right:4px; bottom:2px; }
+
+      header.top{ display:flex; align-items:center; gap:12px; }
+      header.top h1{ font-size:26px; font-weight:900; letter-spacing:-.02em; margin:0; }
+      .free-pill{ margin-left:auto; flex:none; background:var(--yellow); color:var(--yellow-ink);
+        font-weight:800; font-size:12px; letter-spacing:.08em; padding:8px 12px; border-radius:999px; }
+
+      .honest{ margin-top:14px; background:var(--surface2); border:1px solid var(--line);
+        border-radius:10px; padding:10px 13px; font-size:13.5px; color:var(--ink2); }
+      .honest strong{ color:var(--ink); }
+
+      .card{ background:var(--surface); border:1px solid var(--line); border-radius:14px;
+        box-shadow:var(--shadow); padding:18px; margin-top:16px; }
+      .card h2{ font-size:15px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; margin:0 0 4px; }
+      .card .sub{ font-size:13px; color:var(--ink2); margin:0 0 12px; }
+
+      /* ---------- Meter ---------- */
+      .meter-head{ display:flex; align-items:flex-start; gap:14px; }
+      .device-name{ font-size:20px; font-weight:800; letter-spacing:-.01em; word-break:break-word; }
+      .conn-state{ font-size:13px; color:var(--ink2); margin-top:2px; }
+      .conn-state .dot{ display:inline-block; width:9px; height:9px; border-radius:50%;
+        background:var(--ink2); margin-right:6px; vertical-align:1px; }
+      .conn-state.live .dot{ background:var(--green); box-shadow:0 0 0 4px rgba(18,183,106,.18); }
+      .rssi-box{ margin-left:auto; text-align:right; flex:none; }
+      .rssi-num{ font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:40px; font-weight:700; line-height:1; }
+      .rssi-unit{ font-size:12px; color:var(--ink2); font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+      .zone{ margin-top:16px; text-align:center; font-size:30px; font-weight:900; letter-spacing:.01em; }
+      .zone-sub{ text-align:center; font-size:13.5px; color:var(--ink2); margin-top:2px; min-height:20px; }
+      .zone-sub b{ color:var(--ink); }
+
+      .segments{ display:flex; gap:4px; margin-top:14px; }
+      .segments i{ flex:1; height:22px; border-radius:5px; background:var(--surface2);
+        border:1px solid var(--line); transition:background .18s ease; }
+      .segments i.on-1,.segments i.on-2,.segments i.on-3{ background:var(--blue); border-color:transparent; }
+      .segments i.on-4,.segments i.on-5,.segments i.on-6{ background:var(--yellow); border-color:transparent; }
+      .segments i.on-7,.segments i.on-8{ background:#ffb020; border-color:transparent; }
+      .segments i.on-9,.segments i.on-10{ background:var(--green); border-color:transparent; }
+
+      .trend-row{ display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+      .chip{ flex:1 1 140px; background:var(--surface2); border:1px solid var(--line); border-radius:10px;
+        padding:9px 12px; font-size:13px; color:var(--ink2); text-align:center; }
+      .chip b{ display:block; font-size:16px; color:var(--ink); font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .chip.hot b{ color:var(--green-dark); }
+      @media (prefers-color-scheme: dark){ .chip.hot b{ color:var(--green); } }
+      .chip.cold b{ color:var(--red); }
+
+      .spark-wrap{ margin-top:14px; }
+      .spark-wrap .lbl{ font-size:11.5px; letter-spacing:.07em; text-transform:uppercase; color:var(--ink2); margin-bottom:6px; }
+      svg.spark{ width:100%; height:64px; display:block; background:var(--surface2);
+        border:1px solid var(--line); border-radius:10px; }
+
+      .btn-row{ display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+      button{ font-family:inherit; cursor:pointer; border-radius:11px; font-weight:800; font-size:15px;
+        padding:10px 16px; border:1px solid var(--line); background:var(--surface); color:var(--ink);
+        min-height:48px; }
+      button:active{ transform:translateY(1px); }
+      button.primary{ background:var(--yellow); border-color:#d9b400; color:var(--yellow-ink); flex:1 1 200px;
+        font-size:17px; }
+      button.go{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
+      @media (prefers-color-scheme: dark){ button.go{ background:var(--yellow); color:var(--yellow-ink); border-color:#d9b400; } }
+      button.danger{ color:var(--red); }
+      button.small{ min-height:40px; padding:6px 12px; font-size:13.5px; border-radius:9px; }
+      button[disabled]{ opacity:.45; cursor:not-allowed; }
+      button:focus-visible, input:focus-visible, a:focus-visible{ outline:3px solid var(--yellow); outline-offset:2px; }
+
+      .toggles{ display:flex; gap:16px; margin-top:14px; flex-wrap:wrap; }
+      .toggles label{ display:flex; align-items:center; gap:9px; font-size:14.5px; font-weight:700;
+        padding:8px 4px; cursor:pointer; min-height:44px; }
+      .toggles input[type="checkbox"]{ width:22px; height:22px; accent-color:#e0bc00; }
+
+      .msg{ margin-top:12px; font-size:14px; border-radius:10px; padding:10px 13px; display:none; }
+      .msg.show{ display:block; }
+      .msg.err{ background:rgba(229,72,77,.1); border:1px solid rgba(229,72,77,.45); }
+      .msg.ok{ background:rgba(18,183,106,.1); border:1px solid rgba(18,183,106,.45); }
+      .msg.info{ background:var(--surface2); border:1px solid var(--line); color:var(--ink2); }
+      .guide-steps{ margin:6px 0 10px; padding-left:20px; }
+      .guide-steps li{ margin:3px 0; }
+      .guide-steps + button{ background:var(--surface); }
+
+      /* ---------- Saved devices ---------- */
+      .saved-row{ display:flex; align-items:center; gap:10px; padding:11px 0; border-top:1px solid var(--line); }
+      .saved-row:first-of-type{ border-top:none; }
+      .saved-main{ flex:1; min-width:0; }
+      .saved-main input{ width:100%; border:none; background:transparent; color:var(--ink);
+        font:inherit; font-weight:700; font-size:16px; padding:4px 2px; min-height:36px; }
+      .saved-main input:focus{ background:var(--surface2); border-radius:6px; }
+      .saved-meta{ font-size:12.5px; color:var(--ink2); font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .empty{ color:var(--ink2); font-size:14px; padding:8px 0 2px; }
+
+      /* ---------- Manual hunt ---------- */
+      .hunt-start{ display:flex; gap:10px; flex-wrap:wrap; }
+      .hunt-start input{ flex:1 1 180px; border:1px solid var(--line); border-radius:11px; padding:10px 13px;
+        font:inherit; background:var(--surface); color:var(--ink); }
+      .hunt-live{ margin-top:6px; }
+      .hunt-title{ font-size:18px; font-weight:800; }
+      .hunt-btns{ display:flex; gap:10px; margin-top:12px; }
+      .hunt-btns button{ flex:1; min-height:56px; font-size:16px; }
+      .hunt-btns .stronger{ background:var(--green); border-color:var(--green-dark); color:#fff; }
+      .hunt-btns .weaker{ background:var(--surface2); }
+      .hunt-log{ list-style:none; margin:14px 0 0; padding:0; }
+      .hunt-log li{ display:flex; gap:10px; align-items:baseline; padding:7px 0; border-top:1px solid var(--line);
+        font-size:14px; }
+      .hunt-log .t{ font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:12.5px; color:var(--ink2); flex:none; }
+      .hunt-log .up{ color:var(--green-dark); font-weight:800; }
+      @media (prefers-color-scheme: dark){ .hunt-log .up{ color:var(--green); } }
+      .hunt-log .down{ color:var(--red); font-weight:800; }
+
+      /* ---------- Ads / footer ---------- */
+      .ad-slot{ margin-top:16px; border:1.5px dashed var(--line); border-radius:10px; min-height:64px;
+        display:flex; align-items:center; justify-content:center; gap:8px;
+        color:var(--ink2); font-size:12px; letter-spacing:.14em; text-transform:uppercase; background:transparent; }
+      footer{ margin-top:26px; text-align:center; }
+      footer .brand{ display:flex; align-items:center; justify-content:center; gap:9px; margin-bottom:12px; }
+      footer .brand span{ font-weight:800; font-size:14px; letter-spacing:.04em; }
+      .feedback{ display:inline-block; font-size:15px; font-weight:700; color:var(--ink);
+        text-decoration:underline; text-decoration-color:var(--yellow); text-decoration-thickness:3px;
+        text-underline-offset:4px; padding:10px 6px; min-height:44px; }
+      .guarantee{ margin:10px auto 4px; font-size:14px; font-weight:700; border-top:3px solid #ffea00; padding-top:12px; }
+      .tagline{ font-size:13px; color:var(--ink2); margin:4px 0; }
+      .hunt-block{ margin-bottom:14px; } .hunt-block label{ display:block; font-weight:700; font-size:14px; margin-bottom:6px; } .hunt-block input[type="text"]{ width:100%; border:1px solid var(--line); border-radius:11px; padding:10px 13px; font:inherit; background:var(--surface); color:var(--ink); margin-bottom:8px; } .hunt-status{ font-size:13.5px; color:var(--ink2); margin-top:8px; min-height:18px; } .check-item{ display:flex; gap:8px; align-items:flex-start; font-size:14px; margin:6px 0; font-weight:400; } .check-item input{ margin-top:3px; width:20px; height:20px; }
+      .fineprint{ margin-top:10px; font-size:12.5px; color:var(--ink2); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <header class="top">
+        <div class="dmark" aria-hidden="true"><span class="d">D</span><span class="e">e</span></div>
+        <h1>Find D</h1>
+        <span class="free-pill">FREE · FOREVER</span>
+      </header>
+
+      <p class="honest"><strong>Straight up:</strong> web Bluetooth can't silently scan for all nearby devices or find AirPods in the background — you pick the device, then we track its signal live.</p>
+
+      <!-- ================= FINDER ================= -->
+      <section class="card" aria-label="Bluetooth finder">
+        <div class="meter-head">
+          <div>
+            <div class="device-name" id="deviceName">No device picked yet</div>
+            <div class="conn-state" id="connState"><span class="dot"></span><span id="connText">Not connected</span></div>
+          </div>
+          <div class="rssi-box">
+            <div class="rssi-num" id="rssiNum">––</div>
+            <div class="rssi-unit">RSSI dBm</div>
+          </div>
+        </div>
+
+        <div class="zone" id="zoneLabel">PICK A DEVICE</div>
+        <div class="zone-sub" id="zoneSub">Your earbuds, headphones, speaker, tracker — anything Bluetooth.</div>
+
+        <div class="segments" id="segments" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+
+        <div class="trend-row">
+          <div class="chip" id="trendChip">Trend<b>—</b></div>
+          <div class="chip">Rough distance<b id="distVal">—</b></div>
+          <div class="chip">Best signal<b id="bestVal">—</b></div>
+          <div class="chip">Distance score<b id="scoreVal">—</b></div>
+          <div class="chip">Last reading<b id="lastReadVal">—</b></div>
+        </div>
+
+        <div class="spark-wrap">
+          <div class="lbl">Signal history</div>
+          <svg class="spark" id="spark" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true">
+            <polyline id="sparkLine" fill="none" stroke="#e0bc00" stroke-width="2.5" points="" />
+          </svg>
+        </div>
+
+        <div class="btn-row">
+          <button class="primary" id="btnFind" type="button">📡&nbsp; Find a device</button>
+          <button id="btnDisconnect" type="button" disabled>Disconnect</button>
+          <button id="btnSave" type="button" disabled>Save device</button>
+        </div>
+
+        <div class="toggles">
+          <label><input type="checkbox" id="optSound" /> Ping sound — faster when closer</label>
+          <label><input type="checkbox" id="optBuzz" /> Buzz when very close</label>
+        </div>
+
+        <div class="msg" id="btMsg" role="status"></div>
+        <div class="msg err" id="btOffBox" role="alert" style="display:none"><strong>BLUETOOTH IS OFF.</strong> Find D can't hear your device while Bluetooth is off. Turn Bluetooth on (swipe down and tap the Bluetooth tile, or Settings → Bluetooth), then come back and tap <strong>Find a device</strong> again.</div>
+
+        <div class="msg info" id="btGuide">
+          <strong id="guideHeading" style="color:var(--ink)">NEEDS CHROME. This browser has no Web Bluetooth, so the radar can't run here.</strong>
+          <p>This browser has no Web Bluetooth, so the radar can't run here — that includes in-app browsers (Facebook, Instagram, Messenger and similar), Safari, Firefox and every iPhone browser.</p>
+          <ol class="guide-steps">
+            <li>Copy this page's address (long-press the address bar, or tap the ⋯ / share menu and choose <em>Copy link</em>).</li>
+            <li>Open <b>Chrome</b> on this phone and paste the address in.</li>
+            <li>In Chrome, tap <b>Find a device</b> and pick your device.</li>
+          </ol>
+          <button class="small" id="btnGuideHunt" type="button">Use Manual hunt instead ↓</button>
+        </div>
+      </section>
+
+      <!-- ================= SAVED ================= -->
+      <section class="card" aria-label="Saved devices">
+        <h2>Saved devices</h2>
+        <p class="sub">Stored on-device only — never uploaded, no account. Tap a name to rename it.</p>
+        <div id="savedList"></div>
+        <p class="empty" id="savedEmpty">Nothing saved yet. Find a device, then hit “Save device”.</p>
+      </section>
+
+      <!-- ================= MANUAL HUNT ================= -->
+      <section class="card" id="huntCard" aria-label="Manual proximity tracking">
+        <h2>Manual hunt</h2>
+        <p class="sub">For anything Bluetooth can't pick up. Walk, tap at each spot, follow the trail.</p>
+        <div class="msg" id="huntMsg" role="status"></div>
+        <div class="hunt-block">
+          <label for="lastSeenPlace">Where did you last have it?</label>
+          <input id="lastSeenPlace" type="text" maxlength="80" placeholder="e.g. couch, car, gym bag" autocomplete="off" />
+          <button class="small" id="btnLastSeen" type="button">Save last seen</button>
+          <div class="hunt-status" id="lastSeenStatus" aria-live="polite"></div>
+        </div>
+        <div class="hunt-block">
+          <div id="huntChecklist"></div>
+          <div class="hunt-status" id="huntProgress" aria-live="polite"></div>
+          <div class="btn-row">
+            <button class="small" id="btnFoundIt" type="button">I found it</button>
+            <button class="small" id="btnHuntReset" type="button">Reset checklist</button>
+          </div>
+          <div class="hunt-status" id="foundStatus" aria-live="polite"></div>
+        </div>
+        <div class="hunt-start" id="huntStart">
+          <input id="huntName" type="text" placeholder="What are you hunting? e.g. Left earbud" autocomplete="off" />
+          <button class="go" id="btnHuntStart" type="button">Start hunt</button>
+        </div>
+        <div class="hunt-live" id="huntLive" hidden>
+          <div class="hunt-title" id="huntTitle"></div>
+          <div class="conn-state" id="huntStatus">Spot 1 — stand where you last had them.</div>
+          <div class="hunt-btns">
+            <button class="stronger" id="btnStronger" type="button">▲ Stronger here</button>
+            <button class="weaker" id="btnWeaker" type="button">▼ Weaker here</button>
+          </div>
+          <div class="btn-row">
+            <button class="primary" id="btnFound" type="button" style="flex:1">✓ Found it</button>
+            <button id="btnHuntEnd" type="button">End hunt</button>
+          </div>
+          <ul class="hunt-log" id="huntLog"></ul>
+        </div>
+        <div id="huntDone"></div>
+      </section>
+
+      <!-- ================= COMPARISON ================= -->
+      <section class="card" aria-label="How Find D compares">
+        <h2>How Find D compares</h2>
+        <p>Find D is <strong>free</strong> — no subscription, no purchases. The paid rival is shown for comparison only: <strong>Wunderfind Pro — US$5.99 one-off (US storefront, USD)</strong>. Price status: <strong>unverified — conflicting records</strong> (a later check recorded US$3.99/week instead), so treat both figures as unconfirmed until re-checked on the US storefront.</p>
+        <p>Wunderfind Pro's paid extras are: play a sound on the device, notify when found / when lost, show the last-seen place on a map, and share the location. Find D now covers the first and third in web-honest form — a <strong>Ring it</strong> button that uses the standard Bluetooth alert service when your device offers it (most earbuds don't, and Find D says so rather than pretending), and a <strong>last-seen note</strong> in Manual hunt (a place name and time saved on your phone — not a GPS map pin, because a web page only sees the one device you pick). Background "notify when lost" alerts and a silent scan of every nearby device are native-app only; no web page can do them, and Find D won't claim to. Extras the paid rival charges for that Find D gives free: a found-it vibration + tone cue, and Manual hunt itself.</p>
+      </section>
+
+      <!-- PENDING ADSENSE REACTIVATION — pub-1291106312008409 -->
+      <div class="banner ad-slot" aria-label="Advertisement">Ad</div>
+
+      <footer>
+        <div class="brand">
+          <div class="dmark sm" aria-hidden="true"><span class="d">D</span><span class="e">e</span></div>
+          <span>FIND D — FREE FOR LIFE</span>
+        </div>
+        <p class="guarantee">The Big D Guarantee: free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed.</p>
+        <p class="tagline">We're not here to f spiders.</p>
+        <a class="feedback" href="mailto:dicegamblingtechnologies@gmail.com?subject=Find%20D%20—%20the%20paid%20version%20does%20this">Does the paid version do something we don't? Tell us and we'll build it.</a>
+        <p class="fineprint">No subscriptions · No purchases · No account · No data taken · No cookies</p>
+      </footer>
+
+    </div>
+
+    <script>
+      (function () {
+        'use strict';
+
+        /* ---------------- State (in-memory, on-device only) ---------------- */
+        var currentDevice = null;      // BluetoothDevice being tracked
+        var saved = [];                // { id, name, device, lastRssi, lastSeen }
+        var history = [];              // recent RSSI readings
+        var smoothRssi = null;
+        var bestRssi = null;
+        var rssiSeen = false;
+        var audioCtx = null;
+        var lastBuzzAt = 0;
+        var lastAdvAt = 0;
+        var foundCueArmed = true;
+        var cueCtx = null;
+
+        var $ = function (id) { return document.getElementById(id); };
+        var elName = $('deviceName'), elConn = $('connState'), elConnText = $('connText'),
+            elRssi = $('rssiNum'), elZone = $('zoneLabel'), elZoneSub = $('zoneSub'),
+            elTrend = $('trendChip'), elDist = $('distVal'), elBest = $('bestVal'),
+            elMsg = $('btMsg'), elSegs = $('segments').children,
+            btnFind = $('btnFind'), btnDisc = $('btnDisconnect'), btnSave = $('btnSave');
+
+        function showMsg(kind, text) {
+          elMsg.className = 'msg show ' + kind;
+          elMsg.textContent = text;
+        }
+        function hideMsg() { elMsg.className = 'msg'; elMsg.textContent = ''; }
+
+        /* ---------------- Support check ----------------
+           Web Bluetooth only exists in Chrome/Edge. Inside another app's
+           built-in browser (and in Safari/Firefox) navigator.bluetooth is
+           missing entirely — the page used to dead-end there with a
+           disabled button. Now it explains how to get it working and
+           points at Manual hunt, which works everywhere. */
+        var btSupported = !!navigator.bluetooth;
+        var inAppBrowser = /FBAN|FBAV|Instagram|Messenger|Line\/|Snapchat|TikTok|musical_ly/i.test(navigator.userAgent || "");
+        if (!btSupported) {
+          if (inAppBrowser) { var gh = $('guideHeading'); if (gh) gh.textContent = "NEEDS CHROME — you're in an in-app browser."; }
+          elZone.textContent = 'NEEDS CHROME';
+          elZoneSub.textContent = 'This browser can\u2019t use Bluetooth, so the live meter can\u2019t run here — the steps below get it working. Manual hunt further down works anywhere.';
+          $('btGuide').className = 'msg show info';
+        }
+        $('btnGuideHunt').addEventListener('click', function () {
+          $('huntCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          var lsEl = $('lastSeenPlace');
+          if (lsEl) { try { lsEl.focus({preventScroll:true}); } catch (e) { try { lsEl.focus(); } catch (e2) {} } }
+        });
+
+        /* Bluetooth present but the radio itself is off — say that
+           plainly instead of letting the picker fail mysteriously. */
+        function showBtOffBox(off) { var b = $('btOffBox'); if (b) b.style.display = off ? 'block' : 'none'; }
+        function btOffNote() {
+          showBtOffBox(true);
+          if (currentDevice) return;
+          elZone.textContent = 'BLUETOOTH IS OFF';
+          elZoneSub.textContent = 'Turn Bluetooth on, then tap “Find a device”.';
+          showMsg('info', 'Your Bluetooth looks switched off. Turn it on and try again.');
+        }
+        if (btSupported && typeof navigator.bluetooth.getAvailability === 'function') {
+          navigator.bluetooth.getAvailability().then(function (avail) {
+            if (!avail) btOffNote(); else showBtOffBox(false);
+          }).catch(function () { /* availability unknown — picker will say */ });
+          navigator.bluetooth.addEventListener('availabilitychanged', function (e) {
+            if (!e.value) btOffNote();
+            else if (!currentDevice) { showBtOffBox(false); hideMsg(); resetMeter(); setConnectedUI('No device picked yet', false); elName.textContent = 'No device picked yet'; }
+          });
+        }
+
+        /* ---------------- Found-it cue ---------------- */
+        function foundCue(){
+          try { if (navigator.vibrate) navigator.vibrate([140, 60, 140]); } catch(e) {}
+          try {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            if (!cueCtx) cueCtx = new AC();
+            if (cueCtx.state === 'suspended') cueCtx.resume();
+            var t = cueCtx.currentTime;
+            [880, 1320].forEach(function(f, i){
+              var o = cueCtx.createOscillator(), g = cueCtx.createGain();
+              o.type = 'sine'; o.frequency.value = f;
+              g.gain.setValueAtTime(0.0001, t + i * 0.16);
+              g.gain.linearRampToValueAtTime(0.15, t + i * 0.16 + 0.03);
+              g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.16 + 0.3);
+              o.connect(g); g.connect(cueCtx.destination);
+              o.start(t + i * 0.16); o.stop(t + i * 0.16 + 0.32);
+            });
+          } catch(e) {}
+        }
+        /* ---------------- Ring it ---------------- */
+        function ringDevice(device, btn, name){
+          var devName = name || (device && device.name) || 'Unnamed device';
+          if (!device || !device.gatt) { showMsg('info', "This browser can't connect to the device, so it can't ask it to ring."); return; }
+          if (btn) btn.disabled = true;
+          showMsg('info', 'Asking ' + devName + ' to ring\u2026');
+          var server = null;
+          device.gatt.connect()
+            .then(function(s){ server = s; return s.getPrimaryService(0x1802); })
+            .then(function(service){ return service.getCharacteristic(0x2A06); })
+            .then(function(ch){ return ch.writeValue(new Uint8Array([2])); })
+            .then(function(){ showMsg('info', 'Ring signal sent to ' + devName + ' — listen for it. (Not every device beeps for the full time, or at all.)'); })
+            .catch(function(err){ showMsg('info', devName + " doesn't offer the standard Bluetooth ring service (" + (err && err.name ? err.name : 'not supported') + ") — most earbuds and headphones don't. Nothing was faked: use the radar, or open the case near you once the radar says HOT and listen for its pairing sound."); })
+            .then(function(){ try { if (server && server.connected) server.disconnect(); } catch(e) {} if (btn) btn.disabled = false; });
+        }
+        /* ---------------- Meter rendering ---------------- */
+        function zoneFor(rssi) {
+          if (rssi >= -50) return { label: 'BURNING HOT', sub: 'It\u2019s right here — check under, behind and inside things within arm\u2019s reach.', segs: 10 };
+          if (rssi >= -60) return { label: 'HOT', sub: 'Very close. Small steps now, watch the trend.', segs: 8 };
+          if (rssi >= -70) return { label: 'WARM', sub: 'Same room, likely a few metres away. Keep walking this way.', segs: 6 };
+          if (rssi >= -80) return { label: 'COOL', sub: 'In range but not close. Head the way the trend points up.', segs: 4 };
+          if (rssi >= -90) return { label: 'COLD', sub: 'Barely in range. Try another room or floor.', segs: 2 };
+          return { label: 'ICE COLD', sub: 'Right at the edge of range — it may drop out. Move slowly.', segs: 1 };
+        }
+        function distanceFor(rssi) {
+          var d = Math.pow(10, (-59 - rssi) / 20);
+          if (d < 1) return '< 1 m';
+          if (d < 10) return '~' + d.toFixed(1) + ' m';
+          return '~' + Math.round(d) + ' m';
+        }
+        function renderSpark() {
+          var line = $('sparkLine');
+          if (history.length < 2) { line.setAttribute('points', ''); return; }
+          var pts = history.map(function (v, i) {
+            var x = (i / 39) * 300;
+            var clamped = Math.max(-100, Math.min(-35, v));
+            var y = 60 - ((clamped + 100) / 65) * 54;
+            return x.toFixed(1) + ',' + y.toFixed(1);
+          });
+          line.setAttribute('points', pts.join(' '));
+        }
+        function onRssi(raw) {
+          rssiSeen = true;
+          lastAdvAt = Date.now();
+          var lrEl = $('lastReadVal'); if (lrEl) lrEl.textContent = 'just now';
+          smoothRssi = (smoothRssi === null) ? raw : (smoothRssi * 0.6 + raw * 0.4);
+          var r = Math.round(smoothRssi);
+          history.push(r);
+          if (history.length > 40) history.shift();
+          if (bestRssi === null || r > bestRssi) bestRssi = r;
+
+          elRssi.textContent = r;
+          var z = zoneFor(r);
+          elZone.textContent = z.label;
+          elZoneSub.innerHTML = '';
+          elZoneSub.textContent = z.sub;
+          elDist.textContent = distanceFor(r);
+          elBest.textContent = bestRssi + ' dBm';
+          var scoreEl = $('scoreVal'); if (scoreEl) { var pct = Math.max(0, Math.min(100, ((r + 100) / 60) * 100)); scoreEl.textContent = Math.round(pct) + '%'; }
+          if (r >= -67 && foundCueArmed) { foundCueArmed = false; foundCue(); }
+          if (r < -78) { foundCueArmed = true; }
+          for (var i = 0; i < elSegs.length; i++) {
+            elSegs[i].className = i < z.segs ? 'on-' + (i + 1) : '';
+          }
+          // Trend vs ~8 readings ago
+          if (history.length >= 8) {
+            var delta = r - history[history.length - 8];
+            if (delta >= 3) { elTrend.className = 'chip hot'; elTrend.innerHTML = 'Trend<b>▲ HOTTER</b>'; }
+            else if (delta <= -3) { elTrend.className = 'chip cold'; elTrend.innerHTML = 'Trend<b>▼ COLDER</b>'; }
+            else { elTrend.className = 'chip'; elTrend.innerHTML = 'Trend<b>— STEADY</b>'; }
+          }
+          renderSpark();
+          updateSavedFromCurrent(r);
+          maybeBuzz(r);
+          schedulePing(r);
+        }
+
+        setInterval(function(){
+          if (!currentDevice || !lastAdvAt) return;
+          var ago = Math.round((Date.now() - lastAdvAt) / 1000);
+          var lr2 = $('lastReadVal'); if (lr2) lr2.textContent = ago <= 1 ? 'just now' : ago + 's ago';
+          if (ago >= 10) { showMsg('info', 'No signal for ' + ago + 's — the device may be out of range, switched off, or in a closed case that has stopped advertising. Head back to the last warm spot and circle out from there.'); }
+        }, 1000);
+        /* ---------------- Ping sound + buzz ---------------- */
+        var pingTimer = null, pingRssi = null;
+        function schedulePing(r) { pingRssi = r; }
+        setInterval(function () {
+          if (!$('optSound').checked || pingRssi === null || !currentDevice) return;
+          // interval is driven by how often this 300ms tick fires a beep:
+          // hotter = beep almost every tick, colder = rare beeps.
+          var heat = Math.max(0, Math.min(1, (pingRssi + 95) / 50)); // 0 cold → 1 hot
+          if (Math.random() < 0.15 + heat * 0.85) beep(heat);
+        }, 300);
+        function beep(heat) {
+          try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = 'sine';
+            o.frequency.value = 660 + heat * 520;
+            g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(); o.stop(audioCtx.currentTime + 0.13);
+          } catch (e) { /* audio unavailable — stay silent */ }
+        }
+        $('optSound').addEventListener('change', function(){ showMsg('info', this.checked ? 'Ping sound on — it will ping faster as you get closer once a device is tracking.' : 'Ping sound off.'); });
+        $('optBuzz').addEventListener('change', function(){ showMsg('info', this.checked ? 'Buzz when very close on — your phone will buzz when the signal is very strong.' : 'Buzz when very close off.'); });
+        function maybeBuzz(r) {
+          if (!$('optBuzz').checked || r < -52) return;
+          var now = Date.now();
+          if (now - lastBuzzAt < 2500) return;
+          lastBuzzAt = now;
+          if (navigator.vibrate) navigator.vibrate(120);
+        }
+
+        /* ---------------- Tracking a device ---------------- */
+        function setConnectedUI(name, live) {
+          elName.textContent = name || 'Unnamed device';
+          elConn.className = 'conn-state' + (live ? ' live' : '');
+          elConnText.textContent = live ? 'Connected — tracking live' : 'Not connected';
+          btnDisc.disabled = !currentDevice;
+          btnSave.disabled = !currentDevice;
+        }
+        function resetMeter() {
+          history = []; smoothRssi = null; bestRssi = null; rssiSeen = false; pingRssi = null;
+          elRssi.textContent = '––';
+          elZone.textContent = 'PICK A DEVICE';
+          elZoneSub.textContent = 'Your earbuds, headphones, speaker, tracker — anything Bluetooth.';
+          elDist.textContent = '—'; elBest.textContent = '—';
+          var sc = $('scoreVal'); if (sc) sc.textContent = '—';
+          var lr = $('lastReadVal'); if (lr) lr.textContent = '—';
+          lastAdvAt = 0;
+          elTrend.className = 'chip'; elTrend.innerHTML = 'Trend<b>—</b>';
+          for (var i = 0; i < elSegs.length; i++) elSegs[i].className = '';
+          renderSpark();
+        }
+
+        function onAdvertisementHandler(ev) { if (typeof ev.rssi === 'number') onRssi(ev.rssi); }
+        function onGattDisconnected() {
+          elConn.className = 'conn-state';
+          elConnText.textContent = 'Disconnected';
+          elZone.textContent = 'SIGNAL LOST';
+          elZoneSub.textContent = 'It dropped out — that usually means you walked away from it. Head back the way you came.';
+          pingRssi = null;
+        }
+        function startTracking(device) {
+          currentDevice = device;
+          resetMeter();
+          setConnectedUI(device.name, true);
+          hideMsg();
+          elZone.textContent = 'CONNECTED';
+          elZoneSub.textContent = 'Waiting for a signal reading… walk around slowly.';
+
+          device.removeEventListener('gattserverdisconnected', onGattDisconnected);
+          device.removeEventListener('advertisementreceived', onAdvertisementHandler);
+          device.addEventListener('gattserverdisconnected', onGattDisconnected);
+
+          // RSSI comes from advertisement events where the browser allows it.
+          var watching = false;
+          if (typeof device.watchAdvertisements === 'function') {
+            device.addEventListener('advertisementreceived', onAdvertisementHandler);
+            device.watchAdvertisements().then(function () { watching = true; }).catch(function () { watching = false; noRssiNote(); });
+          } else {
+            noRssiNote();
+          }
+          // Try a GATT connection too — keeps the link warm on many devices.
+          if (device.gatt) {
+            device.gatt.connect().catch(function () { /* many earbuds refuse GATT — advertisements may still flow */ });
+          }
+          setTimeout(function () { if (!rssiSeen) noRssiNote(); }, 6000);
+        }
+        var noRssiShown = false;
+        function noRssiNote() {
+          if (rssiSeen || noRssiShown) return;
+          noRssiShown = true;
+          showMsg('info', 'Connected, but this browser/device isn\u2019t giving us live RSSI readings — so the meter can\u2019t run for this one. It\u2019s still saved below, and Manual hunt works for it.');
+          elZone.textContent = 'CONNECTED';
+          elZoneSub.textContent = 'No live signal readings from this device/browser combo.';
+        }
+
+        btnFind.addEventListener('click', function () {
+          if (!btSupported) {
+            showMsg('info', 'This browser can\u2019t use Bluetooth. Follow the steps below to open this page in Chrome — or use Manual hunt, which works anywhere.');
+            $('btGuide').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
+          hideMsg(); noRssiShown = false;
+          navigator.bluetooth.requestDevice({
+            acceptAllDevices: true,
+            optionalServices: ['battery_service', 'device_information', 0x1802]
+          }).then(function (device) {
+            startTracking(device);
+            upsertSaved(device, device.name);
+          }).catch(function (err) {
+            if (err && err.name === 'NotFoundError') {
+              showMsg('info', 'Picker closed — nothing picked. Tap “Find a device” when you\u2019re ready.');
+            } else {
+              showMsg('err', 'Couldn\u2019t start Bluetooth: ' + (err && err.message ? err.message : err));
+            }
+          });
+        });
+
+        btnDisc.addEventListener('click', function () {
+          if (currentDevice) {
+            try { currentDevice.removeEventListener('advertisementreceived', onAdvertisementHandler); } catch (e) {}
+            try { currentDevice.removeEventListener('gattserverdisconnected', onGattDisconnected); } catch (e) {}
+            try { if (currentDevice.gatt && currentDevice.gatt.connected) currentDevice.gatt.disconnect(); } catch (e) {}
+            try { if (currentDevice.unwatchAdvertisements) currentDevice.unwatchAdvertisements(); } catch (e) {}
+          }
+          currentDevice = null;
+          resetMeter();
+          setConnectedUI('No device picked yet', false);
+          elName.textContent = 'No device picked yet';
+        });
+
+        btnSave.addEventListener('click', function () {
+          if (!currentDevice) return;
+          upsertSaved(currentDevice, currentDevice.name);
+          showMsg('ok', 'Saved on this device. It\u2019s in the list below — rename it so future-you knows which one it is.');
+          renderSaved();
+        });
+
+        /* ---------------- Saved devices ---------------- */
+        var LS_SAVED = 'findd-saved-v1';
+        function persistSaved(){ try { localStorage.setItem(LS_SAVED, JSON.stringify(saved.map(function(x){ return { id: x.id, name: x.name, lastRssi: x.lastRssi, lastSeen: x.lastSeen ? x.lastSeen.toISOString() : null }; }))); } catch(e) {} }
+        function loadSaved(){ try { var arr = JSON.parse(localStorage.getItem(LS_SAVED) || '[]'); if (Array.isArray(arr)) arr.forEach(function(x){ if (x && x.id) saved.push({ id: x.id, name: x.name || 'Unnamed device', device: null, lastRssi: (typeof x.lastRssi === 'number' ? x.lastRssi : null), lastSeen: x.lastSeen ? new Date(x.lastSeen) : null }); }); } catch(e) {} }
+        loadSaved();
+        function upsertSaved(device, name) {
+          for (var i = 0; i < saved.length; i++) {
+            if (saved[i].id === device.id) { saved[i].device = device; persistSaved(); renderSaved(); return; }
+          }
+          saved.push({ id: device.id, name: name || 'Unnamed device', device: device, lastRssi: null, lastSeen: null });
+          persistSaved(); renderSaved();
+        }
+        function updateSavedFromCurrent(r) {
+          if (!currentDevice) return;
+          for (var i = 0; i < saved.length; i++) {
+            if (saved[i].id === currentDevice.id) {
+              saved[i].lastRssi = r; saved[i].lastSeen = new Date(); persistSaved();
+              var meta = document.querySelector('[data-meta="' + cssEscape(saved[i].id) + '"]');
+              if (meta) meta.textContent = metaText(saved[i]);
+            }
+          }
+        }
+        function cssEscape(s) { return String(s).replace(/[^a-zA-Z0-9_-]/g, '\\$&'); }
+        function metaText(s) {
+          if (s.lastRssi === null) return 'No reading yet';
+          var t = s.lastSeen ? s.lastSeen.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+          return 'Last: ' + s.lastRssi + ' dBm · ' + distanceFor(s.lastRssi) + (t ? ' · ' + t : '');
+        }
+        function renderSaved() {
+          var list = $('savedList');
+          list.innerHTML = '';
+          $('savedEmpty').style.display = saved.length ? 'none' : 'block';
+          saved.forEach(function (s) {
+            var row = document.createElement('div');
+            row.className = 'saved-row';
+            var main = document.createElement('div');
+            main.className = 'saved-main';
+            var input = document.createElement('input');
+            input.type = 'text'; input.value = s.name; input.setAttribute('aria-label', 'Device name');
+            input.addEventListener('change', function () { s.name = input.value.trim() || 'Unnamed device'; input.value = s.name; persistSaved(); });
+            var meta = document.createElement('div');
+            meta.className = 'saved-meta';
+            meta.setAttribute('data-meta', s.id);
+            meta.textContent = metaText(s);
+            main.appendChild(input); main.appendChild(meta);
+            var btnTrack = document.createElement('button');
+            btnTrack.type = 'button'; btnTrack.className = 'small'; btnTrack.textContent = 'Track';
+            btnTrack.addEventListener('click', function () {
+              if (s.device) { noRssiShown = false; startTracking(s.device); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+            });
+            var btnForget = document.createElement('button');
+            btnForget.type = 'button'; btnForget.className = 'small danger'; btnForget.textContent = 'Forget';
+            btnForget.addEventListener('click', function () {
+              saved = saved.filter(function (x) { return x.id !== s.id; });
+              persistSaved(); renderSaved();
+            });
+            var btnRing = document.createElement('button');
+            btnRing.type = 'button'; btnRing.className = 'small'; btnRing.textContent = 'Ring it (if supported)';
+            btnRing.addEventListener('click', function () { ringDevice(s.device || null, btnRing, s.name); });
+            row.appendChild(main); row.appendChild(btnTrack); row.appendChild(btnRing); row.appendChild(btnForget);
+            list.appendChild(row);
+          });
+        }
+        renderSaved();
+
+        // Restore devices this browser has already been given permission for.
+        if (btSupported && typeof navigator.bluetooth.getDevices === 'function') {
+          navigator.bluetooth.getDevices().then(function (devices) {
+            devices.forEach(function (d) { upsertSaved(d, d.name); });
+          }).catch(function () { /* not permitted here — picker still works */ });
+        }
+
+        /* ---------------- Manual hunt: last-seen + checklist ---------------- */
+        var LS_LASTSEEN = 'findd-lastseen-v1';
+        var LS_HUNT = 'findd-hunt-v1';
+        var HUNT_PLACES = ["Couch and chairs — down the sides and under cushions", "Bed — under pillows, in the bedding, on the floor beside it", "Car — footwells, centre console, boot", "Bags — gym bag, backpack, handbag, work bag", "Pockets — jacket, jeans, shorts you wore last", "Bathroom and laundry — benches, laundry basket", "Desk and kitchen bench — under papers and clutter", "Charging spot — where it usually charges"];
+        var huntDone = {};
+        try { huntDone = JSON.parse(localStorage.getItem(LS_HUNT) || '{}') || {}; } catch(e) { huntDone = {}; }
+        function renderHuntProgress(){
+          var n = HUNT_PLACES.filter(function(_, i){ return huntDone[i]; }).length;
+          $('huntProgress').textContent = n ? (n + ' of ' + HUNT_PLACES.length + ' places checked' + (n === HUNT_PLACES.length ? " — if it's not in any of them, re-check the warmest radar spot and your last-seen note." : '.')) : '';
+        }
+        function renderHunt(){
+          var wrap = $('huntChecklist'); if (!wrap) return; wrap.innerHTML = '';
+          HUNT_PLACES.forEach(function(place, i){
+            var lab = document.createElement('label'); lab.className = 'check-item';
+            var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!huntDone[i];
+            cb.addEventListener('change', function(){ huntDone[i] = cb.checked; try { localStorage.setItem(LS_HUNT, JSON.stringify(huntDone)); } catch(e) {} renderHuntProgress(); });
+            var sp = document.createElement('span'); sp.textContent = place;
+            lab.appendChild(cb); lab.appendChild(sp); wrap.appendChild(lab);
+          });
+          renderHuntProgress();
+        }
+        function renderLastSeen(){
+          var rec = null;
+          try { rec = JSON.parse(localStorage.getItem(LS_LASTSEEN) || 'null'); } catch(e) {}
+          if (rec && rec.place) {
+            $('lastSeenStatus').textContent = 'Last seen: ' + rec.place + ' — ' + new Date(rec.at).toLocaleString() + ' (saved on this device only).';
+            $('lastSeenPlace').value = rec.place;
+          }
+        }
+        $('btnLastSeen').addEventListener('click', function(){
+          var place = $('lastSeenPlace').value.trim();
+          if (!place) { $('lastSeenStatus').textContent = 'Type where you last had it first.'; return; }
+          try { localStorage.setItem(LS_LASTSEEN, JSON.stringify({ place: place, at: Date.now() })); } catch(e) {}
+          renderLastSeen();
+        });
+        $('btnHuntReset').addEventListener('click', function(){
+          huntDone = {}; try { localStorage.removeItem(LS_HUNT); } catch(e) {}
+          $('foundStatus').textContent = ''; renderHunt();
+        });
+        $('btnFoundIt').addEventListener('click', function(){
+          foundCue();
+          $('foundStatus').textContent = 'Found it — nice one. Noted at ' + new Date().toLocaleTimeString() + '.';
+        });
+        renderHunt(); renderLastSeen();
+        /* ---------------- Manual hunt ---------------- */
+        var hunt = null;
+        $('btnHuntStart').addEventListener('click', function () {
+          var name = $('huntName').value.trim();
+          if (!name) { var hm = $('huntMsg'); if (hm) { hm.className = 'msg show info'; hm.textContent = 'Type what you are hunting first — for example, Left earbud.'; } $('huntName').focus(); return; }
+          hunt = { name: name, spots: [], found: false };
+          $('huntStart').hidden = true;
+          $('huntLive').hidden = false;
+          $('huntTitle').textContent = 'Hunting: ' + name;
+          $('huntStatus').textContent = 'Spot 1 — stand where you last had them, then move and tap at each new spot.';
+          $('huntLog').innerHTML = '';
+          $('huntDone').innerHTML = '';
+        });
+        function logSpot(kind) {
+          if (!hunt) return;
+          hunt.spots.push({ kind: kind, at: new Date() });
+          var n = hunt.spots.length;
+          var ups = hunt.spots.filter(function (s) { return s.kind === 'up'; }).length;
+          var li = document.createElement('li');
+          var t = document.createElement('span'); t.className = 't';
+          t.textContent = hunt.spots[n - 1].at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+          var body = document.createElement('span');
+          if (kind === 'up') { body.innerHTML = '<span class="up">▲ Stronger</span> — spot ' + n + '. Keep going this direction.'; }
+          else { body.innerHTML = '<span class="down">▼ Weaker</span> — spot ' + n + '. Turn back toward spot ' + Math.max(1, n - 1) + '.'; }
+          li.appendChild(t); li.appendChild(body);
+          $('huntLog').prepend(li);
+          $('huntStatus').textContent = 'Spot ' + (n + 1) + ' — ' + ups + ' stronger, ' + (n - ups) + ' weaker so far.';
+          if (navigator.vibrate) navigator.vibrate(30);
+        }
+        $('btnStronger').addEventListener('click', function () { logSpot('up'); });
+        $('btnWeaker').addEventListener('click', function () { logSpot('down'); });
+        function endHunt(foundIt) {
+          if (!hunt) return;
+          var done = document.createElement('p');
+          done.className = 'empty';
+          done.textContent = (foundIt ? '✓ Found: ' : 'Hunt ended: ') + hunt.name + ' — ' + hunt.spots.length + ' spots checked.';
+          $('huntDone').appendChild(done);
+          hunt = null;
+          $('huntLive').hidden = true;
+          $('huntStart').hidden = false;
+          $('huntName').value = '';
+        }
+        $('btnFound').addEventListener('click', function () { endHunt(true); });
+        $('btnHuntEnd').addEventListener('click', function () { endHunt(false); });
+      })();
+    </script>
+  </body>
+</html>

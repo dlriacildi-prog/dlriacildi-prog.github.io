@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Rhyme — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ textarea{min-height:150px;line-height:1.6}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800;width:100%} button.small{font-size:13px;padding:8px}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}.ok{color:#8fe388;font-size:14px}
+ .word{display:inline-block;background:#2a343f;border-radius:6px;padding:3px 9px;font-size:14px;margin:2px;color:#fff}
+ .line{border-bottom:1px solid #2e3944;padding:6px 0;font-size:14px;color:#d7dee5}.line:last-child{border-bottom:none}
+ mark{background:#ffea00;color:#111;border-radius:3px;padding:0 2px}
+ .scheme{font-weight:900;color:#ffea00}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Rhyme</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>A songwriter's rhyme tool — everything open, no paywall</h2>
+ <p>Find perfect rhymes, slant rhymes and near rhymes, count syllables, and write in a notepad that counts every line and letters your rhyme scheme for you. Your songs live on this device only.</p>
+ <p><strong>Honest limits:</strong> the bundled dictionary holds <span id="dictSize">…</span> real words, counted on this page — a small, real dataset, not a claim of a million words. Rhyme matching is a spelling-and-ending-sound approximation, so use your ear for the final call. No AI lyric generation is claimed or offered — the words are yours.</p>
+ <p id="stats"></p></div>
+
+ <div class="card"><h2>Rhyme finder</h2>
+ <label for="rhymeInput">Word to rhyme</label>
+ <div class="row"><input id="rhymeInput" placeholder="e.g. light, heart, time"><button class="primary" id="rhymeGo" style="width:auto">Find rhymes</button></div>
+ <p id="rhymeMsg"></p><div id="rhymeOut"></div></div>
+
+ <div class="card"><h2>Syllable counter</h2>
+ <label for="sylInput">A word, a line, or a whole verse</label>
+ <div class="row"><input id="sylInput" placeholder="e.g. beautiful melody"><button class="primary" id="sylGo" style="width:auto">Count</button></div>
+ <p id="sylOut"></p></div>
+
+ <div class="card"><h2>Songwriter's notepad</h2>
+ <label for="songTitle">Song / project title</label><input id="songTitle" placeholder="Untitled song">
+ <label for="songText">Lyrics — one line per line</label><textarea id="songText" placeholder="Write your lines here…"></textarea>
+ <p id="schemeOut"></p><div id="lineCounts"></div>
+ <h2 style="margin-top:12px">Internal rhymes inside your lines</h2>
+ <p>The extra other rhyme lookups don't do: rhymes <em>inside</em> a line are highlighted, not just the line endings.</p>
+ <div id="internalOut"></div>
+ <div class="row" style="margin-top:10px"><button class="primary" id="songSave" style="width:auto">Save song</button><button id="songNew">New song</button></div>
+ <p id="songMsg"></p></div>
+
+ <div class="card"><h2>Saved songs &amp; projects</h2><div id="songList"></div></div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Rhyme — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const WORDS = ("cat hat bat rat mat sat pat chat flat brat scat man can ran fan pan plan van tan ban clan scan span map cap tap lap rap snap trap clap slap gap nap wrap back pack sack track black crack stack snack lack rack made fade shade grade trade blade age page stage cage rage wage sage paid laid maid sail mail tail fail rail nail trail hail jail snail rain pain main train brain chain plain gain stain grain drain air hair fair pair stair chair flair make take lake cake bake fake wake snake shake stake sale tale male scale whale pale stale all ball call fall wall tall small hall mall stall ham jam ram slam sham name game came same flame blame shame frame tame lame dance chance glance hand land band sand stand grand strand bland sang rang hang bang gang bank tank rank thank blank drank sank plank mask task bask flask fast last past cast blast vast late date fate gate rate hate mate plate state skate save wave gave brave cave grave slave shave pave saw law raw draw straw flaw claw paw dream team stream cream scream steam gleam beam seam hear near dear clear fear year gear tear eat beat heat seat meat treat cheat wheat neat feat neck check deck wreck peck bed red fed led shed bell sell tell fell well shell smell spell dwell yell hell ten pen hen men then when den end send friend spend bend lend trend blend mend went sent tent rent bent spent best rest test west nest chest guest quest zest crest ice nice rice price twice slice spice dice mice vice ride side wide hide pride slide tide glide bride stride life knife wife will fill hill still kill skill chill thrill pill mill drill spill time lime dime crime prime slime chime in win skin spin thin chin grin twin line fine mine nine shine wine dine pine sing ring king wing thing bring sting swing spring string think drink pink sink link blink wink shrink stink trip ship slip dip hip lip flip grip strip clip fire wire tire hire wish fish dish swish list mist twist wrist fist it sit hit bit fit quit split grit spit knit road load toad broad rock lock clock block sock shock stock flock knock mock code mode rode node dog log fog jog frog blog hog clog old cold gold hold fold bold told sold mould home bone stone phone tone zone cone lone song long strong wrong good wood stood cool pool fool tool school stool spool room boom zoom groom broom moon soon noon spoon top stop drop hop shop chop pop crop prop mop flop hope rope cope scope slope nope pope more store core score shore sore bore tore wore cross loss boss toss gloss moss floss most post host cost lost frost ghost hot not got lot spot plot shot knot trot slot loud cloud proud sound round ground found pound wound hound bound touch couch pouch ouch slouch bounce pounce ounce now how cow down town brown crown clown frown boy joy toy rude crude dude nude prude blue true due cue hue glue clue sue luck duck buck stuck truck suck tuck pluck stuff buff puff cuff bluff fluff hug rug bug mug dug slug plug shrug full pull bull dull hull skull gull jump bump pump lump dump thump stump grump sun run fun gun stun spun shun bun pun lunch bunch punch crunch brunch hunch sung rung hung lung swung strung drunk sunk trunk chunk junk skunk bunk funk hunt blunt grunt stunt brunt up cup pup fur blur slur spur burn turn churn urn rush brush crush blush flush hush lush mush push bush just trust must dust rust bust gust crust thrust cute mute flute brute sky fly try cry dry shy sly fry spy why my by light night right bright flight sight tight fight might heart start part art chart smart dart cart mart love dove above glove shove move prove rhyme climb day way say play stay ray pray tray clay spray sway snow show glow flow slow blow know throw own known grow near dear wear bear pear bread dead head lead thread spread sign design align resign attack snack black crack event prevent create relate debate estate desire admire expire inspire melody harmony beauty duty happy sunny money funny honey bunny puppy lucky today away tonight midnight delight forever never ever together remember river silver lover cover brother mother another summer winter singer writer fighter brighter lighter").split(/\s+/);
+const ENDING_OVERRIDES = {love:'uv',dove:'uv',above:'uv',glove:'uv',shove:'uv',move:'oov',prove:'oov',heart:'art',rhyme:'ime',climb:'ime',today:'ay',away:'ay',someday:'ay',tonight:'ight',midnight:'ight',delight:'ight',melody:'ody',harmony:'ody',tongue:'ung',rough:'uff',tough:'uff',enough:'uff',alone:'oan',wear:'ear',bear:'ear',pear:'ear',honey:'i',money:'i'};
+const DICTIONARY = Array.from(new Set(WORDS.map(w=>w.toLowerCase()))).sort();
+function cleanWord(w){ return String(w==null?'':w).toLowerCase().replace(/[^a-z]/g,''); }
+function syllableCount(word){
+  const w=cleanWord(word); if(!w) return 0; if(w.length<=3) return 1;
+  const groups=w.match(/[aeiouy]+/g)||[];
+  let n=groups.length;
+  if(/[^aeiouy]e$/.test(w)){ if(!/[^aeiouy]le$/.test(w)) n-=1; }
+  else if(/e$/.test(w)&&groups.length>1){ n-=1; }
+  return Math.max(1,n);
+}
+function syllableCountPhrase(text){
+  const words=String(text==null?'':text).split(/[^A-Za-z']+/).filter(Boolean);
+  let total=0; const per=words.map(w=>{ const c=syllableCount(w); total+=c; return {word:w,count:c}; });
+  return {total:total, per:per};
+}
+function endingKey(word){
+  const raw=cleanWord(word); if(!raw) return '';
+  if(Object.prototype.hasOwnProperty.call(ENDING_OVERRIDES,raw)) return ENDING_OVERRIDES[raw];
+  let s=raw.replace(/ph/g,'f').replace(/ck/g,'k').replace(/eigh/g,'ay').replace(/aigh/g,'ay').replace(/tch/g,'ch').replace(/dge/g,'j');
+  let silentE=false;
+  if(/[^aeiouy]e$/.test(s)&&s.length>3&&/[aeiouy]/.test(s.slice(0,-1))){ silentE=true; s=s.slice(0,-1); }
+  const groups=[]; const re=/[aeiouy]+/g; let m;
+  while((m=re.exec(s))!==null){ groups.push({start:m.index,text:m[0]}); }
+  if(!groups.length) return s;
+  const last=groups[groups.length-1];
+  let key=s.slice(last.start)+(silentE?'e':'');
+  key=key.replace(/ie/g,'ee').replace(/ei/g,'ee').replace(/ea/g,'ee').replace(/ey/g,'ay').replace(/oy/g,'oi').replace(/(.)\1+/g,'$1');
+  if(key==='y') key='i';
+  return key;
+}
+function vowelCore(key){ const m=String(key).match(/[aeiou]+/); return m?m[0]:''; }
+function groupBySyllables(words){
+  const out={};
+  words.forEach(w=>{ const n=syllableCount(w); if(!out[n]) out[n]=[]; out[n].push(w); });
+  Object.keys(out).forEach(k=>out[k].sort());
+  return out;
+}
+function findRhymes(query){
+  const q=cleanWord(query); const key=endingKey(q); const core=vowelCore(key);
+  const perfect=[],slant=[],near=[];
+  DICTIONARY.forEach(w=>{
+    if(w===q) return;
+    const k=endingKey(w);
+    if(k===key){ perfect.push(w); return; }
+    const wc=vowelCore(k);
+    // slant: same vowel sound AND the same final consonant (or both ending open on that vowel)
+    if(core&&wc===core&&k.slice(-1)===key.slice(-1)){ slant.push(w); return; }
+    if(k&&key&&(k.slice(-1)===key.slice(-1)||k.slice(-2)===key.slice(-2))){ near.push(w); }
+  });
+  return {word:q,key:key,syllables:syllableCount(q),
+    perfect:groupBySyllables(perfect), slant:groupBySyllables(slant.slice(0,60)), near:groupBySyllables(near.slice(0,40)),
+    counts:{perfect:perfect.length,slant:Math.min(slant.length,60),near:Math.min(near.length,40)}};
+}
+function lineEndWord(line){ const ws=String(line||'').split(/[^A-Za-z']+/).filter(Boolean); return ws.length?cleanWord(ws[ws.length-1]):''; }
+function rhymeScheme(lines){
+  const map={}; let next=0; const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  return (lines||[]).map(line=>{
+    const end=lineEndWord(line); if(!end) return '';
+    const k=endingKey(end);
+    if(!(k in map)){ map[k]=letters[next%26]; next++; }
+    return map[k];
+  });
+}
+function findInternalRhymes(line){
+  const tokens=String(line||'').split(/([^A-Za-z']+)/);
+  const words=[]; tokens.forEach((t,i)=>{ const c=cleanWord(t); if(c) words.push({token:t,clean:c,index:i,key:endingKey(c)}); });
+  const pairs=[]; const marked=new Set();
+  for(let i=0;i<words.length;i++){ for(let j=i+1;j<words.length;j++){
+    if(words[i].clean!==words[j].clean&&words[i].key&&words[i].key===words[j].key){
+      const inside = i<words.length-1||j<words.length-1;
+      if(inside){ pairs.push([words[i].clean,words[j].clean]); marked.add(words[i].index); marked.add(words[j].index); }
+    }
+  }}
+  return {pairs:pairs, markedIndexes:Array.from(marked).sort((a,b)=>a-b), tokens:tokens};
+}
+function emptySongs(){ return []; }
+function songLineCounts(text){
+  return String(text||'').split('\n').map(line=>({line:line, syllables:syllableCountPhrase(line).total, endWord:lineEndWord(line)}));
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let songs=loadJSON('drhyme-songs', emptySongs()); if(!Array.isArray(songs)) songs=emptySongs();
+let currentId=null;
+function save(){ try{ localStorage.setItem('drhyme-songs', JSON.stringify(songs)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+document.getElementById('dictSize').textContent=DICTIONARY.length;
+document.getElementById('stats').innerHTML='<span class="tag">Dictionary: '+DICTIONARY.length+' words</span><span class="tag">Saved songs: '+songs.length+'</span>';
+function renderRhymes(){
+  const q=document.getElementById('rhymeInput').value; const r=findRhymes(q);
+  if(!r.word){ document.getElementById('rhymeMsg').textContent='Type a word first.'; return; }
+  document.getElementById('rhymeMsg').innerHTML='Ending sound key <strong>'+esc(r.key)+'</strong> · '+r.syllables+' syllable'+(r.syllables===1?'':'s')+' · '+r.counts.perfect+' perfect, '+r.counts.slant+' slant, '+r.counts.near+' near in the bundled dictionary.';
+  function block(title,grouped){ const keys=Object.keys(grouped); if(!keys.length) return ''; return '<h2 style="margin-top:10px">'+title+'</h2>'+keys.map(k=>'<p>'+k+' syllable'+(k==='1'?'':'s')+':</p><p>'+grouped[k].map(w=>'<span class="word">'+esc(w)+'</span>').join('')+'</p>').join(''); }
+  document.getElementById('rhymeOut').innerHTML=block('Perfect rhymes',r.perfect)+block('Slant rhymes (same vowel sound)',r.slant)+block('Near rhymes (similar ending)',r.near)||'<p>No matches in the bundled dictionary for that word yet.</p>';
+}
+document.getElementById('rhymeGo').addEventListener('click',renderRhymes);
+document.getElementById('rhymeInput').addEventListener('keydown',e=>{ if(e.key==='Enter') renderRhymes(); });
+document.getElementById('sylGo').addEventListener('click',()=>{
+  const v=document.getElementById('sylInput').value; const r=syllableCountPhrase(v);
+  document.getElementById('sylOut').innerHTML=v.trim()? '<strong>'+r.total+' syllable'+(r.total===1?'':'s')+'</strong> — '+r.per.map(p=>esc(p.word)+' ('+p.count+')').join(' · ') : 'Type something to count.';
+});
+function renderNotepad(){
+  const text=document.getElementById('songText').value; const lines=text.split('\n');
+  const counts=songLineCounts(text); const scheme=rhymeScheme(lines);
+  document.getElementById('schemeOut').innerHTML=text.trim()? 'Rhyme scheme: <span class="scheme">'+scheme.join(' ')+'</span>' : '';
+  document.getElementById('lineCounts').innerHTML=counts.map((c,i)=>c.line.trim()?'<div class="line">'+esc(c.line)+' <span class="tag">'+c.syllables+' syl</span>'+(scheme[i]?' <span class="scheme">'+esc(scheme[i])+'</span>':'')+'</div>':'').join('');
+  document.getElementById('internalOut').innerHTML=lines.filter(l=>l.trim()).map(l=>{
+    const f=findInternalRhymes(l); if(!f.markedIndexes.length) return '<div class="line">'+esc(l)+'</div>';
+    return '<div class="line">'+f.tokens.map((t,i)=>f.markedIndexes.includes(i)?'<mark>'+esc(t)+'</mark>':esc(t)).join('')+'</div>';
+  }).join('')||'<p>Write some lines and internal rhymes will light up here.</p>';
+}
+document.getElementById('songText').addEventListener('input',renderNotepad);
+function renderSongs(){
+  document.getElementById('stats').innerHTML='<span class="tag">Dictionary: '+DICTIONARY.length+' words</span><span class="tag">Saved songs: '+songs.length+'</span>';
+  document.getElementById('songList').innerHTML=songs.length? songs.map(s=>'<div class="line"><strong>'+esc(s.title)+'</strong> — '+s.text.split('\n').filter(l=>l.trim()).length+' line(s) <button class="small" data-open="'+s.id+'">Open</button> <button class="small" data-del="'+s.id+'">Delete</button></div>').join('') : '<p>No saved songs yet. Write one above and save it — it stays on this device.</p>';
+}
+document.getElementById('songSave').addEventListener('click',()=>{
+  const title=document.getElementById('songTitle').value.trim()||'Untitled song'; const text=document.getElementById('songText').value;
+  if(!text.trim()){ document.getElementById('songMsg').textContent='Write some lyrics first.'; return; }
+  if(currentId){ const s=songs.find(x=>x.id===currentId); if(s){ s.title=title; s.text=text; } }
+  else { currentId='s'+Date.now(); songs.unshift({id:currentId,title:title,text:text}); }
+  save(); renderSongs(); document.getElementById('songMsg').innerHTML='<span class="ok">Saved on this device.</span>';
+});
+document.getElementById('songNew').addEventListener('click',()=>{ currentId=null; document.getElementById('songTitle').value=''; document.getElementById('songText').value=''; renderNotepad(); document.getElementById('songMsg').textContent=''; });
+document.getElementById('songList').addEventListener('click',e=>{
+  const o=e.target.closest('button[data-open]'), d=e.target.closest('button[data-del]');
+  if(o){ const s=songs.find(x=>x.id===o.dataset.open); if(s){ currentId=s.id; document.getElementById('songTitle').value=s.title; document.getElementById('songText').value=s.text; renderNotepad(); } }
+  if(d){ songs=songs.filter(x=>x.id!==d.dataset.del); if(currentId===d.dataset.del) currentId=null; save(); renderSongs(); }
+});
+renderSongs(); renderNotepad();
+</script>
+</body>
+</html>

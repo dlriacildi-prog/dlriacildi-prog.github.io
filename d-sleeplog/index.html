@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D SleepLog — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800;width:100%} button.small{font-size:13px;padding:8px}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .hist{border-bottom:1px solid #2e3944;padding:8px 0;font-size:14px;color:#d7dee5}.hist:last-child{border-bottom:none}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+ .note{font-size:12px;color:#aeb9c2;border:1px solid #3a4753;border-radius:8px;padding:8px}
+ table{width:100%;border-collapse:collapse;font-size:12px;color:#d7dee5} th,td{border:1px solid #3a4753;padding:5px;text-align:left} th{color:#ffea00}
+ @media print{ body{background:#fff;color:#000} header,footer,.d-suite-footer,.noprint{display:none} .card{border:none;background:#fff} .card h2,p,td,th{color:#000} }
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D SleepLog</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>A sleep diary — honest about what it is</h2>
+ <p>D SleepLog is a sleep <strong>diary</strong>. You type in when you went to bed and when you woke up, and it does the duration maths, keeps your quality ratings and notes, and shows your averages and trends.</p>
+ <p class="note"><strong>What this app does NOT do:</strong> it does not track or measure your sleep. It does not detect sleep stages, it does not listen for snoring or sounds, and it does not score your sleep from a microphone or movement. Every number here comes from entries you logged yourself. This is a diary, not medical advice — if you have sleep or health concerns, talk to a doctor.</p>
+ <p>Everything stays on this device only. No data leaves this browser.</p></div>
+
+ <div class="card noprint"><h2>Log a night</h2>
+ <div class="row"><div><label for="bedDate">Went to bed — date</label><input id="bedDate" type="date"></div>
+ <div><label for="bedTime">Went to bed — time</label><input id="bedTime" type="time" value="22:30"></div></div>
+ <div class="row"><div><label for="wakeDate">Woke up — date</label><input id="wakeDate" type="date"></div>
+ <div><label for="wakeTime">Woke up — time</label><input id="wakeTime" type="time" value="06:30"></div></div>
+ <label for="quality">How did you sleep? (1 = rough, 5 = great)</label>
+ <select id="quality"><option value="1">1 — rough</option><option value="2">2</option><option value="3" selected>3 — okay</option><option value="4">4</option><option value="5">5 — great</option></select>
+ <label>Tags (tap any that apply)</label><div class="row" id="tagBox"></div>
+ <label for="note">Note (optional)</label><input id="note" placeholder="e.g. woke twice, vivid dreams">
+ <div class="err" id="eErr"></div><button class="primary" id="addEntry">Save night</button></div>
+
+ <div class="card"><h2>Your averages and trends</h2><div id="stats"></div></div>
+
+ <div class="card"><h2>History</h2><div id="history"></div></div>
+
+ <div class="card noprint"><h2>Gentle wake alarm</h2>
+ <p>Set a wake time and a window. While this page stays open, D SleepLog will show a big wake-up message at the first moment inside that window. It makes no claim about sleep stages — the window is simply a time range you choose — and it can only work while this page is open on this device, so never rely on it as your only alarm.</p>
+ <div class="row"><div><label for="alarmTime">Wake time</label><input id="alarmTime" type="time" value="06:30"></div>
+ <div><label for="alarmWindow">Window (minutes before)</label><select id="alarmWindow"><option value="0">0 — right on time</option><option value="15">15</option><option value="30" selected>30</option><option value="45">45</option></select></div></div>
+ <div class="row"><button class="small" id="alarmOn">Turn alarm on</button><button class="small" id="alarmOff">Turn alarm off</button></div>
+ <p id="alarmStatus"></p><p id="alarmFired" style="font-size:22px;color:#ffea00;font-weight:800"></p></div>
+
+ <div class="card"><h2>Printable 2-week sleep diary</h2>
+ <p>The grid format sleep clinics ask patients to bring: one row per night for the last 14 nights, ready to print or save as a PDF from your browser's print menu.</p>
+ <div id="diary"></div>
+ <div class="row noprint"><button class="small" id="printBtn">Print the 2-week diary</button></div></div>
+
+ <div class="card noprint"><h2>Your data — you own it</h2>
+ <div class="row"><button class="small" id="csvBtn">Download CSV</button><button class="small" id="jsonBtn">Download JSON</button>
+ <button class="small" id="clearBtn">Delete everything</button></div>
+ <label for="importFile">Import a D SleepLog JSON file</label><input id="importFile" type="file" accept=".json,application/json">
+ <div class="err" id="ioMsg"></div></div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D SleepLog — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const TAGS = ['Caffeine','Alcohol','Screens late','Exercise','Naps','Stress','Big meal late'];
+function isValidDateString(s){
+  if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d=new Date(s+'T00:00:00Z'); return !isNaN(d) && d.toISOString().slice(0,10)===s;
+}
+function isValidTimeString(s){
+  if(typeof s!=='string'||!/^\d{2}:\d{2}$/.test(s)) return false;
+  const h=+s.slice(0,2), m=+s.slice(3,5); return h>=0&&h<=23&&m>=0&&m<=59;
+}
+function addDays(iso,days){ const d=new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+days); return d.toISOString().slice(0,10); }
+function diffDays(a,b){ return Math.round((new Date(b+'T00:00:00Z')-new Date(a+'T00:00:00Z'))/86400000); }
+function dateTimeMinutes(date,time){ return Math.round(new Date(date+'T00:00:00Z').getTime()/60000) + (+time.slice(0,2))*60 + (+time.slice(3,5)); }
+function durationMinutes(e){ return dateTimeMinutes(e.wakeDate,e.wakeTime)-dateTimeMinutes(e.bedDate,e.bedTime); }
+function formatMinutes(min){
+  if(min==null||isNaN(min)) return '—';
+  const r=Math.round(min); const h=Math.floor(r/60), m=r%60;
+  return h+'h '+(m<10?'0':'')+m+'m';
+}
+function validateEntry(raw,existing){
+  const errors=[];
+  if(!raw||typeof raw!=='object') return {ok:false,errors:['entry is missing'],entry:null};
+  if(!isValidDateString(raw.bedDate)) errors.push('a real bed date is required');
+  if(!isValidDateString(raw.wakeDate)) errors.push('a real wake date is required');
+  if(!isValidTimeString(raw.bedTime)) errors.push('a real bed time is required (HH:MM)');
+  if(!isValidTimeString(raw.wakeTime)) errors.push('a real wake time is required (HH:MM)');
+  const q=Number(raw.quality);
+  if(!Number.isInteger(q)||q<1||q>5) errors.push('quality must be a whole number from 1 to 5');
+  const tags=[]; (Array.isArray(raw.tags)?raw.tags:[]).forEach(t=>{ if(!TAGS.includes(t)) errors.push('unknown tag: '+t); else if(!tags.includes(t)) tags.push(t); });
+  let dur=null;
+  if(errors.length===0){
+    dur=durationMinutes(raw);
+    if(dur<=0) errors.push('wake time must be after bed time');
+    if(dur>1440) errors.push('a night longer than 24 hours looks wrong — check the dates');
+  }
+  if(errors.length===0&&Array.isArray(existing)){
+    if(existing.some(e=>e.bedDate===raw.bedDate&&e.bedTime===raw.bedTime)) errors.push('you already logged a night starting at that bed time');
+  }
+  if(errors.length) return {ok:false,errors:errors,entry:null};
+  return {ok:true,errors:[],entry:{bedDate:raw.bedDate,bedTime:raw.bedTime,wakeDate:raw.wakeDate,wakeTime:raw.wakeTime,quality:q,tags:tags,note:typeof raw.note==='string'?raw.note.trim().slice(0,300):'',minutes:dur}};
+}
+function sortEntries(list){ return (Array.isArray(list)?list.slice():[]).sort((a,b)=>dateTimeMinutes(a.bedDate,a.bedTime)-dateTimeMinutes(b.bedDate,b.bedTime)); }
+function avg(nums){ return nums.length?nums.reduce((x,y)=>x+y,0)/nums.length:null; }
+function round1(x){ return x==null?null:Math.round(x*10)/10; }
+function sleepStats(entries,refDate){
+  const es=sortEntries(entries);
+  const ref=refDate||(es.length?es[es.length-1].wakeDate:null);
+  const inWin=(e,from,to)=>e.wakeDate>=from&&e.wakeDate<=to;
+  let last7=[], prev7=[];
+  if(ref){ const from7=addDays(ref,-6), fromPrev=addDays(ref,-13), toPrev=addDays(ref,-7);
+    last7=es.filter(e=>inWin(e,from7,ref)); prev7=es.filter(e=>inWin(e,fromPrev,toPrev)); }
+  const avgDurLast7=avg(last7.map(e=>e.minutes)), avgDurPrev7=avg(prev7.map(e=>e.minutes));
+  // Bedtime regularity: spread (max-min, same-evening normalised) of bed times in the last 7 nights.
+  let bedSpread=null;
+  if(last7.length>=2){ const mins=last7.map(e=>{ let m=(+e.bedTime.slice(0,2))*60+(+e.bedTime.slice(3,5)); if(m<720) m+=1440; return m; }); bedSpread=Math.max.apply(null,mins)-Math.min.apply(null,mins); }
+  return {count:es.length,
+    avgDuration:round1(avg(es.map(e=>e.minutes))),
+    avgQuality:round1(avg(es.map(e=>e.quality))),
+    last7Count:last7.length, avgDurationLast7:round1(avgDurLast7), avgQualityLast7:round1(avg(last7.map(e=>e.quality))),
+    prev7Count:prev7.length, avgDurationPrev7:round1(avgDurPrev7),
+    trendMinutes:(avgDurLast7!=null&&avgDurPrev7!=null)?round1(avgDurLast7-avgDurPrev7):null,
+    bedSpreadMinutes:bedSpread, refDate:ref};
+}
+function diaryRows(entries,endDate){
+  const es=Array.isArray(entries)?entries:[];
+  const rows=[];
+  for(let i=13;i>=0;i--){
+    const date=addDays(endDate,-i);
+    const e=es.find(x=>x.bedDate===date)||null;
+    rows.push({date:date, bed:e?e.bedTime:'', wake:e?e.wakeTime:'', wakeDate:e?e.wakeDate:'',
+      minutes:e?e.minutes:null, quality:e?e.quality:null, tags:e?e.tags.slice():[], note:e?e.note:''});
+  }
+  return rows;
+}
+function alarmDue(alarm,nowDate,nowTime){
+  if(!alarm||!alarm.enabled||!isValidTimeString(alarm.time)||!isValidTimeString(nowTime)) return false;
+  if(alarm.lastFiredDate===nowDate) return false;
+  const target=(+alarm.time.slice(0,2))*60+(+alarm.time.slice(3,5));
+  const now=(+nowTime.slice(0,2))*60+(+nowTime.slice(3,5));
+  const win=Math.max(0,Math.min(120,Number(alarm.window)||0));
+  return now>=target-win && now<=target;
+}
+function csvEscape(v){ const s=String(v==null?'':v); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }
+function exportCSV(entries){
+  const lines=['Night (bed date),Bed time,Wake date,Wake time,Duration (minutes),Duration,Quality (1-5),Tags,Note'];
+  sortEntries(entries).forEach(e=>{ lines.push([e.bedDate,e.bedTime,e.wakeDate,e.wakeTime,e.minutes,formatMinutes(e.minutes),e.quality,e.tags.join('; '),e.note].map(csvEscape).join(',')); });
+  return lines.join('\n');
+}
+function exportData(state){ return JSON.stringify({app:'d-sleeplog',version:1,entries:sortEntries(state.entries||[])},null,2); }
+function parseImport(text){
+  let j; try{ j=JSON.parse(text); }catch(e){ return {ok:false,errors:['that file is not valid JSON'],state:null}; }
+  if(!j||typeof j!=='object'||!Array.isArray(j.entries)) return {ok:false,errors:['that file does not look like a D SleepLog export'],state:null};
+  const errors=[]; const entries=[];
+  j.entries.forEach(r=>{ const v=validateEntry(r,entries); if(v.ok) entries.push(v.entry); else errors.push('a saved night was skipped: '+v.errors.join('; ')); });
+  return {ok:errors.length===0,errors:errors,state:{entries:sortEntries(entries)}};
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let saved=loadJSON('dsleeplog',{entries:[],alarm:null});
+let state={entries:[]};
+if(saved&&Array.isArray(saved.entries)) saved.entries.forEach(r=>{ const v=validateEntry(r,state.entries); if(v.ok) state.entries.push(v.entry); });
+state.entries=sortEntries(state.entries);
+let alarm=(saved&&saved.alarm&&typeof saved.alarm==='object')?saved.alarm:{enabled:false,time:'06:30',window:30,lastFiredDate:null};
+function save(){ try{ localStorage.setItem('dsleeplog', JSON.stringify({entries:state.entries,alarm:alarm})); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+const pickedTags=new Set();
+(function(){ const box=document.getElementById('tagBox'); TAGS.forEach(t=>{ const b=document.createElement('button'); b.type='button'; b.className='small'; b.textContent=t; b.addEventListener('click',()=>{ if(pickedTags.has(t)){ pickedTags.delete(t); b.style.background='#222b33'; b.style.color='#fff'; } else { pickedTags.add(t); b.style.background='#ffea00'; b.style.color='#111'; } }); box.appendChild(b); }); })();
+function renderStats(){
+  const s=sleepStats(state.entries); const box=document.getElementById('stats');
+  if(!s.count){ box.innerHTML='<p>No nights logged yet — averages and trends appear once you log your first night. Nothing is guessed or estimated from sensors.</p>'; return; }
+  let trend='Log nights across two weeks to see a week-on-week trend.';
+  if(s.trendMinutes!=null) trend='Week-on-week: your last 7 nights averaged '+(s.trendMinutes>0?formatMinutes(s.trendMinutes)+' more':s.trendMinutes<0?formatMinutes(-s.trendMinutes)+' less':'the same')+' sleep than the 7 nights before.';
+  box.innerHTML='<p><span class="tag">Nights logged: '+s.count+'</span>'+
+   '<span class="tag">Average sleep: '+formatMinutes(s.avgDuration)+'</span>'+
+   '<span class="tag">Average quality: '+s.avgQuality+' / 5</span>'+
+   (s.last7Count?'<span class="tag">Last 7 nights: '+s.last7Count+' logged, avg '+formatMinutes(s.avgDurationLast7)+', quality '+s.avgQualityLast7+' / 5</span>':'')+
+   (s.bedSpreadMinutes!=null?'<span class="tag">Bedtime spread (last 7): '+formatMinutes(s.bedSpreadMinutes)+'</span>':'')+'</p><p>'+trend+'</p>';
+}
+function renderHistory(){
+  const box=document.getElementById('history');
+  if(!state.entries.length){ box.innerHTML='<p>No nights logged yet.</p>'; return; }
+  box.innerHTML=sortEntries(state.entries).slice().reverse().map(e=>'<div class="hist"><strong>'+esc(e.bedDate)+' '+esc(e.bedTime)+'</strong> → '+esc(e.wakeDate)+' '+esc(e.wakeTime)+' · <strong>'+formatMinutes(e.minutes)+'</strong> · quality '+e.quality+'/5'+(e.tags.length?' · '+esc(e.tags.join(', ')):'')+(e.note?' · '+esc(e.note):'')+' <button class="small" data-del="'+esc(e.bedDate+'|'+e.bedTime)+'">Delete</button></div>').join('');
+}
+function renderDiary(){
+  const today=new Date().toLocaleDateString('en-CA');
+  const rows=diaryRows(state.entries,today);
+  document.getElementById('diary').innerHTML='<table><tr><th>Night</th><th>Bed</th><th>Wake</th><th>Hours slept</th><th>Quality</th><th>Tags / notes</th></tr>'+
+   rows.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.bed)+'</td><td>'+esc(r.wake)+'</td><td>'+(r.minutes!=null?formatMinutes(r.minutes):'')+'</td><td>'+(r.quality!=null?r.quality+' / 5':'')+'</td><td>'+esc(r.tags.join(', '))+(r.note?(r.tags.length?' — ':'')+esc(r.note):'')+'</td></tr>').join('')+'</table>'+
+   '<p class="note">D SleepLog printable 2-week sleep diary — all entries logged by hand by the user. This app does not measure sleep stages, snoring or sounds.</p>';
+}
+function renderAlarm(){
+  document.getElementById('alarmStatus').textContent=alarm.enabled?('Alarm ON: wake message will appear between the start of your window and '+alarm.time+', while this page is open.'):'Alarm is off.';
+}
+function renderAll(){ renderStats(); renderHistory(); renderDiary(); renderAlarm(); }
+document.getElementById('addEntry').addEventListener('click',()=>{
+  const err=document.getElementById('eErr');
+  const bed=document.getElementById('bedDate').value;
+  const v=validateEntry({bedDate:bed,bedTime:document.getElementById('bedTime').value,wakeDate:document.getElementById('wakeDate').value,wakeTime:document.getElementById('wakeTime').value,quality:document.getElementById('quality').value,tags:Array.from(pickedTags),note:document.getElementById('note').value},state.entries);
+  if(!v.ok){ err.textContent='Check the night: '+v.errors.join('; ')+'.'; return; }
+  err.textContent=''; state.entries=sortEntries(state.entries.concat([v.entry])); save(); renderAll();
+});
+document.getElementById('bedDate').addEventListener('change',()=>{ const b=document.getElementById('bedDate').value; if(isValidDateString(b)) document.getElementById('wakeDate').value=addDays(b,1); });
+document.getElementById('history').addEventListener('click',e=>{ const b=e.target.closest('button[data-del]'); if(!b) return; const parts=b.dataset.del.split('|'); state.entries=state.entries.filter(x=>!(x.bedDate===parts[0]&&x.bedTime===parts[1])); save(); renderAll(); });
+document.getElementById('alarmOn').addEventListener('click',()=>{ alarm={enabled:true,time:document.getElementById('alarmTime').value,window:Number(document.getElementById('alarmWindow').value),lastFiredDate:alarm.lastFiredDate}; save(); renderAlarm(); });
+document.getElementById('alarmOff').addEventListener('click',()=>{ alarm.enabled=false; save(); renderAlarm(); document.getElementById('alarmFired').textContent=''; });
+setInterval(()=>{ const now=new Date(); const d=now.toLocaleDateString('en-CA'); const t=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'); if(alarmDue(alarm,d,t)){ alarm.lastFiredDate=d; save(); document.getElementById('alarmFired').textContent='⏰ Time to wake up — good morning!'; renderAlarm(); } },20000);
+document.getElementById('printBtn').addEventListener('click',()=>window.print());
+function download(name,text,type){ const blob=new Blob([text],{type:type}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),300); }
+document.getElementById('csvBtn').addEventListener('click',()=>download('d-sleeplog.csv',exportCSV(state.entries),'text/csv'));
+document.getElementById('jsonBtn').addEventListener('click',()=>download('d-sleeplog-data.json',exportData(state),'application/json'));
+document.getElementById('importFile').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0]; const msg=document.getElementById('ioMsg'); if(!f) return;
+  const r=new FileReader(); r.onload=()=>{ const res=parseImport(String(r.result||'')); if(res.state){ state.entries=res.state.entries; save(); renderAll(); msg.textContent=res.ok?'':('Imported with notes: '+res.errors.join('; ')); } else { msg.textContent='Import failed: '+res.errors.join('; '); } };
+  r.readAsText(f);
+});
+document.getElementById('clearBtn').addEventListener('click',()=>{ if(!state.entries.length) return; if(!confirm('Delete ALL your D SleepLog data from this device? Download a copy first if you want to keep it.')) return; state.entries=[]; save(); renderAll(); });
+(function(){ const t=new Date().toLocaleDateString('en-CA'); document.getElementById('bedDate').value=addDays(t,-1); document.getElementById('wakeDate').value=t; })();
+renderAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D DayPlan — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800;width:100%} button.small{font-size:13px;padding:8px}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}.ok{color:#8fe388;font-size:14px}
+ .tl{position:relative;background:#12181e;border:1px solid #2e3944;border-radius:10px;height:720px;overflow:hidden}
+ .hour{position:absolute;left:0;right:0;border-top:1px solid #232c35;font-size:10px;color:#66727d;padding-left:4px}
+ .nowline{position:absolute;left:0;right:0;border-top:2px solid #ff5252;z-index:5}
+ .blk{position:absolute;left:52px;right:8px;border-radius:8px;padding:4px 8px;font-size:12px;overflow:hidden;border:1px solid #0006;cursor:pointer;color:#111;font-weight:600}
+ .blk.done{opacity:.45;text-decoration:line-through}
+ .task{border-bottom:1px solid #2e3944;padding:8px 0;font-size:14px;color:#d7dee5}.task:last-child{border-bottom:none}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D DayPlan</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>Your whole day, one visual timeline</h2>
+ <p>Plan your day as a proportional timeline — every task sits at its real time and takes its real space, so you can see at a glance whether the day actually fits. Unlimited tasks and unlimited routine templates are free here. Everything lives on this device only.</p>
+ <p id="nowNext"></p>
+ <div class="row"><button id="prevDay">◀ Prev</button><button id="todayBtn" class="primary" style="width:auto">Today</button><button id="nextDay">Next ▶</button></div>
+ <p id="dayLabel" style="text-align:center;font-weight:700"></p></div>
+
+ <div class="card"><h2>Timeline</h2><div class="tl" id="timeline"></div><p style="font-size:12px;color:#aeb9c2">Tap a block to edit it below. The red line is right now (today only).</p></div>
+
+ <div class="card"><h2 id="formTitle">Add a task</h2>
+ <label for="tTitle">Task</label><input id="tTitle" placeholder="e.g. Gym, deep work, school run">
+ <div class="row"><div><label for="tStart">Start</label><input id="tStart" type="time" value="09:00"></div>
+ <div><label for="tDur">Length (minutes)</label><input id="tDur" type="number" min="5" step="5" value="60"></div>
+ <div><label for="tColour">Colour</label><select id="tColour"><option value="#ffea00">Yellow</option><option value="#8fe388">Green</option><option value="#7ac7ff">Blue</option><option value="#ff9d7a">Orange</option><option value="#e39dff">Purple</option><option value="#ffd1dc">Pink</option></select></div></div>
+ <p class="err" id="formErr"></p>
+ <div class="row"><button class="primary" id="saveTask" style="width:auto">Save task</button><button id="cancelEdit" style="display:none">Cancel edit</button></div></div>
+
+ <div class="card"><h2>Task list</h2><div id="taskList"></div>
+ <div class="row" style="margin-top:8px"><button id="carryBtn">Carry unfinished to tomorrow</button></div><p id="carryMsg"></p></div>
+
+ <div class="card"><h2>Routine templates</h2>
+ <p>Save this day's shape as a routine, then stamp it onto any date in one tap. Unlimited routines — free.</p>
+ <div class="row"><input id="rName" placeholder="Routine name, e.g. Work day"><button id="saveRoutine" class="primary" style="width:auto">Save routine</button></div>
+ <div id="routineList" style="margin-top:8px"></div></div>
+
+ <div class="card"><h2>Honest limits</h2><p>D DayPlan plans your day on this device only — it does not sync to other devices or import from other calendars, and it has no alarms; use the timeline and the now/next line to stay on track.</p></div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D DayPlan — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const DAY_START_MIN = 300;   // 05:00
+const DAY_END_MIN = 1380;    // 23:00
+function pad2(n){ return String(n).padStart(2,'0'); }
+function todayStr(d){ const t=d instanceof Date?d:new Date(); return t.getFullYear()+'-'+pad2(t.getMonth()+1)+'-'+pad2(t.getDate()); }
+function addDaysStr(iso,days){ const d=new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+days); return d.toISOString().slice(0,10); }
+function timeToMin(s){
+  if(typeof s!=='string') return null;
+  const m=s.match(/^(\d{1,2}):(\d{2})$/); if(!m) return null;
+  const h=+m[1], mi=+m[2]; if(h<0||h>23||mi<0||mi>59) return null; return h*60+mi;
+}
+function minToTime(min){
+  if(typeof min!=='number'||!isFinite(min)) return '';
+  const m=((Math.round(min)%1440)+1440)%1440; return pad2(Math.floor(m/60))+':'+pad2(m%60);
+}
+let _idSeq = 0;
+function makeTask(date,title,startMin,durMin,colour){
+  return { id:'t'+(++_idSeq)+'-'+Date.now().toString(36), date:date, title:String(title||'').trim(),
+    startMin:startMin, durMin:durMin, endMin:startMin+durMin, colour:colour||'#ffea00', done:false };
+}
+function validateTask(t){
+  if(!t||!t.title) return 'Give the task a name.';
+  if(typeof t.startMin!=='number'||t.startMin<0||t.startMin>1439) return 'Pick a valid start time.';
+  if(typeof t.durMin!=='number'||t.durMin<5) return 'Length must be at least 5 minutes.';
+  if(t.startMin+t.durMin>1440) return 'Task would run past midnight.';
+  return '';
+}
+function sortTasks(tasks){ return (Array.isArray(tasks)?tasks:[]).slice().sort((a,b)=>a.startMin-b.startMin||a.endMin-b.endMin||String(a.title).localeCompare(String(b.title))); }
+function tasksForDate(tasks,date){ return sortTasks((tasks||[]).filter(t=>t.date===date)); }
+function overlaps(a,b){ return !!a&&!!b && a.startMin < b.endMin && b.startMin < a.endMin; }
+function findOverlaps(tasks){ const s=sortTasks(tasks), out=[]; for(let i=0;i<s.length;i++) for(let j=i+1;j<s.length;j++) if(overlaps(s[i],s[j])) out.push([s[i].id,s[j].id]); return out; }
+function layoutDay(tasks,winStart,winEnd){
+  const ws=(typeof winStart==='number')?winStart:DAY_START_MIN, we=(typeof winEnd==='number')?winEnd:DAY_END_MIN;
+  const span=Math.max(1,we-ws);
+  return sortTasks(tasks).map(t=>{
+    const top=Math.max(0,Math.min(100,(t.startMin-ws)/span*100));
+    const bottom=Math.max(0,Math.min(100,(t.endMin-ws)/span*100));
+    return { id:t.id, topPct:Math.round(top*100)/100, heightPct:Math.max(1.5,Math.round((bottom-top)*100)/100) };
+  });
+}
+function nowNext(tasks,nowMin){
+  const s=sortTasks(tasks);
+  let now=null, next=null;
+  for(const t of s){ if(!t.done && t.startMin<=nowMin && nowMin<t.endMin){ now=t; break; } }
+  for(const t of s){ if(!t.done && t.startMin>nowMin){ next=t; break; } }
+  if(!next) for(const t of s){ if(!t.done && t.startMin<=nowMin && t!==now){ next=t; break; } }
+  return { now:now, next:next };
+}
+function dayLoad(tasks){ return sortTasks(tasks).reduce((sum,t)=>sum+(t.done?0:t.durMin),0); }
+function carryOver(tasks,fromDate){
+  const toDate=addDaysStr(fromDate,1);
+  const moved=[];
+  (tasks||[]).filter(t=>t.date===fromDate&&!t.done).forEach(t=>{
+    if(!(tasks||[]).some(x=>x.date===toDate&&x.title===t.title&&x.startMin===t.startMin)){
+      const c=Object.assign({},t,{ id:t.id+'-c'+toDate, date:toDate, done:false }); moved.push(c);
+    }
+  });
+  return moved;
+}
+function makeRoutine(name,tasks){
+  return { name:String(name||'').trim()||'Routine', items:sortTasks(tasks).map(t=>({ title:t.title, startMin:t.startMin, durMin:t.durMin, colour:t.colour })) };
+}
+function applyRoutine(routine,date){
+  if(!routine||!Array.isArray(routine.items)) return [];
+  return routine.items.map((it,i)=>({ id:'r'+i+'-'+date+'-'+it.startMin, date:date, title:it.title, startMin:it.startMin, durMin:it.durMin, endMin:it.startMin+it.durMin, colour:it.colour||'#ffea00', done:false }));
+}
+function emptyState(){ return { tasks:[], routines:[] }; }
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let state=loadJSON('ddayplan', emptyState()); if(!Array.isArray(state.tasks)) state=emptyState();
+function save(){ try{ localStorage.setItem('ddayplan', JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+let curDate=todayStr(), editId=null;
+function dayTasks(){ return tasksForDate(state.tasks,curDate); }
+function render(){
+  document.getElementById('dayLabel').textContent=curDate+(curDate===todayStr()?' (today)':'');
+  const tl=document.getElementById('timeline'); const H=720; let html='';
+  for(let h=DAY_START_MIN;h<=DAY_END_MIN;h+=60){ const y=(h-DAY_START_MIN)/(DAY_END_MIN-DAY_START_MIN)*H; html+='<div class="hour" style="top:'+y+'px">'+minToTime(h)+'</div>'; }
+  const lay=layoutDay(dayTasks());
+  dayTasks().forEach((t,i)=>{ const L=lay[i]; html+='<div class="blk'+(t.done?' done':'')+'" data-id="'+esc(t.id)+'" style="top:'+(L.topPct/100*H)+'px;height:'+Math.max(22,L.heightPct/100*H)+'px;background:'+esc(t.colour)+'">'+esc(minToTime(t.startMin))+' '+esc(t.title)+' ('+t.durMin+'m)</div>'; });
+  if(curDate===todayStr()){ const n=new Date(), nm=n.getHours()*60+n.getMinutes(); if(nm>=DAY_START_MIN&&nm<=DAY_END_MIN) html+='<div class="nowline" style="top:'+((nm-DAY_START_MIN)/(DAY_END_MIN-DAY_START_MIN)*H)+'px"></div>'; }
+  tl.innerHTML=html;
+  const list=document.getElementById('taskList');
+  const ov=findOverlaps(dayTasks());
+  list.innerHTML=dayTasks().length? dayTasks().map(t=>'<div class="task"><strong>'+esc(minToTime(t.startMin))+'–'+esc(minToTime(t.endMin))+'</strong> '+esc(t.title)+(ov.some(p=>p.includes(t.id))?' <span class="tag">overlaps</span>':'')+' <button class="small" data-act="done" data-id="'+esc(t.id)+'">'+(t.done?'Undo':'Done')+'</button> <button class="small" data-act="edit" data-id="'+esc(t.id)+'">Edit</button> <button class="small" data-act="del" data-id="'+esc(t.id)+'">Delete</button></div>').join('') : '<p>Nothing planned yet.</p>';
+  const rl=document.getElementById('routineList');
+  rl.innerHTML=state.routines.length? state.routines.map((r,i)=>'<div class="task"><strong>'+esc(r.name)+'</strong> — '+r.items.length+' task(s) <button class="small" data-r="'+i+'">Apply to '+esc(curDate)+'</button> <button class="small" data-rdel="'+i+'">Delete</button></div>').join('') : '<p>No routines saved yet.</p>';
+  const n=new Date(), nn=nowNext(dayTasks(), n.getHours()*60+n.getMinutes());
+  document.getElementById('nowNext').innerHTML = curDate===todayStr()? ('<span class="tag">Now: '+(nn.now?esc(nn.now.title):'free time')+'</span><span class="tag">Next: '+(nn.next?esc(minToTime(nn.next.startMin))+' '+esc(nn.next.title):'nothing left')+'</span><span class="tag">Still to do: '+dayLoad(dayTasks())+' min</span>') : '<span class="tag">Planned: '+dayTasks().length+' task(s)</span>';
+}
+document.getElementById('saveTask').addEventListener('click',()=>{
+  const title=document.getElementById('tTitle').value, startMin=timeToMin(document.getElementById('tStart').value), durMin=parseInt(document.getElementById('tDur').value,10), colour=document.getElementById('tColour').value;
+  const t=makeTask(curDate,title,startMin==null?NaN:startMin,isNaN(durMin)?NaN:durMin,colour);
+  const err=validateTask(t); document.getElementById('formErr').textContent=err; if(err) return;
+  if(editId){ const old=state.tasks.find(x=>x.id===editId); if(old){ old.title=t.title; old.startMin=t.startMin; old.durMin=t.durMin; old.endMin=t.endMin; old.colour=t.colour; } editId=null; document.getElementById('cancelEdit').style.display='none'; document.getElementById('formTitle').textContent='Add a task'; }
+  else state.tasks.push(t);
+  save(); document.getElementById('tTitle').value=''; render();
+});
+document.getElementById('cancelEdit').addEventListener('click',()=>{ editId=null; document.getElementById('cancelEdit').style.display='none'; document.getElementById('formTitle').textContent='Add a task'; });
+document.getElementById('taskList').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-act]'); if(!b) return; const t=state.tasks.find(x=>x.id===b.dataset.id); if(!t) return;
+  if(b.dataset.act==='done'){ t.done=!t.done; }
+  if(b.dataset.act==='del'){ state.tasks=state.tasks.filter(x=>x.id!==t.id); }
+  if(b.dataset.act==='edit'){ editId=t.id; document.getElementById('tTitle').value=t.title; document.getElementById('tStart').value=minToTime(t.startMin); document.getElementById('tDur').value=t.durMin; document.getElementById('tColour').value=t.colour; document.getElementById('cancelEdit').style.display=''; document.getElementById('formTitle').textContent='Edit task'; return; }
+  save(); render();
+});
+document.getElementById('timeline').addEventListener('click',e=>{ const b=e.target.closest('.blk'); if(!b) return; const btn=document.querySelector('#taskList button[data-act="edit"][data-id="'+CSS.escape(b.dataset.id)+'"]'); if(btn) btn.click(); });
+document.getElementById('prevDay').addEventListener('click',()=>{ curDate=addDaysStr(curDate,-1); render(); });
+document.getElementById('nextDay').addEventListener('click',()=>{ curDate=addDaysStr(curDate,1); render(); });
+document.getElementById('todayBtn').addEventListener('click',()=>{ curDate=todayStr(); render(); });
+document.getElementById('carryBtn').addEventListener('click',()=>{ const moved=carryOver(state.tasks,curDate); state.tasks=state.tasks.concat(moved); save(); document.getElementById('carryMsg').innerHTML='<span class="ok">Carried '+moved.length+' unfinished task(s) to '+esc(addDaysStr(curDate,1))+'.</span>'; render(); });
+document.getElementById('saveRoutine').addEventListener('click',()=>{ const r=makeRoutine(document.getElementById('rName').value, dayTasks()); if(!r.items.length){ document.getElementById('carryMsg').textContent='Add tasks to this day first.'; return; } state.routines.push(r); save(); document.getElementById('rName').value=''; render(); });
+document.getElementById('routineList').addEventListener('click',e=>{
+  const a=e.target.closest('button[data-r]'), d=e.target.closest('button[data-rdel]');
+  if(a){ const r=state.routines[+a.dataset.r]; state.tasks=state.tasks.concat(applyRoutine(r,curDate)); save(); render(); }
+  if(d){ state.routines.splice(+d.dataset.rdel,1); save(); render(); }
+});
+render(); setInterval(render,60000);
+</script>
+</body>
+</html>

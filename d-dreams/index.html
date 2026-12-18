@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Dreams — Dream Journal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#10151b;color:#e8edf2}
+header{background:#ffea00;color:#10151b;padding:14px 16px}
+header h1{margin:0;font-size:22px}
+header p{margin:4px 0 0;font-size:13px}
+main{max-width:680px;margin:0 auto;padding:12px 12px 24px}
+.card{background:#1a222c;border:1px solid #2b3644;border-radius:12px;padding:14px;margin:12px 0}
+.card h2{margin:0 0 10px;font-size:17px;color:#ffea00}
+label{display:block;font-size:12px;color:#aeb9c2;margin:8px 0 4px}
+input,textarea,select{width:100%;padding:9px;border-radius:8px;border:1px solid #3a4753;background:#12181f;color:#e8edf2;font-size:14px}
+textarea{min-height:80px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>div{flex:1;min-width:130px}
+button{padding:9px 14px;border-radius:8px;border:1px solid #3a4753;background:#232e3a;color:#e8edf2;font-size:14px;cursor:pointer}
+button.primary{background:#ffea00;color:#10151b;border-color:#ffea00;font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.chip{padding:5px 10px;border-radius:999px;border:1px solid #3a4753;background:#12181f;font-size:12px;cursor:pointer}
+.chip.on{background:#ffea00;color:#10151b;border-color:#ffea00;font-weight:700}
+.entry{border-top:1px solid #2b3644;padding:10px 0}
+.entry:first-of-type{border-top:none}
+.entry h3{margin:0 0 4px;font-size:15px}
+.meta{font-size:12px;color:#aeb9c2}
+.tag{display:inline-block;background:#232e3a;border-radius:999px;padding:2px 8px;font-size:11px;margin:2px 2px 0 0}
+.bar-row{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}
+.bar-label{width:110px;flex:none}
+.bar-track{flex:1;background:#12181f;border-radius:6px;height:14px;overflow:hidden}
+.bar-fill{background:#ffea00;height:100%}
+.bar-num{width:28px;text-align:right;flex:none}
+.small{font-size:12px;color:#aeb9c2}
+.dict-item{border-top:1px solid #2b3644;padding:8px 0}
+.dict-item:first-of-type{border-top:none}
+.dict-item strong{color:#ffd94d}
+footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+.d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}
+.d-suite-footer a{color:#ffd94d}
+</style>
+</head>
+<body>
+<header>
+<h1>D Dreams</h1>
+<p>Your dream journal — write them down before they fade.</p>
+</header>
+<main>
+
+<div class="card">
+<h2>Log a dream</h2>
+<label for="fDate">Date</label>
+<input id="fDate" type="date">
+<label for="fTitle">Title</label>
+<input id="fTitle" type="text" placeholder="e.g. Flying over the coast" maxlength="120">
+<label for="fDesc">What happened?</label>
+<textarea id="fDesc" placeholder="Write the dream in as much detail as you can remember…"></textarea>
+<div class="row">
+<div><label for="fLucid">Lucidity (0–5)</label>
+<select id="fLucid"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+<div><label for="fVivid">Vividness (0–5)</label>
+<select id="fVivid"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+</div>
+<label>Emotions (tap to tag)</label>
+<div class="chips" id="emotionChips"></div>
+<label>Symbols &amp; people (tap to tag, or type your own below)</label>
+<div class="chips" id="symbolChips"></div>
+<label for="fCustomSymbol">Add your own symbol / person</label>
+<input id="fCustomSymbol" type="text" placeholder="e.g. Grandma's house" maxlength="40">
+<div class="row" style="margin-top:12px"><button class="primary" id="saveBtn">Save dream</button></div>
+<div id="formMsg" class="small"></div>
+</div>
+
+<div class="card">
+<h2>Your dreams</h2>
+<div class="row">
+<div><label for="q">Search title, story, symbol or emotion</label><input id="q" type="text" placeholder="Search…"></div>
+</div>
+<div class="row" style="margin-top:8px">
+<div><label for="filterSymbol">Filter by symbol</label><select id="filterSymbol"><option value="">All symbols</option></select></div>
+<div><label for="filterEmotion">Filter by emotion</label><select id="filterEmotion"><option value="">All emotions</option></select></div>
+</div>
+<p class="small" id="statsLine"></p>
+<div id="list"></div>
+</div>
+
+<div class="card">
+<h2>Recurring symbols</h2>
+<p class="small">How often each symbol or person shows up across your dreams — the pattern tracker the paid apps keep behind a paywall, here from first open.</p>
+<div id="symbolChart"></div>
+<h2 style="margin-top:16px">Symbols by month</h2>
+<div id="monthChart"></div>
+</div>
+
+<div class="card">
+<h2>Reality checks</h2>
+<p class="small">A lucid-dreaming habit: a few times a day, ask "am I dreaming?" and count your fingers. Tap when you do one — your count is kept on this device.</p>
+<button id="rcBtn">I did a reality check</button>
+<p class="small" id="rcLine"></p>
+</div>
+
+<div class="card">
+<h2>Symbol dictionary</h2>
+<p class="small"><strong>For entertainment and personal reflection only.</strong> This is a static, traditional reference list — it is not an interpretation of your dream, and it makes no psychological, medical or predictive claims. Nobody can tell you what your dream "means"; use these notes as a prompt for your own reflection, nothing more.</p>
+<label for="dictQ">Look up a symbol</label>
+<input id="dictQ" type="text" placeholder="e.g. water">
+<div id="dictList"></div>
+</div>
+
+<div class="card">
+<h2>Backup</h2>
+<p class="small">Everything lives on this device only. Export a JSON copy for your own backup.</p>
+<button id="exportBtn">Export dreams as JSON</button>
+</div>
+
+<p class="small">D Dreams is a dream journal, not a health or psychology service. It offers no AI interpretation and no predictions — just your own record, your own patterns, and a traditional symbol reference for entertainment and reflection. No account, nothing leaves this device.</p>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+<p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+<p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+<p>What app do you want free next?</p>
+<p>We're not here to f spiders</p>
+<p>D Dreams — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const EMOTIONS=['Joyful','Calm','Anxious','Scary','Sad','Confusing','Romantic','Exciting','Peaceful','Angry'];
+const COMMON_SYMBOLS=['Flying','Falling','Water','Teeth','Being chased','House','Car','Animals','School','Work','Family','Stranger','Mirror','Stairs','Door','Storm'];
+const SYMBOL_DICT=[
+ {symbol:'Flying',note:'Traditionally linked in folklore with freedom, escape or wanting a new point of view.'},
+ {symbol:'Falling',note:'A classic dream image often connected in story tradition with losing your footing or control in waking life.'},
+ {symbol:'Water',note:'Oceans, rivers and rain appear in myths worldwide as symbols of change, emotion and the unknown.'},
+ {symbol:'Teeth',note:'Dreams about teeth are among the most reported in folklore and are traditionally tied to appearance and confidence.'},
+ {symbol:'Being chased',note:'Chase dreams are a staple of storytelling, usually read in tradition as avoidance — something not yet faced.'},
+ {symbol:'House',note:'In traditional dream lore a house often stands for the dreamer, with different rooms read as different parts of life.'},
+ {symbol:'Car',note:'Vehicles in dream tradition are commonly read as direction and drive — who is driving is part of the old reading.'},
+ {symbol:'Animals',note:'Animal figures in myth and fable usually carry the traits of that animal — a fox for cunning, a dog for loyalty.'},
+ {symbol:'School',note:'Returning-to-school dreams are traditionally linked with tests, lessons and being judged.'},
+ {symbol:'Mirror',note:'Mirrors in folklore symbolise self-image and seeing yourself as others might.'},
+ {symbol:'Stairs',note:'Climbing or descending stairs is a traditional image of progress, effort or moving between levels of a situation.'},
+ {symbol:'Door',note:'Doors in story tradition mark choices and new opportunities — open, closed or locked each read differently.'},
+ {symbol:'Storm',note:'Storms in myth commonly stand for turmoil, conflict or a clearing of the air.'},
+ {symbol:'Snake',note:'One of the oldest dream symbols in world folklore, read variously as danger, healing or transformation.'},
+ {symbol:'Baby',note:'In traditional readings a baby often stands for a new beginning, project or responsibility.'},
+ {symbol:'Death',note:'Dream tradition usually reads death symbolically — as an ending or change — not as a literal prediction.'},
+ {symbol:'Money',note:'Finding or losing money in dreams is traditionally tied to value, luck and self-worth in folklore readings.'},
+ {symbol:'Fire',note:'Fire in myth is a double symbol: destruction on one side, warmth, passion and renewal on the other.'},
+ {symbol:'Bridge',note:'Bridges in story tradition mark transitions — crossing over from one stage of life to another.'},
+ {symbol:'Lost',note:'Being lost is a classic dream image traditionally linked with uncertainty or a decision not yet made.'}
+];
+function isValidDate(s){
+ if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;
+ const d=new Date(s+'T00:00:00Z');
+ return !isNaN(d)&&d.toISOString().slice(0,10)===s;
+}
+function clampScale(n){
+ n=Math.round(Number(n));
+ if(isNaN(n))return 0;
+ return Math.min(5,Math.max(0,n));
+}
+function cleanTags(list){
+ if(!Array.isArray(list))return [];
+ const seen={},out=[];
+ list.forEach(function(t){const v=String(t||'').trim();const k=v.toLowerCase();if(v&&!seen[k]){seen[k]=1;out.push(v);}});
+ return out;
+}
+function validateEntry(e){
+ if(!e||typeof e!=='object')return 'Entry missing';
+ if(!isValidDate(e.date))return 'A valid date is required';
+ if(!String(e.title||'').trim())return 'A title is required';
+ if(!String(e.desc||'').trim())return 'Write a little about the dream';
+ return null;
+}
+function makeEntry(input,id){
+ const e={id:String(id),date:input.date,title:String(input.title||'').trim(),desc:String(input.desc||'').trim(),
+  lucid:clampScale(input.lucid),vivid:clampScale(input.vivid),
+  emotions:cleanTags(input.emotions),symbols:cleanTags(input.symbols)};
+ const err=validateEntry(e);
+ if(err)return {error:err};
+ return {entry:e};
+}
+function addEntry(entries,input,id){
+ const r=makeEntry(input,id);
+ if(r.error)return {entries:entries,error:r.error};
+ return {entries:entries.concat([r.entry]),entry:r.entry};
+}
+function deleteEntry(entries,id){
+ return entries.filter(function(e){return e.id!==String(id);});
+}
+function entryMatches(e,q){
+ q=String(q||'').trim().toLowerCase();
+ if(!q)return true;
+ const hay=(e.title+' '+e.desc+' '+e.date+' '+e.emotions.join(' ')+' '+e.symbols.join(' ')).toLowerCase();
+ return q.split(/\s+/).every(function(w){return hay.indexOf(w)>=0;});
+}
+function searchEntries(entries,q){
+ return entries.filter(function(e){return entryMatches(e,q);})
+  .slice().sort(function(a,b){return a.date<b.date?1:(a.date>b.date?-1:0);});
+}
+function filterEntries(entries,symbol,emotion){
+ return searchEntries(entries,'').filter(function(e){
+  if(symbol&&e.symbols.map(function(s){return s.toLowerCase();}).indexOf(String(symbol).toLowerCase())<0)return false;
+  if(emotion&&e.emotions.map(function(s){return s.toLowerCase();}).indexOf(String(emotion).toLowerCase())<0)return false;
+  return true;
+ });
+}
+function symbolCounts(entries){
+ const counts={};
+ entries.forEach(function(e){cleanTags(e.symbols).forEach(function(s){const k=s;counts[k]=(counts[k]||0)+1;});});
+ return Object.keys(counts).map(function(k){return {symbol:k,count:counts[k]};})
+  .sort(function(a,b){return b.count-a.count||(a.symbol<b.symbol?-1:1);});
+}
+function symbolByMonth(entries,symbol){
+ const out={};
+ entries.forEach(function(e){
+  if(cleanTags(e.symbols).map(function(s){return s.toLowerCase();}).indexOf(String(symbol).toLowerCase())>=0){
+   const m=e.date.slice(0,7);out[m]=(out[m]||0)+1;
+  }});
+ return out;
+}
+function lookupSymbol(q){
+ q=String(q||'').trim().toLowerCase();
+ if(!q)return SYMBOL_DICT.slice();
+ return SYMBOL_DICT.filter(function(d){return d.symbol.toLowerCase().indexOf(q)>=0;});
+}
+function dayDiff(a,b){return Math.round((new Date(b+'T00:00:00Z')-new Date(a+'T00:00:00Z'))/86400000);}
+function currentStreak(entries,today){
+ const days={};entries.forEach(function(e){days[e.date]=1;});
+ let cur=today;
+ if(!days[cur]){const y=new Date(today+'T00:00:00Z');y.setUTCDate(y.getUTCDate()-1);cur=y.toISOString().slice(0,10);if(!days[cur])return 0;}
+ let n=0;const d=new Date(cur+'T00:00:00Z');
+ while(days[d.toISOString().slice(0,10)]){n++;d.setUTCDate(d.getUTCDate()-1);}
+ return n;
+}
+function exportJSON(entries){
+ return JSON.stringify({app:'D Dreams',exported:'on-device',entries:searchEntries(entries,'')},null,2);
+}
+// === LOGIC END ===
+const KEY='ddreams.entries.v1',RCKEY='ddreams.realitychecks.v1';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
+function save(list){try{localStorage.setItem(KEY,JSON.stringify(list))}catch(e){alert('Storage is full on this device — export a backup and delete some dreams.')}}
+let entries=load();
+let selEmotions=[],selSymbols=[];
+function chipRow(elId,items,sel){
+ const el=document.getElementById(elId);el.innerHTML='';
+ items.forEach(function(name){
+  const b=document.createElement('button');b.type='button';b.className='chip'+(sel.indexOf(name)>=0?' on':'');b.textContent=name;
+  b.onclick=function(){const i=sel.indexOf(name);if(i>=0)sel.splice(i,1);else sel.push(name);chipRow(elId,items,sel);};
+  el.appendChild(b);
+ });
+}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function render(){
+ const q=document.getElementById('q').value;
+ const sym=document.getElementById('filterSymbol').value;
+ const emo=document.getElementById('filterEmotion').value;
+ let shown=filterEntries(entries,sym,emo).filter(function(e){return entryMatches(e,q);});
+ document.getElementById('statsLine').textContent=entries.length+' dream(s) logged · current streak: '+currentStreak(entries,new Date().toISOString().slice(0,10))+' day(s) · showing '+shown.length;
+ const list=document.getElementById('list');
+ if(!shown.length){list.innerHTML='<p class="small">No dreams match yet.</p>';}
+ else list.innerHTML=shown.map(function(e){
+  return '<div class="entry"><h3>'+esc(e.title)+'</h3><div class="meta">'+esc(e.date)+' · Lucidity '+e.lucid+'/5 · Vividness '+e.vivid+'/5</div><p>'+esc(e.desc)+'</p><div>'+
+   e.emotions.map(function(t){return '<span class="tag">'+esc(t)+'</span>'}).join('')+
+   e.symbols.map(function(t){return '<span class="tag">'+esc(t)+'</span>'}).join('')+
+   '</div><button data-del="'+esc(e.id)+'">Delete</button></div>';
+ }).join('');
+ list.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){entries=deleteEntry(entries,b.getAttribute('data-del'));save(entries);render();};});
+ const counts=symbolCounts(entries);
+ document.getElementById('symbolChart').innerHTML=counts.length?counts.map(function(c){
+  const pct=counts[0].count?Math.round(c.count/counts[0].count*100):0;
+  return '<div class="bar-row"><div class="bar-label">'+esc(c.symbol)+'</div><div class="bar-track"><div class="bar-fill" style="width:'+pct+'%"></div></div><div class="bar-num">'+c.count+'</div></div>';
+ }).join(''):'<p class="small">Tag symbols on your dreams and the pattern chart builds itself.</p>';
+ const top=counts.length?counts[0].symbol:null;
+ document.getElementById('monthChart').innerHTML=top?Object.keys(symbolByMonth(entries,top)).sort().map(function(m){
+  const c=symbolByMonth(entries,top)[m];
+  return '<div class="bar-row"><div class="bar-label">'+esc(m)+'</div><div class="bar-track"><div class="bar-fill" style="width:'+Math.min(100,c*20)+'%"></div></div><div class="bar-num">'+c+'</div></div>';
+ }).join(''):'<p class="small">No symbols yet.</p>';
+ const fs=document.getElementById('filterSymbol');const cur=fs.value;
+ fs.innerHTML='<option value="">All symbols</option>'+counts.map(function(c){return '<option>'+esc(c.symbol)+'</option>'}).join('');fs.value=cur;
+ const rc=Number(localStorage.getItem(RCKEY)||0);
+ document.getElementById('rcLine').textContent='Reality checks done: '+rc;
+ renderDict();
+}
+function renderDict(){
+ const q=document.getElementById('dictQ').value;
+ document.getElementById('dictList').innerHTML=lookupSymbol(q).map(function(d){
+  return '<div class="dict-item"><strong>'+esc(d.symbol)+'</strong> — '+esc(d.note)+'</div>';
+ }).join('')||'<p class="small">No match in the dictionary.</p>';
+}
+document.getElementById('saveBtn').onclick=function(){
+ const custom=document.getElementById('fCustomSymbol').value.trim();
+ const syms=selSymbols.slice();if(custom)syms.push(custom);
+ const r=addEntry(entries,{date:document.getElementById('fDate').value,title:document.getElementById('fTitle').value,desc:document.getElementById('fDesc').value,lucid:document.getElementById('fLucid').value,vivid:document.getElementById('fVivid').value,emotions:selEmotions,symbols:syms},Date.now());
+ const msg=document.getElementById('formMsg');
+ if(r.error){msg.textContent=r.error;return;}
+ entries=r.entries;save(entries);
+ document.getElementById('fTitle').value='';document.getElementById('fDesc').value='';document.getElementById('fCustomSymbol').value='';
+ selEmotions=[];selSymbols=[];chipRow('emotionChips',EMOTIONS,selEmotions);chipRow('symbolChips',COMMON_SYMBOLS,selSymbols);
+ msg.textContent='Dream saved.';render();
+};
+document.getElementById('rcBtn').onclick=function(){
+ const n=Number(localStorage.getItem(RCKEY)||0)+1;localStorage.setItem(RCKEY,String(n));render();
+};
+document.getElementById('exportBtn').onclick=function(){
+ const blob=new Blob([exportJSON(entries)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='d-dreams-export.json';a.click();URL.revokeObjectURL(a.href);
+};
+['q','filterSymbol','filterEmotion','dictQ'].forEach(function(id){document.getElementById(id).addEventListener('input',render);document.getElementById(id).addEventListener('change',render);});
+document.getElementById('fDate').value=new Date().toISOString().slice(0,10);
+chipRow('emotionChips',EMOTIONS,selEmotions);
+chipRow('symbolChips',COMMON_SYMBOLS,selSymbols);
+render();
+</script>
+</body>
+</html>

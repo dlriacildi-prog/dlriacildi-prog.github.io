@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Timer — free</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:10px;padding:14px 16px}
+  .logo{font-size:42px;font-weight:900;color:#ffea00;line-height:1;position:relative}
+  .logo sup{font-size:14px;position:absolute;top:2px;right:-12px}
+  h1{font-size:20px;margin:0}.free{color:#ffea00;font-weight:700}
+  main{flex:1;padding:16px;max-width:520px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:14px}
+  .tabs{display:flex;gap:8px}.tabs button{flex:1}
+  button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222;color:#fff;cursor:pointer}
+  button.on,button.big{background:#ffea00;color:#111;font-weight:800}
+  button.big{width:100%;font-size:20px;padding:16px}
+  .panel{display:none}.panel.show{display:block}
+  .bigtime{font-size:64px;font-weight:900;text-align:center;color:#ffea00;font-variant-numeric:tabular-nums;line-height:1.1}
+  .row{display:flex;gap:8px}.row button{flex:1}
+  .row3{display:flex;gap:8px}.row3>div{flex:1}
+  input{font-size:18px;padding:12px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;width:100%;text-align:center}
+  label{font-size:13px;color:#999;display:block;text-align:center;margin-bottom:4px}
+  .presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .bar{height:10px;background:#222;border:1px solid #444;border-radius:6px;overflow:hidden}
+  .bar>div{height:100%;background:#ffea00;width:100%}
+  .note{font-size:13px;color:#999;text-align:center}
+  .laps{font-size:15px;color:#ccc;text-align:center;line-height:1.7}
+  select{font-size:16px;padding:10px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;width:100%}
+  .check{display:flex;align-items:center;gap:8px;justify-content:center;font-size:15px;color:#ccc}
+  .check input{width:auto}
+  @keyframes flashbg{0%,100%{background:transparent}50%{background:#ffea00}}
+  .flash{animation:flashbg .5s ease-in-out 6;border-radius:12px}
+  .mtcard{border:2px solid #444;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+  .mtcard .bigtime{font-size:44px}
+  .mtcard .row button{padding:9px;font-size:14px}
+  footer{padding:10px;text-align:center}.adslot{border:1px dashed #555;color:#888;font-size:12px;padding:10px;border-radius:8px;max-width:520px;margin:0 auto}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Timer</h1><div class="free">free</div></div></header>
+<main>
+  <div class="tabs">
+    <button data-t="countdown" class="on">Countdown</button>
+    <button data-t="multi">Timers</button>
+    <button data-t="stopwatch">Stopwatch</button>
+    <button data-t="focus">Focus</button>
+  </div>
+
+  <div class="panel show" id="p-countdown">
+    <div class="bigtime" id="cdDisplay">00:00</div>
+    <div class="bar"><div id="cdBar"></div></div>
+    <div class="row3">
+      <div><label for="cdH">Hours</label><input id="cdH" type="number" min="0" max="99" value="0"></div>
+      <div><label for="cdM">Minutes</label><input id="cdM" type="number" min="0" max="999" value="5"></div>
+      <div><label for="cdS">Seconds</label><input id="cdS" type="number" min="0" max="59" value="0"></div>
+    </div>
+    <div class="presets">
+      <button data-preset="60">1 min</button><button data-preset="300">5 min</button>
+      <button data-preset="600">10 min</button><button data-preset="900">15 min</button>
+      <button data-preset="1200">20 min</button><button data-preset="1800">30 min</button>
+      <button data-preset="2700">45 min</button><button data-preset="3600">1 hr</button>
+    </div>
+    <button class="big" id="cdToggle">Start</button>
+    <div class="row"><button id="cdPlus">+1 min</button><button id="cdReset">Reset</button></div>
+    <div class="row">
+      <div style="flex:1"><label for="cdSound">Finish sound</label>
+      <select id="cdSound"><option value="beep">Beep</option><option value="chime">Chime</option><option value="bell">Bell</option></select></div>
+    </div>
+    <label class="check"><input type="checkbox" id="cdRepeat"> Auto-repeat when it finishes</label>
+    <button id="cdWake">Keep screen on: Off</button>
+    <p class="note" id="cdStatus">Set a time and tap Start. When it finishes it beeps and vibrates (if this phone supports vibration). Keep this tab open and the screen on for the most reliable finish — a closed tab can't beep.</p>
+  </div>
+
+  <div class="panel" id="p-multi">
+    <div id="mtList"></div>
+    <button class="big" id="mtAdd">+ Add a timer</button>
+    <p class="note" id="mtStatus">Run up to 6 timers at once — pasta, oven, laundry. Name each one; when one finishes it beeps and flashes its name. Like the countdown, these run while this tab is open.</p>
+  </div>
+
+  <div class="panel" id="p-stopwatch">
+    <div class="bigtime" id="swDisplay">00:00.0</div>
+    <button class="big" id="swToggle">Start</button>
+    <div class="row"><button id="swLap">Lap</button><button id="swReset">Reset</button></div>
+    <div class="laps" id="swLaps"></div>
+    <p class="note">Times are worked out from the clock, not by counting screen updates, so they stay right even if the screen stutters.</p>
+  </div>
+
+  <div class="panel" id="p-focus">
+    <div class="bigtime" id="pmDisplay" style="color:#ffea00">25:00</div>
+    <div class="row3">
+      <div><label for="pmWork">Focus (min)</label><input id="pmWork" type="number" min="1" max="180" value="25"></div>
+      <div><label for="pmBreak">Break (min)</label><input id="pmBreak" type="number" min="1" max="60" value="5"></div>
+      <div><label for="pmCycles">Rounds</label><input id="pmCycles" type="number" min="1" max="12" value="4"></div>
+    </div>
+    <button class="big" id="pmToggle" style="background:#ffea00;border-color:#ffea00">Start focus</button>
+    <div class="row"><button id="pmReset">Reset</button></div>
+    <p class="note" id="pmStatus">Focus rounds with breaks in between — the paid focus timers charge a subscription for custom lengths like these. Here they are just free. Like the countdown, this only runs while this tab is open.</p>
+  </div>
+</main>
+<!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+<footer><div class="adslot">Ad</div></footer>
+<script>
+function pad2(n){ return String(n).padStart(2,'0'); }
+function formatCountdown(ms){
+  if(!(ms>0)) ms=0;
+  const totalSec=Math.ceil(ms/1000);
+  const h=Math.floor(totalSec/3600), m=Math.floor((totalSec%3600)/60), s=totalSec%60;
+  return h>0 ? h+':'+pad2(m)+':'+pad2(s) : pad2(m)+':'+pad2(s);
+}
+function formatStopwatch(ms){
+  if(!(ms>0)) ms=0;
+  const t=Math.floor(ms/10);
+  const hundredths=t%100, totalSec=Math.floor(t/100);
+  const h=Math.floor(totalSec/3600), m=Math.floor((totalSec%3600)/60), s=totalSec%60;
+  return (h>0 ? h+':'+pad2(m)+':'+pad2(s) : pad2(m)+':'+pad2(s))+'.'+pad2(hundredths);
+}
+function inputToMs(h,m,s){
+  h=Math.max(0,+h||0); m=Math.max(0,+m||0); s=Math.max(0,+s||0);
+  return ((h*3600)+(m*60)+s)*1000;
+}
+function remainingMs(endAt,now){ return Math.max(0,endAt-now); }
+
+// ---------- Countdown ----------
+let cdTotal=0, cdEndAt=0, cdLeft=0, cdRunning=false, cdTimer=null, cdDone=false, cdStarted=false;
+const cdDisplay=document.getElementById('cdDisplay'), cdBar=document.getElementById('cdBar'),
+      cdToggle=document.getElementById('cdToggle'), cdStatus=document.getElementById('cdStatus');
+function cdInputsMs(){ return inputToMs(document.getElementById('cdH').value,document.getElementById('cdM').value,document.getElementById('cdS').value); }
+const BASE_TITLE=document.title;
+function cdRender(){
+  const left=cdRunning?remainingMs(cdEndAt,Date.now()):(cdLeft||cdInputsMs());
+  cdDisplay.textContent=formatCountdown(left);
+  const total=cdTotal||cdInputsMs();
+  cdBar.style.width=total>0?Math.max(0,Math.min(100,(left/total)*100))+'%':'100%';
+  cdToggle.textContent=cdRunning?'Pause':(cdLeft>0&&cdStarted?'Resume':'Start');
+  document.title=cdRunning?formatCountdown(left)+' — D Timer':BASE_TITLE;
+}
+// One shared AudioContext, created/resumed inside a tap (Start) so the
+// browser's autoplay rules don't leave the finish sound suspended and silent.
+let audioCtx=null;
+function ensureAudio(){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null;
+    if(!audioCtx) audioCtx=new AC();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    return audioCtx;
+  }catch(e){ return null; }
+}
+function tone(ctx,freq,off,dur,type,peak){
+  const o=ctx.createOscillator(), g=ctx.createGain(), t0=ctx.currentTime+off;
+  o.type=type; o.frequency.value=freq; o.connect(g); g.connect(ctx.destination);
+  g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(peak,t0+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  o.start(t0); o.stop(t0+dur+0.05);
+}
+function beep(kind){
+  const ctx=ensureAudio();
+  if(ctx){
+    try{
+      if(kind==='chime'){ tone(ctx,660,0,0.35,'sine',0.4); tone(ctx,990,0.3,0.5,'sine',0.4); tone(ctx,660,0.7,0.35,'sine',0.4); tone(ctx,990,1.0,0.6,'sine',0.4); }
+      else if(kind==='bell'){ [0,0.5,1.0].forEach(off=>tone(ctx,1568,off,0.45,'triangle',0.35)); }
+      else { [0,0.35,0.7].forEach(off=>tone(ctx,880,off,0.3,'sine',0.4)); }
+    }catch(e){}
+  }
+  if(navigator.vibrate) navigator.vibrate([200,100,200,100,400]);
+}
+function cdSoundKind(){ const el=document.getElementById('cdSound'); return el?el.value:'beep'; }
+function flashEl(el){ if(!el) return; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'),3200); }
+function cdFinish(){
+  beep(cdSoundKind()); flashEl(cdDisplay);
+  const repeat=document.getElementById('cdRepeat').checked;
+  if(repeat && cdTotal>0){
+    cdLeft=cdTotal; cdEndAt=Date.now()+cdLeft; cdStatus.textContent='Time\u2019s up! Repeating\u2026'; cdRender(); return;
+  }
+  cdRunning=false; cdLeft=0; clearInterval(cdTimer); cdTimer=null; cdDone=true; cdStarted=false;
+  releaseWakeLock();
+  cdDisplay.textContent='00:00'; cdBar.style.width='0%'; cdToggle.textContent='Start';
+  document.title=BASE_TITLE;
+  cdStatus.textContent='Time\u2019s up!';
+}
+function cdTick(){ if(remainingMs(cdEndAt,Date.now())<=0){ cdFinish(); } else { cdRender(); } }
+cdToggle.addEventListener('click',()=>{
+  ensureAudio();
+  if(cdRunning){
+    cdLeft=remainingMs(cdEndAt,Date.now()); cdRunning=false; clearInterval(cdTimer); cdTimer=null; cdRender(); return;
+  }
+  if(cdLeft<=0){ cdTotal=cdInputsMs(); cdLeft=cdTotal; }
+  if(cdLeft<=0){ cdStatus.textContent='Set a time first — it\u2019s on zero.'; return; }
+  cdDone=false; cdStarted=true; cdStatus.textContent='Running…';
+  cdEndAt=Date.now()+cdLeft; cdRunning=true;
+  cdTimer=setInterval(cdTick,100); cdRender();
+});
+document.getElementById('cdReset').addEventListener('click',()=>{
+  cdRunning=false; clearInterval(cdTimer); cdTimer=null; cdLeft=0; cdTotal=0; cdDone=false; cdStarted=false;
+  releaseWakeLock();
+  document.title=BASE_TITLE;
+  cdStatus.textContent='Set a time and tap Start.'; cdRender();
+});
+document.getElementById('cdPlus').addEventListener('click',()=>{
+  if(cdRunning){ cdEndAt+=60000; cdTotal+=60000; }
+  else if(cdLeft>0){ cdLeft+=60000; cdTotal+=60000; }
+  else if(cdDone){ cdDone=false; cdTotal=60000; cdLeft=60000; cdStatus.textContent='Ready — tap Start.'; }
+  else { const el=document.getElementById('cdM'); el.value=(+el.value||0)+1; }
+  cdRender();
+});
+// Keep-screen-on (Wake Lock) — best effort; unsupported browsers just say so.
+let wakeLock=null;
+const cdWake=document.getElementById('cdWake');
+function wakeLabel(){ cdWake.textContent='Keep screen on: '+(wakeLock?'On':'Off'); }
+// The lock exists so the finish beep isn't slept through; once the countdown
+// is over (finish or reset) it has done its job — release it so the screen
+// isn't held on indefinitely. Auto-repeat keeps it (timer still running).
+function releaseWakeLock(){
+  if(!wakeLock) return;
+  const wl=wakeLock; wakeLock=null; wakeLabel();
+  try{ const p=wl.release(); if(p&&p.catch) p.catch(()=>{}); }catch(e){}
+}
+cdWake.addEventListener('click',async()=>{
+  if(wakeLock){ try{ await wakeLock.release(); }catch(e){} wakeLock=null; wakeLabel(); return; }
+  if(!('wakeLock' in navigator)){ cdStatus.textContent='This browser can\u2019t keep the screen on — turn up your screen timeout instead.'; return; }
+  try{
+    wakeLock=await navigator.wakeLock.request('screen');
+    wakeLock.addEventListener('release',()=>{ wakeLock=null; wakeLabel(); });
+  }catch(e){ cdStatus.textContent='Couldn\u2019t keep the screen on.'; }
+  wakeLabel();
+});
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{
+  cdRunning=false; clearInterval(cdTimer); cdTimer=null; cdStarted=false; cdDone=false;
+  const sec=+b.dataset.preset; cdTotal=sec*1000; cdLeft=cdTotal;
+  document.getElementById('cdH').value=Math.floor(sec/3600);
+  document.getElementById('cdM').value=Math.floor((sec%3600)/60);
+  document.getElementById('cdS').value=sec%60;
+  cdStatus.textContent='Ready — tap Start.'; cdRender();
+}));
+['cdH','cdM','cdS'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{ if(!cdRunning&&cdLeft<=0) cdRender(); }));
+cdRender();
+
+// ---------- Stopwatch ----------
+let swStartAt=0, swAccum=0, swRunning=false, swTimer=null, swLaps=[];
+const swDisplay=document.getElementById('swDisplay'), swToggle=document.getElementById('swToggle');
+function swElapsed(){ return swAccum+(swRunning?Date.now()-swStartAt:0); }
+function swRender(){ swDisplay.textContent=formatStopwatch(swElapsed()); swToggle.textContent=swRunning?'Pause':'Start'; }
+swToggle.addEventListener('click',()=>{
+  if(swRunning){ swAccum=swElapsed(); swRunning=false; clearInterval(swTimer); swTimer=null; }
+  else { swStartAt=Date.now(); swRunning=true; swTimer=setInterval(swRender,31); }
+  swRender();
+});
+document.getElementById('swLap').addEventListener('click',()=>{
+  if(!swRunning||swElapsed()<=0) return;
+  swLaps.push(swElapsed());
+  document.getElementById('swLaps').innerHTML=swLaps.map((v,i)=>{
+    const prev=i?swLaps[i-1]:0;
+    return 'Lap '+(i+1)+': '+formatStopwatch(v)+' (+'+formatStopwatch(v-prev)+')';
+  }).reverse().join('<br>');
+});
+document.getElementById('swReset').addEventListener('click',()=>{
+  swRunning=false; clearInterval(swTimer); swTimer=null; swAccum=0; swLaps=[];
+  document.getElementById('swLaps').innerHTML=''; swRender();
+});
+swRender();
+
+// ---------- Focus (Pomodoro) ----------
+let pmPhase='focus', pmRound=1, pmEndAt=0, pmLeft=0, pmRunning=false, pmTimer=null;
+const pmDisplay=document.getElementById('pmDisplay'), pmToggle=document.getElementById('pmToggle'), pmStatus=document.getElementById('pmStatus');
+function pmPhaseMs(){ const id=pmPhase==='focus'?'pmWork':'pmBreak'; return Math.max(1,+document.getElementById(id).value||1)*60000; }
+function pmRounds(){ return Math.max(1,+document.getElementById('pmCycles').value||1); }
+function pmRender(){
+  const left=pmRunning?remainingMs(pmEndAt,Date.now()):(pmLeft||pmPhaseMs());
+  pmDisplay.textContent=formatCountdown(left);
+  pmToggle.textContent=pmRunning?'Pause':(pmLeft>0?'Resume':'Start '+(pmPhase==='focus'?'focus':'break'));
+}
+function pmFinishPhase(){
+  beep(cdSoundKind());
+  if(pmPhase==='focus'){
+    if(pmRound>=pmRounds()){ pmRunning=false; clearInterval(pmTimer); pmTimer=null; pmLeft=0; pmPhase='focus'; pmRound=1; pmStatus.textContent='All rounds done. Nice work.'; pmRender(); return; }
+    pmPhase='break'; pmStatus.textContent='Round '+pmRound+' done — break time.';
+  } else {
+    pmPhase='focus'; pmRound++; pmStatus.textContent='Break over — round '+pmRound+' of '+pmRounds()+'.';
+  }
+  pmLeft=pmPhaseMs(); pmEndAt=Date.now()+pmLeft; pmRender();
+}
+function pmTick(){ if(remainingMs(pmEndAt,Date.now())<=0){ pmFinishPhase(); } else { pmRender(); } }
+pmToggle.addEventListener('click',()=>{
+  ensureAudio();
+  if(pmRunning){ pmLeft=remainingMs(pmEndAt,Date.now()); pmRunning=false; clearInterval(pmTimer); pmTimer=null; pmRender(); return; }
+  if(pmLeft<=0) pmLeft=pmPhaseMs();
+  pmStatus.textContent=(pmPhase==='focus'?'Focusing — round '+pmRound+' of '+pmRounds()+'.':'On a break.');
+  pmEndAt=Date.now()+pmLeft; pmRunning=true; pmTimer=setInterval(pmTick,100); pmRender();
+});
+document.getElementById('pmReset').addEventListener('click',()=>{
+  pmRunning=false; clearInterval(pmTimer); pmTimer=null; pmPhase='focus'; pmRound=1; pmLeft=0;
+  pmStatus.textContent='Set your lengths and tap Start focus.'; pmRender();
+});
+['pmWork','pmBreak','pmCycles'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{ if(!pmRunning&&pmLeft<=0) pmRender(); }));
+pmRender();
+
+// ---------- Multiple timers ----------
+const MT_MAX=6;
+let mtTimers=[], mtSeq=0, mtInterval=null;
+const mtList=document.getElementById('mtList'), mtStatus=document.getElementById('mtStatus'), mtAdd=document.getElementById('mtAdd');
+function mtLeft(t){ return t.running?remainingMs(t.endAt,Date.now()):t.left; }
+function mtAnyRunning(){ return mtTimers.some(t=>t.running); }
+function mtSyncInterval(){
+  if(mtAnyRunning()&&!mtInterval) mtInterval=setInterval(mtTick,100);
+  if(!mtAnyRunning()&&mtInterval){ clearInterval(mtInterval); mtInterval=null; }
+}
+function mtRenderCard(t){
+  let left=mtLeft(t);
+  if(!t.running&&t.left<=0&&!t.done) left=inputToMs(0,t.minEl.value,t.secEl.value);
+  const total=t.total||inputToMs(0,t.minEl.value,t.secEl.value);
+  t.timeEl.textContent=formatCountdown(left);
+  t.barEl.style.width=total>0?Math.max(0,Math.min(100,(left/total)*100))+'%':'100%';
+  t.btnEl.textContent=t.running?'Pause':(t.left>0&&t.started?'Resume':'Start');
+}
+function mtFinish(t){
+  t.running=false; t.left=0; t.done=true; t.started=false;
+  beep(cdSoundKind()); flashEl(t.cardEl);
+  const name=(t.nameEl.value||'').trim()||'Timer';
+  mtStatus.textContent=name+' is done!';
+  mtRenderCard(t); mtSyncInterval();
+}
+function mtTick(){
+  mtTimers.forEach(t=>{ if(t.running&&remainingMs(t.endAt,Date.now())<=0) mtFinish(t); else mtRenderCard(t); });
+}
+function mtAddTimer(){
+  if(mtTimers.length>=MT_MAX){ mtStatus.textContent='That\u2019s the max — 6 timers at once.'; return; }
+  ensureAudio();
+  const t={ id:++mtSeq, total:0, left:0, endAt:0, running:false, done:false, started:false };
+  const card=document.createElement('div'); card.className='mtcard';
+  card.innerHTML='<input type="text" maxlength="24" placeholder="Timer name (e.g. Pasta)" aria-label="Timer name">'
+    +'<div class="bigtime">00:00</div>'
+    +'<div class="bar"><div></div></div>'
+    +'<div class="row3"><div><label>Minutes</label><input type="number" min="0" max="999" value="10"></div>'
+    +'<div><label>Seconds</label><input type="number" min="0" max="59" value="0"></div></div>'
+    +'<button class="big mtToggle">Start</button>'
+    +'<div class="row"><button class="mtPlus">+1 min</button><button class="mtDel">Remove</button></div>';
+  mtList.appendChild(card);
+  t.cardEl=card;
+  t.nameEl=card.querySelector('input[type="text"]');
+  t.timeEl=card.querySelector('.bigtime');
+  t.barEl=card.querySelector('.bar>div');
+  t.btnEl=card.querySelector('.mtToggle');
+  const numInputs=card.querySelectorAll('input[type="number"]');
+  t.minEl=numInputs[0]; t.secEl=numInputs[1];
+  t.btnEl.addEventListener('click',()=>{
+    ensureAudio();
+    if(t.running){ t.left=remainingMs(t.endAt,Date.now()); t.running=false; mtRenderCard(t); mtSyncInterval(); return; }
+    if(t.left<=0){ t.total=inputToMs(0,t.minEl.value,t.secEl.value); t.left=t.total; }
+    if(t.left<=0){ mtStatus.textContent='Set a time on that timer first — it\u2019s on zero.'; return; }
+    t.done=false; t.started=true;
+    t.endAt=Date.now()+t.left; t.running=true; mtRenderCard(t); mtSyncInterval();
+  });
+  card.querySelector('.mtPlus').addEventListener('click',()=>{
+    if(t.running){ t.endAt+=60000; t.total+=60000; }
+    else if(t.left>0){ t.left+=60000; t.total+=60000; }
+    else if(t.done){ t.done=false; t.total=60000; t.left=60000; }
+    else { t.minEl.value=(+t.minEl.value||0)+1; }
+    mtRenderCard(t);
+  });
+  card.querySelector('.mtDel').addEventListener('click',()=>{
+    mtTimers=mtTimers.filter(x=>x!==t); card.remove(); mtSyncInterval();
+    mtAdd.disabled=mtTimers.length>=MT_MAX;
+  });
+  [t.minEl,t.secEl].forEach(el=>el.addEventListener('input',()=>{ if(!t.running&&t.left<=0){ t.done=false; mtRenderCard(t); } }));
+  mtTimers.push(t);
+  mtAdd.disabled=mtTimers.length>=MT_MAX;
+  mtRenderCard(t);
+}
+mtAdd.addEventListener('click',mtAddTimer);
+mtAddTimer();
+
+// ---------- Tabs ----------
+document.querySelectorAll('.tabs button[data-t]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tabs button[data-t]').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));
+  document.getElementById('p-'+b.dataset.t).classList.add('show');
+}));
+</script>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>D Timer</strong> &mdash; part of the Big D system.</p><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>We're not here to f spiders.</p></div>
+</body>
+</html>

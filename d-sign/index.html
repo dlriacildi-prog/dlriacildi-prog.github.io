@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Sign — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800;width:100%} button.small{font-size:13px;padding:8px}
+ .big{font-size:28px;font-weight:900;color:#ffea00;text-align:center;padding:8px 0}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}.ok{color:#8fe388;font-size:14px}
+ .item{border-bottom:1px solid #2e3944;padding:10px 0;font-size:14px;color:#d7dee5}.item:last-child{border-bottom:none}
+ .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+ .cell{background:#12181e;border:1px solid #2e3944;border-radius:10px;padding:8px;text-align:center}
+ .cell .ltr{font-size:24px;font-weight:900;color:#ffea00}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Sign</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>Auslan-first sign basics — the +1 extra</h2>
+ <p>The top paid sign apps teach American or British sign language. D Sign starts with <strong>Auslan</strong>, the sign language of the Australian Deaf community: the two-handed Auslan fingerspelling alphabet, numbers, a lesson path of everyday signs, and a quiz mode. Every diagram here is an original schematic drawn in code for this app, paired with plain step-by-step text.</p>
+ <p><strong>Honest limit:</strong> this is illustrated basics for learning and practice. It is not a certified course and it is not a replacement for Deaf teachers or interpreters. Signs can vary by region and by signer — where a common variation exists, the entry says so. For real fluency, learn from Deaf teachers and the Deaf community.</p>
+ <p id="stats"></p></div>
+
+ <div class="card"><h2>Lesson path</h2><div id="lessonList"></div><p id="lessonMsg"></p></div>
+
+ <div class="card"><h2>Fingerspelling alphabet (Auslan, two-handed)</h2>
+ <p>Auslan fingerspelling uses both hands. The dominant hand forms the letter shape on or against the non-dominant hand. Read each schematic as a guide and follow the text steps — practise slowly in a mirror.</p>
+ <div class="grid" id="alphaGrid"></div></div>
+
+ <div class="card"><h2>Numbers 1–10</h2><div class="grid" id="numGrid"></div></div>
+
+ <div class="card"><h2>Core everyday signs</h2><div id="signList"></div></div>
+
+ <div class="card"><h2>Fingerspelling practice</h2><div class="big" id="fsWord"></div><p id="fsHint" style="text-align:center"></p>
+ <div class="row"><button id="fsShow">Show letters</button><button class="primary" id="fsNext" style="width:auto">Next word</button></div></div>
+
+ <div class="card"><h2>Quiz mode</h2><p id="quizQ"></p><div id="quizOpts"></div><p id="quizMsg"></p><button class="primary" id="quizNext">Next question</button></div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Sign — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+// Auslan two-handed fingerspelling: original text descriptions written for this app.
+// "shape" is a short schematic code used only to pick a simple original SVG pose (fist / flat / point / hook / pinch).
+const ALPHABET = [
+ {l:'A',shape:'fist',desc:'Dominant hand in a fist rests on the upturned non-dominant palm, thumb alongside the fingers.'},
+ {l:'B',shape:'flat',desc:'Dominant flat hand, fingers together, lies across the non-dominant palm, fingertips pointing away from you.'},
+ {l:'C',shape:'hook',desc:'Dominant hand curved like the letter C grips the edge of the upright non-dominant hand.'},
+ {l:'D',shape:'point',desc:'Dominant index finger points up, its tip touching the non-dominant palm; other fingers folded.'},
+ {l:'E',shape:'hook',desc:'Dominant fingertips hook down and touch the back of the non-dominant hand, fingers curled.'},
+ {l:'F',shape:'point',desc:'Dominant index and middle fingers rest side by side across the non-dominant palm.'},
+ {l:'G',shape:'point',desc:'Dominant index finger points across the non-dominant palm, pointing to the side.'},
+ {l:'H',shape:'flat',desc:'Dominant flat hand lies on the non-dominant palm, then the index and middle fingers tap the palm twice.'},
+ {l:'I',shape:'point',desc:'Dominant little finger (pinky) points up from the non-dominant palm, other fingers folded.'},
+ {l:'J',shape:'point',desc:'As for I, then draw a small hook in the air with the little finger, like writing the letter J.'},
+ {l:'K',shape:'point',desc:'Dominant index and middle fingers form a V standing on the non-dominant palm.'},
+ {l:'L',shape:'point',desc:'Dominant index finger lies along the non-dominant palm pointing away from you, thumb folded in.'},
+ {l:'M',shape:'fist',desc:'Dominant hand folded over the non-dominant thumb, which is tucked between the dominant fingers.'},
+ {l:'N',shape:'fist',desc:'Dominant index and middle fingers fold over the non-dominant thumb held between them.'},
+ {l:'O',shape:'hook',desc:'Dominant fingertips all touch the non-dominant palm together, hand rounded like the letter O.'},
+ {l:'P',shape:'pinch',desc:'Dominant thumb and index fingertip pinch together above the non-dominant palm.'},
+ {l:'Q',shape:'pinch',desc:'Dominant thumb and index form a small circle resting on the non-dominant palm.'},
+ {l:'R',shape:'point',desc:'Dominant index finger crosses over the middle finger, both resting on the non-dominant palm.'},
+ {l:'S',shape:'fist',desc:'Dominant fist, thumb crossed in front of the fingers, rests against the non-dominant palm.'},
+ {l:'T',shape:'fist',desc:'Dominant fist grips the non-dominant index finger, which points up between the dominant fingers.'},
+ {l:'U',shape:'point',desc:'Dominant index and middle fingers together point up from the non-dominant palm.'},
+ {l:'V',shape:'point',desc:'Dominant index and middle fingers form an open V pointing up from the non-dominant palm (like U, fingers spread).'},
+ {l:'W',shape:'flat',desc:'Dominant flat hand stands upright, its back against the non-dominant palm, fingers pointing up.'},
+ {l:'X',shape:'hook',desc:'Dominant index finger hooks over the non-dominant index finger, both pointing forward.'},
+ {l:'Y',shape:'point',desc:'Dominant thumb and little finger extended (a Y shape), resting on the non-dominant palm.'},
+ {l:'Z',shape:'point',desc:'Dominant index finger points down and touches the non-dominant palm, then draws a small Z.'}
+];
+const NUMBERS = [
+ {n:1,desc:'Index finger of the dominant hand points up, held against the chest-side palm facing out.'},
+ {n:2,desc:'Index and middle fingers point up in a V, palm facing out.'},
+ {n:3,desc:'Index, middle and ring fingers point up, palm facing out.'},
+ {n:4,desc:'Four fingers point up, thumb folded across the palm.'},
+ {n:5,desc:'Open hand, all five fingers spread, palm facing out.'},
+ {n:6,desc:'Thumb touches the little fingertip; the other three fingers point up.'},
+ {n:7,desc:'Thumb touches the ring fingertip; index and middle point up.'},
+ {n:8,desc:'Thumb touches the middle fingertip; index finger points up.'},
+ {n:9,desc:'Thumb touches the index fingertip, forming a small circle.'},
+ {n:10,desc:'Show 1 then 0: index up, then thumb and index form a circle (or shake the open hand slightly, by region).'}
+];
+const SIGNS = [
+ {word:'Hello',steps:'Open dominant hand near your forehead, fingers together; move it forward and slightly down, like a friendly salute into a wave.',note:''},
+ {word:'Thank you',steps:'Flat dominant hand, fingertips touch your chin, then move the hand forward and down toward the other person.',note:'Also used for "thanks" and, with more emphasis, "thank you very much".'},
+ {word:'Please',steps:'Flat dominant hand on your chest, palm in; rub in a small circle.',note:'Borrowed usage varies; some signers fingerspell or use a polite facial expression with the request instead.'},
+ {word:'Sorry',steps:'Dominant hand in a fist, thumb side against your chest; rub in a small circle.',note:''},
+ {word:'Yes',steps:'Dominant hand in a fist at shoulder height; nod it forward twice, like a nodding head.',note:''},
+ {word:'No',steps:'Dominant index and middle fingers tap against the thumb twice, like a beak closing.',note:'A headshake carries the same meaning and often goes with it.'},
+ {word:'Help',steps:'Dominant fist (thumb up) sits on the open non-dominant palm; lift both hands up together.',note:''},
+ {word:'Toilet / bathroom',steps:'Fingerspell T, or shake a fist with thumb between index and middle fingers near the wrist.',note:'Varies by region and generation — ask locally; fingerspelling T is widely understood.'},
+ {word:'Eat / food',steps:'Pinched dominant fingertips tap your mouth twice.',note:''},
+ {word:'Drink',steps:'Dominant hand in a C shape, thumb at your lips; tilt it up as if drinking from a cup.',note:''},
+ {word:'Home',steps:'Pinched dominant fingertips touch your cheek, then move back to touch near your ear / jaw.',note:''},
+ {word:'Family',steps:'Both hands in F shapes (thumb-index circles) in front of you; draw them apart and around in a circle that meets in front of your body.',note:''},
+ {word:'Friend',steps:'Hook the dominant index finger over the non-dominant index finger, then swap and hook again.',note:''},
+ {word:'Name',steps:'Dominant index and middle fingers tap twice on the back of the non-dominant index and middle fingers.',note:'Follow with "your?" and fingerspell your own name to introduce yourself.'},
+ {word:'What',steps:'Both open hands, palms up, at waist height; shake them side to side slightly with a questioning face.',note:'Facial expression is part of the sign — raised or furrowed brows change the question type.'},
+ {word:'Where',steps:'Dominant index finger points up and wiggles side to side.',note:''},
+ {word:'Good',steps:'Flat dominant hand, fingertips at your chin; move it forward and rest it on the upturned non-dominant palm.',note:''},
+ {word:'Love',steps:'Cross both fists over your chest, arms crossed, and hug them in gently.',note:''}
+];
+const LESSONS = [
+ {id:'start',name:'Lesson 1 — First meeting',items:['Hello','Name','Friend','Good']},
+ {id:'manners',name:'Lesson 2 — Manners',items:['Thank you','Please','Sorry','Yes','No']},
+ {id:'needs',name:'Lesson 3 — Everyday needs',items:['Eat / food','Drink','Toilet / bathroom','Help','Home']},
+ {id:'questions',name:'Lesson 4 — Questions',items:['What','Where','Name']},
+ {id:'people',name:'Lesson 5 — People & feelings',items:['Family','Friend','Love','Good']}
+];
+const FS_WORDS = ['hello','thank you','auslan','friend','family','brisbane','good','help','name','home'];
+function signByWord(w){ return SIGNS.find(s=>s.word===w)||null; }
+function shuffle(arr,rng){ const a=(Array.isArray(arr)?arr:[]).slice(); const r=typeof rng==='function'?rng:Math.random; for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function buildQuiz(rng){
+ const pool=SIGNS.slice(); if(pool.length<4) return null;
+ const ordered=shuffle(pool,rng); const q=ordered[0];
+ const distract=shuffle(pool.filter(s=>s.word!==q.word),rng).slice(0,3);
+ const options=shuffle([q].concat(distract),rng).map(s=>s.word);
+ return {sign:q, options:options, answer:q.word};
+}
+function spellWord(word){ return String(word||'').toUpperCase().split('').filter(c=>c===' '||(c>='A'&&c<='Z')); }
+function letterDesc(ch){ const e=ALPHABET.find(a=>a.l===ch); return e?e.desc:null; }
+function emptyProgress(){ return {done:{}, streak:0, lastDay:'', quizCorrect:0, quizAnswered:0}; }
+function todayStr(d){ const t=d instanceof Date?d:new Date(); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); }
+function addDaysStr(iso,days){ const d=new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+days); return d.toISOString().slice(0,10); }
+function touchStreak(p,nowIso){ const today=nowIso||todayStr(); if(p.lastDay!==today){ p.streak = p.lastDay && addDaysStr(p.lastDay,1)===today ? (p.streak||0)+1 : 1; p.lastDay=today; } return p; }
+function completeLesson(progress,lessonId,nowIso){ const p=progress||emptyProgress(); p.done[lessonId]=true; return touchStreak(p,nowIso); }
+function lessonProgress(progress){ const done=LESSONS.filter(l=>progress&&progress.done&&progress.done[l.id]).length; return {done:done,total:LESSONS.length,pct:LESSONS.length?Math.round(done/LESSONS.length*100):0}; }
+function recordQuiz(progress,correct,nowIso){ const p=progress||emptyProgress(); p.quizAnswered=(p.quizAnswered||0)+1; if(correct) p.quizCorrect=(p.quizCorrect||0)+1; return touchStreak(p,nowIso); }
+// === LOGIC END ===
+function handSVG(shape){
+ const palm='<rect x="30" y="34" width="40" height="34" rx="10" fill="#ffd94d"/>';
+ const base='<rect x="8" y="52" width="34" height="26" rx="9" fill="#8fb7d9"/>';
+ let top=palm;
+ if(shape==='fist') top='<rect x="32" y="30" width="36" height="34" rx="12" fill="#ffd94d"/><rect x="60" y="38" width="12" height="18" rx="6" fill="#ffd94d"/>';
+ if(shape==='point') top='<rect x="46" y="8" width="9" height="34" rx="4" fill="#ffd94d"/><rect x="32" y="36" width="36" height="30" rx="10" fill="#ffd94d"/>';
+ if(shape==='hook') top='<path d="M34 58 V34 a16 12 0 0 1 32 0" stroke="#ffd94d" stroke-width="10" fill="none" stroke-linecap="round"/>';
+ if(shape==='pinch') top='<circle cx="50" cy="26" r="9" stroke="#ffd94d" stroke-width="7" fill="none"/><rect x="32" y="38" width="36" height="28" rx="10" fill="#ffd94d"/>';
+ return '<svg width="100" height="84" viewBox="0 0 100 84" role="img" aria-label="Original hand schematic">'+base+top+'</svg>';
+}
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let progress=loadJSON('dsign', emptyProgress()); if(!progress.done) progress=emptyProgress();
+function save(){ try{ localStorage.setItem('dsign', JSON.stringify(progress)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function renderStats(){ const lp=lessonProgress(progress); document.getElementById('stats').innerHTML='<span class="tag">Streak: '+progress.streak+' day'+(progress.streak===1?'':'s')+'</span><span class="tag">Lessons '+lp.done+'/'+lp.total+' ('+lp.pct+'%)</span><span class="tag">Quiz '+progress.quizCorrect+'/'+progress.quizAnswered+'</span>'; }
+function renderLessons(){ document.getElementById('lessonList').innerHTML=LESSONS.map(l=>'<div class="item"><strong>'+esc(l.name)+'</strong> — '+l.items.map(esc).join(', ')+'<br><button class="small" data-lesson="'+l.id+'">'+(progress.done[l.id]?'Done ✓ — redo':'Mark lesson done')+'</button></div>').join(''); }
+function renderAlpha(){ document.getElementById('alphaGrid').innerHTML=ALPHABET.map(a=>'<div class="cell"><div class="ltr">'+a.l+'</div>'+handSVG(a.shape)+'<p>'+esc(a.desc)+'</p></div>').join(''); }
+function renderNums(){ document.getElementById('numGrid').innerHTML=NUMBERS.map(x=>'<div class="cell"><div class="ltr">'+x.n+'</div><p>'+esc(x.desc)+'</p></div>').join(''); }
+function renderSigns(){ document.getElementById('signList').innerHTML=SIGNS.map(s=>'<div class="item"><strong>'+esc(s.word)+'</strong><br>'+esc(s.steps)+(s.note?'<br><span style="color:#aeb9c2">'+esc(s.note)+'</span>':'')+'</div>').join(''); }
+let fsIdx=0, quiz=null;
+function renderFS(show){ const w=FS_WORDS[fsIdx%FS_WORDS.length]; document.getElementById('fsWord').textContent=w.toUpperCase(); document.getElementById('fsHint').textContent=show? spellWord(w).map(c=>c===' '?' · ':c+': '+(letterDesc(c)||'')).join('  |  ') : 'Spell it with two hands, then tap Show letters to check.'; }
+function newQuiz(){ quiz=buildQuiz(); if(!quiz) return; document.getElementById('quizQ').innerHTML='Which sign is this?<br><strong>'+esc(quiz.sign.steps)+'</strong>'; document.getElementById('quizMsg').textContent=''; document.getElementById('quizOpts').innerHTML=quiz.options.map(o=>'<button style="display:block;width:100%;margin:4px 0" data-opt="'+esc(o)+'">'+esc(o)+'</button>').join(''); }
+function renderAll(){ renderStats(); renderLessons(); renderAlpha(); renderNums(); renderSigns(); renderFS(false); newQuiz(); }
+document.getElementById('lessonList').addEventListener('click',e=>{ const b=e.target.closest('button[data-lesson]'); if(!b) return; completeLesson(progress,b.dataset.lesson); save(); document.getElementById('lessonMsg').innerHTML='<span class="ok">Lesson saved on this device.</span>'; renderStats(); renderLessons(); });
+document.getElementById('fsShow').addEventListener('click',()=>renderFS(true));
+document.getElementById('fsNext').addEventListener('click',()=>{ fsIdx++; renderFS(false); });
+document.getElementById('quizNext').addEventListener('click',newQuiz);
+document.getElementById('quizOpts').addEventListener('click',e=>{ const b=e.target.closest('button[data-opt]'); if(!b||!quiz) return; const ok=b.dataset.opt===quiz.answer; recordQuiz(progress,ok); save(); document.getElementById('quizMsg').innerHTML=ok?'<span class="ok">Correct!</span>':'<span class="err">Not quite — answer: '+esc(quiz.answer)+'</span>'; renderStats(); });
+renderAll();
+</script>
+</body>
+</html>

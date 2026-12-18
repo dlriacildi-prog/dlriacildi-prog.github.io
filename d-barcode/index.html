@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Barcode — Free QR &amp; Barcode Scanner</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #fffdf0; color: #1a1a00; }
+  header, footer { background:#fffbe6; border-bottom: 4px solid #9ACD32; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+  footer { border-bottom: none; border-top: 4px solid #9ACD32; justify-content: center; font-size: 14px; }
+  .dlogo { width: 44px; height: 44px; background: #ffea00; border: 3px solid #2e5b00; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 900; color:#ffea00;-webkit-text-stroke:1.5px #111827;position:relative; flex: none; }.dlogo .e{position:absolute;right:3px;bottom:1px;font-size:10px;line-height:1;color:#111827;-webkit-text-stroke:0;font-weight:900}
+  header h1 { font-size: 22px; }
+  header p, footer p { font-size: 13px; }
+  main { max-width: 760px; margin: 0 auto; padding: 16px; }
+  section { background: #fff; border: 2px solid #e6e0b0; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+  h2 { font-size: 17px; margin-bottom: 8px; }
+  label { display: block; font-size: 14px; margin: 8px 0 4px; }
+  input { width: 100%; padding: 9px; border: 1px solid #bbb; border-radius: 8px; font-size: 15px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row > div { flex: 1 1 140px; }
+  button { background: #ffea00; border: 2px solid #2e5b00; color: #1a1a00; font-weight: 700; padding: 10px 14px; border-radius: 10px; cursor: pointer; font-size: 15px; margin: 4px 4px 4px 0; }
+  button.secondary { background: #fff; }
+  button:active { transform: scale(0.98); }
+  video { width: 100%; border-radius: 10px; background: #222; }
+  .banner { border: 2px dashed #c9c28a; border-radius: 10px; padding: 10px; text-align: center; font-size: 12px; color: #777; margin: 10px 0; min-height: 50px; display: flex; align-items: center; justify-content: center; }
+  .note { font-size: 13px; color: #555; margin-top: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { border-bottom: 1px solid #eee; padding: 7px 5px; text-align: left; vertical-align: top; }
+  .qty button { padding: 4px 10px; margin: 0 2px; }
+  .last { font-size: 16px; background: #f6ffd8; border: 1px solid #9ACD32; border-radius: 10px; padding: 10px; margin-top: 8px; word-break: break-all; }
+  .popup { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; z-index: 50; }
+  .popup.open { display: flex; }
+  .card { background: #fff; border-radius: 14px; padding: 20px; max-width: 340px; width: calc(100% - 40px); text-align: center; border-top: 8px solid #ffea00; }
+  .card h3 { margin-bottom: 8px; }
+  .hidden { display: none; }
+  .empty { font-size: 14px; color: #666; padding: 8px 0; }
+  td { word-break: break-word; }
+  body.dark { background: #16181d; color: #eee; }
+  body.dark header, body.dark footer { background: #23262e; }
+  body.dark section { background: #1f222a; border-color: #3a3f2a; }
+  body.dark input { background: #2a2e37; color: #eee; border-color: #555; }
+  body.dark button.secondary { background: #2a2e37; color: #eee; }
+  body.dark .last { background: #26331a; color: #eee; }
+  body.dark .note, body.dark .empty { color: #aaa; }
+  body.dark th, body.dark td { border-color: #333; }
+</style>
+</head>
+<body>
+<header>
+  <div class="dlogo">D<span class="e" aria-hidden="true">e</span></div>
+  <div>
+    <h1>D Barcode</h1>
+    <p>Free QR &amp; barcode scanner — part of the Big D system</p>
+  </div>
+  <button id="themeBtn" type="button" class="secondary" style="margin-left:auto;">Dark mode</button>
+</header>
+
+<main>
+  
+
+  <section>
+    <h2>Scan</h2>
+    <p class="note">Scanning happens on this device. History is saved on this device only — nothing is uploaded.</p>
+    <video id="video" class="hidden" playsinline muted></video>
+    <div class="row" style="margin-top:8px;">
+      <div><button id="startBtn" type="button">Start camera scan</button></div>
+      <div><button id="stopBtn" type="button" class="secondary hidden">Stop camera</button></div>
+      <div><button id="torchBtn" type="button" class="secondary hidden">Torch on/off</button></div>
+    </div>
+    <label style="display:inline-block;"><input type="checkbox" id="beepToggle" checked style="width:auto;"> Beep &amp; buzz on scan</label>
+    <p class="note" id="scanStatus">Camera is off. Start it and point at a QR code or barcode.</p>
+    <div id="lastScan" class="last hidden">
+      <div id="lastScanText"></div>
+      <div style="margin-top:8px;">
+        <button type="button" id="copyLastBtn" class="secondary">Copy code</button>
+        <button type="button" id="openLastBtn" class="secondary hidden">Open link</button>
+        <button type="button" id="searchLastBtn" class="secondary">Search the web for it</button>
+      </div>
+      <label for="lastName">Name this item (for stock mode)</label>
+      <input id="lastName" type="text" placeholder="e.g. Full-cream milk 2L">
+      <label for="lastPrice">Unit price $ (for stock mode)</label>
+      <input id="lastPrice" type="number" min="0" step="0.01" placeholder="e.g. 3.50">
+      <button type="button" id="saveLastBtn">Save name &amp; price</button>
+    </div>
+    <label>Or scan a code from a photo</label>
+    <input id="photoInput" type="file" accept="image/*" class="hidden">
+    <button id="photoBtn" type="button" class="secondary">Choose a photo to scan</button>
+    <p class="note" id="photoStatus"></p>
+    <label for="manualCode">No camera? Type or paste a code</label>
+    <input id="manualCode" type="text" placeholder="e.g. 9300601000011">
+    <label for="manualName">Item name (optional — used in stock mode)</label>
+    <input id="manualName" type="text" placeholder="e.g. Full-cream milk 2L">
+    <label for="manualPrice">Unit price $ (optional — for stock value)</label>
+    <input id="manualPrice" type="number" min="0" step="0.01" placeholder="e.g. 3.50">
+    <button id="addManualBtn" type="button">Add this code</button>
+  </section>
+
+  <section>
+    <h2>Stock mode — for small shops</h2>
+    <p class="note">Every scan adds 1 to that item's count below. Name an item once and the name sticks to its code. Use + / − to fix a count, and export the stock list as CSV when you're done.</p>
+    <div id="stockEmpty" class="empty">No stock counted yet — scan something to start.</div>
+    <table id="stockTable" class="hidden">
+      <thead><tr><th>Code</th><th>Item</th><th>Qty</th><th>Value</th><th></th></tr></thead>
+      <tbody id="stockBody"></tbody>
+    </table>
+    <p class="note">Total items counted: <b id="stockTotal">0</b> · Total stock value: <b id="stockValue">$0.00</b></p>
+    <button id="exportStockBtn" type="button">Export stock CSV</button>
+    <button id="clearStockBtn" type="button" class="secondary">Clear stock list</button>
+  </section>
+
+  <section>
+    <h2>Make a QR code</h2>
+    <p class="note">Turn a link or any text into a QR code you can save and share. Made on this device.</p>
+    <label for="qrText">Text or link for the QR code</label>
+    <input id="qrText" type="text" placeholder="e.g. https://example.com or any text">
+    <button id="makeQrBtn" type="button">Make QR code</button>
+    <div id="qrOut" style="margin-top:10px;"></div>
+    <button id="downloadQrBtn" type="button" class="secondary hidden">Download QR as PNG</button>
+    <p class="note" id="qrStatus"></p>
+  </section>
+
+  <section>
+    <h2>History</h2>
+    <label for="histSearch">Search history</label>
+    <input id="histSearch" type="text" placeholder="Type to filter past scans">
+    <label style="display:inline-block;"><input type="checkbox" id="favOnly" style="width:auto;"> Favourites only</label>
+    <div id="histEmpty" class="empty">No scans yet.</div>
+    <table id="histTable" class="hidden">
+      <thead><tr><th>Time</th><th>Format</th><th>Code</th><th></th></tr></thead>
+      <tbody id="histBody"></tbody>
+    </table>
+    <button id="exportHistBtn" type="button">Export history CSV</button>
+    <button id="clearHistBtn" type="button" class="secondary">Clear history</button>
+  </section>
+
+  
+</main>
+
+<footer>
+  <div class="dlogo" style="width:32px;height:32px;font-size:21px;">D<span class="e" aria-hidden="true">e</span></div>
+  <p>D Barcode — free. Part of the Big D system.<br>We're not here to f spiders.<br><span class="note">Need to make a barcode instead of scanning one? Try <a href="../d-barcode-generator/" style="color:#2e5b00">D Barcode Generator — the free barcode maker</a>.</span></p>
+  <!-- PENDING ADSENSE REACTIVATION --><div class="banner" aria-hidden="true">Banner space</div>
+</footer>
+
+<div class="popup" id="popup1" role="dialog" aria-modal="true">
+  <div class="card">
+    <h3>Welcome to D Barcode</h3>
+    <p>It's free, and it stays free. Please consider supporting us so we can keep building tools like this.</p>
+    <button type="button" data-close="popup1">Start scanning</button>
+    <button type="button" class="secondary" data-close="popup1">Skip</button>
+  </div>
+</div>
+
+<div class="popup" id="popup2" role="dialog" aria-modal="true">
+  <div class="card">
+    <h3>List exported</h3>
+    <p>Please consider leaving us a rating or telling a mate — only if you want to. The app works either way.</p>
+    <button type="button" data-close="popup2">Keep going</button>
+    <button type="button" class="secondary" data-close="popup2">Skip</button>
+  </div>
+</div>
+
+<!-- PERF (low-end audit): defer — ZXing is only a fallback inside the Start
+     tap handler, which already handles it being absent ("still loading").
+     Native BarcodeDetector is tried first. -->
+<script defer src="vendor/zxing-browser.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var LS_HIST = 'dbarcode.history.v1';
+  var LS_STOCK = 'dbarcode.stock.v1';
+  var LS_NAMES = 'dbarcode.names.v1';
+  var LS_PRICES = 'dbarcode.prices.v1';
+
+  function load(key, fallback) {
+    try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; }
+    catch (e) { return fallback; }
+  }
+  function save(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* storage full/blocked — app still works in-memory */ }
+  }
+
+  var historyList = load(LS_HIST, []);
+  var stock = load(LS_STOCK, {});       // code -> qty
+  var names = load(LS_NAMES, {});
+  var prices = load(LS_PRICES, {});       // code -> name
+  var LS_WELCOMED = 'dbarcode.welcomed.v1';
+  var LS_EXPORT_NOTED = 'dbarcode.exportNoted.v1';
+  var popup2Shown = !!load(LS_EXPORT_NOTED, false);
+
+  function openPopup(id) { document.getElementById(id).classList.add('open'); }
+  function closePopup(id) { document.getElementById(id).classList.remove('open'); }
+  document.querySelectorAll('[data-close]').forEach(function (b) {
+    b.addEventListener('click', function () { closePopup(b.getAttribute('data-close')); });
+  });
+  // Welcome invite shows once ever (first visit), not on every load.
+  window.addEventListener('load', function () {
+    if (!load(LS_WELCOMED, false)) {
+      save(LS_WELCOMED, true);
+      setTimeout(function () { openPopup('popup1'); }, 600);
+    }
+  });
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+  function csvCell(s) { var v = String(s); if (/^[=+@\t\r-]/.test(v)) { v = "'" + v; } return '"' + v.replace(/"/g, '""') + '"'; }
+  function downloadCsv(filename, rows) {
+    var csv = rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
+    var blob = new Blob([csv], { type: 'text/csv' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 300);
+    if (!popup2Shown) { popup2Shown = true; save(LS_EXPORT_NOTED, true); setTimeout(function () { openPopup('popup2'); }, 400); }
+  }
+
+  function stockValueFor(code) { return (prices[code] || 0) * (stock[code] || 0); }
+  function renderStock() {
+    var body = document.getElementById('stockBody');
+    var codes = Object.keys(stock);
+    var total = 0;
+    body.innerHTML = codes.map(function (code) {
+      total += stock[code];
+      return '<tr><td>' + esc(code) + '</td><td>' + esc(names[code] || '') + '</td>' +
+        '<td class="qty"><button type="button" data-dec="' + esc(code) + '">−</button> ' + stock[code] +
+        ' <button type="button" data-inc="' + esc(code) + '">+</button></td>' +
+        '<td>' + (prices[code] ? '$' + (prices[code] * stock[code]).toFixed(2) : '') + '</td>' +
+        '<td><button type="button" class="secondary" data-del="' + esc(code) + '">Remove</button></td></tr>';
+    }).join('');
+    document.getElementById('stockTotal').textContent = String(total); var tv=0; codes.forEach(function(c){ tv+=(prices[c]||0)*stock[c]; }); var sv=document.getElementById('stockValue'); if(sv) sv.textContent='$'+tv.toFixed(2);
+    document.getElementById('stockEmpty').style.display = codes.length ? 'none' : 'block';
+    document.getElementById('stockTable').classList.toggle('hidden', !codes.length);
+    body.querySelectorAll('[data-inc]').forEach(function (b) { b.addEventListener('click', function () { changeQty(b.getAttribute('data-inc'), 1); }); });
+    body.querySelectorAll('[data-dec]').forEach(function (b) { b.addEventListener('click', function () { changeQty(b.getAttribute('data-dec'), -1); }); });
+    body.querySelectorAll('[data-del]').forEach(function (b) { b.addEventListener('click', function () { delete stock[b.getAttribute('data-del')]; save(LS_STOCK, stock); renderStock(); }); });
+  }
+  function changeQty(code, delta) {
+    stock[code] = (stock[code] || 0) + delta;
+    if (stock[code] <= 0) { delete stock[code]; }
+    save(LS_STOCK, stock);
+    renderStock();
+  }
+
+  function renderHistory() {
+    var q = (document.getElementById('histSearch').value || '').toLowerCase();
+    var favOnly = document.getElementById('favOnly').checked;
+    var body = document.getElementById('histBody');
+    var shown = historyList.filter(function (h) {
+      if (favOnly && !h.fav) { return false; }
+      if (q && (h.code + ' ' + h.format).toLowerCase().indexOf(q) < 0) { return false; }
+      return true;
+    });
+    body.innerHTML = shown.map(function (h) {
+      var idx = historyList.indexOf(h);
+      return '<tr><td>' + esc(h.time) + '</td><td>' + esc(h.format) + '</td><td>' + esc(h.code) + '</td>' +
+        '<td><button type="button" class="secondary" data-fav="' + idx + '">' + (h.fav ? '★ Saved' : '☆ Save') + '</button></td></tr>';
+    }).join('');
+    document.getElementById('histEmpty').style.display = shown.length ? 'none' : 'block';
+    document.getElementById('histEmpty').textContent = historyList.length ? 'No scans match that search.' : 'No scans yet.';
+    document.getElementById('histTable').classList.toggle('hidden', !shown.length);
+    body.querySelectorAll('[data-fav]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var h = historyList[parseInt(b.getAttribute('data-fav'), 10)];
+        if (h) { h.fav = !h.fav; save(LS_HIST, historyList); renderHistory(); }
+      });
+    });
+  }
+  document.getElementById('histSearch').addEventListener('input', renderHistory);
+  document.getElementById('favOnly').addEventListener('change', renderHistory);
+
+  var audioCtx = null;
+  function beepBuzz() {
+    var t = document.getElementById('beepToggle');
+    if (t && !t.checked) { return; }
+    if (navigator.vibrate) { try { navigator.vibrate(80); } catch (e) {} }
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        audioCtx = audioCtx || new AC();
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = 880; g.gain.value = 0.08;
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + 0.09);
+      }
+    } catch (e) { /* no audio — scan still counts */ }
+  }
+
+  var lastCode = '', lastAt = 0;
+  var lastScanned = '';
+  function recordScan(code, format, name, price) {
+    if (!code) return;
+    if (price > 0) { prices[code] = price; save(LS_PRICES, prices); }
+    var now = Date.now();
+    if (code === lastCode && now - lastAt < 2500) { return; } // ignore the same code firing repeatedly from the camera
+    lastCode = code; lastAt = now;
+    lastScanned = code;
+    if (name) { names[code] = name; save(LS_NAMES, names); }
+    historyList.unshift({ time: new Date().toLocaleString(), format: format || 'manual', code: code, fav: false });
+    if (historyList.length > 500) { historyList.length = 500; }
+    save(LS_HIST, historyList);
+    stock[code] = (stock[code] || 0) + 1;
+    save(LS_STOCK, stock);
+    var box = document.getElementById('lastScan');
+    box.classList.remove('hidden');
+    document.getElementById('lastScanText').textContent = 'Last scan: ' + code + (names[code] ? ' — ' + names[code] : '') + ' (' + (format || 'manual') + ') · stock count now ' + stock[code];
+    document.getElementById('openLastBtn').classList.toggle('hidden', !/^https?:\/\//i.test(code));
+    document.getElementById('lastName').value = names[code] || '';
+    document.getElementById('lastPrice').value = prices[code] || '';
+    beepBuzz();
+    document.getElementById('scanStatus').textContent = 'Scanned. Point at the next code, or stop the camera.';
+    renderHistory();
+    renderStock();
+  }
+
+  document.getElementById('copyLastBtn').addEventListener('click', function () {
+    if (!lastScanned) { return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(lastScanned); }
+    document.getElementById('scanStatus').textContent = 'Copied: ' + lastScanned;
+  });
+  document.getElementById('openLastBtn').addEventListener('click', function () {
+    if (lastScanned && /^https?:\/\//i.test(lastScanned)) { window.open(lastScanned, '_blank', 'noopener'); }
+  });
+  document.getElementById('searchLastBtn').addEventListener('click', function () {
+    if (lastScanned) { window.open('https://www.google.com/search?q=' + encodeURIComponent(lastScanned), '_blank', 'noopener'); }
+  });
+  document.getElementById('saveLastBtn').addEventListener('click', function () {
+    if (!lastScanned) { return; }
+    var n = document.getElementById('lastName').value.trim();
+    var p = parseFloat(document.getElementById('lastPrice').value);
+    if (n) { names[lastScanned] = n; save(LS_NAMES, names); }
+    if (p > 0) { prices[lastScanned] = p; save(LS_PRICES, prices); }
+    document.getElementById('scanStatus').textContent = 'Saved for ' + lastScanned + '.';
+    renderStock();
+  });
+
+  document.getElementById('addManualBtn').addEventListener('click', function () {
+    var code = document.getElementById('manualCode').value.trim();
+    var name = document.getElementById('manualName').value.trim();
+    if (!code) { alert('Type a code first.'); return; }
+    lastCode = ''; // manual adds always count, even repeats
+    recordScan(code, 'manual', name, parseFloat(document.getElementById('manualPrice').value)||0); document.getElementById('manualPrice').value='';
+    document.getElementById('manualCode').value = '';
+    document.getElementById('manualName').value = '';
+  });
+
+  document.getElementById('exportStockBtn').addEventListener('click', function () {
+    var rows = [['code', 'item_name', 'quantity','unit_price','line_value']];
+    Object.keys(stock).forEach(function (code) { rows.push([code, names[code] || '', stock[code], prices[code]||'', prices[code]? (prices[code]*stock[code]).toFixed(2):'']); });
+    downloadCsv('d-barcode-stock.csv', rows);
+  });
+  document.getElementById('exportHistBtn').addEventListener('click', function () {
+    var rows = [['time', 'format', 'code']];
+    historyList.forEach(function (h) { rows.push([h.time, h.format, h.code]); });
+    downloadCsv('d-barcode-history.csv', rows);
+  });
+  document.getElementById('clearStockBtn').addEventListener('click', function () {
+    if (confirm('Clear the whole stock list?')) { stock = {}; save(LS_STOCK, stock); renderStock(); }
+  });
+  document.getElementById('clearHistBtn').addEventListener('click', function () {
+    if (confirm('Clear all scan history?')) { historyList = []; save(LS_HIST, historyList); renderHistory(); }
+  });
+
+  // Camera scanning: native BarcodeDetector first (fast, fully on-device), ZXing as the fallback.
+  var video = document.getElementById('video');
+  var stream = null, scanning = false, rafId = null, zxingControls = null;
+
+  function setCamUI(on) {
+    video.classList.toggle('hidden', !on);
+    document.getElementById('startBtn').classList.toggle('hidden', on);
+    document.getElementById('stopBtn').classList.toggle('hidden', !on);
+  }
+  var torchOn = false;
+  function videoTrack() {
+    var src = video.srcObject || stream;
+    return (src && src.getVideoTracks) ? src.getVideoTracks()[0] : null;
+  }
+  function setupTorch() {
+    var btn = document.getElementById('torchBtn');
+    btn.classList.add('hidden');
+    var track = videoTrack();
+    if (track && track.getCapabilities) {
+      try { if (track.getCapabilities().torch) { btn.classList.remove('hidden'); } } catch (e) {}
+    }
+  }
+  document.getElementById('torchBtn').addEventListener('click', function () {
+    var track = videoTrack();
+    if (!track || !track.applyConstraints) { return; }
+    torchOn = !torchOn;
+    track.applyConstraints({ advanced: [{ torch: torchOn }] }).catch(function () { torchOn = false; });
+  });
+
+  function stopCamera() {
+    scanning = false;
+    torchOn = false;
+    document.getElementById('torchBtn').classList.add('hidden');
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    if (zxingControls) { try { zxingControls.stop(); } catch (e) {} zxingControls = null; }
+    if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+    video.srcObject = null;
+    setCamUI(false);
+    document.getElementById('scanStatus').textContent = 'Camera is off.';
+  }
+  document.getElementById('stopBtn').addEventListener('click', stopCamera);
+
+  document.getElementById('startBtn').addEventListener('click', function () {
+    var status = document.getElementById('scanStatus');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      status.textContent = 'Camera is not available in this browser — type codes in manually instead.';
+      return;
+    }
+    if ('BarcodeDetector' in window) {
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (s) {
+        stream = s;
+        video.srcObject = s;
+        return video.play();
+      }).then(function () {
+        setCamUI(true);
+        setupTorch();
+        scanning = true;
+        status.textContent = 'Scanning with the built-in detector… point at a code.';
+        var detector = new window.BarcodeDetector();
+        function tick() {
+          if (!scanning) return;
+          detector.detect(video).then(function (codes) {
+            if (codes && codes.length) { recordScan(codes[0].rawValue, codes[0].format, ''); }
+          }).catch(function () { /* frame not ready — keep going */ });
+          rafId = requestAnimationFrame(tick);
+        }
+        tick();
+      }).catch(function () {
+        status.textContent = 'Camera could not be started — check the camera permission, or type codes in manually instead.';
+      });
+    } else if (window.ZXingBrowser) {
+      try {
+        var reader = new window.ZXingBrowser.BrowserMultiFormatReader();
+        setCamUI(true);
+        status.textContent = 'Scanning… point at a code.';
+        reader.decodeFromVideoDevice(null, video, function (result) {
+          if (result) { recordScan(result.getText(), result.getBarcodeFormat ? String(result.getBarcodeFormat()) : 'camera', ''); }
+        }).then(function (controls) { zxingControls = controls; setupTorch(); }).catch(function () {
+          setCamUI(false);
+          status.textContent = 'Camera could not be started — type codes in manually instead.';
+        });
+      } catch (e) {
+        status.textContent = 'Scanner library failed to load — type codes in manually instead.';
+      }
+    } else {
+      status.textContent = 'Scanner library is still loading or could not load — or type codes in manually.';
+    }
+  });
+
+  // Scan from a photo: native detector first, bundled ZXing as the fallback.
+  document.getElementById('photoBtn').addEventListener('click', function () { document.getElementById('photoInput').click(); });
+  document.getElementById('photoInput').addEventListener('change', function () {
+    var file = this.files && this.files[0];
+    var ps = document.getElementById('photoStatus');
+    this.value = '';
+    if (!file) { return; }
+    ps.textContent = 'Looking for a code in that photo…';
+    function found(text, format) {
+      if (text) { ps.textContent = 'Found: ' + text; recordScan(text, format || 'photo', ''); }
+      else { ps.textContent = 'No code found in that photo — try a closer, sharper shot.'; }
+    }
+    function zxingPhoto() {
+      if (!window.ZXingBrowser) { found('', 'photo'); return; }
+      var img = new Image();
+      var url = URL.createObjectURL(file);
+      img.onload = function () {
+        try {
+          var reader = new window.ZXingBrowser.BrowserMultiFormatReader();
+          var p = reader.decodeFromImageElement(img);
+          if (p && typeof p.then === 'function') {
+            p.then(function (r) { URL.revokeObjectURL(url); found(r.getText(), 'photo'); })
+             .catch(function () { URL.revokeObjectURL(url); found('', 'photo'); });
+          } else {
+            URL.revokeObjectURL(url);
+            found(p && p.getText ? p.getText() : '', 'photo');
+          }
+        } catch (e) { URL.revokeObjectURL(url); found('', 'photo'); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); ps.textContent = 'That photo could not be read — try another one.'; };
+      img.src = url;
+    }
+    if ('BarcodeDetector' in window && window.createImageBitmap) {
+      window.createImageBitmap(file).then(function (bmp) {
+        return new window.BarcodeDetector().detect(bmp);
+      }).then(function (codes) {
+        if (codes && codes.length) { found(codes[0].rawValue, codes[0].format); }
+        else { zxingPhoto(); } // native detector found nothing — try the bundled ZXing engine before giving up
+      }).catch(function () { zxingPhoto(); }); // native path failed — fall back to ZXing instead of dead-ending
+    } else if (window.ZXingBrowser) {
+      zxingPhoto();
+    } else {
+      ps.textContent = 'Photo scanning is not available in this browser — type codes in manually instead.';
+    }
+  });
+
+  // Make a QR code (bundled ZXing writer — fully on-device).
+  var lastQrSvg = null;
+  document.getElementById('makeQrBtn').addEventListener('click', function () {
+    var text = document.getElementById('qrText').value.trim();
+    var qs = document.getElementById('qrStatus');
+    var out = document.getElementById('qrOut');
+    if (!text) { qs.textContent = 'Type some text or a link first.'; return; }
+    if (!window.ZXingBrowser || !window.ZXingBrowser.BrowserQRCodeSvgWriter) {
+      qs.textContent = 'The QR maker is still loading — try again in a second.';
+      return;
+    }
+    try {
+      var svg = new window.ZXingBrowser.BrowserQRCodeSvgWriter().write(text, 240, 240);
+      out.innerHTML = '';
+      out.appendChild(svg);
+      lastQrSvg = svg;
+      document.getElementById('downloadQrBtn').classList.remove('hidden');
+      qs.textContent = 'QR code made — download it as a PNG to save or share it.';
+    } catch (e) {
+      qs.textContent = 'That text could not be turned into a QR code.';
+    }
+  });
+  document.getElementById('downloadQrBtn').addEventListener('click', function () {
+    if (!lastQrSvg) { return; }
+    var xml = new XMLSerializer().serializeToString(lastQrSvg);
+    var url = URL.createObjectURL(new Blob([xml], { type: 'image/svg+xml' }));
+    var img = new Image();
+    img.onload = function () {
+      var canvas = document.createElement('canvas');
+      canvas.width = 480; canvas.height = 480;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 480, 480);
+      ctx.drawImage(img, 0, 0, 480, 480);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(function (blob) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'd-barcode-qr.png';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 300);
+      }, 'image/png');
+    };
+    img.src = url;
+  });
+
+  // Dark mode, remembered on this device only.
+  var LS_THEME = 'dbarcode.theme.v1';
+  if (load(LS_THEME, '') === 'dark') { document.body.classList.add('dark'); }
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    var dark = document.body.classList.toggle('dark');
+    save(LS_THEME, dark ? 'dark' : 'light');
+  });
+
+  renderHistory();
+  renderStock();
+})();
+</script>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p></div>
+</body>
+</html>

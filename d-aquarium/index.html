@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D Aquarium — free</title><meta name="description" content="Track aquarium tanks, water tests with target-range flags, livestock and maintenance free">
+<style>
+:root{--yellow:#ffea00;--green:#3dff2e;--green-dark:#12b76a;--ink:#101400;--paper:#fdfff2;--muted:#5a633f;--card:#ffffff;--line:#dfe8b0}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--paper);color:var(--ink);font-size:16px}
+header{background:linear-gradient(100deg,var(--yellow),var(--green));border-bottom:4px solid var(--ink);padding:14px 16px}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px}
+h1{font-size:28px;margin:6px 0}h2{font-size:20px;margin:0 0 10px}h3{font-size:17px}
+input,select,textarea{font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;width:100%;margin:4px 0 10px;background:#fff}
+button,.big-btn{min-height:48px;padding:12px 20px;border-radius:999px;border:2px solid var(--ink);background:var(--yellow);font-weight:800;font-size:16px;cursor:pointer}
+button.alt{background:#fff}button.green{background:var(--green)}
+label{font-weight:700;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+.item{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;background:#fdfff2}
+.badge{display:inline-block;background:var(--ink);color:var(--yellow);padding:3px 10px;border-radius:999px;font-size:14px;font-weight:700}
+.flag{background:#ffe1e1;border:1px solid #c00;padding:8px;border-radius:8px;margin:4px 0}
+.ok{background:#e6ffe6;padding:8px;border-radius:8px;margin:4px 0}
+.store-link{display:inline-block;background:var(--ink);color:var(--yellow);font-weight:800;font-size:14px;padding:8px 18px;border-radius:999px;text-decoration:none}
+#landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 16px;background:linear-gradient(160deg,var(--yellow) 0%,var(--green) 100%)}
+#landing .d-mark{display:inline-flex;align-items:center;justify-content:center;width:84px;height:84px;background:#fffbe6;color:#ffea00;-webkit-text-stroke:2px #111827;position:relative;border:4px solid #101400;border-radius:18px;font-weight:900;font-size:52px;line-height:1}
+#landing .d-mark span{position:absolute;right:6px;bottom:2px;font-size:18px;line-height:1;color:#111827;-webkit-text-stroke:0}
+#landing h1{margin:18px 0 0}#landing .one-line{margin:10px 0 26px;font-size:clamp(16px,4.5vw,20px);font-weight:600}
+body.app-hidden header,body.app-hidden main,body.app-hidden .d-suite-footer{display:none}
+.bigcount{font-size:72px;font-weight:900;text-align:center;line-height:1}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left}
+</style></head>
+<body class="app-hidden">
+<section id="landing"><span class="d-mark" aria-hidden="true">D<span>e</span></span><h1>D Aquarium</h1><p class="one-line">Log tanks, water tests, livestock and care schedules.</p><button class="big-btn" id="enterBtn" type="button">Open D Aquarium</button></section>
+<header><div class="wrap"><a class="store-link" href="../">&larr; D Store</a><h1>D Aquarium <span class="badge">Free</span></h1></div></header>
+<main class="wrap">
+
+<section class="card"><h2>Tanks</h2><label>Tank name</label><input id="tankName"><label>Size (litres)</label><input type="number" id="tankLitres"><button id="tankAdd" type="button">Add tank</button><div id="tankList"></div></section>
+<section class="card"><h2>Target ranges (per tank)</h2><label>Tank</label><select id="targetTank"></select><label>Parameter</label><select id="targetParam"><option value="ph">pH</option><option value="ammonia">Ammonia</option><option value="nitrite">Nitrite</option><option value="nitrate">Nitrate</option><option value="temp">Temperature</option></select><div class="row"><div><label>Min</label><input type="number" step="0.1" id="targetMin"></div><div><label>Max</label><input type="number" step="0.1" id="targetMax"></div></div><button class="alt" id="targetSet" type="button">Set target range</button><div id="targetOut"></div></section>
+<section class="card"><h2>Water test</h2><label>Date</label><input type="date" id="testDate"><label>Tank</label><select id="testTank"></select><div class="row"><div><label>pH</label><input type="number" step="0.1" id="testPh"></div><div><label>Ammonia</label><input type="number" step="0.01" id="testAmmonia"></div><div><label>Nitrite</label><input type="number" step="0.01" id="testNitrite"></div><div><label>Nitrate</label><input type="number" step="0.1" id="testNitrate"></div><div><label>Temp °C</label><input type="number" step="0.1" id="testTemp"></div></div><button class="green" id="testAdd" type="button">Save test &amp; check ranges</button><div id="testOut"></div><div id="testList"></div></section>
+<section class="card"><h2>Livestock</h2><label>Tank</label><select id="stockTank"></select><label>Name</label><input id="stockName"><label>Count</label><input type="number" id="stockCount" value="1"><button class="alt" id="stockAdd" type="button">Add livestock</button><div id="stockList"></div></section>
+<section class="card"><h2>Water changes &amp; maintenance</h2><label>Tank</label><select id="taskTank"></select><label>Task</label><input id="taskName" placeholder="e.g. 25% water change"><label>Every (days)</label><input type="number" id="taskInterval" value="7"><label>Last done</label><input type="date" id="taskLast"><button class="alt" id="taskAdd" type="button">Add schedule</button><div id="taskList"></div></section>
+<section class="card"><h2>Feeding log</h2><label>Date</label><input type="date" id="feedDate"><label>Tank</label><select id="feedTank"></select><label>Food</label><input id="feedFood"><button class="alt" id="feedAdd" type="button">Log feeding</button><div id="feedList"></div></section>
+
+<!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+</main>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>D Aquarium — part of the Big D system</p><p>We're not here to f spiders</p></div>
+<script>
+// === LOGIC START ===
+
+const PARAMS=['ph','ammonia','nitrite','nitrate','temp'];
+const PARAM_LABELS={ph:'pH',ammonia:'Ammonia (ppm)',nitrite:'Nitrite (ppm)',nitrate:'Nitrate (ppm)',temp:'Temperature (°C)'};
+function isNum(v){return v!==''&&v!==null&&v!==undefined&&!isNaN(Number(v));}
+function addTank(list,t){if(!t||!t.name||!String(t.name).trim())return null;return list.concat([{name:String(t.name).trim(),litres:Number(t.litres)||0,targets:t.targets||{}}]);}
+function setTarget(tank,param,min,max){if(!PARAMS.includes(param))return null;if(!isNum(min)||!isNum(max)||Number(min)>Number(max))return null;const nt=JSON.parse(JSON.stringify(tank));nt.targets=nt.targets||{};nt.targets[param]=[Number(min),Number(max)];return nt;}
+function checkRanges(test,targets){const flags=[];if(!targets)return flags;PARAMS.forEach(p=>{if(test[p]===undefined||test[p]===''||test[p]===null)return;if(!targets[p])return;const v=Number(test[p]);if(isNaN(v))return;if(v<targets[p][0])flags.push({param:p,value:v,status:'low',min:targets[p][0],max:targets[p][1]});else if(v>targets[p][1])flags.push({param:p,value:v,status:'high',min:targets[p][0],max:targets[p][1]});});return flags;}
+function addTest(list,test){if(!test||!test.date||!test.tank)return null;const has=PARAMS.some(p=>isNum(test[p]));if(!has)return null;const e={date:test.date,tank:test.tank};PARAMS.forEach(p=>{if(isNum(test[p]))e[p]=Number(test[p])});return list.concat([e]);}
+function trendFor(list,tank,param){return list.filter(x=>x.tank===tank&&isNum(x[param])).slice().sort((a,b)=>a.date<b.date?-1:1).map(x=>({date:x.date,value:Number(x[param])}));}
+function addLivestock(list,item){if(!item||!item.name||!item.tank)return null;return list.concat([{tank:item.tank,name:String(item.name).trim(),count:Number(item.count)||1,date:item.date||''}]);}
+function nextDue(task){if(!task.lastDone||!task.intervalDays)return null;const ms=parseT(task.lastDone)+Number(task.intervalDays)*86400000;return new Date(ms).toISOString().slice(0,10);}
+function parseT(s){const p=String(s).split('-').map(Number);return Date.UTC(p[0],p[1]-1,p[2]);}
+function taskStatus(task,today){const due=nextDue(task);if(!due)return 'unscheduled';const diff=(parseT(due)-parseT(today))/86400000;if(diff<0)return 'overdue';if(diff<=2)return 'due-soon';return 'ok';}
+function addTask(list,task){if(!task||!task.name||!task.tank)return null;return list.concat([{tank:task.tank,name:task.name,intervalDays:Number(task.intervalDays)||0,lastDone:task.lastDone||''}]);}
+function markDone(list,i,date){return list.map((x,idx)=>idx===i?Object.assign({},x,{lastDone:date}):x);}
+function addFeeding(list,f){if(!f||!f.date||!f.tank||!f.food)return null;return list.concat([{date:f.date,tank:f.tank,food:f.food,notes:f.notes||''}]);}
+
+// === LOGIC END ===
+
+const K='d-d-aquarium:';let tanks=[],tests=[],stock=[],tasks=[],feeds=[];
+try{tanks=JSON.parse(localStorage.getItem(K+'tanks')||'[]');tests=JSON.parse(localStorage.getItem(K+'tests')||'[]');stock=JSON.parse(localStorage.getItem(K+'stock')||'[]');tasks=JSON.parse(localStorage.getItem(K+'tasks')||'[]');feeds=JSON.parse(localStorage.getItem(K+'feeds')||'[]')}catch(e){}
+function save(){localStorage.setItem(K+'tanks',JSON.stringify(tanks));localStorage.setItem(K+'tests',JSON.stringify(tests));localStorage.setItem(K+'stock',JSON.stringify(stock));localStorage.setItem(K+'tasks',JSON.stringify(tasks));localStorage.setItem(K+'feeds',JSON.stringify(feeds))}
+function fillSelects(){['targetTank','testTank','stockTank','taskTank','feedTank'].forEach(id=>{const el=document.getElementById(id);el.innerHTML=tanks.map(t=>'<option>'+t.name+'</option>').join('')});}
+function tankByName(n){return tanks.find(t=>t.name===n)}
+function render(){fillSelects();document.getElementById('tankList').innerHTML=tanks.map(t=>'<div class="item"><strong>'+t.name+'</strong> — '+t.litres+' L</div>').join('')||'<p>No tanks yet.</p>';
+document.getElementById('testList').innerHTML=tests.slice().reverse().map(x=>{const f=checkRanges(x,(tankByName(x.tank)||{}).targets||{});return '<div class="item"><strong>'+x.date+' — '+x.tank+'</strong><br>'+PARAMS.filter(p=>x[p]!==undefined).map(p=>PARAM_LABELS[p]+': '+x[p]).join(' · ')+(f.length?f.map(fl=>'<div class="flag">'+PARAM_LABELS[fl.param]+' '+fl.value+' is '+fl.status+' (target '+fl.min+'–'+fl.max+')</div>').join(''):'<div class="ok">All measured values in target range.</div>')+'</div>'}).join('');
+document.getElementById('stockList').innerHTML=stock.map(s=>'<div class="item">'+s.tank+': <strong>'+s.name+'</strong> × '+s.count+'</div>').join('');
+const today=new Date().toISOString().slice(0,10);document.getElementById('taskList').innerHTML=tasks.map((tk,i)=>'<div class="item"><strong>'+tk.name+'</strong> ('+tk.tank+') — due '+ (nextDue(tk)||'—') +' — '+taskStatus(tk,today)+' <button class="alt" data-done="'+i+'" type="button">Mark done today</button></div>').join('');
+document.querySelectorAll('[data-done]').forEach(b=>b.addEventListener('click',()=>{tasks=markDone(tasks,Number(b.getAttribute('data-done')),today);save();render();}));
+document.getElementById('feedList').innerHTML=feeds.slice().reverse().map(f=>'<div class="item">'+f.date+' — '+f.tank+': '+f.food+'</div>').join('');}
+document.getElementById('tankAdd').addEventListener('click',()=>{const n=addTank(tanks,{name:document.getElementById('tankName').value,litres:document.getElementById('tankLitres').value});if(n){tanks=n;save();render();}});
+document.getElementById('targetSet').addEventListener('click',()=>{const t=tankByName(document.getElementById('targetTank').value);if(!t)return;const nt=setTarget(t,document.getElementById('targetParam').value,document.getElementById('targetMin').value,document.getElementById('targetMax').value);if(nt){tanks=tanks.map(x=>x.name===nt.name?nt:x);save();render();document.getElementById('targetOut').innerHTML='<p>Target saved.</p>';}});
+document.getElementById('testAdd').addEventListener('click',()=>{const e={date:document.getElementById('testDate').value,tank:document.getElementById('testTank').value,ph:document.getElementById('testPh').value,ammonia:document.getElementById('testAmmonia').value,nitrite:document.getElementById('testNitrite').value,nitrate:document.getElementById('testNitrate').value,temp:document.getElementById('testTemp').value};const n=addTest(tests,e);if(n){tests=n;save();render();}});
+document.getElementById('stockAdd').addEventListener('click',()=>{const n=addLivestock(stock,{tank:document.getElementById('stockTank').value,name:document.getElementById('stockName').value,count:document.getElementById('stockCount').value});if(n){stock=n;save();render();}});
+document.getElementById('taskAdd').addEventListener('click',()=>{const n=addTask(tasks,{tank:document.getElementById('taskTank').value,name:document.getElementById('taskName').value,intervalDays:document.getElementById('taskInterval').value,lastDone:document.getElementById('taskLast').value});if(n){tasks=n;save();render();}});
+document.getElementById('feedAdd').addEventListener('click',()=>{const n=addFeeding(feeds,{date:document.getElementById('feedDate').value,tank:document.getElementById('feedTank').value,food:document.getElementById('feedFood').value});if(n){feeds=n;save();render();}});
+render();
+
+document.getElementById('enterBtn').addEventListener('click',function(){document.getElementById('landing').style.display='none';document.body.classList.remove('app-hidden');});
+</script></body></html>

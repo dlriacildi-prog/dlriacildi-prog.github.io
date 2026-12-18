@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Barcode Generator — free</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:10px;padding:14px 16px}
+  .logo{font-size:42px;font-weight:900;color:#ffea00;line-height:1;position:relative}
+  .logo sup{font-size:14px;color:#ffea00;position:absolute;top:2px;right:-12px}
+  h1{font-size:20px;margin:0} .free{color:#ffea00;font-weight:700}
+  main{flex:1;padding:16px;display:flex;flex-direction:column;gap:14px;max-width:520px;margin:0 auto;width:100%}
+  input,select,textarea{font-size:16px;padding:12px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;width:100%}
+  input[type=color]{padding:4px;height:44px}
+  input[type=range]{padding:0}
+  button{font-size:17px;padding:14px;border-radius:12px;border:2px solid #ffea00;background:#ffea00;color:#111;font-weight:800;cursor:pointer;width:100%}
+  button.secondary{background:#222;color:#fff;font-weight:400}
+  button:disabled{opacity:.4;cursor:default}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap} .btnrow button{flex:1;min-width:100px}
+  .optrow{display:flex;gap:10px;flex-wrap:wrap} .optrow label{flex:1;min-width:100px;font-size:13px;color:#bbb}
+  .check{display:flex;align-items:center;gap:8px;font-size:14px;color:#bbb} .check input{width:auto}
+  canvas{background:#fff;border-radius:8px;height:auto}
+  .cvwrap{overflow-x:auto;align-self:center;max-width:100%;text-align:center}
+  .note{font-size:13px;color:#999} .err{color:#ff8080;font-size:14px;min-height:18px}
+  .hint{font-size:13px;color:#999;margin-top:4px}
+  footer{padding:10px;text-align:center}
+  .adslot{border:1px dashed #555;color:#888;font-size:12px;padding:10px;border-radius:8px;max-width:520px;margin:0 auto}
+  #sheet{display:flex;flex-wrap:wrap;gap:10px;background:#fff;border-radius:8px;padding:6px}
+  #sheet:empty{display:none;padding:0}
+  .chips{display:flex;gap:6px;flex-wrap:wrap} .chip{background:#222;border:1px solid #555;color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;width:auto;cursor:pointer}
+  .hidden{display:none}
+  fieldset{border:1px solid #333;border-radius:8px;padding:10px} legend{font-size:13px;color:#bbb;padding:0 6px}
+  @media print{
+    body{background:#fff}
+    body.print-one header, body.print-one footer, body.print-one main > *:not(.cvwrap), body.print-one .d-suite-footer{display:none}
+    body.print-sheet header, body.print-sheet footer, body.print-sheet main > *:not(#sheet), body.print-sheet .d-suite-footer{display:none}
+    #sheet{padding:0}
+  }
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Barcode Generator</h1><div class="free">free</div></div></header>
+<main>
+  <label>Type
+    <select id="type">
+      <option value="qr">QR Code (text, links, Wi-Fi, contacts…)</option>
+      <option value="code128" selected>Code 128 (text / numbers)</option>
+      <option value="ean13">EAN-13 (12 or 13 digits)</option>
+      <option value="ean8">EAN-8 (7 or 8 digits)</option>
+      <option value="upca">UPC-A (11 or 12 digits)</option>
+      <option value="upce">UPC-E (0/1 + 6 or 7 digits)</option>
+      <option value="isbn">ISBN (ISBN-10 or ISBN-13)</option>
+      <option value="code39">Code 39 (A-Z, 0-9, - . $ / + %)</option>
+      <option value="code93">Code 93 (A-Z, 0-9, - . $ / + %)</option>
+      <option value="itf">ITF / Interleaved 2 of 5 (digits)</option>
+      <option value="codabar">Codabar (0-9, - $ : / . +, A-D start/stop)</option>
+    </select>
+    <div class="hint" id="hint"></div>
+  </label>
+
+  <fieldset id="qrbox" class="hidden">
+    <legend>QR content</legend>
+    <label>Make a QR for
+      <select id="qrkind">
+        <option value="text">Text or web link</option>
+        <option value="wifi">Wi-Fi network</option>
+        <option value="tel">Phone number</option>
+        <option value="sms">Text message (SMS)</option>
+        <option value="email">Email address</option>
+        <option value="vcard">Contact card</option>
+      </select>
+    </label>
+    <div id="wifiFields" class="hidden">
+      <label>Network name (SSID)<input id="wifiSsid" type="text" autocomplete="off"></label>
+      <label>Password<input id="wifiPass" type="text" autocomplete="off"></label>
+      <label>Security
+        <select id="wifiSec"><option value="WPA">WPA/WPA2</option><option value="WEP">WEP</option><option value="nopass">None (open)</option></select>
+      </label>
+    </div>
+    <div id="msgField" class="hidden">
+      <label>Message / subject<input id="qrMsg" type="text" autocomplete="off"></label>
+    </div>
+    <div id="vcardFields" class="hidden">
+      <label>Name<input id="vcName" type="text" autocomplete="off"></label>
+      <label>Phone<input id="vcPhone" type="text" autocomplete="off"></label>
+      <label>Email<input id="vcEmail" type="text" autocomplete="off"></label>
+    </div>
+  </fieldset>
+
+  <label>Content
+    <input id="text" type="text" value="HELLO-123" autocomplete="off">
+  </label>
+  <button id="make">Make barcode</button>
+  <div class="err" id="err"></div>
+  <div class="cvwrap"><canvas id="cv" width="480" height="180" aria-label="Your barcode"></canvas></div>
+
+  <div class="optrow">
+    <label>Bar height<input id="barHeight" type="range" min="50" max="260" value="150"></label>
+    <label>Print size
+      <select id="scale"><option value="2">Small</option><option value="3" selected>Medium</option><option value="5">Large</option><option value="8">Extra large</option></select>
+    </label>
+    <label>Bar colour<input id="fg" type="color" value="#000000"></label>
+    <label>Background<input id="bg" type="color" value="#ffffff"></label>
+  </div>
+  <label class="check"><input id="showText" type="checkbox" checked> Show the text under the bars</label>
+
+  <div class="btnrow">
+    <button id="dl">Download PNG</button>
+    <button id="dlSvg" class="secondary">SVG</button>
+  </div>
+  <div class="btnrow">
+    <button id="copyBtn" class="secondary">Copy image</button>
+    <button id="shareBtn" class="secondary">Share</button>
+    <button id="printBtn" class="secondary">Print</button>
+  </div>
+
+  <div id="recentBox" class="hidden">
+    <p class="note">Recent codes (saved on this device only)</p>
+    <div class="chips" id="recent"></div>
+  </div>
+
+  <fieldset>
+    <legend>Bulk label sheet</legend>
+    <label>One code per line (uses the type above). Pasted spreadsheet rows work too — only the first column is used.
+      <textarea id="bulk" rows="4" placeholder="ABC-001&#10;ABC-002"></textarea>
+    </label>
+    <div class="optrow">
+      <label>Prefix<input id="serPrefix" type="text" value="ABC-"></label>
+      <label>Start at<input id="serStart" type="number" value="1"></label>
+      <label>How many<input id="serCount" type="number" value="12" min="1" max="500"></label>
+      <label>Digits (zero-pad)<input id="serPad" type="number" value="3" min="1" max="10"></label>
+      <label>Suffix<input id="serSuffix" type="text" value=""></label>
+    </div>
+    <div class="btnrow">
+      <button id="serBtn" class="secondary">Fill list from number range</button>
+    </div>
+    <div class="btnrow">
+      <button id="sheetBtn" class="secondary">Make printable label sheet</button>
+      <button id="printSheetBtn" class="secondary">Print sheet</button>
+    </div>
+  </fieldset>
+  <div id="sheet"></div>
+  <p class="note" id="info">Made on this device — nothing is uploaded. For EAN, UPC and ISBN, type the digits without the check digit and it is worked out for you.</p>
+  <p class="note">Need to scan a code instead of making one? Try <a href="../d-barcode/" style="color:#ffea00">D Barcode — the free QR &amp; barcode scanner</a>.</p>
+</main>
+<footer><!-- PENDING ADSENSE REACTIVATION --><div class="adslot">Ad</div></footer>
+<script src="logic.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const cv=$('cv'), errEl=$('err'), info=$('info');
+let current=null; // {kind:'1d',modules,label} or {kind:'qr',matrix,label}
+
+const HINTS={
+  qr:'Any text up to about 200 characters. Use the QR content box above for Wi-Fi codes and contact cards that phones can act on.',
+  code128:'Any printable text. Long runs of digits are packed automatically so the barcode stays short.',
+  ean13:'Type 12 digits and the check digit is added, or type all 13 to have it checked.',
+  ean8:'Type 7 digits and the check digit is added, or type all 8 to have it checked.',
+  upca:'Type 11 digits and the check digit is added, or type all 12 to have it checked.',
+  upce:'Start with 0 or 1, then 6 digits (check digit added) or the full 8 digits. The small-size version of UPC-A.',
+  isbn:'Type an ISBN-10 (hyphens fine) and it is converted to a scannable ISBN-13, or type the ISBN-13 digits.',
+  code39:'Letters, numbers and - . space $ / + % only. Lowercase is converted to uppercase.',
+  code93:'Like Code 39 but denser, with two built-in check characters. Letters, numbers and - . space $ / + %.',
+  itf:'Digits only. An odd count gets a leading zero so digits can pair up.',
+  codabar:'Numbers and - $ : / . + — used for libraries, blood banks and parcels. Start/stop letters A-D are added for you.'
+};
+const EXAMPLES={qr:'https://example.com',code128:'HELLO-123',ean13:'590123412345',ean8:'9638507',upca:'03600029145',upce:'0123456',isbn:'9780132350884',code39:'CODE-39',code93:'CODE-93',itf:'123456',codabar:'1234'};
+
+function escWifi(s){ return String(s).replace(/([\\;,:"'])/g,'\\$1'); }
+function qrContent(){
+  const kind=$('qrkind').value, text=$('text').value.trim();
+  if(kind==='wifi'){
+    const sec=$('wifiSec').value;
+    let s='WIFI:T:'+sec+';S:'+escWifi($('wifiSsid').value)+';';
+    if(sec!=='nopass') s+='P:'+escWifi($('wifiPass').value)+';';
+    return s+';';
+  }
+  if(kind==='tel') return 'tel:'+text.replace(/[\s()-]/g,'');
+  if(kind==='sms'){ const msg=$('qrMsg').value; return 'SMSTO:'+text.replace(/[\s()-]/g,'')+(msg?':'+msg:''); }
+  if(kind==='email'){ const subj=$('qrMsg').value; return 'mailto:'+text+(subj?'?subject='+encodeURIComponent(subj):''); }
+  if(kind==='vcard'){
+    return 'BEGIN:VCARD\nVERSION:3.0\nFN:'+$('vcName').value+'\nTEL:'+$('vcPhone').value+'\nEMAIL:'+$('vcEmail').value+'\nEND:VCARD';
+  }
+  return text;
+}
+function encode(type, text, raw){
+  if(type==='qr'){ const r=DBarcode.qr(raw ? text : qrContent()); return {kind:'qr', matrix:r.matrix, label:text, qrVersion:r.version}; }
+  if(type==='code128'){ return {kind:'1d', modules:DBarcode.code128(text).modules, label:text}; }
+  if(type==='ean13'){ const r=DBarcode.ean13(text); return {kind:'1d', modules:r.modules, label:r.digits}; }
+  if(type==='ean8'){ const r=DBarcode.ean8(text); return {kind:'1d', modules:r.modules, label:r.digits}; }
+  if(type==='upca'){ const r=DBarcode.upcA(text); return {kind:'1d', modules:r.modules, label:r.digits}; }
+  if(type==='upce'){ const r=DBarcode.upcE(text); return {kind:'1d', modules:r.modules, label:r.digits}; }
+  if(type==='isbn'){ const r=DBarcode.isbn(text); return {kind:'1d', modules:r.modules, label:r.digits}; }
+  if(type==='code39'){ const r=DBarcode.code39(text); return {kind:'1d', modules:r.modules, label:r.digits}; }
+  if(type==='code93'){ const r=DBarcode.code93(text); return {kind:'1d', modules:r.modules, label:r.digits}; }
+  if(type==='itf'){ const r=DBarcode.itf(text); return {kind:'1d', modules:r.modules, label:r.digits}; }
+  const r=DBarcode.codabar(text); return {kind:'1d', modules:r.modules, label:r.digits};
+}
+function render(target, enc, opts){
+  const fg=opts.fg, bg=opts.bg, showText=opts.showText;
+  if(enc.kind==='qr'){
+    const size=enc.matrix.length, quiet=4, cell=Math.max(2, Math.round(opts.qrPx/(size+quiet*2)));
+    target.width=(size+quiet*2)*cell; target.height=target.width;
+    const ctx=target.getContext('2d');
+    ctx.fillStyle=bg; ctx.fillRect(0,0,target.width,target.height);
+    ctx.fillStyle=fg;
+    for(let y=0;y<size;y++) for(let x=0;x<size;x++) if(enc.matrix[y][x]==='1') ctx.fillRect((x+quiet)*cell,(y+quiet)*cell,cell,cell);
+    return;
+  }
+  const quiet=10, total=enc.modules.length+quiet*2, mp=opts.modulePx, h=opts.barHeight, textH=showText?30:6;
+  target.width=total*mp; target.height=h+textH;
+  const ctx=target.getContext('2d');
+  ctx.fillStyle=bg; ctx.fillRect(0,0,target.width,target.height);
+  ctx.fillStyle=fg;
+  for(let i=0;i<enc.modules.length;i++) if(enc.modules[i]==='1') ctx.fillRect((i+quiet)*mp,0,mp,h);
+  if(showText){ ctx.font='20px system-ui,sans-serif'; ctx.textAlign='center'; ctx.fillText(enc.label,target.width/2,h+23); }
+}
+function draw(){
+  errEl.textContent=''; current=null;
+  const type=$('type').value, text=$('text').value.trim();
+  $('hint').textContent=HINTS[type];
+  $('qrbox').classList.toggle('hidden', type!=='qr');
+  let enc;
+  try{ enc=encode(type,text); }
+  catch(e){
+    errEl.textContent=e.message;
+    const ctx=cv.getContext('2d'); cv.width=480; cv.height=120; ctx.fillStyle='#fff'; ctx.fillRect(0,0,cv.width,cv.height);
+    $('dl').disabled=$('dlSvg').disabled=$('copyBtn').disabled=$('shareBtn').disabled=$('printBtn').disabled=true;
+    return;
+  }
+  current=enc;
+  render(cv, enc, {fg:$('fg').value, bg:$('bg').value, showText:$('showText').checked, modulePx:+$('scale').value, barHeight:+$('barHeight').value, qrPx:480});
+  $('dl').disabled=$('dlSvg').disabled=$('copyBtn').disabled=$('shareBtn').disabled=$('printBtn').disabled=false;
+  info.textContent = enc.kind==='qr'
+    ? 'QR code ready (version '+enc.qrVersion+'). Made on this device — nothing is uploaded.'
+    : 'Barcode ready — '+enc.label+'. Made on this device — nothing is uploaded.';
+}
+function fileName(ext){ const t=$('text').value.trim().replace(/[^\w-]+/g,'_').slice(0,30)||'code'; return 'd-barcode-'+t+'.'+ext; }
+$('dl').addEventListener('click',()=>{ if(!current) return; const a=document.createElement('a'); a.href=cv.toDataURL('image/png'); a.download=fileName('png'); a.click(); });
+function buildSvg(){
+  const fg=$('fg').value, bg=$('bg').value, showText=$('showText').checked;
+  if(current.kind==='qr'){
+    const size=current.matrix.length, q=4, W=size+q*2;
+    let d='';
+    for(let y=0;y<size;y++){ let x=0; while(x<size){ if(current.matrix[y][x]==='1'){ let x2=x; while(x2<size&&current.matrix[y][x2]==='1') x2++; d+='M'+(x+q)+' '+(y+q)+'h'+(x2-x)+'v1h-'+(x2-x)+'z'; x=x2; } else x++; } }
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+W+'" width="'+(W*10)+'" height="'+(W*10)+'"><rect width="'+W+'" height="'+W+'" fill="'+bg+'"/><path d="'+d+'" fill="'+fg+'"/></svg>';
+  }
+  const quiet=10, W=current.modules.length+quiet*2, H=100+(showText?18:4);
+  let rects='';
+  let x=0; const m=current.modules;
+  while(x<m.length){ if(m[x]==='1'){ let x2=x; while(x2<m.length&&m[x2]==='1') x2++; rects+='<rect x="'+(x+quiet)+'" y="0" width="'+(x2-x)+'" height="100"/>'; x=x2; } else x++; }
+  const label=showText?'<text x="'+(W/2)+'" y="114" font-family="sans-serif" font-size="13" text-anchor="middle" fill="'+fg+'">'+current.label.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</text>':'';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" width="'+(W*3)+'" height="'+(H*3)+'"><rect width="'+W+'" height="'+H+'" fill="'+bg+'"/><g fill="'+fg+'">'+rects+'</g>'+label+'</svg>';
+}
+$('dlSvg').addEventListener('click',()=>{ if(!current) return; const blob=new Blob([buildSvg()],{type:'image/svg+xml'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fileName('svg'); a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); });
+$('copyBtn').addEventListener('click',()=>{ if(!current) return; cv.toBlob(async blob=>{ try{ await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]); info.textContent='Image copied — paste it anywhere.'; }catch(e){ info.textContent='Copy is not available in this browser — use Download PNG instead.'; } }); });
+$('shareBtn').addEventListener('click',()=>{ if(!current) return; cv.toBlob(async blob=>{ const file=new File([blob],fileName('png'),{type:'image/png'}); if(navigator.canShare && navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file]}); }catch(e){} } else if(navigator.share){ try{ await navigator.share({text:$('text').value.trim()}); }catch(e){} } else info.textContent='Sharing is not available in this browser — use Download PNG instead.'; }); });
+$('printBtn').addEventListener('click',()=>{ if(!current) return; document.body.className='print-one'; window.print(); setTimeout(()=>document.body.className='',500); });
+
+function saveRecent(type, text){
+  if(!text) return;
+  let list=[]; try{ list=JSON.parse(localStorage.getItem('d-barcode-recent')||'[]'); }catch(e){}
+  list=list.filter(r=>!(r.type===type&&r.text===text)); list.unshift({type,text}); list=list.slice(0,8);
+  try{ localStorage.setItem('d-barcode-recent', JSON.stringify(list)); }catch(e){}
+  renderRecent();
+}
+function renderRecent(){
+  let list=[]; try{ list=JSON.parse(localStorage.getItem('d-barcode-recent')||'[]'); }catch(e){}
+  $('recentBox').classList.toggle('hidden', !list.length);
+  const box=$('recent'); box.innerHTML='';
+  list.forEach(r=>{ const b=document.createElement('button'); b.className='chip'; b.textContent=r.type.toUpperCase()+' · '+r.text; b.addEventListener('click',()=>{ $('type').value=r.type; $('text').value=r.text; draw(); }); box.appendChild(b); });
+}
+
+$('qrkind').addEventListener('change',()=>{
+  const k=$('qrkind').value;
+  $('wifiFields').classList.toggle('hidden', k!=='wifi');
+  $('vcardFields').classList.toggle('hidden', k!=='vcard');
+  $('msgField').classList.toggle('hidden', !(k==='sms'||k==='email'));
+  $('text').closest('label').style.display=(k==='wifi'||k==='vcard')?'none':'';
+  draw();
+});
+['wifiSsid','wifiPass','wifiSec','vcName','vcPhone','vcEmail','qrMsg'].forEach(id=>$(id).addEventListener('input',draw));
+$('make').addEventListener('click',()=>{ draw(); if(current) saveRecent($('type').value, $('text').value.trim()); });
+$('type').addEventListener('change',()=>{ const t=$('type').value; if(EXAMPLES[t] && $('text').value.trim()===EXAMPLES[$('type').dataset.last||'code128']) $('text').value=EXAMPLES[t]; $('type').dataset.last=t; draw(); });
+$('text').addEventListener('input',draw);
+['barHeight','scale','fg','bg','showText'].forEach(id=>$(id).addEventListener('input',draw));
+$('type').dataset.last='code128';
+renderRecent();
+draw();
+
+$('serBtn').addEventListener('click',()=>{
+  const start=parseInt($('serStart').value||'1',10), count=Math.min(500,Math.max(1,parseInt($('serCount').value||'1',10))), pad=parseInt($('serPad').value||'1',10);
+  const lines=[];
+  for(let i=0;i<count;i++) lines.push($('serPrefix').value+String(start+i).padStart(pad,'0')+$('serSuffix').value);
+  $('bulk').value=lines.join('\n');
+  info.textContent=count+' codes filled in below — now make the label sheet.';
+});
+$('sheetBtn').addEventListener('click',()=>{
+  const type=$('type').value;
+  const lines=$('bulk').value.split(/\n/).map(s=>s.split(/[\t,]/)[0].trim()).filter(Boolean);
+  const sheet=$('sheet'); sheet.innerHTML='';
+  if(!lines.length){ errEl.textContent='Add at least one code per line for the sheet.'; return; }
+  let made=0; const errors=[];
+  lines.forEach(function(text){
+    let enc; try{ enc=encode(type,text,true); }catch(e){ errors.push(text+': '+e.message); return; }
+    const c=document.createElement('canvas');
+    render(c, enc, {fg:'#000', bg:'#fff', showText:true, modulePx:2, barHeight:70, qrPx:150});
+    sheet.appendChild(c); made++;
+  });
+  if(errors.length) errEl.textContent=errors.join(' ');
+  info.textContent='Label sheet ready below ('+made+' of '+lines.length+') — use Print sheet to print it. Made on this device.';
+});
+$('printSheetBtn').addEventListener('click',()=>{ if(!$('sheet').children.length){ errEl.textContent='Make the label sheet first, then print it.'; return; } document.body.className='print-sheet'; window.print(); setTimeout(()=>document.body.className='',500); });
+</script>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>D Barcode Generator</strong> &mdash; part of the Big D system.</p><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>We're not here to f spiders.</p></div>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Meditate — free</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px}.logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}.logo sup{font-size:13px;position:absolute;top:3px;right:5px}
+h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+.card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+.row{display:flex;gap:8px}.row>*{flex:1}button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+button.primary{background:#ffea00;color:#111;font-weight:800;width:100%}button.small{font-size:13px;padding:8px}
+.err{color:#ff9d7a;font-size:14px;min-height:18px}.big{font-size:42px;font-weight:900;color:#ffea00;text-align:center}
+.circle{width:150px;height:150px;border-radius:50%;border:4px solid #ffea00;margin:12px auto;display:flex;align-items:center;justify-content:center;font-size:18px;text-align:center;transition:transform 1s ease;background:#16202a}
+.tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+.d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}a{color:#ffd94d}
+input[type=range]{padding:0}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Meditate</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+<div class="card"><h2>Your progress</h2><div id="stats">No sessions yet.</div></div>
+
+<div class="card"><h2>Timed session</h2>
+<p>A quiet timer with a soundscape of your choice. Every sound is made live on your device — no audio files, nothing downloaded.</p>
+<label for="minutes">Minutes (1–60)</label><input id="minutes" type="number" min="1" max="60" value="10">
+<label for="soundSel">Soundscape</label><select id="soundSel"></select>
+<div class="big" id="timerDisplay">10:00</div>
+<div class="row"><button class="primary" id="timerStart">Start</button><button id="timerStop">Stop</button></div>
+<div class="err" id="timerErr"></div></div>
+
+<div class="card"><h2>Mix your own soundscape</h2>
+<p>Layer up to 3 sounds, each with its own volume. This mix plays with the timer above when you pick “My mix”.</p>
+<div id="mixRows"></div><div class="err" id="mixErr"></div><button class="small" id="saveMix">Save my mix</button></div>
+
+<div class="card"><h2>Breathing pacer</h2>
+<label for="breathSel">Pattern</label><select id="breathSel"><option value="box">Box breathing (4-4-4-4)</option><option value="478">Relaxing breath (4-7-8)</option><option value="calm">Calm breath (4-0-6-0)</option><option value="custom">Custom</option></select>
+<div class="row" id="customRow" style="display:none">
+<div><label>In</label><input id="cIn" type="number" value="4" min="1" max="30"></div>
+<div><label>Hold</label><input id="cHold1" type="number" value="4" min="0" max="30"></div>
+<div><label>Out</label><input id="cOut" type="number" value="4" min="1" max="30"></div>
+<div><label>Hold</label><input id="cHold2" type="number" value="4" min="0" max="30"></div></div>
+<div class="circle" id="breathCircle">Ready</div>
+<div class="row"><button class="primary" id="breathStart">Start breathing</button><button id="breathStop">Stop</button></div></div>
+
+<div class="card"><h2>Guided sessions</h2>
+<p>Short original guided sessions, shown step by step on a timer. Turn on read-aloud if you would like your device to read each step.</p>
+<label><input type="checkbox" id="speakToggle" style="width:auto"> Read steps aloud</label>
+<div id="guidedList"></div>
+<div class="card" id="guidedPlayer" style="display:none;background:#12181e"><div class="big" id="gTime" style="font-size:28px"></div><p id="gText" style="font-size:17px;color:#fff"></p>
+<div class="row"><button class="primary" id="gStop">End session</button></div></div></div>
+
+<div class="card"><h2>Sleep wind-down</h2>
+<p>Pick a soundscape and a fade-out time. The sound slowly fades to silence, then stops.</p>
+<div class="row"><div><label for="sleepMin">Fade over (minutes)</label><input id="sleepMin" type="number" min="1" max="60" value="20"></div>
+<div><label for="sleepSound">Sound</label><select id="sleepSound"></select></div></div>
+<div class="row" style="margin-top:8px"><button class="primary" id="sleepStart">Start wind-down</button><button id="sleepStop">Stop</button></div>
+<div id="sleepStatus"></div></div>
+
+<div class="card"><h2>Session log</h2><div id="logList">No sessions logged yet.</div></div>
+<p style="font-size:12px;color:#aeb9c2">D Meditate is a simple relaxation tool. It makes no medical or mental-health claims and is not a treatment for any condition. Everything is stored on this device only.</p>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+<p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+<p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+<p>What app do you want free next?</p>
+<p>We're not here to f spiders</p>
+<p>D Meditate — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const SOUNDSCAPES=[
+ {id:'silence',name:'Silence',kind:'none'},
+ {id:'rain',name:'Rain',kind:'noise',filterHz:1200,gain:0.5,modHz:0.13},
+ {id:'ocean',name:'Ocean waves',kind:'noise',filterHz:600,gain:0.55,modHz:0.09},
+ {id:'forest',name:'Forest',kind:'noise',filterHz:2400,gain:0.28,modHz:0.31},
+ {id:'bowls',name:'Singing bowls',kind:'tones',freqs:[196,294,392],gain:0.22,modHz:0.05}
+];
+const BREATH_PATTERNS={
+ box:{name:'Box breathing',inhale:4,hold1:4,exhale:4,hold2:4},
+ '478':{name:'Relaxing breath',inhale:4,hold1:7,exhale:8,hold2:0},
+ calm:{name:'Calm breath',inhale:4,hold1:0,exhale:6,hold2:0}
+};
+const GUIDED_SESSIONS=[
+ {id:'morning-calm',title:'Morning Calm',minutes:5,category:'Morning',steps:[
+  {text:'Sit comfortably and let your shoulders drop. There is nowhere else you need to be for the next few minutes.',seconds:40},
+  {text:'Breathe in slowly through your nose, and let the breath out just as slowly.',seconds:50},
+  {text:'Notice the sounds around you, one by one, without judging any of them.',seconds:50},
+  {text:'Picture the day ahead as a quiet road. You only need to take the first step.',seconds:60},
+  {text:'Take one deeper breath, open your eyes when you are ready, and carry this calm with you.',seconds:40}]},
+ {id:'body-scan',title:'Simple Body Scan',minutes:6,category:'Relaxation',steps:[
+  {text:'Lie down or sit back, and let your hands rest loosely.',seconds:40},
+  {text:'Bring your attention to your feet. Notice warmth, coolness, or nothing at all — all are fine.',seconds:60},
+  {text:'Move your attention slowly up through your legs, letting each muscle soften as you pass.',seconds:70},
+  {text:'Now your hands, arms and shoulders. Let your shoulders sink a little further.',seconds:60},
+  {text:'Notice your face and jaw. Let your jaw loosen and your forehead smooth out.',seconds:50},
+  {text:'Rest here, breathing naturally, for these last quiet moments.',seconds:60}]},
+ {id:'stress-reset',title:'Three-Minute Reset',minutes:3,category:'Reset',steps:[
+  {text:'Stop what you are doing and plant both feet flat on the floor.',seconds:30},
+  {text:'Breathe in for four counts, hold for four, and breathe out for four. Repeat with the pacer in your mind.',seconds:60},
+  {text:'Name five things you can see, four you can hear, and three you can feel. Take your time.',seconds:60},
+  {text:'One slow breath in, one long breath out. You can return to your day now.',seconds:30}]},
+ {id:'sleep-drift',title:'Drift Towards Sleep',minutes:8,category:'Sleep',steps:[
+  {text:'Get comfortable in bed and let the day be finished. Nothing more is asked of you tonight.',seconds:60},
+  {text:'Breathe out a little longer than you breathe in, and let each out-breath carry some weight away.',seconds:90},
+  {text:'Picture a calm place you know well. Walk through it slowly in your mind.',seconds:120},
+  {text:'Count your breaths backwards from twenty, starting again gently if you lose your place.',seconds:120},
+  {text:'Let the counting go. Rest, and let sleep arrive in its own time.',seconds:90}]},
+ {id:'focus-return',title:'Return to Focus',minutes:4,category:'Focus',steps:[
+  {text:'Close any tabs in your mind. For these minutes, there is only this breath.',seconds:40},
+  {text:'Follow the cool feeling of the breath at the tip of your nose as you breathe in.',seconds:60},
+  {text:'When your mind wanders — and it will — simply notice, and come back to the breath. That returning is the practice.',seconds:80},
+  {text:'Choose the one next thing you will do, and hold it lightly in mind as you open your eyes.',seconds:60}]}
+];
+function clampMinutes(m){ const n=+m; if(!isFinite(n)) return null; const r=Math.round(n); return (r>=1&&r<=60)?r:null; }
+function formatClock(totalSec){ const s=Math.max(0,Math.round(+totalSec||0)); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
+function validateBreath(p){
+ if(!p||typeof p!=='object') return {ok:false,errors:['pattern missing']};
+ const errs=[]; const v={};
+ ['inhale','hold1','exhale','hold2'].forEach(k=>{ const n=+p[k]; v[k]=n; if(!isFinite(n)||n<0||n>30) errs.push(k+' must be 0 to 30 seconds'); });
+ if(v.inhale<1) errs.push('inhale must be at least 1 second');
+ if(v.exhale<1) errs.push('exhale must be at least 1 second');
+ return errs.length?{ok:false,errors:errs,pattern:null}:{ok:true,errors:[],pattern:v};
+}
+function breathCycleSeconds(p){ const v=validateBreath(p); return v.ok? v.pattern.inhale+v.pattern.hold1+v.pattern.exhale+v.pattern.hold2 : null; }
+function breathPhaseAt(elapsed,p){
+ const v=validateBreath(p); if(!v.ok) return null;
+ const pat=v.pattern, cycle=breathCycleSeconds(pat); let t=((+elapsed%cycle)+cycle)%cycle;
+ const phases=[['Breathe in',pat.inhale],['Hold',pat.hold1],['Breathe out',pat.exhale],['Hold',pat.hold2]];
+ for(const [name,dur] of phases){ if(dur===0) continue; if(t<dur) return {phase:name,into:Math.round(t*10)/10,remaining:Math.round((dur-t)*10)/10}; t-=dur; }
+ return {phase:'Breathe in',into:0,remaining:pat.inhale};
+}
+function guidedTotalSeconds(s){ if(!s||!Array.isArray(s.steps)) return 0; return s.steps.reduce((a,st)=>a+(+st.seconds||0),0); }
+function guidedStepAt(s,elapsed){
+ if(!s||!Array.isArray(s.steps)) return null; let t=+elapsed;
+ for(let i=0;i<s.steps.length;i++){ if(t<s.steps[i].seconds) return {index:i,text:s.steps[i].text,into:t,remaining:s.steps[i].seconds-t}; t-=s.steps[i].seconds; }
+ return null;
+}
+function validateMix(layers){
+ if(!Array.isArray(layers)) return {ok:false,errors:['mix missing'],mix:[]};
+ if(layers.length>3) return {ok:false,errors:['layer up to 3 sounds at most'],mix:[]};
+ const ids=SOUNDSCAPES.map(s=>s.id); const seen={}; const errs=[]; const out=[];
+ layers.forEach(l=>{ if(!l||!ids.includes(l.id)||l.id==='silence') errs.push('pick a real soundscape for each layer');
+   else if(seen[l.id]) errs.push('each sound can be layered only once'); else { seen[l.id]=1; const vol=+l.volume; if(!isFinite(vol)||vol<0||vol>100) errs.push('volume must be 0 to 100'); else out.push({id:l.id,volume:Math.round(vol)}); } });
+ return errs.length?{ok:false,errors:errs,mix:[]}:{ok:true,errors:[],mix:out};
+}
+function fadeGainAt(elapsed,total){ if(+total<=0) return 0; const r=1-(+elapsed/+total); return Math.max(0,Math.min(1,r)); }
+function validateLogEntry(e){
+ if(!e||typeof e!=='object') return {ok:false,errors:['entry missing'],entry:null};
+ const errs=[];
+ if(typeof e.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(e.date)) errs.push('date must be YYYY-MM-DD');
+ const mins=+e.minutes; if(!isFinite(mins)||mins<=0||mins>600) errs.push('minutes must be more than 0');
+ if(typeof e.kind!=='string'||!e.kind) errs.push('kind is required');
+ return errs.length?{ok:false,errors:errs,entry:null}:{ok:true,errors:[],entry:{date:e.date,minutes:Math.round(mins*10)/10,kind:e.kind,label:typeof e.label==='string'?e.label.slice(0,80):''}};
+}
+function dateKey(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function totalMinutes(log){ return (Array.isArray(log)?log:[]).reduce((a,e)=>a+(+e.minutes||0),0); }
+function computeStreak(log,todayStr){
+ const days={}; (Array.isArray(log)?log:[]).forEach(e=>{ if(e&&e.date) days[e.date]=1; });
+ if(!days[todayStr]) return 0;
+ let streak=0; const d=new Date(todayStr+'T00:00:00');
+ while(days[dateKey(d)]){ streak++; d.setDate(d.getDate()-1); }
+ return streak;
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let state=loadJSON('dmeditate',{log:[],mix:[]});
+if(!Array.isArray(state.log)) state.log=[]; if(!Array.isArray(state.mix)) state.mix=[];
+function save(){ try{ localStorage.setItem('dmeditate',JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function logSession(minutes,kind,label){ const v=validateLogEntry({date:dateKey(new Date()),minutes,kind,label}); if(v.ok){ state.log.push(v.entry); save(); renderStats(); renderLog(); } }
+// --- Web Audio soundscapes (synthesised, no files) ---
+let actx=null, nodes=[];
+function ensureCtx(){ if(!actx){ const AC=window.AudioContext||window.webkitAudioContext; if(AC) actx=new AC(); } if(actx&&actx.state==='suspended') actx.resume(); return actx; }
+function makeNoiseBuffer(ctx){ const b=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate); const d=b.getChannelData(0); let last=0; for(let i=0;i<d.length;i++){ const w=Math.random()*2-1; last=(last+0.02*w)/1.02; d[i]=(last*3+w*0.25)*0.7; } return b; }
+function startSound(id,volume){
+ const sc=SOUNDSCAPES.find(s=>s.id===id); if(!sc||sc.kind==='none') return null;
+ const ctx=ensureCtx(); if(!ctx) return null;
+ const gain=ctx.createGain(); gain.gain.value=(volume==null?70:volume)/100*(sc.gain||0.4); gain.connect(ctx.destination);
+ const node={id,gain,nodes:[gain]};
+ if(sc.kind==='noise'){ const src=ctx.createBufferSource(); src.buffer=makeNoiseBuffer(ctx); src.loop=true;
+   const f=ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=sc.filterHz;
+   const lfo=ctx.createOscillator(); lfo.frequency.value=sc.modHz; const lg=ctx.createGain(); lg.gain.value=(sc.gain||0.4)*0.35*(volume==null?70:volume)/100;
+   lfo.connect(lg); lg.connect(gain.gain); src.connect(f); f.connect(gain); src.start(); lfo.start(); node.nodes.push(src,lfo); }
+ else { sc.freqs.forEach((fr,i)=>{ const o=ctx.createOscillator(); o.type='sine'; o.frequency.value=fr; const og=ctx.createGain(); og.gain.value=1/(i+2); o.connect(og); og.connect(gain); o.start(); node.nodes.push(o); }); }
+ nodes.push(node); return node;
+}
+function stopAllSounds(){ nodes.forEach(n=>{ try{ n.gain.gain.setTargetAtTime(0,actx?actx.currentTime:0,0.1); }catch(e){} n.nodes.forEach(x=>{ try{ if(x.stop) setTimeout(()=>{try{x.stop()}catch(e){}},250); }catch(e){} }); }); nodes=[]; }
+function playSelection(sel,mix){ stopAllSounds(); if(sel==='mix'){ (mix||[]).forEach(l=>startSound(l.id,l.volume)); } else startSound(sel,70); }
+// Timer
+const soundSel=document.getElementById('soundSel'); SOUNDSCAPES.forEach(s=>{ const o=document.createElement('option'); o.value=s.id; o.textContent=s.name; soundSel.appendChild(o); });
+const mixOpt=document.createElement('option'); mixOpt.value='mix'; mixOpt.textContent='My mix'; soundSel.appendChild(mixOpt);
+const sleepSound=document.getElementById('sleepSound'); SOUNDSCAPES.filter(s=>s.id!=='silence').forEach(s=>{ const o=document.createElement('option'); o.value=s.id; o.textContent=s.name; sleepSound.appendChild(o); });
+let timerInt=null, timerEnd=0, timerTotal=0;
+function renderTimer(){ const left=Math.max(0,(timerEnd-Date.now())/1000); document.getElementById('timerDisplay').textContent=formatClock(left); if(left<=0&&timerInt){ clearInterval(timerInt); timerInt=null; stopAllSounds(); logSession(timerTotal/60,'timer',soundSel.options[soundSel.selectedIndex].text); } }
+document.getElementById('timerStart').addEventListener('click',()=>{ const m=clampMinutes(document.getElementById('minutes').value); const err=document.getElementById('timerErr'); if(!m){ err.textContent='Pick a time between 1 and 60 minutes.'; return; } err.textContent=''; timerTotal=m*60; timerEnd=Date.now()+timerTotal*1000; playSelection(soundSel.value,state.mix); clearInterval(timerInt); timerInt=setInterval(renderTimer,250); renderTimer(); });
+document.getElementById('timerStop').addEventListener('click',()=>{ if(timerInt){ const done=timerTotal-Math.max(0,(timerEnd-Date.now())/1000); clearInterval(timerInt); timerInt=null; stopAllSounds(); if(done>=30) logSession(done/60,'timer','Stopped early'); document.getElementById('timerDisplay').textContent=formatClock(clampMinutes(document.getElementById('minutes').value)*60); } });
+// Mix UI
+const mixRows=document.getElementById('mixRows');
+function renderMix(){ mixRows.innerHTML=''; for(let i=0;i<3;i++){ const cur=state.mix[i]||{id:'',volume:70}; const row=document.createElement('div'); row.className='row'; row.style.marginTop='6px';
+ row.innerHTML='<select data-mi="'+i+'"><option value="">— none —</option>'+SOUNDSCAPES.filter(s=>s.id!=='silence').map(s=>'<option value="'+s.id+'"'+(cur.id===s.id?' selected':'')+'>'+s.name+'</option>').join('')+'</select><input type="range" min="0" max="100" value="'+cur.volume+'" data-mv="'+i+'">'; mixRows.appendChild(row); } }
+renderMix();
+document.getElementById('saveMix').addEventListener('click',()=>{ const layers=[]; mixRows.querySelectorAll('select').forEach((sel,i)=>{ if(sel.value) layers.push({id:sel.value,volume:+mixRows.querySelector('[data-mv="'+i+'"]').value}); }); const v=validateMix(layers); const err=document.getElementById('mixErr'); if(!v.ok){ err.textContent=v.errors.join('; '); return; } err.textContent='Mix saved.'; state.mix=v.mix; save(); });
+// Breathing
+let breathInt=null, breathStartT=0, currentPattern=BREATH_PATTERNS.box;
+function selectedPattern(){ const k=document.getElementById('breathSel').value; if(k==='custom'){ const v=validateBreath({inhale:+document.getElementById('cIn').value,hold1:+document.getElementById('cHold1').value,exhale:+document.getElementById('cOut').value,hold2:+document.getElementById('cHold2').value}); return v.ok?v.pattern:null; } return BREATH_PATTERNS[k]; }
+document.getElementById('breathSel').addEventListener('change',e=>{ document.getElementById('customRow').style.display=e.target.value==='custom'?'flex':'none'; });
+document.getElementById('breathStart').addEventListener('click',()=>{ const p=selectedPattern(); if(!p){ alert('Check your custom breathing numbers: in and out at least 1 second, each part 0 to 30 seconds.'); return; } currentPattern=p; breathStartT=Date.now(); clearInterval(breathInt);
+ breathInt=setInterval(()=>{ const el=(Date.now()-breathStartT)/1000; const ph=breathPhaseAt(el,currentPattern); const c=document.getElementById('breathCircle'); c.textContent=ph.phase; const scale=ph.phase==='Breathe in'?1.25:ph.phase==='Breathe out'?1:ph.phase==='Hold'&&ph.into<1?1.25:1.12; c.style.transform='scale('+scale+')'; },200); });
+document.getElementById('breathStop').addEventListener('click',()=>{ if(breathInt){ const mins=(Date.now()-breathStartT)/60000; clearInterval(breathInt); breathInt=null; document.getElementById('breathCircle').textContent='Ready'; document.getElementById('breathCircle').style.transform='scale(1)'; if(mins>=0.5) logSession(mins,'breathing',currentPattern.name||'Breathing'); } });
+// Guided
+const gList=document.getElementById('guidedList');
+GUIDED_SESSIONS.forEach(s=>{ const d=document.createElement('div'); d.style.marginTop='8px'; d.innerHTML='<strong>'+esc(s.title)+'</strong> <span class="tag">'+esc(s.category)+'</span><span class="tag">about '+Math.round(guidedTotalSeconds(s)/60)+' min</span><br><button class="small" data-g="'+s.id+'">Start this session</button>'; gList.appendChild(d); });
+let gInt=null, gStartT=0, gSession=null, gLastStep=-1;
+function speak(text){ try{ if(document.getElementById('speakToggle').checked&&'speechSynthesis' in window){ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.rate=0.92; speechSynthesis.speak(u); } }catch(e){} }
+function endGuided(logIt){ if(gInt){ clearInterval(gInt); gInt=null; } try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){} document.getElementById('guidedPlayer').style.display='none'; if(logIt&&gSession) logSession(guidedTotalSeconds(gSession)/60,'guided',gSession.title); gSession=null; }
+gList.addEventListener('click',e=>{ const b=e.target.closest('button[data-g]'); if(!b) return; gSession=GUIDED_SESSIONS.find(s=>s.id===b.dataset.g); if(!gSession) return; gStartT=Date.now(); gLastStep=-1; document.getElementById('guidedPlayer').style.display='block';
+ gInt=setInterval(()=>{ const el=(Date.now()-gStartT)/1000; const st=guidedStepAt(gSession,el); if(!st){ endGuided(true); return; } document.getElementById('gTime').textContent=formatClock(guidedTotalSeconds(gSession)-el); if(st.index!==gLastStep){ gLastStep=st.index; document.getElementById('gText').textContent=st.text; speak(st.text); } },250); });
+document.getElementById('gStop').addEventListener('click',()=>endGuided(false));
+// Sleep wind-down
+let sleepInt=null, sleepNodes=[], sleepStartT=0, sleepTotal=0;
+document.getElementById('sleepStart').addEventListener('click',()=>{ const m=clampMinutes(document.getElementById('sleepMin').value); if(!m){ alert('Pick 1 to 60 minutes.'); return; } stopAllSounds(); const n=startSound(sleepSound.value,75); sleepNodes=n?[n]:[]; sleepStartT=Date.now(); sleepTotal=m*60; document.getElementById('sleepStatus').innerHTML='<p>Fading out over '+m+' minutes…</p>'; clearInterval(sleepInt);
+ sleepInt=setInterval(()=>{ const el=(Date.now()-sleepStartT)/1000; const g=fadeGainAt(el,sleepTotal); sleepNodes.forEach(n=>{ try{ n.gain.gain.value=g*0.5; }catch(e){} }); if(el>=sleepTotal){ clearInterval(sleepInt); sleepInt=null; stopAllSounds(); sleepNodes=[]; document.getElementById('sleepStatus').innerHTML='<p>Wind-down finished. Sleep well.</p>'; logSession(m,'sleep','Sleep wind-down'); } },500); });
+document.getElementById('sleepStop').addEventListener('click',()=>{ clearInterval(sleepInt); sleepInt=null; stopAllSounds(); sleepNodes=[]; document.getElementById('sleepStatus').innerHTML=''; });
+// Stats & log
+function renderStats(){ const t=Math.round(totalMinutes(state.log)); const st=computeStreak(state.log,dateKey(new Date())); document.getElementById('stats').innerHTML= state.log.length? '<p><strong>'+t+' total minutes</strong> &middot; '+state.log.length+' sessions &middot; current streak: <strong>'+st+' day'+(st===1?'':'s')+'</strong></p>' : 'No sessions yet.'; }
+function renderLog(){ const box=document.getElementById('logList'); if(!state.log.length){ box.textContent='No sessions logged yet.'; return; } box.innerHTML=state.log.slice(-12).reverse().map(e=>'<p>'+esc(e.date)+' — '+esc(e.label||e.kind)+' ('+(Math.round(e.minutes*10)/10)+' min)</p>').join(''); }
+renderStats(); renderLog();
+</script>
+</body>
+</html>

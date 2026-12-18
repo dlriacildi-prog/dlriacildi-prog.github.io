@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Plot — free</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px}.logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}.logo sup{font-size:13px;position:absolute;top:3px;right:5px}
+h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+main{flex:1;padding:8px 16px 16px;max-width:760px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+.card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:90px}button{font-size:15px;padding:11px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+button.primary{background:#ffea00;color:#111;font-weight:800}button.small{font-size:13px;padding:7px 9px}
+.err{color:#ff9d7a;font-size:14px;min-height:18px}.tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+.scene{background:#12181e;border:1px solid #2e3944;border-left:5px solid #ffea00;border-radius:10px;padding:10px;margin-top:8px;cursor:grab}.scene.dragging{opacity:.45}
+.scene h3{margin:0 0 4px;font-size:15px}.scene .meta{font-size:12px;color:#aeb9c2}
+.char{background:#12181e;border:1px solid #2e3944;border-radius:10px;padding:10px;margin-top:8px}
+footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:760px;margin:0 auto}
+.d-suite-footer{max-width:760px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}a{color:#ffd94d}
+.warn{color:#ffd94d;font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Plot</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+<div class="card"><h2>Your projects</h2>
+<div class="row"><select id="projSel"></select><button class="small" id="newProj">New project</button><button class="small" id="delProj">Delete project</button></div>
+<label for="projTitle">Project title</label><input id="projTitle" maxlength="120">
+<label for="projGenre">Genre / format</label><input id="projGenre" maxlength="60" placeholder="Novel, screenplay, short story…">
+<div id="projStats"></div></div>
+
+<div class="card"><h2>Start from a structure template — all unlocked</h2>
+<p>Classic public-domain story structures. Applying a template adds its beat cards to your timeline — edit them freely, nothing is locked.</p>
+<div class="row"><select id="tplSel"></select><button class="primary" id="applyTpl">Add template beats</button></div>
+<div class="err" id="tplMsg"></div></div>
+
+<div class="card"><h2>Characters</h2>
+<div id="charList">No characters yet.</div>
+<label for="chName">Name</label><input id="chName" maxlength="60">
+<div class="row"><div><label for="chRole">Role</label><input id="chRole" maxlength="60" placeholder="Hero, mentor, rival…"></div>
+<div><label for="chWant">Want / goal</label><input id="chWant" maxlength="120"></div></div>
+<label for="chNotes">Notes</label><textarea id="chNotes" rows="2" maxlength="500"></textarea>
+<button class="primary" id="addChar" style="width:100%;margin-top:8px">Add character</button>
+<div class="err" id="charErr"></div></div>
+
+<div class="card"><h2>Timeline board</h2>
+<p>Drag a scene card to reorder it, or use the ↑ ↓ buttons. Scenes are grouped by plotline in the order they happen.</p>
+<label for="lineFilter">Show plotline</label><select id="lineFilter"><option value="">All plotlines</option></select>
+<div id="board">No scenes yet — add one below or apply a template.</div>
+<label for="scTitle">Scene title</label><input id="scTitle" maxlength="100">
+<div class="row"><div><label for="scLine">Plotline / act</label><input id="scLine" maxlength="40" placeholder="Main, Act 1, Romance…"></div>
+<div><label for="scWords">Planned words</label><input id="scWords" type="number" min="0" max="1000000" value="0"></div></div>
+<label for="scChars">Characters in this scene (tick all that appear)</label><div id="scCharChecks"></div>
+<label for="scSummary">What happens</label><textarea id="scSummary" rows="3" maxlength="1000"></textarea>
+<button class="primary" id="addScene" style="width:100%;margin-top:8px">Add scene</button>
+<div class="err" id="sceneErr"></div></div>
+
+<div class="card"><h2>Plot hole check (the extra)</h2>
+<p>Runs on your own outline only: flags characters who vanish for 10 or more scenes in a row, characters who never appear, and scenes with nobody in them.</p>
+<button class="primary" id="runCheck" style="width:100%">Run plot hole check</button>
+<div id="checkOut"></div></div>
+
+<div class="card"><h2>Export</h2>
+<p>Take your whole project with you — a readable text outline or a JSON file you can re-import here any time.</p>
+<div class="row"><button class="primary" id="expTxt">Export .txt outline</button><button id="expJson">Export .json</button></div>
+<label for="impFile">Import a D Plot .json file</label><input id="impFile" type="file" accept=".json,application/json">
+<div class="err" id="expMsg"></div></div>
+
+<p style="font-size:12px;color:#aeb9c2">Honest limits: D Plot works on this device only — there is no cloud sync and no live collaboration, and your outline never leaves this device. Structure templates are classic public-domain story shapes, written here in our own words.</p>
+</main>
+<footer><div class="banner-slot">Banner<!-- PENDING ADSENSE REACTIVATION --></div></footer>
+<div class="d-suite-footer">
+<p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+<p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+<p>What app do you want free next?</p>
+<p>We're not here to f spiders</p>
+<p>D Plot — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const TEMPLATES={
+ threeAct:{name:'Three-Act Structure',beats:[
+  ['Act 1 — Setup','Introduce the hero, their world and what is at stake.'],
+  ['Act 1 — Inciting Incident','Something disrupts the hero\u2019s normal life and starts the story.'],
+  ['Act 1 — First Turning Point','The hero commits to the journey; there is no going back.'],
+  ['Act 2 — Rising Action','Tests, allies and enemies; the problem gets bigger.'],
+  ['Act 2 — Midpoint','A big win or a big loss changes the stakes completely.'],
+  ['Act 2 — Dark Moment','Everything falls apart; the goal looks impossible.'],
+  ['Act 3 — Climax','The hero faces the central problem head-on.'],
+  ['Act 3 — Resolution','The dust settles and we see the new normal.']]},
+ heroJourney:{name:'Hero\u2019s Journey',beats:[
+  ['Ordinary World','The hero in their everyday life before the adventure.'],
+  ['Call to Adventure','A challenge or quest presents itself.'],
+  ['Refusal of the Call','The hero hesitates or tries to walk away.'],
+  ['Meeting the Mentor','Guidance, training or a gift prepares the hero.'],
+  ['Crossing the Threshold','The hero leaves the ordinary world behind.'],
+  ['Tests, Allies, Enemies','The hero learns the rules of the new world.'],
+  ['Approach to the Inmost Cave','The hero nears the heart of the danger.'],
+  ['The Ordeal','The greatest fear is faced; something is lost.'],
+  ['Reward','The hero gains what they came for.'],
+  ['The Road Back','The journey home begins, with consequences in pursuit.'],
+  ['Resurrection','A final test transforms the hero.'],
+  ['Return with the Elixir','The hero brings something back to share.']]},
+ fiveAct:{name:'Five-Act Structure',beats:[
+  ['Act 1 — Exposition','Set the scene and introduce the conflict.'],
+  ['Act 2 — Rising Action','Complications build toward crisis.'],
+  ['Act 3 — Climax','The turning point of the whole story.'],
+  ['Act 4 — Falling Action','Consequences of the climax play out.'],
+  ['Act 5 — Denouement','Loose ends resolve; balance is restored or lost.']]},
+ kishotenketsu:{name:'Kishotenketsu (Four-Part)',beats:[
+  ['Ki — Introduction','Introduce the characters and setting plainly.'],
+  ['Sho — Development','Deepen what was introduced, in the same direction.'],
+  ['Ten — Twist','An unexpected element reframes everything before it.'],
+  ['Ketsu — Conclusion','The old and new elements are reconciled.']]}
+};
+let _uid=1; function uid(p){ return p+'-'+(_uid++)+'-'+Math.floor(Math.random()*1e6); }
+function cleanStr(s,max){ return typeof s==='string'? s.trim().slice(0,max||200) : ''; }
+function validateCharacter(c){
+ if(!c||typeof c!=='object') return {ok:false,errors:['character missing'],character:null};
+ const name=cleanStr(c.name,60); const errs=[];
+ if(!name) errs.push('character needs a name');
+ return errs.length?{ok:false,errors:errs,character:null}:{ok:true,errors:[],character:{id:c.id||uid('ch'),name,role:cleanStr(c.role,60),want:cleanStr(c.want,120),notes:cleanStr(c.notes,500)}};
+}
+function validateScene(s,knownCharIds){
+ if(!s||typeof s!=='object') return {ok:false,errors:['scene missing'],scene:null};
+ const title=cleanStr(s.title,100); const errs=[];
+ if(!title) errs.push('scene needs a title');
+ const w=(s.words==null||s.words==='')?0:+s.words; if(!isFinite(w)||w<0||w>1000000) errs.push('planned words must be 0 to 1,000,000');
+ const chars=Array.isArray(s.characters)? s.characters.filter(id=>!knownCharIds||knownCharIds.includes(id)) : [];
+ return errs.length?{ok:false,errors:errs,scene:null}:{ok:true,errors:[],scene:{id:s.id||uid('sc'),title,plotline:cleanStr(s.plotline,40)||'Main',summary:cleanStr(s.summary,1000),words:Math.round(isFinite(w)?w:0),characters:chars}};
+}
+function templateScenes(key){
+ const t=TEMPLATES[key]; if(!t) return null;
+ return t.beats.map(b=>({id:uid('sc'),title:b[0],plotline:t.name,summary:b[1],words:0,characters:[]}));
+}
+function moveScene(scenes,id,dir){
+ if(!Array.isArray(scenes)) return false;
+ const i=scenes.findIndex(s=>s.id===id); if(i<0) return false;
+ const j=i+dir; if(j<0||j>=scenes.length) return false;
+ const tmp=scenes[i]; scenes[i]=scenes[j]; scenes[j]=tmp; return true;
+}
+function moveSceneTo(scenes,id,toIndex){
+ if(!Array.isArray(scenes)) return false;
+ const i=scenes.findIndex(s=>s.id===id); if(i<0) return false;
+ const t=Math.max(0,Math.min(scenes.length-1,Math.round(+toIndex)||0));
+ const item=scenes.splice(i,1)[0]; scenes.splice(t,0,item); return true;
+}
+function totalWords(project){ return ((project&&project.scenes)||[]).reduce((a,s)=>a+(+s.words||0),0); }
+function plotHoleCheck(project){
+ const scenes=(project&&project.scenes)||[], chars=(project&&project.characters)||[];
+ const warnings=[];
+ scenes.forEach((s,i)=>{ if(!Array.isArray(s.characters)||!s.characters.length) warnings.push({type:'empty-scene',sceneIndex:i,message:'Scene '+(i+1)+' \u201C'+s.title+'\u201D has no characters in it.'}); });
+ chars.forEach(c=>{
+  const idxs=[]; scenes.forEach((s,i)=>{ if((s.characters||[]).includes(c.id)) idxs.push(i); });
+  if(!idxs.length){ warnings.push({type:'never-appears',characterId:c.id,message:c.name+' never appears in any scene.'}); return; }
+  let gaps=[]; for(let k=1;k<idxs.length;k++){ const g=idxs[k]-idxs[k-1]-1; if(g>=10) gaps.push(g); }
+  const tail=scenes.length-1-idxs[idxs.length-1]; if(tail>=10) gaps.push(tail);
+  gaps.forEach(g=>warnings.push({type:'vanishes',characterId:c.id,message:c.name+' vanishes for '+g+' scenes in a row.'}));
+ });
+ return warnings;
+}
+function exportText(project){
+ const lines=[]; lines.push((project.title||'Untitled project')); lines.push('Genre: '+(project.genre||'\u2014'));
+ lines.push('Scenes: '+project.scenes.length+' \u00B7 Planned words: '+totalWords(project)); lines.push('');
+ lines.push('CHARACTERS'); if(!project.characters.length) lines.push('(none)');
+ project.characters.forEach(c=>{ lines.push('- '+c.name+(c.role?' ('+c.role+')':'')+(c.want?' \u2014 wants: '+c.want:'')+(c.notes?' \u2014 '+c.notes:'')); });
+ lines.push(''); lines.push('TIMELINE');
+ project.scenes.forEach((s,i)=>{ const names=(s.characters||[]).map(id=>{ const c=project.characters.find(x=>x.id===id); return c?c.name:id; }).join(', ');
+  lines.push((i+1)+'. ['+s.plotline+'] '+s.title+(s.words?' ('+s.words+' words)':''));
+  if(s.summary) lines.push('   '+s.summary);
+  if(names) lines.push('   With: '+names); });
+ return lines.join('\n');
+}
+function serializeProject(p){ return JSON.stringify({app:'d-plot',version:1,project:p},null,2); }
+function parseProject(json){
+ try{ const o=JSON.parse(json); const p=o&&o.project?o.project:o; if(!p||typeof p!=='object') return null;
+  const chars=[]; (Array.isArray(p.characters)?p.characters:[]).forEach(c=>{ const v=validateCharacter(c); if(v.ok) chars.push(v.character); });
+  const ids=chars.map(c=>c.id); const scenes=[];
+  (Array.isArray(p.scenes)?p.scenes:[]).forEach(s=>{ const v=validateScene(s,ids); if(v.ok) scenes.push(v.scene); });
+  return {id:p.id||uid('pj'),title:cleanStr(p.title,120)||'Untitled project',genre:cleanStr(p.genre,60),characters:chars,scenes};
+ }catch(e){ return null; }
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+let db=loadJSON('dplot',{projects:[],current:null});
+if(!Array.isArray(db.projects)) db.projects=[];
+if(!db.projects.length){ db.projects.push({id:uid('pj'),title:'My first story',genre:'',characters:[],scenes:[]}); }
+if(!db.projects.find(p=>p.id===db.current)) db.current=db.projects[0].id;
+function save(){ try{ localStorage.setItem('dplot',JSON.stringify(db)); }catch(e){} }
+function proj(){ return db.projects.find(p=>p.id===db.current); }
+const $=id=>document.getElementById(id);
+const tplSel=$('tplSel'); Object.keys(TEMPLATES).forEach(k=>{ const o=document.createElement('option'); o.value=k; o.textContent=TEMPLATES[k].name+' ('+TEMPLATES[k].beats.length+' beats)'; tplSel.appendChild(o); });
+function renderProjects(){ const sel=$('projSel'); sel.innerHTML=db.projects.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===db.current?' selected':'')+'>'+esc(p.title)+'</option>').join('');
+ const p=proj(); $('projTitle').value=p.title; $('projGenre').value=p.genre||'';
+ $('projStats').innerHTML='<p><strong>'+p.scenes.length+'</strong> scenes &middot; <strong>'+p.characters.length+'</strong> characters &middot; <strong>'+totalWords(p).toLocaleString()+'</strong> planned words</p>'; }
+function renderChars(){ const p=proj(); const box=$('charList');
+ box.innerHTML=p.characters.length? p.characters.map(c=>'<div class="char"><strong>'+esc(c.name)+'</strong>'+(c.role?' <span class="tag">'+esc(c.role)+'</span>':'')+(c.want?'<br>Wants: '+esc(c.want):'')+(c.notes?'<br>'+esc(c.notes):'')+'<br><button class="small" data-delchar="'+esc(c.id)+'">Remove</button></div>').join('') : 'No characters yet.';
+ $('scCharChecks').innerHTML=p.characters.length? p.characters.map(c=>'<label style="display:inline-block;margin:4px 10px 4px 0"><input type="checkbox" value="'+esc(c.id)+'" data-scchar style="width:auto"> '+esc(c.name)+'</label>').join('') : '<span style="font-size:13px;color:#aeb9c2">Add a character first.</span>';
+ const lf=$('lineFilter'); const cur=lf.value; const lines=[...new Set(p.scenes.map(s=>s.plotline))];
+ lf.innerHTML='<option value="">All plotlines</option>'+lines.map(l=>'<option'+(l===cur?' selected':'')+'>'+esc(l)+'</option>').join(''); }
+function renderBoard(){ const p=proj(); const box=$('board'); const filter=$('lineFilter').value;
+ const rows=p.scenes.map((s,i)=>({s,i})).filter(r=>!filter||r.s.plotline===filter);
+ box.innerHTML=rows.length? rows.map(r=>{ const names=r.s.characters.map(id=>{ const c=p.characters.find(x=>x.id===id); return c?c.name:''; }).filter(Boolean).join(', ');
+  return '<div class="scene" draggable="true" data-scene="'+esc(r.s.id)+'"><h3>'+(r.i+1)+'. '+esc(r.s.title)+'</h3><div class="meta"><span class="tag">'+esc(r.s.plotline)+'</span>'+(r.s.words?' '+r.s.words.toLocaleString()+' planned words':'')+(names?'<br>With: '+esc(names):'')+'</div>'+(r.s.summary?'<p>'+esc(r.s.summary)+'</p>':'')+'<div class="row"><button class="small" data-move="-1" data-id="'+esc(r.s.id)+'">\u2191 Up</button><button class="small" data-move="1" data-id="'+esc(r.s.id)+'">\u2193 Down</button><button class="small" data-delscene="'+esc(r.s.id)+'">Delete</button></div></div>'; }).join('') : 'No scenes yet — add one below or apply a template.';
+ let dragId=null;
+ box.querySelectorAll('.scene').forEach(el=>{ el.addEventListener('dragstart',()=>{ dragId=el.dataset.scene; el.classList.add('dragging'); });
+  el.addEventListener('dragend',()=>el.classList.remove('dragging'));
+  el.addEventListener('dragover',e=>e.preventDefault());
+  el.addEventListener('drop',e=>{ e.preventDefault(); const targetId=el.dataset.scene; if(dragId&&dragId!==targetId){ const ti=p.scenes.findIndex(s=>s.id===targetId); if(moveSceneTo(p.scenes,dragId,ti)){ save(); renderAll(); } } }); }); }
+function renderAll(){ renderProjects(); renderChars(); renderBoard(); }
+$('projSel').addEventListener('change',e=>{ db.current=e.target.value; save(); renderAll(); });
+$('newProj').addEventListener('click',()=>{ const p={id:uid('pj'),title:'Untitled project',genre:'',characters:[],scenes:[]}; db.projects.push(p); db.current=p.id; save(); renderAll(); });
+$('delProj').addEventListener('click',()=>{ if(db.projects.length<=1){ alert('Keep at least one project.'); return; } db.projects=db.projects.filter(p=>p.id!==db.current); db.current=db.projects[0].id; save(); renderAll(); });
+$('projTitle').addEventListener('change',e=>{ proj().title=cleanStr(e.target.value,120)||'Untitled project'; save(); renderProjects(); });
+$('projGenre').addEventListener('change',e=>{ proj().genre=cleanStr(e.target.value,60); save(); });
+$('applyTpl').addEventListener('click',()=>{ const sc=templateScenes(tplSel.value); if(!sc){ $('tplMsg').textContent='Pick a template first.'; return; } proj().scenes.push(...sc); save(); renderAll(); $('tplMsg').textContent='Added '+sc.length+' beat cards — all templates are unlocked, use them as often as you like.'; });
+$('addChar').addEventListener('click',()=>{ const v=validateCharacter({name:$('chName').value,role:$('chRole').value,want:$('chWant').value,notes:$('chNotes').value}); if(!v.ok){ $('charErr').textContent=v.errors.join('; '); return; } $('charErr').textContent=''; proj().characters.push(v.character); $('chName').value=$('chRole').value=$('chWant').value=$('chNotes').value=''; save(); renderAll(); });
+$('charList').addEventListener('click',e=>{ const b=e.target.closest('button[data-delchar]'); if(!b) return; const p=proj(); p.characters=p.characters.filter(c=>c.id!==b.dataset.delchar); p.scenes.forEach(s=>{ s.characters=s.characters.filter(id=>id!==b.dataset.delchar); }); save(); renderAll(); });
+$('addScene').addEventListener('click',()=>{ const p=proj(); const chars=[...document.querySelectorAll('[data-scchar]:checked')].map(x=>x.value);
+ const v=validateScene({title:$('scTitle').value,plotline:$('scLine').value,words:$('scWords').value,summary:$('scSummary').value,characters:chars},p.characters.map(c=>c.id));
+ if(!v.ok){ $('sceneErr').textContent=v.errors.join('; '); return; } $('sceneErr').textContent=''; p.scenes.push(v.scene); $('scTitle').value=$('scSummary').value=''; document.querySelectorAll('[data-scchar]:checked').forEach(x=>x.checked=false); save(); renderAll(); });
+$('board').addEventListener('click',e=>{ const mv=e.target.closest('button[data-move]'); const del=e.target.closest('button[data-delscene]'); const p=proj();
+ if(mv){ if(moveScene(p.scenes,mv.dataset.id,+mv.dataset.move)){ save(); renderAll(); } }
+ if(del){ p.scenes=p.scenes.filter(s=>s.id!==del.dataset.delscene); save(); renderAll(); } });
+$('lineFilter').addEventListener('change',renderBoard);
+$('runCheck').addEventListener('click',()=>{ const w=plotHoleCheck(proj()); $('checkOut').innerHTML= w.length? w.map(x=>'<p class="warn">\u26A0 '+esc(x.message)+'</p>').join('') : '<p>No plot holes found by these checks. Nice and tight.</p>'; });
+function download(name,text,type){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
+$('expTxt').addEventListener('click',()=>{ download((proj().title||'d-plot')+'.txt',exportText(proj()),'text/plain'); });
+$('expJson').addEventListener('click',()=>{ download((proj().title||'d-plot')+'.json',serializeProject(proj()),'application/json'); });
+$('impFile').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ const p=parseProject(String(r.result)); if(!p){ $('expMsg').textContent='That file could not be read as a D Plot project.'; return; } p.id=uid('pj'); db.projects.push(p); db.current=p.id; save(); renderAll(); $('expMsg').textContent='Imported \u201C'+p.title+'\u201D.'; }; r.readAsText(f); });
+save(); renderAll();
+</script>
+</body>
+</html>

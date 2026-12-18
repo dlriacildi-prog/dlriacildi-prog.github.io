@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D QR Generator — free</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:10px;padding:14px 16px}
+  .logo{font-size:42px;font-weight:900;color:#ffea00;line-height:1;position:relative}
+  .logo sup{font-size:14px;color:#ffea00;position:absolute;top:2px;right:-12px}
+  h1{font-size:20px;margin:0} .free{color:#ffea00;font-weight:700}
+  main{flex:1;padding:16px;display:flex;flex-direction:column;gap:14px;max-width:520px;margin:0 auto;width:100%}
+  textarea,input,select{font-size:16px;padding:12px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;width:100%}
+  input[type=color]{padding:4px;height:48px}
+  input[type=file]{padding:10px}
+  button{font-size:17px;padding:14px;border-radius:12px;border:2px solid #ffea00;background:#ffea00;color:#111;font-weight:800;cursor:pointer;width:100%}
+  button.secondary{background:#222;color:#fff;font-weight:400}
+  .btnrow{display:flex;gap:8px} .btnrow button{flex:1}
+  canvas{background:#fff;border-radius:8px;align-self:center;max-width:100%;height:auto}
+  .note{font-size:13px;color:#999} .err{color:#ff8080;font-size:14px;min-height:18px}
+  .chk{display:flex;align-items:center;gap:8px;font-size:15px} .chk input{width:auto}
+  footer{padding:10px;text-align:center}
+  .banner-slot{width:100%;max-width:728px;margin:14px auto 0;overflow:hidden;line-height:0;min-height:50px}.banner-slot:empty{display:none}.banner-slot .ad-label{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#888;line-height:1.4;text-align:center}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D QR Generator</h1><div class="free">free</div></div></header>
+<main>
+  <label>QR type
+    <select id="qrType">
+      <option value="text">Text / URL</option>
+      <option value="wifi">Wi-Fi join</option>
+      <option value="vcard">Contact (vCard)</option>
+      <option value="sms">SMS</option>
+      <option value="email">Email</option>
+      <option value="phone">Phone call</option>
+      <option value="whatsapp">WhatsApp message</option>
+      <option value="geo">Location</option>
+      <option value="event">Calendar event</option>
+    </select>
+  </label>
+  <div id="presetFields" style="display:none;flex-direction:column;gap:8px">
+    <label id="w1"><span id="l1"></span><input id="f1"></label>
+    <label id="w2"><span id="l2"></span><input id="f2"></label>
+    <label id="w3"><span id="l3"></span><input id="f3"></label>
+    <div id="wifiOpts" style="display:none;flex-direction:column;gap:8px">
+      <label>Security
+        <select id="wifiEnc"><option value="WPA">WPA / WPA2</option><option value="WEP">WEP</option><option value="nopass">No password</option></select>
+      </label>
+      <label class="chk"><input id="wifiHidden" type="checkbox"> Hidden network</label>
+    </div>
+  </div>
+  <label id="textWrap">Text or URL
+    <textarea id="text" rows="3" placeholder="https://example.com">https://</textarea>
+  </label>
+  <div style="display:flex;gap:8px">
+    <label style="flex:1">Code colour <input id="fg" type="color" value="#000000"></label>
+    <label style="flex:1">Background <input id="bg" type="color" value="#ffffff"></label>
+  </div>
+  <p class="note" id="contrastWarn" style="margin:0"></p>
+  <label>Error correction
+    <select id="ecLevel">
+      <option value="L">L — smallest code (about 7% damage OK)</option>
+      <option value="M" selected>M — balanced (about 15% damage OK)</option>
+      <option value="Q">Q — tougher (about 25% damage OK)</option>
+      <option value="H">H — toughest, best with a logo (about 30% damage OK)</option>
+    </select>
+  </label>
+  <label>Centre logo (optional)
+    <input id="logoFile" type="file" accept="image/*">
+  </label>
+  <button id="logoClear" class="secondary" style="display:none">Remove logo</button>
+  <p class="note" id="logoNote" style="margin:0"></p>
+  <label>Image size (pixels)
+    <input id="scale" type="number" min="128" max="4096" step="64" value="512">
+  </label>
+  <button id="make">Make QR code</button>
+  <div class="err" id="err"></div>
+  <canvas id="cv" width="290" height="290" aria-label="Your QR code"></canvas>
+  <div class="btnrow">
+    <button id="dl" class="secondary">Download PNG</button>
+    <button id="dlSvg" class="secondary">Download SVG</button>
+    <button id="cp" class="secondary">Copy PNG</button>
+  </div>
+  <p class="note" id="info">Made on this device — nothing is uploaded.</p>
+</main>
+<footer><div class="banner-slot" data-banner-slot="footer"><span class="ad-label">Advertisement</span><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-1291106312008409" data-ad-slot="4700776143" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div></footer>
+<script src="logic.js"></script>
+<script>
+const cv=document.getElementById('cv'), errEl=document.getElementById('err'), info=document.getElementById('info');
+let current=null, logoImg=null, logoUrl=null;
+
+const FIELD_DEFS={
+  wifi:[['Wi-Fi name (SSID)','text','e.g. HomeNet'],['Password','password','']],
+  vcard:[['Full name','text',''],['Phone','tel',''],['Email','email','']],
+  sms:[['Phone number','tel',''],['Message','text','']],
+  email:[['Email to','email',''],['Subject','text',''],['Message body','text','']],
+  phone:[['Phone number','tel','']],
+  whatsapp:[['Phone with country code','tel','e.g. 61400123456'],['Message','text','']],
+  geo:[['Latitude','text','e.g. -25.85'],['Longitude','text','e.g. 152.55']],
+  event:[['Event title','text',''],['Starts','datetime-local',''],['Ends','datetime-local','']]
+};
+function setupFields(){
+  const qt=document.getElementById('qrType').value;
+  const isText=qt==='text';
+  document.getElementById('presetFields').style.display=isText?'none':'flex';
+  document.getElementById('textWrap').style.display=isText?'block':'none';
+  document.getElementById('wifiOpts').style.display=qt==='wifi'?'flex':'none';
+  const defs=FIELD_DEFS[qt]||[];
+  for(let i=1;i<=3;i++){
+    const w=document.getElementById('w'+i), inp=document.getElementById('f'+i), lab=document.getElementById('l'+i);
+    if(i<=defs.length){ w.style.display='block'; lab.textContent=defs[i-1][0]; inp.type=defs[i-1][1]; inp.placeholder=defs[i-1][2]||''; }
+    else { w.style.display='none'; inp.value=''; }
+  }
+}
+function buildPayload(){
+  const qt=document.getElementById('qrType').value;
+  const f1=document.getElementById('f1').value.trim(), f2=document.getElementById('f2').value, f3=document.getElementById('f3').value.trim();
+  switch(qt){
+    case 'wifi': return DQR.wifiPayload({ssid:f1,password:f2,enc:document.getElementById('wifiEnc').value,hidden:document.getElementById('wifiHidden').checked});
+    case 'vcard': return DQR.vcardPayload({name:f1,phone:f2,email:f3});
+    case 'sms': return DQR.smsPayload(f1,f2);
+    case 'email': return DQR.mailPayload(f1,f2,f3);
+    case 'phone': return DQR.telPayload(f1);
+    case 'whatsapp': return DQR.whatsappPayload(f1,f2);
+    case 'geo': return DQR.geoPayload(f1,f2);
+    case 'event': return DQR.eventPayload({title:f1,start:f2,end:f3});
+    default: return document.getElementById('text').value.trim();
+  }
+}
+function draw(){
+  errEl.textContent='';
+  let payload;
+  try{ payload=buildPayload(); current=DQR.encode(payload,{level:document.getElementById('ecLevel').value}); }
+  catch(e){ errEl.textContent=e.message; current=null; const x=cv.getContext('2d'); x.clearRect(0,0,cv.width,cv.height); document.getElementById('contrastWarn').textContent=''; info.textContent='Made on this device — nothing is uploaded.'; return; }
+  const quiet=4, cells=current.size+quiet*2;
+  const px=Math.max(128,Math.min(4096,+document.getElementById('scale').value||512));
+  const cell=Math.max(1,Math.floor(px/cells)), dim=cell*cells;
+  cv.width=dim; cv.height=dim;
+  const ctx=cv.getContext('2d');
+  const fg=document.getElementById('fg').value, bg=document.getElementById('bg').value;
+  const cr=DQR.contrastRatio(fg,bg);
+  document.getElementById('contrastWarn').textContent= cr<3 ? 'Warning: low contrast ('+cr.toFixed(1)+':1) — many scanners will fail to read this. Pick a darker code colour or lighter background.' : 'Contrast '+cr.toFixed(1)+':1 — good for scanning.';
+  ctx.fillStyle=bg; ctx.fillRect(0,0,dim,dim);
+  ctx.fillStyle=fg;
+  for(let r=0;r<current.size;r++) for(let c=0;c<current.size;c++)
+    if(current.matrix[r][c]) ctx.fillRect((c+quiet)*cell,(r+quiet)*cell,cell,cell);
+  if(logoImg){
+    const lw=dim*0.24, lx=(dim-lw)/2, pad=dim*0.015;
+    ctx.fillStyle=bg; ctx.fillRect(lx-pad,lx-pad,lw+pad*2,lw+pad*2);
+    const s=Math.min(logoImg.width,logoImg.height);
+    ctx.drawImage(logoImg,(logoImg.width-s)/2,(logoImg.height-s)/2,s,s,lx,lx,lw,lw);
+  }
+  const nBytes=new TextEncoder().encode(payload).length;
+  info.textContent='Version '+current.version+' QR code, level '+current.level+', '+nBytes+' bytes, '+dim+'×'+dim+' PNG. Made on this device — nothing is uploaded.';
+}
+document.getElementById('make').addEventListener('click',draw);
+document.getElementById('qrType').addEventListener('change',()=>{ setupFields(); draw(); });
+['text','f1','f2','f3','fg','bg','scale','ecLevel','wifiEnc'].forEach(function(id){
+  document.getElementById(id).addEventListener('input',draw);
+  document.getElementById(id).addEventListener('change',draw);
+});
+document.getElementById('wifiHidden').addEventListener('change',draw);
+document.getElementById('logoFile').addEventListener('change',function(){
+  const file=this.files&&this.files[0];
+  if(!file) return;
+  const rd=new FileReader();
+  rd.onload=function(){
+    logoUrl=rd.result;
+    const img=new Image();
+    img.onload=function(){
+      logoImg=img;
+      document.getElementById('logoClear').style.display='block';
+      if(document.getElementById('ecLevel').value!=='H'){ document.getElementById('ecLevel').value='H'; document.getElementById('logoNote').textContent='Error correction set to H so the code still scans with a logo in the middle.'; }
+      draw();
+    };
+    img.src=logoUrl;
+  };
+  rd.readAsDataURL(file);
+});
+document.getElementById('logoClear').addEventListener('click',function(){
+  logoImg=null; logoUrl=null; document.getElementById('logoFile').value='';
+  this.style.display='none'; document.getElementById('logoNote').textContent=''; draw();
+});
+document.getElementById('dl').addEventListener('click',()=>{
+  if(!current){ draw(); if(!current) return; }
+  const a=document.createElement('a'); a.href=cv.toDataURL('image/png'); a.download='d-qr.png'; a.click();
+});
+document.getElementById('dlSvg').addEventListener('click',()=>{
+  if(!current){ draw(); if(!current) return; }
+  const px=Math.max(128,Math.min(4096,+document.getElementById('scale').value||512));
+  const svg=DQR.svgString(current,{fg:document.getElementById('fg').value,bg:document.getElementById('bg').value,px:px,logoDataUrl:logoUrl||undefined});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})); a.download='d-qr.svg'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+});
+document.getElementById('cp').addEventListener('click',()=>{
+  if(!current){ draw(); if(!current) return; }
+  if(!navigator.clipboard||typeof ClipboardItem==='undefined'){ errEl.textContent='Copy is not supported in this browser — use Download PNG instead.'; return; }
+  cv.toBlob(function(blob){
+    navigator.clipboard.write([new ClipboardItem({'image/png':blob})]).then(
+      ()=>{ info.textContent='PNG copied — paste it anywhere.'; },
+      ()=>{ errEl.textContent='Copy failed — use Download PNG instead.'; });
+  },'image/png');
+});
+setupFields();
+draw();
+</script>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>D QR Generator</strong> &mdash; part of the Big D system.</p><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>We're not here to f spiders.</p></div>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1291106312008409" crossorigin="anonymous"></script>
+</body>
+</html>

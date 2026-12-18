@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Books — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800;width:100%} button.small{font-size:13px;padding:8px}
+ .big{font-size:28px;font-weight:900;color:#ffea00;text-align:center;padding:10px 0}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}.ok{color:#8fe388;font-size:14px}
+ .item{border-bottom:1px solid #2e3944;padding:8px 0;font-size:14px;color:#d7dee5}.item:last-child{border-bottom:none}
+ .bar{height:10px;background:#12181e;border-radius:6px;overflow:hidden}.bar>div{height:100%;background:#ffea00}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Books</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>Your whole library, timer and stats — free</h2>
+ <p>Unlimited library, the full reading-session timer with pace maths, yearly goal tracking and complete stats are all free here — the paid version locks its best features behind Pro. Everything lives on this device only. No account, nothing uploaded.</p>
+ <p id="stats"></p></div>
+
+ <div class="card"><h2>Yearly goal</h2>
+ <div class="row"><div><label for="goalInput">Books to finish this year</label><input id="goalInput" type="number" min="0" max="10000" value="12"></div>
+ <div style="align-self:end"><button id="goalSave">Save goal</button></div></div>
+ <div id="goalOut"></div></div>
+
+ <div class="card"><h2>Add a book</h2>
+ <div class="row"><div><label for="bTitle">Title *</label><input id="bTitle"></div>
+ <div><label for="bAuthor">Author</label><input id="bAuthor"></div></div>
+ <div class="row"><div><label for="bFormat">Format</label><select id="bFormat"><option>Paperback</option><option>Hardcover</option><option>Ebook</option><option>Audiobook</option><option>Library</option></select></div>
+ <div><label for="bStatus">Status</label><select id="bStatus"><option value="want">Want to read</option><option value="reading">Reading</option><option value="finished">Finished</option></select></div></div>
+ <div class="row"><div><label for="bPages">Total pages</label><input id="bPages" type="number" min="1" max="100000" placeholder="320"></div>
+ <div><label for="bRead">Pages read so far</label><input id="bRead" type="number" min="0" max="100000" value="0"></div></div>
+ <div class="row"><div><label for="bRating">Your rating (1–5)</label><input id="bRating" type="number" min="0" max="5" step="0.5" placeholder="4.5"></div></div>
+ <label for="bNotes">Your notes</label><textarea id="bNotes" rows="2"></textarea>
+ <p class="err" id="bErr"></p>
+ <button class="primary" id="bAdd">Add book</button></div>
+
+ <div class="card"><h2>My library</h2><div id="bookList"></div></div>
+
+ <div class="card"><h2>Reading session timer</h2>
+ <label for="sBook">Book</label><select id="sBook"></select>
+ <div class="big" id="timerOut">0:00</div>
+ <div class="row"><button id="tStart">Start</button><button id="tPause">Pause</button><button id="tReset">Reset</button></div>
+ <label for="sPages">Pages read in this session</label><input id="sPages" type="number" min="0" max="100000" value="0">
+ <p id="paceOut"></p>
+ <button class="primary" id="sLog">Log session</button></div>
+
+ <div class="card"><h2>Quotes</h2>
+ <div class="row"><div><label for="qBook">Book</label><select id="qBook"></select></div></div>
+ <label for="qText">Quote</label><textarea id="qText" rows="2"></textarea>
+ <div class="row" style="margin-top:8px"><button id="qAdd">Save quote</button></div>
+ <div id="quoteList"></div></div>
+
+ <div class="card"><h2>Stats — books &amp; pages per month</h2><div id="monthStats"></div></div>
+
+ <div class="card"><h2>Export</h2>
+ <p>Download your whole library as a file you own. Nothing is uploaded anywhere.</p>
+ <div class="row"><button id="expJSON">Export JSON</button><button id="expCSV">Export CSV</button></div></div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Books — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const STATUSES=['want','reading','finished'];
+function emptyLibrary(){ return {books:[],sessions:[],quotes:[],goal:0,nextId:1}; }
+function cleanStr(s){ return String(s==null?'':s).trim(); }
+function todayStr(d){ const t=d instanceof Date?d:new Date(); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); }
+function addDaysStr(iso,days){ const d=new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+days); return d.toISOString().slice(0,10); }
+function addBook(lib,input){
+  const l=lib&&typeof lib==='object'?lib:emptyLibrary();
+  if(!Array.isArray(l.books)) l.books=[]; if(!l.nextId) l.nextId=1;
+  const title=cleanStr(input&&input.title); if(!title) return null;
+  const total=Math.round(Number(input.totalPages)); if(!(total>=1&&total<=100000)) return null;
+  let read=Math.round(Number(input.pagesRead||0)); if(isNaN(read)||read<0) return null; if(read>total) read=total;
+  const status=STATUSES.includes(input.status)?input.status:(read>=total?'finished':(read>0?'reading':'want'));
+  let rating=input.rating===''||input.rating==null?null:Number(input.rating);
+  if(rating!==null&&(isNaN(rating)||rating<0||rating>5)) return null;
+  const book={id:l.nextId++,title:title,author:cleanStr(input.author),format:cleanStr(input.format)||'Paperback',status:status,totalPages:total,pagesRead:read,rating:rating,notes:cleanStr(input.notes),finishedDate:status==='finished'?(input.finishedDate||todayStr()):null};
+  l.books.push(book); return book;
+}
+function getBook(lib,id){ return lib&&Array.isArray(lib.books)? (lib.books.find(b=>b.id===id)||null):null; }
+function progressPct(book){ if(!book||!(book.totalPages>0)) return 0; return Math.min(100,Math.max(0,Math.round(book.pagesRead/book.totalPages*1000)/10)); }
+function pacePagesPerHour(pages,minutes){ const p=Number(pages),m=Number(minutes); if(!(p>0)||!(m>0)) return 0; return Math.round(p/(m/60)*10)/10; }
+function estimateFinishDate(book,pagesPerDay,fromStr){
+  if(!book) return null; const remaining=book.totalPages-book.pagesRead; if(remaining<=0) return fromStr||todayStr();
+  const ppd=Number(pagesPerDay); if(!(ppd>0)) return null;
+  const days=Math.ceil(remaining/ppd); return addDaysStr(fromStr||todayStr(),days);
+}
+function recordSession(lib,bookId,minutes,pages,dateStr){
+  const l=lib&&typeof lib==='object'?lib:emptyLibrary(); if(!Array.isArray(l.sessions)) l.sessions=[];
+  const book=getBook(l,bookId); if(!book) return null;
+  const mins=Math.round(Number(minutes)), pgs=Math.round(Number(pages));
+  if(!(mins>0)||!(pgs>=0)) return null;
+  const day=dateStr||todayStr();
+  book.pagesRead=Math.min(book.totalPages,book.pagesRead+pgs);
+  if(book.pagesRead>=book.totalPages){ book.status='finished'; book.finishedDate=day; } else if(book.status==='want'&&pgs>0){ book.status='reading'; }
+  const s={bookId:bookId,date:day,minutes:mins,pages:pgs,pace:pacePagesPerHour(pgs,mins)};
+  l.sessions.push(s); return s;
+}
+function goalProgress(lib,year){
+  const l=lib&&typeof lib==='object'?lib:emptyLibrary(); const y=String(year||new Date().getFullYear());
+  const books=Array.isArray(l.books)?l.books:[];
+  const finished=books.filter(b=>b.status==='finished'&&b.finishedDate&&b.finishedDate.slice(0,4)===y).length;
+  const goal=Math.max(0,Math.round(Number(l.goal)||0));
+  return {goal:goal,finished:finished,pct:goal>0?Math.min(100,Math.round(finished/goal*1000)/10):0,remaining:Math.max(0,goal-finished)};
+}
+function monthKey(dateStr){ return String(dateStr||'').slice(0,7); }
+function statsByMonth(lib){
+  const l=lib&&typeof lib==='object'?lib:emptyLibrary(); const out={};
+  (Array.isArray(l.sessions)?l.sessions:[]).forEach(s=>{ const k=monthKey(s.date); if(!/^\d{4}-\d{2}$/.test(k)) return; if(!out[k]) out[k]={books:0,pages:0,minutes:0}; out[k].pages+=s.pages; out[k].minutes+=s.minutes; });
+  (Array.isArray(l.books)?l.books:[]).forEach(b=>{ if(b.status==='finished'&&b.finishedDate){ const k=monthKey(b.finishedDate); if(!/^\d{4}-\d{2}$/.test(k)) return; if(!out[k]) out[k]={books:0,pages:0,minutes:0}; out[k].books++; } });
+  return out;
+}
+function addQuote(lib,bookId,text){
+  const l=lib&&typeof lib==='object'?lib:emptyLibrary(); if(!Array.isArray(l.quotes)) l.quotes=[];
+  const book=getBook(l,bookId); const t=cleanStr(text); if(!book||!t) return null;
+  const q={bookId:bookId,title:book.title,text:t}; l.quotes.push(q); return q;
+}
+function csvEscape(v){ const s=String(v==null?'':v); return /[",\n]/.test(s)? '"'+s.replace(/"/g,'""')+'"':s; }
+function toCSV(lib){
+  const l=lib&&typeof lib==='object'?lib:emptyLibrary(); const rows=[['title','author','format','status','totalPages','pagesRead','rating','finishedDate','notes'].join(',')];
+  (Array.isArray(l.books)?l.books:[]).forEach(b=>{ rows.push([b.title,b.author,b.format,b.status,b.totalPages,b.pagesRead,b.rating==null?'':b.rating,b.finishedDate||'',b.notes].map(csvEscape).join(',')); });
+  return rows.join('\n');
+}
+function toJSON(lib){ return JSON.stringify(lib&&typeof lib==='object'?lib:emptyLibrary(),null,2); }
+function libraryTotals(lib){
+  const l=lib&&typeof lib==='object'?lib:emptyLibrary(); const books=Array.isArray(l.books)?l.books:[];
+  return {books:books.length,want:books.filter(b=>b.status==='want').length,reading:books.filter(b=>b.status==='reading').length,finished:books.filter(b=>b.status==='finished').length,pagesRead:books.reduce((a,b)=>a+b.pagesRead,0),sessions:(Array.isArray(l.sessions)?l.sessions.length:0)};
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let lib=loadJSON('dbooks',emptyLibrary()); if(!Array.isArray(lib.books)) lib=emptyLibrary();
+function save(){ try{ localStorage.setItem('dbooks',JSON.stringify(lib)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function stars(r){ return r==null?'':'★'.repeat(Math.round(r))+' ('+r+'/5)'; }
+function renderStats(){ const t=libraryTotals(lib); document.getElementById('stats').innerHTML='<span class="tag">'+t.books+' books</span><span class="tag">Reading: '+t.reading+'</span><span class="tag">Finished: '+t.finished+'</span><span class="tag">Pages read: '+t.pagesRead+'</span><span class="tag">Sessions: '+t.sessions+'</span>'; }
+function renderGoal(){ const g=goalProgress(lib,new Date().getFullYear()); document.getElementById('goalInput').value=g.goal||12; document.getElementById('goalOut').innerHTML=g.goal>0? '<p>Finished '+g.finished+' of '+g.goal+' books this year ('+g.pct+'%) — '+g.remaining+' to go.</p><div class="bar"><div style="width:'+g.pct+'%"></div></div>':'<p>No goal set yet — set one above.</p>'; }
+function renderBooks(){ document.getElementById('bookList').innerHTML=lib.books.length? lib.books.map(b=>{ const pct=progressPct(b); return '<div class="item"><strong>'+esc(b.title)+'</strong>'+(b.author?' — '+esc(b.author):'')+'<br><span class="tag">'+esc(b.format)+'</span><span class="tag">'+esc(b.status)+'</span>'+(b.rating!=null?'<span class="tag">'+esc(stars(b.rating))+'</span>':'')+'<br>'+b.pagesRead+' / '+b.totalPages+' pages ('+pct+'%)<div class="bar"><div style="width:'+pct+'%"></div></div>'+(b.notes?'<em>'+esc(b.notes)+'</em><br>':'')+'<button class="small" data-finish="'+b.id+'">Mark finished</button> <button class="small" data-rm="'+b.id+'">Remove</button></div>'; }).join(''):'<p>Your library is empty — add your first book above.</p>';
+ const opts=lib.books.map(b=>'<option value="'+b.id+'">'+esc(b.title)+'</option>').join('');
+ document.getElementById('sBook').innerHTML=opts; document.getElementById('qBook').innerHTML=opts; }
+function renderQuotes(){ document.getElementById('quoteList').innerHTML=lib.quotes.length? lib.quotes.map(q=>'<div class="item">“'+esc(q.text)+'”<br><span style="color:#aeb9c2">— '+esc(q.title)+'</span></div>').join(''):'<p>No quotes saved yet.</p>'; }
+function renderMonths(){ const s=statsByMonth(lib); const keys=Object.keys(s).sort().reverse(); document.getElementById('monthStats').innerHTML=keys.length? keys.map(k=>'<div class="item"><strong>'+k+'</strong>: '+s[k].books+' book(s) finished, '+s[k].pages+' pages read, '+s[k].minutes+' minutes</div>').join(''):'<p>No sessions logged yet — log a reading session and your monthly stats appear here.</p>'; }
+function renderAll(){ renderStats(); renderGoal(); renderBooks(); renderQuotes(); renderMonths(); }
+document.getElementById('goalSave').addEventListener('click',()=>{ lib.goal=Math.max(0,Math.round(Number(document.getElementById('goalInput').value)||0)); save(); renderGoal(); });
+document.getElementById('bAdd').addEventListener('click',()=>{
+ const b=addBook(lib,{title:document.getElementById('bTitle').value,author:document.getElementById('bAuthor').value,format:document.getElementById('bFormat').value,status:document.getElementById('bStatus').value,totalPages:document.getElementById('bPages').value,pagesRead:document.getElementById('bRead').value,rating:document.getElementById('bRating').value,notes:document.getElementById('bNotes').value});
+ const err=document.getElementById('bErr');
+ if(!b){ err.textContent='Check the entry: a title is required, total pages must be 1 or more, and rating must be between 0 and 5.'; return; }
+ err.textContent=''; save(); renderAll();
+ ['bTitle','bAuthor','bPages','bNotes','bRating'].forEach(id=>document.getElementById(id).value=''); document.getElementById('bRead').value='0';
+});
+document.getElementById('bookList').addEventListener('click',e=>{ const f=e.target.closest('button[data-finish]'),r=e.target.closest('button[data-rm]');
+ if(f){ const b=getBook(lib,Number(f.dataset.finish)); if(b){ b.pagesRead=b.totalPages; b.status='finished'; b.finishedDate=todayStr(); save(); renderAll(); } }
+ if(r){ lib.books=lib.books.filter(b=>b.id!==Number(r.dataset.rm)); save(); renderAll(); } });
+// timer
+let elapsed=0,timerId=null,running=false,sessionStartElapsed=0;
+function fmtTimer(s){ const m=Math.floor(s/60),r=s%60; return m+':'+String(r).padStart(2,'0'); }
+function renderTimer(){ document.getElementById('timerOut').textContent=fmtTimer(elapsed); }
+document.getElementById('tStart').addEventListener('click',()=>{ if(running) return; running=true; timerId=setInterval(()=>{ elapsed++; renderTimer(); },1000); });
+document.getElementById('tPause').addEventListener('click',()=>{ running=false; if(timerId) clearInterval(timerId); });
+document.getElementById('tReset').addEventListener('click',()=>{ running=false; if(timerId) clearInterval(timerId); elapsed=0; renderTimer(); document.getElementById('paceOut').textContent=''; });
+document.getElementById('sLog').addEventListener('click',()=>{
+ const bookId=Number(document.getElementById('sBook').value); const pages=Number(document.getElementById('sPages').value);
+ const minutes=Math.round(elapsed/60);
+ const out=document.getElementById('paceOut');
+ if(!bookId){ out.textContent='Add a book first.'; return; }
+ if(elapsed<60&&pages>0){ /* allow manual: treat elapsed seconds as-is below */ }
+ const mins=elapsed>0? Math.max(1,Math.round(elapsed/60)) : 0;
+ const s=recordSession(lib,bookId,mins,pages,todayStr());
+ if(!s){ out.textContent='Log needs a running timer (at least about a minute) — or start the timer, read, then log.'; return; }
+ const book=getBook(lib,bookId);
+ const pace=s.pace; const perDay=pace? pace*0.5 : 0; // estimate assumes ~30 min/day at this pace — stated as an estimate
+ const est=pace? estimateFinishDate(book, perDay, todayStr()) : null;
+ out.innerHTML='Logged: '+s.minutes+' min, '+s.pages+' pages — pace <strong>'+(pace||0)+' pages/hour</strong>. Book is now at '+progressPct(book)+'%.'+(est&&book.status!=='finished'?' At about 30 minutes a day at this pace, estimated finish: '+est+' (an estimate, not a promise).':'')+(book.status==='finished'?' Finished — nice work!':'');
+ save(); elapsed=0; running=false; if(timerId) clearInterval(timerId); renderTimer(); renderAll();
+});
+document.getElementById('qAdd').addEventListener('click',()=>{ const q=addQuote(lib,Number(document.getElementById('qBook').value),document.getElementById('qText').value); if(q){ save(); renderQuotes(); document.getElementById('qText').value=''; } });
+function download(name,text,type){ try{ const b=new Blob([text],{type:type}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }catch(e){} }
+document.getElementById('expJSON').addEventListener('click',()=>download('d-books-library.json',toJSON(lib),'application/json'));
+document.getElementById('expCSV').addEventListener('click',()=>download('d-books-library.csv',toCSV(lib),'text/csv'));
+renderAll(); renderTimer();
+</script>
+</body>
+</html>

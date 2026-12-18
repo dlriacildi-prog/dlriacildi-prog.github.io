@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D Photo Editor — free</title>
+<meta name="description" content="Edit photos with pro sliders, presets, crop and full-resolution export, free">
+<style>
+:root{--yellow:#ffea00;--green:#3dff2e;--green-dark:#12b76a;--ink:#101400;--paper:#fdfff2;--muted:#5a633f;--card:#ffffff;--line:#dfe8b0}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);font-size:15px}
+header{background:linear-gradient(100deg,var(--yellow),var(--green));border-bottom:4px solid var(--ink);padding:12px 16px}
+header h1{margin:0;font-size:24px}
+.wrap{max-width:980px;margin:0 auto;padding:12px}
+.store-link{display:inline-block;margin-bottom:8px;background:var(--ink);color:var(--yellow);font-weight:800;font-size:14px;padding:8px 18px;border-radius:999px;text-decoration:none;min-height:44px;line-height:28px}
+.free-badge{background:var(--ink);color:var(--green);font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;vertical-align:middle}
+#landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 16px;background:linear-gradient(160deg,var(--yellow) 0%,var(--green) 100%)}
+#landing .d-mark{display:inline-flex;align-items:center;justify-content:center;width:84px;height:84px;background:#fffbe6;color:#ffea00;-webkit-text-stroke:2px #111827;position:relative;border:4px solid #101400;border-radius:18px;font-weight:900;font-size:52px;line-height:1}
+#landing .d-mark span{position:absolute;right:6px;bottom:2px;font-size:18px;line-height:1;color:#111827;-webkit-text-stroke:0}
+#landing h1{margin:18px 0 0;font-size:32px}
+#landing .one-line{margin:10px 0 26px;font-size:clamp(16px,4.5vw,20px);font-weight:600}
+body.app-hidden header,body.app-hidden main,body.app-hidden .d-suite-footer{display:none}
+.big-btn{display:inline-block;background:var(--ink);color:var(--yellow);font-weight:900;font-size:18px;border:3px solid var(--ink);border-radius:999px;padding:14px 30px;cursor:pointer;min-height:52px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.card h2{margin:0 0 10px;font-size:17px}
+button.btn{background:var(--yellow);border:2px solid var(--ink);border-radius:10px;font-weight:800;font-size:14px;padding:10px 14px;cursor:pointer;min-height:44px}
+button.btn.dark{background:var(--ink);color:var(--yellow)}
+button.btn.green{background:var(--green)}
+button.btn.on{background:var(--ink);color:var(--green)}
+button.btn:disabled{opacity:.45;cursor:default}
+#dropZone{border:3px dashed var(--green-dark);border-radius:14px;padding:26px 12px;text-align:center;cursor:pointer;background:#fbffdf}
+#dropZone p{margin:4px 0;font-weight:700}
+#stageWrap{position:relative;max-width:100%;margin:0 auto;background:#222; border-radius:10px;overflow:hidden;touch-action:none}
+#stageWrap canvas{display:block;width:100%;height:auto}
+#origCanvas{position:absolute;left:0;top:0}
+#viewCanvas{position:relative}
+#cropBox{position:absolute;border:3px solid var(--yellow);box-shadow:0 0 0 1px var(--ink),inset 0 0 0 1px rgba(16,20,0,.5);cursor:move;display:none;z-index:5;box-sizing:border-box;touch-action:none}
+#cropHandle{position:absolute;right:-12px;bottom:-12px;width:24px;height:24px;background:var(--yellow);border:2px solid var(--ink);border-radius:50%;cursor:nwse-resize}
+.slider-row{display:grid;grid-template-columns:96px 1fr 44px;gap:10px;align-items:center;margin:8px 0}
+.slider-row label{font-weight:700;font-size:14px}
+.slider-row output{font-weight:800;text-align:right;font-size:14px}
+input[type=range]{width:100%;height:44px;accent-color:var(--green-dark)}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px}
+#histCanvas{width:100%;height:90px;background:#101400;border-radius:8px;display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=text],select{font-size:15px;padding:10px;border:2px solid var(--line);border-radius:10px;min-height:44px}
+.small{font-size:13px;color:var(--muted)}
+.hidden{display:none!important}
+</style>
+</head>
+<body class="app-hidden">
+<section id="landing">
+  <span class="d-mark" aria-hidden="true">D<span>e</span></span>
+  <h1>D Photo Editor</h1>
+  <p class="one-line">Pro photo edits, presets and full-res export — on your device.</p>
+  <button class="big-btn" id="enterBtn" type="button">Start editing</button>
+</section>
+<header>
+  <a class="store-link" href="../">&#8592; D Store</a>
+  <h1>D Photo Editor <span class="free-badge">Free</span></h1>
+</header>
+<main class="wrap">
+  <section class="card">
+    <div id="dropZone" tabindex="0" role="button" aria-label="Open a photo">
+      <p>Tap to choose a photo, or drop one here</p>
+      <p><span class="big-btn" style="font-size:15px;padding:10px 22px;min-height:44px">Open photo</span></p>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" class="hidden">
+    <p class="small" id="photoInfo">No photo loaded yet. Everything stays on this device — nothing is uploaded.</p>
+  </section>
+
+  <section class="card" id="stageCard">
+    <div id="stageWrap">
+      <canvas id="viewCanvas" width="640" height="400"></canvas>
+      <canvas id="origCanvas" width="640" height="400"></canvas>
+      <div id="cropBox"><div id="cropHandle"></div></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn dark" id="holdCompareBtn" type="button">Hold to compare</button>
+      <label for="compareRange" style="font-weight:700;font-size:14px">Split</label>
+      <input type="range" id="compareRange" min="0" max="100" value="0" style="flex:1;min-width:120px">
+    </div>
+    <canvas id="histCanvas" width="256" height="90" style="margin-top:10px"></canvas>
+    <p class="small">Live RGB histogram of the edited photo.</p>
+  </section>
+
+  <section class="card">
+    <h2>Auto</h2>
+    <div class="row">
+      <button class="btn green" id="autoBtn" type="button">Auto enhance</button>
+      <button class="btn" id="resetBtn" type="button">Reset all</button>
+    </div>
+    <p class="small">Auto enhance reads the photo's light and colour, sets the sliders for you — then fine-tune them yourself.</p>
+  </section>
+
+  <section class="card">
+    <h2>Adjust</h2>
+    <div id="sliders"></div>
+  </section>
+
+  <section class="card">
+    <h2>Presets</h2>
+    <div class="chip-row" id="presetRow"></div>
+    <h2 style="margin-top:16px">Your presets</h2>
+    <div class="row">
+      <input type="text" id="customPresetName" placeholder="Preset name" aria-label="Custom preset name">
+      <button class="btn" id="savePresetBtn" type="button">Save current as preset</button>
+    </div>
+    <div class="chip-row" id="customPresetRow" style="margin-top:10px"></div>
+  </section>
+
+  <section class="card">
+    <h2>Crop &amp; turn</h2>
+    <div class="chip-row" id="aspectRow">
+      <button class="btn on" type="button" data-aspect="free">Free</button>
+      <button class="btn" type="button" data-aspect="1">1:1</button>
+      <button class="btn" type="button" data-aspect="1.5">3:2</button>
+      <button class="btn" type="button" data-aspect="1.3333333333">4:3</button>
+      <button class="btn" type="button" data-aspect="1.7777777778">16:9</button>
+      <button class="btn" type="button" data-aspect="0.5625">9:16</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn green" id="cropModeBtn" type="button">Crop</button>
+      <button class="btn hidden" id="cropApplyBtn" type="button">Apply crop</button>
+      <button class="btn hidden" id="cropCancelBtn" type="button">Cancel</button>
+      <button class="btn" id="cropResetBtn" type="button">Full frame</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="rotLeftBtn" type="button">Rotate left</button>
+      <button class="btn" id="rotRightBtn" type="button">Rotate right</button>
+      <button class="btn" id="flipHBtn" type="button">Flip sideways</button>
+      <button class="btn" id="flipVBtn" type="button">Flip up/down</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Copy settings</h2>
+    <div class="row">
+      <button class="btn" id="copySettingsBtn" type="button">Copy edit settings</button>
+      <button class="btn" id="pasteSettingsBtn" type="button">Paste edit settings</button>
+    </div>
+    <p class="small" id="copyMsg">Copy the edits from one photo and paste them onto the next.</p>
+  </section>
+
+  <section class="card">
+    <h2>Export</h2>
+    <div class="row">
+      <label for="exportFormat" style="font-weight:700;font-size:14px">Format</label>
+      <select id="exportFormat"><option value="png">PNG</option><option value="jpeg">JPEG</option></select>
+      <button class="btn green" id="exportBtn" type="button">Export full resolution</button>
+    </div>
+    <p class="small">Exports at the photo's full original size with all edits, crop and rotation applied.</p>
+  </section>
+
+  <!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+</main>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>D PHOTO EDITOR — part of the Big D system</p><p>We're not here to f spiders</p></div>
+<script>
+'use strict';
+// === LOGIC START ===
+var SLIDER_KEYS = ['exposure','contrast','highlights','shadows','whites','blacks','temperature','tint','saturation','vibrance'];
+function clampNum(v, lo, hi){ v = Number(v); if(!isFinite(v)) v = 0; return v < lo ? lo : (v > hi ? hi : v); }
+function clamp255(v){ return v < 0 ? 0 : (v > 255 ? 255 : v); }
+function defaultSettings(){ var s = {}; for(var i=0;i<SLIDER_KEYS.length;i++) s[SLIDER_KEYS[i]] = 0; return s; }
+function validateSettings(s){
+  var out = defaultSettings(); if(!s || typeof s !== 'object') return out;
+  for(var i=0;i<SLIDER_KEYS.length;i++){ var k = SLIDER_KEYS[i]; if(typeof s[k] === 'number' && isFinite(s[k])) out[k] = clampNum(s[k], -100, 100); }
+  return out;
+}
+function luminance(r, g, b){ return 0.2126*r + 0.7152*g + 0.0722*b; }
+function adjustPixel(r, g, b, s){
+  s = validateSettings(s);
+  // Temperature / tint first (white balance): temperature pushes R and B opposite ways.
+  r += s.temperature * 0.35; b -= s.temperature * 0.35; g -= s.temperature * 0.05;
+  r += s.tint * 0.15; b += s.tint * 0.15; g -= s.tint * 0.30;
+  // Exposure: stops-style multiplier.
+  var ef = Math.pow(2, s.exposure / 50);
+  r *= ef; g *= ef; b *= ef;
+  // Whites / blacks: shift the level endpoints. Positive blacks raise the
+  // output black floor (lifted shadows); negative blacks raise the input
+  // black point (deeper shadows). Positive whites lower the input white
+  // point (brighter highlights); negative whites lower the output ceiling.
+  var inBP = s.blacks < 0 ? -s.blacks * 0.6 : 0;
+  var outBP = s.blacks > 0 ? s.blacks * 0.6 : 0;
+  var inWP = s.whites > 0 ? 255 - s.whites * 0.6 : 255;
+  var outWP = s.whites < 0 ? 255 + s.whites * 0.6 : 255;
+  var inSpan = inWP - inBP, outSpan = outWP - outBP;
+  r = outBP + (r - inBP) * outSpan / inSpan; g = outBP + (g - inBP) * outSpan / inSpan; b = outBP + (b - inBP) * outSpan / inSpan;
+  // Contrast around mid-grey.
+  var t = s.contrast / 100, k = t >= 0 ? 1 + t : 1 + t * 0.9;
+  r = (r - 128) * k + 128; g = (g - 128) * k + 128; b = (b - 128) * k + 128;
+  r = clamp255(r); g = clamp255(g); b = clamp255(b);
+  // Highlights / shadows: luminance-masked, one pass.
+  var lum = luminance(r, g, b) / 255;
+  var hw = lum * lum, sw = (1 - lum) * (1 - lum);
+  var d = s.highlights * 0.6 * hw + s.shadows * 0.6 * sw;
+  r = clamp255(r + d); g = clamp255(g + d); b = clamp255(b + d);
+  // Vibrance (protects already-saturated pixels) + saturation, around luminance grey.
+  var grey = luminance(r, g, b);
+  var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+  var satAmt = mx > 0 ? (mx - mn) / 255 : 0;
+  var vibF = 1 + (s.vibrance / 100) * (1 - satAmt);
+  var satF = 1 + s.saturation / 100;
+  var f = vibF * satF;
+  r = grey + (r - grey) * f; g = grey + (g - grey) * f; b = grey + (b - grey) * f;
+  return [Math.round(clamp255(r)), Math.round(clamp255(g)), Math.round(clamp255(b))];
+}
+function applyAdjustments(data, settings){
+  var out = new Array(data.length);
+  for(var i=0;i<data.length;i+=4){
+    var p = adjustPixel(data[i], data[i+1], data[i+2], settings);
+    out[i] = p[0]; out[i+1] = p[1]; out[i+2] = p[2]; out[i+3] = data[i+3];
+  }
+  return out;
+}
+function computeHistogram(data){
+  var r = new Array(256).fill(0), g = new Array(256).fill(0), b = new Array(256).fill(0), count = 0;
+  for(var i=0;i<data.length;i+=4){ r[data[i]|0]++; g[data[i+1]|0]++; b[data[i+2]|0]++; count++; }
+  return { r: r, g: g, b: b, count: count };
+}
+function computeStats(data){
+  var n = 0, sumLum = 0, sumSat = 0, lums = [];
+  for(var i=0;i<data.length;i+=4){
+    var L = luminance(data[i], data[i+1], data[i+2]);
+    lums.push(L); sumLum += L;
+    var mx = Math.max(data[i], data[i+1], data[i+2]), mn = Math.min(data[i], data[i+1], data[i+2]);
+    sumSat += mx > 0 ? (mx - mn) / mx : 0; n++;
+  }
+  lums.sort(function(a, b){ return a - b; });
+  function pct(p){ if(!lums.length) return 0; return lums[Math.min(lums.length - 1, Math.max(0, Math.floor(p * lums.length)))]; }
+  return { count: n, meanLum: n ? sumLum / n : 0, meanSat: n ? sumSat / n : 0, p5: pct(0.05), p95: pct(0.95) };
+}
+function autoEnhance(stats){
+  var s = defaultSettings(); if(!stats) return s;
+  s.exposure = clampNum((128 - stats.meanLum) / 128 * 60, -50, 50);
+  var range = stats.p95 - stats.p5;
+  s.contrast = clampNum((215 - range) / 215 * 70, -20, 70);
+  s.shadows = stats.meanLum < 105 ? 22 : (stats.meanLum < 128 ? 10 : 0);
+  s.highlights = stats.p95 > 238 ? -18 : (stats.p95 > 225 ? -8 : 0);
+  s.blacks = stats.p5 > 25 ? -12 : 0;
+  s.whites = stats.p95 < 232 ? 12 : 0;
+  if(stats.meanSat < 0.18){ s.saturation = 14; s.vibrance = 22; }
+  else if(stats.meanSat < 0.32){ s.vibrance = 10; }
+  var out = validateSettings(s);
+  for(var i=0;i<SLIDER_KEYS.length;i++) out[SLIDER_KEYS[i]] = Math.round(out[SLIDER_KEYS[i]]);
+  return out;
+}
+var PRESETS = {
+  'Vivid': { saturation: 35, vibrance: 40, contrast: 15, exposure: 5 },
+  'Warm': { temperature: 35, tint: 8, saturation: 10, exposure: 5 },
+  'Cool': { temperature: -35, tint: -5, contrast: 5 },
+  'B&W': { saturation: -100, contrast: 20 },
+  'Fade': { blacks: 35, contrast: -25, saturation: -20, exposure: 5 },
+  'Punch': { contrast: 35, saturation: 20, vibrance: 25, blacks: -15, whites: 15 },
+  'Soft': { contrast: -20, highlights: -20, shadows: 20, saturation: -10, exposure: 8 },
+  'Mono High-Contrast': { saturation: -100, contrast: 55, blacks: -30, whites: 25 },
+  'Golden Hour': { temperature: 28, tint: 10, highlights: -12, shadows: 14, vibrance: 18, exposure: 4 }
+};
+function getPresetSettings(name){
+  if(!PRESETS[name]) return null;
+  return validateSettings(PRESETS[name]);
+}
+function clampCrop(crop, W, H, aspect){
+  var w = clampNum(crop.w, 10, W), h = clampNum(crop.h, 10, H);
+  if(aspect && aspect > 0){
+    h = w / aspect;
+    if(h > H){ h = H; w = h * aspect; }
+    if(h < 10){ h = 10; w = h * aspect; if(w > W){ w = W; h = w / aspect; } }
+  }
+  var x = clampNum(crop.x, 0, Math.max(0, W - w)), y = clampNum(crop.y, 0, Math.max(0, H - h));
+  return { x: x, y: y, w: w, h: h };
+}
+function centeredCrop(W, H, aspect, frac){
+  frac = frac || 0.9;
+  var w = W * frac, h = aspect ? w / aspect : H * frac;
+  if(h > H * frac){ h = H * frac; if(aspect) w = h * aspect; }
+  return clampCrop({ x: (W - w) / 2, y: (H - h) / 2, w: w, h: h }, W, H, aspect || 0);
+}
+function rotatedSize(w, h, rot){
+  rot = ((rot % 360) + 360) % 360;
+  return (rot === 90 || rot === 270) ? { w: h, h: w } : { w: w, h: h };
+}
+function settingsToJSON(s){ return JSON.stringify(validateSettings(s)); }
+function settingsFromJSON(txt){
+  if(typeof txt !== 'string') return null;
+  try { var o = JSON.parse(txt); if(!o || typeof o !== 'object') return null; return validateSettings(o); }
+  catch(e){ return null; }
+}
+// === LOGIC END ===
+</script>
+<script>
+'use strict';
+var LS_PRESETS = 'd-photo-editor:custom-presets';
+var LS_CLIP = 'd-photo-editor:clipboard';
+var SLIDERS = [['exposure','Exposure'],['contrast','Contrast'],['highlights','Highlights'],['shadows','Shadows'],['whites','Whites'],['blacks','Blacks'],['temperature','Temperature'],['tint','Tint'],['saturation','Saturation'],['vibrance','Vibrance']];
+var settings = defaultSettings();
+var img = null, imgName = '';
+var rotation = 0, flipH = false, flipV = false;
+var appliedCrop = null; // fractions {x,y,w,h} of transformed image, null = full frame
+var pendingCrop = null, cropMode = false, cropAspect = 0;
+var viewCanvas = document.getElementById('viewCanvas');
+var origCanvas = document.getElementById('origCanvas');
+var histCanvas = document.getElementById('histCanvas');
+var cropBox = document.getElementById('cropBox');
+var rafPending = false;
+
+document.getElementById('enterBtn').addEventListener('click', function(){ document.body.classList.remove('app-hidden'); document.getElementById('landing').style.display = 'none'; });
+
+// ---- sliders ----
+var slidersDiv = document.getElementById('sliders');
+var sliderEls = {};
+SLIDERS.forEach(function(pair){
+  var row = document.createElement('div'); row.className = 'slider-row';
+  var lab = document.createElement('label'); lab.textContent = pair[1]; lab.htmlFor = 'sl-' + pair[0];
+  var inp = document.createElement('input'); inp.type = 'range'; inp.min = '-100'; inp.max = '100'; inp.value = '0'; inp.id = 'sl-' + pair[0];
+  var out = document.createElement('output'); out.textContent = '0'; out.id = 'out-' + pair[0];
+  inp.addEventListener('input', function(){ settings[pair[0]] = Number(inp.value); out.textContent = inp.value; scheduleRender(); });
+  row.appendChild(lab); row.appendChild(inp); row.appendChild(out); slidersDiv.appendChild(row);
+  sliderEls[pair[0]] = { inp: inp, out: out };
+});
+function syncSliders(){ SLIDERS.forEach(function(pair){ sliderEls[pair[0]].inp.value = settings[pair[0]]; sliderEls[pair[0]].out.textContent = settings[pair[0]]; }); }
+
+// ---- presets ----
+var presetRow = document.getElementById('presetRow');
+Object.keys(PRESETS).forEach(function(name){
+  var b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.textContent = name;
+  b.addEventListener('click', function(){ settings = getPresetSettings(name); syncSliders(); scheduleRender(); });
+  presetRow.appendChild(b);
+});
+function loadCustomPresets(){ try { return JSON.parse(localStorage.getItem(LS_PRESETS) || '{}'); } catch(e){ return {}; } }
+function renderCustomPresets(){
+  var row = document.getElementById('customPresetRow'); row.innerHTML = '';
+  var all = loadCustomPresets();
+  Object.keys(all).forEach(function(name){
+    var b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.textContent = name;
+    b.addEventListener('click', function(){ settings = validateSettings(all[name]); syncSliders(); scheduleRender(); });
+    var d = document.createElement('button'); d.className = 'btn'; d.type = 'button'; d.textContent = '✕ ' + name; d.setAttribute('aria-label', 'Delete preset ' + name);
+    d.addEventListener('click', function(){ var a = loadCustomPresets(); delete a[name]; localStorage.setItem(LS_PRESETS, JSON.stringify(a)); renderCustomPresets(); });
+    row.appendChild(b); row.appendChild(d);
+  });
+}
+document.getElementById('savePresetBtn').addEventListener('click', function(){
+  var name = document.getElementById('customPresetName').value.trim(); if(!name) return;
+  var all = loadCustomPresets(); all[name] = validateSettings(settings);
+  localStorage.setItem(LS_PRESETS, JSON.stringify(all));
+  document.getElementById('customPresetName').value = ''; renderCustomPresets();
+});
+renderCustomPresets();
+
+// ---- loading a photo ----
+var fileInput = document.getElementById('fileInput');
+var dropZone = document.getElementById('dropZone');
+dropZone.addEventListener('click', function(){ fileInput.click(); });
+dropZone.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); fileInput.click(); } });
+dropZone.addEventListener('dragover', function(e){ e.preventDefault(); });
+dropZone.addEventListener('drop', function(e){ e.preventDefault(); if(e.dataTransfer.files && e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]); });
+fileInput.addEventListener('change', function(){ if(fileInput.files && fileInput.files[0]) loadFile(fileInput.files[0]); });
+function loadFile(file){
+  var url = URL.createObjectURL(file);
+  var im = new Image();
+  im.onload = function(){
+    img = im; imgName = file.name || 'photo';
+    rotation = 0; flipH = false; flipV = false; appliedCrop = null; cropMode = false;
+    document.getElementById('photoInfo').textContent = imgName + ' — ' + im.naturalWidth + ' × ' + im.naturalHeight + ' px. Everything stays on this device.';
+    updateCropButtons(); scheduleRender();
+  };
+  im.src = url;
+}
+
+// ---- geometry / rendering ----
+function transformedCanvas(scale){
+  var tw = img.naturalWidth, th = img.naturalHeight;
+  var rs = rotatedSize(tw, th, rotation);
+  var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(rs.w * scale)); c.height = Math.max(1, Math.round(rs.h * scale));
+  var x = c.getContext('2d');
+  x.translate(c.width / 2, c.height / 2);
+  x.rotate(rotation * Math.PI / 180);
+  x.scale((flipH ? -1 : 1) * scale, (flipV ? -1 : 1) * scale);
+  x.drawImage(img, -tw / 2, -th / 2);
+  return c;
+}
+function cropRectFrac(){ return appliedCrop || { x: 0, y: 0, w: 1, h: 1 }; }
+function scheduleRender(){ if(rafPending) return; rafPending = true; requestAnimationFrame(function(){ rafPending = false; render(); }); }
+function render(){
+  if(!img) return;
+  var maxDim = 1000;
+  var rs = rotatedSize(img.naturalWidth, img.naturalHeight, rotation);
+  var scale = Math.min(1, maxDim / Math.max(rs.w, rs.h));
+  var full = transformedCanvas(scale);
+  var src = full, sx = 0, sy = 0, sw = full.width, sh = full.height;
+  if(!cropMode && appliedCrop){
+    sx = Math.round(appliedCrop.x * full.width); sy = Math.round(appliedCrop.y * full.height);
+    sw = Math.max(1, Math.round(appliedCrop.w * full.width)); sh = Math.max(1, Math.round(appliedCrop.h * full.height));
+  }
+  viewCanvas.width = sw; viewCanvas.height = sh;
+  origCanvas.width = sw; origCanvas.height = sh;
+  var vx = viewCanvas.getContext('2d'); vx.drawImage(full, sx, sy, sw, sh, 0, 0, sw, sh);
+  var ox = origCanvas.getContext('2d'); ox.drawImage(full, sx, sy, sw, sh, 0, 0, sw, sh);
+  var id = vx.getImageData(0, 0, sw, sh);
+  var out = applyAdjustments(id.data, settings);
+  var nid = new ImageData(new Uint8ClampedArray(out), sw, sh);
+  vx.putImageData(nid, 0, 0);
+  drawHistogram(computeHistogram(nid.data));
+  updateCompareClip();
+  if(cropMode) positionCropBox(); else cropBox.style.display = 'none';
+}
+function drawHistogram(h){
+  var x = histCanvas.getContext('2d'); var W = histCanvas.width, H = histCanvas.height;
+  x.clearRect(0, 0, W, H);
+  var max = 1; for(var i=0;i<256;i++) max = Math.max(max, h.r[i], h.g[i], h.b[i]);
+  x.globalCompositeOperation = 'lighter';
+  var chans = [[h.r, '#ff4040'], [h.g, '#40ff40'], [h.b, '#4080ff']];
+  chans.forEach(function(ch){
+    x.fillStyle = ch[1]; x.beginPath(); x.moveTo(0, H);
+    for(var i=0;i<256;i++) x.lineTo(i * W / 256, H - (ch[0][i] / max) * (H - 4));
+    x.lineTo(W, H); x.closePath(); x.globalAlpha = 0.55; x.fill();
+  });
+  x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+}
+
+// ---- compare ----
+var compareRange = document.getElementById('compareRange');
+var holding = false;
+function updateCompareClip(){
+  if(cropMode){ origCanvas.style.display = 'none'; return; }
+  origCanvas.style.display = 'block';
+  var p = holding ? 100 : Number(compareRange.value);
+  origCanvas.style.clipPath = 'inset(0 ' + (100 - p) + '% 0 0)';
+}
+compareRange.addEventListener('input', updateCompareClip);
+var holdBtn = document.getElementById('holdCompareBtn');
+holdBtn.addEventListener('pointerdown', function(e){ e.preventDefault(); holding = true; updateCompareClip(); });
+['pointerup','pointerleave','pointercancel'].forEach(function(ev){ holdBtn.addEventListener(ev, function(){ holding = false; updateCompareClip(); }); });
+
+// ---- auto / reset ----
+document.getElementById('autoBtn').addEventListener('click', function(){
+  if(!img) return;
+  var rs = rotatedSize(img.naturalWidth, img.naturalHeight, rotation);
+  var scale = Math.min(1, 400 / Math.max(rs.w, rs.h));
+  var c = transformedCanvas(scale);
+  var d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  settings = autoEnhance(computeStats(d)); syncSliders(); scheduleRender();
+});
+document.getElementById('resetBtn').addEventListener('click', function(){ settings = defaultSettings(); syncSliders(); scheduleRender(); });
+
+// ---- crop ----
+var aspectRow = document.getElementById('aspectRow');
+aspectRow.addEventListener('click', function(e){
+  var b = e.target.closest('button'); if(!b) return;
+  Array.prototype.forEach.call(aspectRow.querySelectorAll('button'), function(x){ x.classList.remove('on'); });
+  b.classList.add('on');
+  cropAspect = b.getAttribute('data-aspect') === 'free' ? 0 : Number(b.getAttribute('data-aspect'));
+  if(cropMode && img){
+    var rs = rotatedSize(img.naturalWidth, img.naturalHeight, rotation);
+    var c = cropAspect ? centeredCrop(rs.w, rs.h, cropAspect, 0.9) : { x: rs.w * 0.05, y: rs.h * 0.05, w: rs.w * 0.9, h: rs.h * 0.9 };
+    pendingCrop = { x: c.x / rs.w, y: c.y / rs.h, w: c.w / rs.w, h: c.h / rs.h };
+    positionCropBox();
+  }
+});
+function updateCropButtons(){
+  document.getElementById('cropApplyBtn').classList.toggle('hidden', !cropMode);
+  document.getElementById('cropCancelBtn').classList.toggle('hidden', !cropMode);
+  document.getElementById('cropModeBtn').textContent = cropMode ? 'Cropping…' : (appliedCrop ? 'Change crop' : 'Crop');
+}
+document.getElementById('cropModeBtn').addEventListener('click', function(){
+  if(!img || cropMode) return;
+  cropMode = true;
+  var f = cropRectFrac(); pendingCrop = { x: f.x, y: f.y, w: f.w, h: f.h };
+  updateCropButtons(); scheduleRender();
+});
+document.getElementById('cropApplyBtn').addEventListener('click', function(){
+  appliedCrop = pendingCrop; cropMode = false; updateCropButtons(); scheduleRender();
+});
+document.getElementById('cropCancelBtn').addEventListener('click', function(){
+  cropMode = false; updateCropButtons(); scheduleRender();
+});
+document.getElementById('cropResetBtn').addEventListener('click', function(){
+  appliedCrop = null; cropMode = false; updateCropButtons(); scheduleRender();
+});
+function positionCropBox(){
+  if(!pendingCrop) return;
+  var wrap = document.getElementById('stageWrap');
+  var rect = viewCanvas.getBoundingClientRect(), wrect = wrap.getBoundingClientRect();
+  cropBox.style.display = 'block';
+  cropBox.style.left = (rect.left - wrect.left + pendingCrop.x * rect.width) + 'px';
+  cropBox.style.top = (rect.top - wrect.top + pendingCrop.y * rect.height) + 'px';
+  cropBox.style.width = (pendingCrop.w * rect.width) + 'px';
+  cropBox.style.height = (pendingCrop.h * rect.height) + 'px';
+}
+var dragState = null;
+cropBox.addEventListener('pointerdown', function(e){
+  e.preventDefault(); cropBox.setPointerCapture(e.pointerId);
+  var rect = viewCanvas.getBoundingClientRect();
+  dragState = { mode: e.target.id === 'cropHandle' ? 'resize' : 'move', x: e.clientX, y: e.clientY, start: { x: pendingCrop.x, y: pendingCrop.y, w: pendingCrop.w, h: pendingCrop.h }, rw: rect.width, rh: rect.height };
+});
+cropBox.addEventListener('pointermove', function(e){
+  if(!dragState || !img) return;
+  var dx = (e.clientX - dragState.x) / dragState.rw, dy = (e.clientY - dragState.y) / dragState.rh;
+  var rs = rotatedSize(img.naturalWidth, img.naturalHeight, rotation);
+  var c;
+  if(dragState.mode === 'move'){
+    c = { x: dragState.start.x + dx, y: dragState.start.y + dy, w: dragState.start.w, h: dragState.start.h };
+  } else {
+    c = { x: dragState.start.x, y: dragState.start.y, w: dragState.start.w + dx, h: dragState.start.h + dy };
+  }
+  var px = clampCrop({ x: c.x * rs.w, y: c.y * rs.h, w: c.w * rs.w, h: c.h * rs.h }, rs.w, rs.h, cropAspect);
+  pendingCrop = { x: px.x / rs.w, y: px.y / rs.h, w: px.w / rs.w, h: px.h / rs.h };
+  positionCropBox();
+});
+cropBox.addEventListener('pointerup', function(){ dragState = null; });
+document.getElementById('rotLeftBtn').addEventListener('click', function(){ rotation = (rotation + 270) % 360; appliedCrop = null; cropMode = false; updateCropButtons(); scheduleRender(); });
+document.getElementById('rotRightBtn').addEventListener('click', function(){ rotation = (rotation + 90) % 360; appliedCrop = null; cropMode = false; updateCropButtons(); scheduleRender(); });
+document.getElementById('flipHBtn').addEventListener('click', function(){ flipH = !flipH; scheduleRender(); });
+document.getElementById('flipVBtn').addEventListener('click', function(){ flipV = !flipV; scheduleRender(); });
+
+// ---- copy / paste settings ----
+document.getElementById('copySettingsBtn').addEventListener('click', function(){
+  var txt = settingsToJSON(settings);
+  localStorage.setItem(LS_CLIP, txt);
+  var msg = document.getElementById('copyMsg');
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ msg.textContent = 'Settings copied.'; }, function(){ msg.textContent = 'Settings saved — paste works on this device.'; }); }
+  else msg.textContent = 'Settings saved — paste works on this device.';
+});
+document.getElementById('pasteSettingsBtn').addEventListener('click', function(){
+  var msg = document.getElementById('copyMsg');
+  function apply(txt){
+    var s = settingsFromJSON(txt);
+    if(s){ settings = s; syncSliders(); scheduleRender(); msg.textContent = 'Settings pasted.'; }
+    else msg.textContent = 'Nothing to paste yet — copy settings first.';
+  }
+  if(navigator.clipboard && navigator.clipboard.readText){
+    navigator.clipboard.readText().then(function(t){ var s = settingsFromJSON(t); if(s) apply(t); else apply(localStorage.getItem(LS_CLIP) || ''); }, function(){ apply(localStorage.getItem(LS_CLIP) || ''); });
+  } else apply(localStorage.getItem(LS_CLIP) || '');
+});
+
+// ---- export (full original resolution, same pipeline) ----
+document.getElementById('exportBtn').addEventListener('click', function(){
+  if(!img) return;
+  var full = transformedCanvas(1);
+  var f = cropRectFrac();
+  var sx = Math.round(f.x * full.width), sy = Math.round(f.y * full.height);
+  var sw = Math.max(1, Math.round(f.w * full.width)), sh = Math.max(1, Math.round(f.h * full.height));
+  var c = document.createElement('canvas'); c.width = sw; c.height = sh;
+  var x = c.getContext('2d'); x.drawImage(full, sx, sy, sw, sh, 0, 0, sw, sh);
+  var id = x.getImageData(0, 0, sw, sh);
+  var out = applyAdjustments(id.data, settings);
+  x.putImageData(new ImageData(new Uint8ClampedArray(out), sw, sh), 0, 0);
+  var fmt = document.getElementById('exportFormat').value;
+  c.toBlob(function(blob){
+    if(!blob) return;
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'd-photo-editor.' + (fmt === 'jpeg' ? 'jpg' : 'png');
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  }, 'image/' + fmt, 0.92);
+});
+updateCropButtons();
+</script>
+</body>
+</html>

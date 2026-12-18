@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Brew — free</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px}.logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}.logo sup{font-size:13px;position:absolute;top:3px;right:5px}
+h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+.card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+.row{display:flex;gap:8px}.row>*{flex:1}button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+button.primary{background:#ffea00;color:#111;font-weight:800;width:100%}button.small{font-size:13px;padding:8px}
+.err{color:#ff9d7a;font-size:14px;min-height:18px}.big{font-size:42px;font-weight:900;color:#ffea00;text-align:center}
+.tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+.d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}a{color:#ffd94d}
+.stage{padding:8px;border-left:4px solid #3a4753;margin:6px 0}.stage.active{border-color:#ffea00;background:#222b33}
+@media print{button,footer{display:none}}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Brew</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+<div class="card"><h2>Brew guides — all unlocked</h2><p>All guides unlocked from first open — no guide, method or timer is locked. Original recipes and ratios written for D Brew, by method only. No champion-branded recipes and no AR guides are claimed.</p>
+<label for="methodSel">Method</label><select id="methodSel"></select><div id="methodInfo"></div></div>
+
+<div class="card"><h2>Ratio calculator</h2><p>Enter coffee or water and a strength; the other amount is worked out for you. Ratio is coffee to water, written 1 : N.</p>
+<div class="row"><div><label for="coffeeG">Coffee (g)</label><input id="coffeeG" type="number" min="1" value="20"></div><div><label for="strengthSel">Strength</label><select id="strengthSel"><option value="17">Light (1 : 17)</option><option value="15" selected>Standard (1 : 15)</option><option value="13">Strong (1 : 13)</option></select></div></div>
+<div id="ratioOut" style="margin-top:8px"></div></div>
+
+<div class="card"><h2>Brew timer</h2><p>Start the timer for the chosen method. Each pour stage is highlighted as its time arrives.</p><div class="big" id="timerDisplay">00:00</div><div id="stageList"></div><div class="row"><button class="primary" id="timerStart">Start brew</button><button id="timerStop">Stop</button></div><div class="err" id="timerErr"></div></div>
+
+<div class="card"><h2>Brew log</h2>
+<div class="row"><div><label for="logRating">Rating (1–5)</label><input id="logRating" type="number" min="1" max="5" value="4"></div><div><label for="logNotes">Notes</label><input id="logNotes" type="text" placeholder="Taste notes"></div></div>
+<button class="small" id="saveLog" style="margin-top:8px">Log this brew</button><div class="err" id="logErr"></div><div id="logList">No brews logged yet.</div><div id="logStats"></div></div>
+
+<div class="card"><h2>Espresso dial-in diary — the extra</h2><p>Log each shot's grind setting, dose, yield and time. D Brew charts how close each shot lands to the target recipe (18 g in, 36 g out, 25–30 seconds) so you can dial in shot by shot.</p>
+<div class="row"><div><label for="shotGrind">Grind setting</label><input id="shotGrind" type="number" step="0.5" value="12"></div><div><label for="shotDose">Dose in (g)</label><input id="shotDose" type="number" step="0.1" value="18"></div></div>
+<div class="row"><div><label for="shotYield">Yield out (g)</label><input id="shotYield" type="number" step="0.1" value="36"></div><div><label for="shotTime">Time (seconds)</label><input id="shotTime" type="number" value="28"></div></div>
+<button class="small" id="saveShot" style="margin-top:8px">Log shot</button><div class="err" id="shotErr"></div><div id="shotList">No shots logged yet.</div><div id="shotTrend"></div></div>
+
+<p style="font-size:12px;color:#aeb9c2">Honest limits: guides are original recipes by method — no licensed or champion-branded recipes, and no AR guidance is offered. Everything is stored on this device only; there is no account and nothing is sent anywhere.</p>
+</main>
+<footer><!-- PENDING ADSENSE REACTIVATION --><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+<p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+<p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+<p>What app do you want free next?</p>
+<p>We're not here to f spiders</p>
+<p>D Brew — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const METHODS=[
+ {id:'v60',name:'V60 pour over',ratio:15,temp:'94°C',grind:'Medium-fine',steps:[{label:'Bloom: pour 50 g water, swirl gently',seconds:45},{label:'Pour to 60% of total water in slow spirals',seconds:45},{label:'Pour to 100% of total water',seconds:30},{label:'Draw down — let the bed settle flat',seconds:60}]},
+ {id:'french-press',name:'French press',ratio:12,temp:'96°C',grind:'Coarse',steps:[{label:'Add all water, stir once',seconds:30},{label:'Steep with lid on',seconds:210},{label:'Break the crust, skim, press slowly',seconds:60}]},
+ {id:'aeropress',name:'AeroPress',ratio:13,temp:'85°C',grind:'Medium-fine',steps:[{label:'Add water, stir three times',seconds:20},{label:'Steep',seconds:70},{label:'Press slowly through the hiss',seconds:30}]},
+ {id:'espresso',name:'Espresso',ratio:2,temp:'93°C',grind:'Fine',steps:[{label:'Distribute and tamp level',seconds:20},{label:'Extract the shot',seconds:28},{label:'Stop at target yield, taste',seconds:5}]},
+ {id:'cold-brew',name:'Cold brew',ratio:8,temp:'Cold / room temp',grind:'Extra coarse',steps:[{label:'Combine coffee and water, stir to wet all grounds',seconds:60},{label:'Steep covered (timer shows first 10 min only — leave 12 hours)',seconds:600},{label:'Strain through a filter, dilute to taste',seconds:120}]},
+ {id:'moka',name:'Moka pot',ratio:10,temp:'Start with hot water in the base',grind:'Fine (coarser than espresso)',steps:[{label:'Fill basket, level without tamping, assemble',seconds:60},{label:'Heat gently until coffee flows',seconds:240},{label:'Remove from heat at the first gurgle, cool the base',seconds:60}]}
+];
+const STRENGTHS={light:17,standard:15,strong:13};
+const ESPRESSO_TARGET={dose:18,yield:36,seconds:28};
+function round1(n){return Math.round(n*10)/10}
+function calcWater(coffeeG,ratio){const c=+coffeeG,r=+ratio;if(!isFinite(c)||!isFinite(r)||c<=0||r<=0)return null;return round1(c*r)}
+function calcCoffee(waterG,ratio){const w=+waterG,r=+ratio;if(!isFinite(w)||!isFinite(r)||w<=0||r<=0)return null;return round1(w/r)}
+function ratioOf(coffeeG,waterG){const c=+coffeeG,w=+waterG;if(!isFinite(c)||!isFinite(w)||c<=0||w<=0)return null;return round1(w/c)}
+function waterForMethod(methodId,coffeeG){const m=METHODS.find(x=>x.id===methodId);if(!m)return null;return calcWater(coffeeG,m.ratio)}
+function methodTotalSeconds(m){if(!m||!Array.isArray(m.steps))return 0;return m.steps.reduce((a,s)=>a+(+s.seconds||0),0)}
+function stageAt(method,elapsed){if(!method||!Array.isArray(method.steps))return null;let t=+elapsed;if(t<0)t=0;for(let i=0;i<method.steps.length;i++){if(t<method.steps[i].seconds)return{index:i,label:method.steps[i].label,into:t,remaining:method.steps[i].seconds-t};t-=method.steps[i].seconds}return null}
+function formatClock(totalSec){const s=Math.max(0,Math.round(+totalSec||0));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function validateBrewLog(e){if(!e||typeof e!=='object')return{ok:false,errors:['entry missing'],entry:null};const errs=[];if(!METHODS.some(m=>m.id===e.method))errs.push('unknown method');const r=+e.rating;if(!isFinite(r)||r<1||r>5||Math.round(r)!==r)errs.push('rating must be a whole number 1 to 5');const c=+e.coffeeG,w=+e.waterG;if(!isFinite(c)||c<=0)errs.push('coffee must be more than 0');if(!isFinite(w)||w<=0)errs.push('water must be more than 0');if(typeof e.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(e.date))errs.push('date must be YYYY-MM-DD');return errs.length?{ok:false,errors:errs,entry:null}:{ok:true,errors:[],entry:{method:e.method,rating:r,coffeeG:c,waterG:w,date:e.date,notes:typeof e.notes==='string'?e.notes.slice(0,120):''}}}
+function averageRating(log){const a=(Array.isArray(log)?log:[]).filter(e=>isFinite(+e.rating));if(!a.length)return null;return round1(a.reduce((s,e)=>s+(+e.rating),0)/a.length)}
+function validateShot(s){if(!s||typeof s!=='object')return{ok:false,errors:['shot missing'],entry:null};const errs=[];const g=+s.grind,d=+s.dose,y=+s.yield,t=+s.seconds;if(!isFinite(g)||g<=0)errs.push('grind must be more than 0');if(!isFinite(d)||d<=0||d>50)errs.push('dose must be 0 to 50 g');if(!isFinite(y)||y<=0||y>200)errs.push('yield must be 0 to 200 g');if(!isFinite(t)||t<=0||t>300)errs.push('time must be 0 to 300 seconds');return errs.length?{ok:false,errors:errs,entry:null}:{ok:true,errors:[],entry:{grind:g,dose:d,yield:y,seconds:t,date:typeof s.date==='string'?s.date:''}}}
+function shotDistance(shot){if(!shot)return null;const dy=Math.abs(shot.yield/shot.dose-ESPRESSO_TARGET.yield/ESPRESSO_TARGET.dose);const dt=Math.abs(shot.seconds-ESPRESSO_TARGET.seconds)/ESPRESSO_TARGET.seconds;return round1((dy+dt)*100)/100}
+function shotVerdict(shot){const d=shotDistance(shot);if(d===null)return'unknown';if(d<=0.15)return'on target';if(d<=0.4)return'close';return'keep dialling'}
+function trendDirection(shots){if(!Array.isArray(shots)||shots.length<2)return'not enough shots';const first=shotDistance(shots[0]),last=shotDistance(shots[shots.length-1]);if(last<first)return'improving';if(last>first)return'drifting';return'steady'}
+// === LOGIC END ===
+function loadJSON(k,f){try{const v=JSON.parse(localStorage.getItem(k));return v==null?f:v}catch(e){return f}}
+let state=loadJSON('dbrew',{log:[],shots:[]});if(!Array.isArray(state.log))state.log=[];if(!Array.isArray(state.shots))state.shots=[];
+function save(){try{localStorage.setItem('dbrew',JSON.stringify(state))}catch(e){}}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+const methodSel=document.getElementById('methodSel');METHODS.forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=m.name;methodSel.appendChild(o)});
+function currentMethod(){return METHODS.find(m=>m.id===methodSel.value)||METHODS[0]}
+function renderMethod(){const m=currentMethod();document.getElementById('methodInfo').innerHTML='<p><span class="tag">Ratio 1 : '+m.ratio+'</span><span class="tag">'+esc(m.temp)+'</span><span class="tag">Grind: '+esc(m.grind)+'</span><span class="tag">About '+formatClock(methodTotalSeconds(m))+'</span></p>'+m.steps.map((s,i)=>'<p>'+(i+1)+'. '+esc(s.label)+' ('+s.seconds+'s)</p>').join('');renderStages(-1);renderRatio()}
+function renderRatio(){const coffee=+document.getElementById('coffeeG').value;const ratio=+document.getElementById('strengthSel').value;const w=calcWater(coffee,ratio);document.getElementById('ratioOut').innerHTML=w===null?'<p>Enter coffee above 0 g.</p>':'<p><strong>'+coffee+' g coffee → '+w+' g water</strong> at 1 : '+ratio+'. For '+esc(currentMethod().name)+' at its own ratio (1 : '+currentMethod().ratio+'), use '+waterForMethod(currentMethod().id,coffee)+' g water.</p>'}
+document.getElementById('coffeeG').addEventListener('input',renderRatio);document.getElementById('strengthSel').addEventListener('change',renderRatio);methodSel.addEventListener('change',renderMethod);
+function renderStages(activeIdx){const m=currentMethod();document.getElementById('stageList').innerHTML=m.steps.map((s,i)=>'<div class="stage'+(i===activeIdx?' active':'')+'"><strong>Stage '+(i+1)+':</strong> '+esc(s.label)+'</div>').join('')}
+let timerInt=null,timerStartT=0;
+document.getElementById('timerStart').addEventListener('click',()=>{timerStartT=Date.now();clearInterval(timerInt);timerInt=setInterval(()=>{const el=(Date.now()-timerStartT)/1000;const m=currentMethod();const st=stageAt(m,el);document.getElementById('timerDisplay').textContent=formatClock(el);if(!st){clearInterval(timerInt);timerInt=null;renderStages(-1);document.getElementById('timerErr').textContent='Brew finished.';return}renderStages(st.index)},250)});
+document.getElementById('timerStop').addEventListener('click',()=>{clearInterval(timerInt);timerInt=null;renderStages(-1)});
+document.getElementById('saveLog').addEventListener('click',()=>{const coffee=+document.getElementById('coffeeG').value;const water=calcWater(coffee,+document.getElementById('strengthSel').value);const v=validateBrewLog({method:currentMethod().id,rating:+document.getElementById('logRating').value,coffeeG:coffee,waterG:water,date:dateKey(new Date()),notes:document.getElementById('logNotes').value});const err=document.getElementById('logErr');if(!v.ok){err.textContent=v.errors.join('; ');return}err.textContent='';state.log.push(v.entry);save();renderLog()});
+function renderLog(){const box=document.getElementById('logList');if(!state.log.length){box.textContent='No brews logged yet.'}else{box.innerHTML=state.log.slice(-10).reverse().map(e=>'<p>'+esc(e.date)+' — '+esc((METHODS.find(m=>m.id===e.method)||{}).name||e.method)+' — '+e.rating+'/5 — '+esc(e.notes||'')+'</p>').join('')}const avg=averageRating(state.log);document.getElementById('logStats').innerHTML=avg===null?'':'<p>Average rating: <strong>'+avg+' / 5</strong> across '+state.log.length+' brews.</p>'}
+document.getElementById('saveShot').addEventListener('click',()=>{const v=validateShot({grind:+document.getElementById('shotGrind').value,dose:+document.getElementById('shotDose').value,yield:+document.getElementById('shotYield').value,seconds:+document.getElementById('shotTime').value,date:dateKey(new Date())});const err=document.getElementById('shotErr');if(!v.ok){err.textContent=v.errors.join('; ');return}err.textContent='';state.shots.push(v.entry);save();renderShots()});
+function renderShots(){const box=document.getElementById('shotList');if(!state.shots.length){box.textContent='No shots logged yet.'}else{box.innerHTML=state.shots.slice(-10).reverse().map(s=>'<p>Grind '+s.grind+' — '+s.dose+' g in, '+s.yield+' g out, '+s.seconds+'s — '+shotVerdict(s)+'</p>').join('')}document.getElementById('shotTrend').innerHTML=state.shots.length?'<p>Dial-in trend: <strong>'+trendDirection(state.shots)+'</strong> toward 18 g in, 36 g out, 25–30 seconds.</p>':''}
+renderMethod();renderLog();renderShots();
+</script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D Photo Stamp — free</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#fffdf5;color:#1a1a1a}
+header{background:#ffea00;padding:14px 16px}header .d{display:inline-block;background:#111;color:#ffea00;font-weight:900;font-size:28px;padding:2px 10px;border-radius:8px}header .d sup{font-size:10px;color:#7ee000}
+h1{display:inline;margin-left:10px;font-size:22px}main{max-width:760px;margin:0 auto;padding:16px}
+.card{border:1px solid #e5ddaa;border-radius:12px;padding:14px;margin:12px 0;background:#fff}
+button{background:#ffea00;border:2px solid #111;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer}button.ghost{background:#fff;border-color:#bbb}button:disabled{opacity:.45;cursor:not-allowed}
+input,select{padding:8px;border:1px solid #ccc;border-radius:8px;font:inherit;margin:3px 0}canvas{max-width:100%;border:2px solid #111;border-radius:8px}
+.meta{color:#666;font-size:13px}footer{max-width:760px;margin:0 auto;padding:16px;color:#444;font-size:14px}
+#banner-slot{min-height:0}
+.camwrap{position:relative;display:none;max-width:100%}.camwrap video{width:100%;border:2px solid #111;border-radius:8px;background:#000}
+#camStamp{position:absolute;left:0;right:0;padding:8px 12px;font-weight:700;white-space:pre-line;pointer-events:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+</style></head><body>
+<header><span class="d">D<sup>e</sup></span><h1>D Photo Stamp</h1></header>
+<main>
+<p>Stamp the date, time and (only if you ask for it) the location onto a <strong>copy</strong> of your photo. Your original photo is never changed, and nothing leaves this device. Free.</p>
+
+
+<div class="card"><h2>1. Take or pick a photo</h2>
+<div class="row">
+<button id="camStart">Use the camera</button>
+<button id="camSnap" class="ghost" disabled>Take photo</button>
+<button id="camStop" class="ghost" disabled>Stop camera</button>
+</div>
+<p class="meta" id="camMsg">Live camera view shows the stamp on screen as you shoot, like a timestamp camera. Camera is off until you tap.</p>
+<div class="camwrap" id="camWrap"><video id="cam" autoplay playsinline muted></video><div id="camStamp"></div></div>
+<p><input id="file" type="file" accept="image/*"> <span class="meta">…or pick a photo from this device.</span></p>
+<p class="meta" id="exifMsg"></p>
+<label><input type="radio" name="when" id="whenExif" disabled> Stamp the photo's own capture time (from the photo)</label><br>
+<label><input type="radio" name="when" id="whenNow" checked> Stamp the time now</label><br>
+<label><input type="checkbox" id="useExifLoc" disabled> Use the photo's own stored location (from the photo)</label>
+<p class="meta">The photo's own location is never added by default — tick the box to use it.</p>
+</div>
+
+<div class="card"><h2>2. What goes on the stamp</h2>
+<p><input id="place" placeholder="Place name (typed by you, optional)" size="34"></p>
+<p><input id="custom" placeholder="Your own note / custom text (optional)" size="34"></p>
+<p><button id="locate" class="ghost">Add my location</button> <span class="meta" id="locMsg">Location is off until you tap this — it is never added by default.</span></p>
+<div class="row">
+<label><input type="checkbox" id="incAlt"> Altitude</label>
+<label><input type="checkbox" id="incAcc"> GPS accuracy</label>
+<label><input type="checkbox" id="incHead"> Compass heading</label>
+<label><input type="checkbox" id="incSpeed"> Speed</label>
+<label>Coordinates <select id="coordStyle"><option value="dd">Decimal</option><option value="dms">Degrees/min/sec</option></select></label>
+</div>
+<label>Date &amp; time format <select id="fmt"></select></label>
+</div>
+
+<div class="card"><h2>3. How it looks</h2>
+<div class="row">
+<label>Position <select id="pos"><option>bottom-left</option><option>bottom-center</option><option>bottom-right</option><option>center</option><option>top-left</option><option>top-center</option><option>top-right</option></select></label>
+<label>Size <select id="size"><option value="0">Small</option><option value="1" selected>Medium</option><option value="2">Large</option><option value="3">Extra large</option></select></label>
+<label>Style <select id="style"><option value="dark">Dark bar</option><option value="light">Light bar</option><option value="text">Text only</option></select></label>
+</div>
+<div class="row">
+<label>Text colour <input type="color" id="fontColor" value="#ffffff"></label>
+<label>Bar colour <input type="color" id="barColor" value="#000000"></label>
+<label>Bar see-through <input type="range" id="opacity" min="0" max="100" value="65"> <span class="meta" id="opVal">65%</span></label>
+</div>
+<p><label>Your logo / watermark image (optional) <input id="logoFile" type="file" accept="image/*"></label>
+<label>Logo corner <select id="logoPos"><option value="top-right">Top right</option><option value="top-left">Top left</option><option value="bottom-right">Bottom right</option><option value="bottom-left">Bottom left</option></select></label></p>
+<p><button id="showOrig" class="ghost">Hold to compare: show original</button></p>
+<canvas id="cv"></canvas>
+<p class="meta" id="saveMsg"></p>
+<div class="row">
+<label>Save as <select id="outFmt"><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option></select></label>
+<button id="save" disabled>Save stamped copy</button>
+</div>
+<p class="meta">★ Extra: if the photo carries its own capture time and GPS (EXIF), D Photo Stamp can stamp <em>those</em> — the truth about when the photo was actually taken — instead of today's date. Paid stamp apps charge for their full stamp controls; all 7 positions, 4 sizes, 3 styles, 7 date formats, colours and opacity are free here.</p>
+</div>
+
+<div class="card"><h2>4. Stamp a whole batch</h2>
+<p><input id="batchFiles" type="file" accept="image/*" multiple></p>
+<p><button id="batchGo" class="ghost">Stamp &amp; save all</button> <span class="meta" id="batchMsg">Pick several photos and they each get the stamp settings above, saved one by one. Each photo's own capture time is used when that option is on and the photo has one.</span></p>
+</div>
+</main>
+<footer>
+<p><strong>Big D Guarantee:</strong> free apps for life, as good as or better than the paid original — no subscriptions, no purchases, no account needed, no data taken, no cookies.</p>
+<p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+<p>What app do you want free next?</p>
+<p><strong>D Photo Stamp</strong> — part of the Big D system</p>
+<p>We're not here to f spiders 🖕</p>
+<!-- PENDING ADSENSE REACTIVATION --><div id="banner-slot" aria-hidden="true"><!-- one quiet banner ad slot --></div>
+</footer>
+<script src="logic.js"></script>
+<script>
+"use strict"; var L=window.DPhotoStamp, cv=document.getElementById("cv"), ctx=cv.getContext("2d");
+var img=null, exif={dateTimeOriginal:null,lat:null,lon:null,altitude:null}, myLoc=null, logoImg=null, camStream=null, camTimer=null;
+var fmtSel=document.getElementById("fmt"); L.FORMATS.forEach(function(f){ var o=document.createElement("option"); o.value=f.id; o.textContent=f.label; fmtSel.appendChild(o); });
+function el(id){ return document.getElementById(id); }
+function hexToRgb(hex){ var m=/^#?([0-9a-f]{6})$/i.exec(hex||""); if(!m) return {r:0,g:0,b:0}; var n=parseInt(m[1],16); return {r:(n>>16)&255,g:(n>>8)&255,b:n&255}; }
+function currentWhen(forExif){ if(el("whenExif").checked){ var d=L.exifDate(forExif?forExif.dateTimeOriginal:exif.dateTimeOriginal); if(d) return d; } return new Date(); }
+function gatherLines(forExif,useExifLocChecked){ var useExifTime=el("whenExif").checked;
+  var lat=null, lon=null, alt=null, acc=null, head=null, speed=null, note="";
+  var ex=forExif||exif;
+  if(useExifLocChecked&&ex.lat!=null){ lat=ex.lat; lon=ex.lon; if(el("incAlt").checked&&ex.altitude!=null) alt=ex.altitude; note="Location from photo"; }
+  else if(myLoc){ lat=myLoc.lat; lon=myLoc.lon; if(el("incAlt").checked&&myLoc.altitude!=null) alt=myLoc.altitude; if(el("incAcc").checked) acc=myLoc.accuracy; if(el("incHead").checked) head=myLoc.heading; if(el("incSpeed").checked) speed=myLoc.speed; }
+  if(useExifTime&&ex.dateTimeOriginal) note=(note?note+" · ":"")+"Time from photo";
+  return L.stampLines({when:currentWhen(forExif),format:fmtSel.value,place:el("place").value.trim(),customText:el("custom").value.trim(),lat:lat,lon:lon,altitude:alt,accuracy:acc,heading:head,coordStyle:el("coordStyle").value,sourceNote:note,speed:speed}); }
+function paintStamp(c2d,W,H,lines){ var pos=el("pos").value, sizeIdx=+el("size").value, style=el("style").value;
+  var box=L.stampBox(W,H,pos,sizeIdx,lines.length);
+  var fontPx=L.fitFontPx(lines,box.fontPx,10,W-box.pad*2,function(t,px){ c2d.font="700 "+px+"px system-ui, sans-serif"; return c2d.measureText(t).width; });
+  if(fontPx!==box.fontPx){ box=L.stampBox(W,H,pos,sizeIdx,lines.length); box.fontPx=fontPx; box.pad=Math.round(fontPx*0.7); box.h=lines.length*fontPx*1.35+box.pad*1.6; box.y=pos==="center"?(H-box.h)/2:((pos.indexOf("top")===0)?0:H-box.h); }
+  var op=+el("opacity").value/100;
+  if(style!=="text"){ var bc=hexToRgb(el("barColor").value); c2d.fillStyle="rgba("+bc.r+","+bc.g+","+bc.b+","+(style==="dark"?op:Math.min(1,op+0.1))+")"; c2d.fillRect(box.x,box.y,box.w,box.h); }
+  c2d.font="700 "+box.fontPx+"px system-ui, sans-serif"; c2d.fillStyle=el("fontColor").value; c2d.textAlign=box.align;
+  var tx=box.align==="right"?W-box.pad:(box.align==="center"?W/2:box.pad);
+  lines.forEach(function(line,i){ c2d.fillText(line,tx,box.y+box.pad+box.fontPx*(1+i*1.35)); });
+  if(logoImg){ var lw=Math.round(W*0.16), lh=Math.round(lw*logoImg.naturalHeight/logoImg.naturalWidth), m=Math.round(W*0.02), lx=el("logoPos").value.indexOf("right")>0?W-lw-m:m, ly=el("logoPos").value.indexOf("bottom")===0?H-lh-m:m; c2d.globalAlpha=0.9; c2d.drawImage(logoImg,lx,ly,lw,lh); c2d.globalAlpha=1; } }
+function draw(showOriginal){ if(!img) return; ctx.drawImage(img,0,0,cv.width,cv.height); if(showOriginal) return;
+  paintStamp(ctx,cv.width,cv.height,gatherLines(null,el("useExifLoc").checked)); }
+function loadImageFile(f){ return new Promise(function(res,rej){ var url=URL.createObjectURL(f); var im=new Image(); im.onload=function(){ URL.revokeObjectURL(url); res(im); }; im.onerror=function(){ URL.revokeObjectURL(url); rej(new Error("could not read that image")); }; im.src=url; }); }
+el("file").addEventListener("change",async function(e){ var f=e.target.files[0]; if(!f) return;
+  try{ var buf=new Uint8Array(await f.arrayBuffer()); exif=L.parseExif(buf); myLoc=null;
+    var exifRadio=el("whenExif"), locBox=el("useExifLoc");
+    if(exif.dateTimeOriginal){ exifRadio.disabled=false; exifRadio.checked=true; el("whenNow").checked=false; }
+    else { exifRadio.disabled=true; exifRadio.checked=false; el("whenNow").checked=true; }
+    locBox.disabled=exif.lat==null; locBox.checked=false;
+    el("exifMsg").textContent=(exif.dateTimeOriginal?("This photo's own capture time: "+exif.dateTimeOriginal+". "):"This photo has no capture time stored in it, so the stamp uses the time now. ")+(exif.lat!=null?("It also carries its own location ("+L.formatCoords(exif.lat,exif.lon)+") — tick the box above to use it."):"It carries no location.");
+    el("locMsg").textContent="Location is off until you tap 'Add my location' — it is never added by default.";
+    img=await loadImageFile(f); cv.width=img.naturalWidth; cv.height=img.naturalHeight; el("save").disabled=false; el("saveMsg").textContent=""; draw(false);
+  }catch(err){ el("saveMsg").textContent="That file could not be opened as a photo."; } });
+["pos","size","style","place","custom","coordStyle","fmt","fontColor","barColor","logoPos"].forEach(function(id){ el(id).addEventListener("input",function(){ draw(false); updateCamStamp(); }); });
+el("opacity").addEventListener("input",function(){ el("opVal").textContent=el("opacity").value+"%"; draw(false); updateCamStamp(); });
+["whenExif","whenNow","useExifLoc","incAlt","incAcc","incHead","incSpeed"].forEach(function(id){ el(id).addEventListener("change",function(){ draw(false); updateCamStamp(); }); });
+el("logoFile").addEventListener("change",async function(e){ var f=e.target.files[0]; if(!f){ logoImg=null; draw(false); return; } try{ logoImg=await loadImageFile(f); draw(false); }catch(err){} });
+el("locate").addEventListener("click",function(){ var msg=el("locMsg");
+  if(!navigator.geolocation){ msg.textContent="This browser cannot share a location — type a place name instead."; return; }
+  msg.textContent="Asking your device for its location…";
+  navigator.geolocation.getCurrentPosition(function(p){ myLoc={lat:p.coords.latitude,lon:p.coords.longitude,altitude:p.coords.altitude,accuracy:p.coords.accuracy,heading:p.coords.heading,speed:p.coords.speed}; el("useExifLoc").checked=false; msg.textContent="Location added for this stamp only: "+L.formatCoords(myLoc.lat,myLoc.lon); draw(false); updateCamStamp(); },
+    function(){ msg.textContent="No location was shared — the stamp will not include one."; },{timeout:10000}); });
+var origBtn=el("showOrig");
+origBtn.addEventListener("pointerdown",function(){ draw(true); }); origBtn.addEventListener("pointerup",function(){ draw(false); }); origBtn.addEventListener("pointerleave",function(){ draw(false); });
+function stampFilename(ext){ var d=new Date(); function p(x){return String(x).padStart(2,"0");} return "d-photo-stamped-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+"."+ext; }
+el("save").addEventListener("click",function(){ if(!img){ el("saveMsg").textContent="Pick or take a photo first."; return; } draw(false);
+  var fmt=el("outFmt").value, a=document.createElement("a"); a.href=cv.toDataURL(fmt,0.92); a.download=stampFilename(fmt==="image/png"?"png":"jpg"); a.click(); el("saveMsg").textContent="Stamped copy saved — your original photo was not changed."; });
+/* --- Live camera with on-screen stamp preview --- */
+function updateCamStamp(){ if(!camStream) return; var o=el("camStamp"), lines=gatherLines(null,el("useExifLoc").checked);
+  o.textContent=lines.join("\n"); var pos=el("pos").value, style=el("style").value;
+  o.style.top=(pos.indexOf("top")===0||pos==="center")?"0":"auto"; o.style.bottom=(pos.indexOf("bottom")===0)?"0":"auto";
+  if(pos==="center"){ o.style.top="40%"; o.style.bottom="auto"; }
+  o.style.textAlign=el("pos").value.indexOf("right")>0?"right":(el("pos").value.indexOf("center")>=0?"center":"left");
+  var bc=hexToRgb(el("barColor").value); o.style.background=style==="text"?"transparent":"rgba("+bc.r+","+bc.g+","+bc.b+","+ (+el("opacity").value/100) +")"; o.style.color=el("fontColor").value; }
+el("camStart").addEventListener("click",async function(){ var msg=el("camMsg");
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ msg.textContent="This browser cannot open the camera here — use 'Take photo' from the file picker instead, or pick a photo."; return; }
+  try{ el("useExifLoc").checked=false; camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false}); var v=el("cam"); v.srcObject=camStream; el("camWrap").style.display="block"; el("camSnap").disabled=false; el("camStop").disabled=false; el("camStart").disabled=true; msg.textContent="Camera on. The stamp preview updates live — tap 'Take photo' to capture it with the stamp on.";
+    updateCamStamp(); camTimer=setInterval(updateCamStamp,1000);
+  }catch(err){ msg.textContent="Camera was not allowed — pick a photo instead."; } });
+function stopCam(){ if(camTimer){ clearInterval(camTimer); camTimer=null; } if(camStream){ camStream.getTracks().forEach(function(t){ t.stop(); }); camStream=null; } el("camWrap").style.display="none"; el("camSnap").disabled=true; el("camStop").disabled=true; el("camStart").disabled=false; }
+el("camStop").addEventListener("click",function(){ stopCam(); el("camMsg").textContent="Camera off."; });
+el("camSnap").addEventListener("click",function(){ var v=el("cam"); if(!v.videoWidth) return;
+  var grab=document.createElement("canvas"); grab.width=v.videoWidth; grab.height=v.videoHeight; grab.getContext("2d").drawImage(v,0,0);
+  exif={dateTimeOriginal:null,lat:null,lon:null,altitude:null}; el("whenExif").disabled=true; el("whenExif").checked=false; el("whenNow").checked=true; el("useExifLoc").disabled=true; el("useExifLoc").checked=false; el("exifMsg").textContent="Fresh from the camera — stamped with the time now.";
+  var im=new Image(); im.onload=function(){ img=im; cv.width=im.naturalWidth; cv.height=im.naturalHeight; el("save").disabled=false; draw(false); el("saveMsg").textContent="Captured. Adjust the stamp if you like, then save the stamped copy."; }; im.src=grab.toDataURL("image/jpeg",0.92); });
+/* --- Batch stamping --- */
+el("batchGo").addEventListener("click",async function(){ var files=el("batchFiles").files, msg=el("batchMsg"); if(!files||!files.length){ msg.textContent="Pick at least one photo first."; return; }
+  var off=document.createElement("canvas"), octx=off.getContext("2d"), done=0;
+  for(var i=0;i<files.length;i++){ try{ var f=files[i], buf=new Uint8Array(await f.arrayBuffer()), ex=L.parseExif(buf), im=await loadImageFile(f);
+      off.width=im.naturalWidth; off.height=im.naturalHeight; octx.drawImage(im,0,0);
+      paintStamp(octx,off.width,off.height,gatherLines(ex,el("useExifLoc").checked));
+      var fmt=el("outFmt").value, a=document.createElement("a"); a.href=off.toDataURL(fmt,0.92); a.download="d-photo-stamped-"+(i+1)+"-of-"+files.length+(fmt==="image/png"?".png":".jpg"); a.click(); done++;
+      await new Promise(function(r){ setTimeout(r,350); });
+    }catch(err){} msg.textContent="Stamped "+done+" of "+files.length+" photos…"; }
+  msg.textContent="Done — "+done+" of "+files.length+" stamped copies saved. Originals were not changed."; });
+</script></body></html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Water — free</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px}.logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}.logo sup{font-size:13px;position:absolute;top:3px;right:5px}
+h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+.card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+.row{display:flex;gap:8px}.row>*{flex:1}button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+button.primary{background:#ffea00;color:#111;font-weight:800;width:100%}button.small{font-size:13px;padding:8px}
+.err{color:#ff9d7a;font-size:14px;min-height:18px}.big{font-size:42px;font-weight:900;color:#ffea00;text-align:center}
+.ring{width:150px;height:150px;border-radius:50%;border:6px solid #ffea00;margin:10px auto;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;text-align:center;background:#16202a}
+.bar-row{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12px;color:#aeb9c2}.bar-track{flex:1;background:#12181e;border-radius:6px;height:16px;overflow:hidden}.bar-fill{background:#ffea00;height:100%}
+.tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+.d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}a{color:#ffd94d}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Water</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+<div class="card"><h2>Today</h2>
+<div class="ring" id="ring">0%</div>
+<div id="todayStats">Nothing logged yet today.</div>
+<label for="drinkSel">Drink</label><select id="drinkSel"></select>
+<div class="row" id="quickRow"></div>
+<div class="row" style="margin-top:8px"><div><label for="customMl">Custom amount (ml)</label><input id="customMl" type="number" min="1" max="2000" value="350"></div>
+<div style="display:flex;align-items:flex-end"><button class="primary" id="customAdd">Add custom</button></div></div>
+<div class="err" id="logErr"></div>
+<div id="drinkTotals"></div></div>
+
+<div class="card"><h2>Your daily goal</h2>
+<p>Your goal is a general guide only — not medical advice. Many general guides suggest around 2 litres of water a day for an adult, but the right amount for you depends on you. Set whatever suits, and change it any time.</p>
+<div class="row"><div><label for="goalMl">Daily goal (ml)</label><input id="goalMl" type="number" min="250" max="5000" step="50" value="2000"></div>
+<div style="display:flex;align-items:flex-end"><button class="small" id="goalSave">Save goal</button></div></div>
+<div class="err" id="goalErr"></div>
+<div id="streakOut"></div></div>
+
+<div class="card"><h2>Last 7 days</h2><div id="weekChart"></div></div>
+
+<div class="card"><h2>Gentle reminders</h2>
+<p>Reminders in D Water are an in-app view only: open the app and it shows the next time you planned to have a drink. A web app cannot buzz your phone while it is closed, so treat these as a gentle prompt, never your only reminder.</p>
+<label for="remTimes">Reminder times (comma separated, 24-hour, e.g. 9:00, 13:00, 17:00)</label><input id="remTimes" type="text" maxlength="80" value="9:00, 13:00, 17:00">
+<div style="margin-top:8px"><button class="small" id="remSave">Save reminder times</button></div>
+<div class="err" id="remErr"></div><div id="remNext"></div></div>
+
+<div class="card"><h2>Today's log</h2><div id="logList">Nothing logged yet today.</div>
+<div class="row" style="margin-top:8px"><button class="small" id="undoBtn">Undo last entry</button></div></div>
+<p style="font-size:12px;color:#aeb9c2">D Water is a simple drink log, not a medical app. It makes no health claims: goals here are general hydration-guide language only, and nothing here is advice about how much you should drink. Everything is stored on this device only.</p>
+</main>
+<footer><div class="banner-slot"><!-- PENDING ADSENSE REACTIVATION -->Banner</div></footer>
+<div class="d-suite-footer">
+<p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+<p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+<p>What app do you want free next?</p>
+<p>We're not here to f spiders</p>
+<p>D Water — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const DRINKS=[
+ {id:'water',name:'Water',isWater:true},
+ {id:'tea',name:'Tea',isWater:false},
+ {id:'coffee',name:'Coffee',isWater:false},
+ {id:'soft-drink',name:'Soft drink',isWater:false},
+ {id:'juice',name:'Juice',isWater:false},
+ {id:'milk',name:'Milk',isWater:false}
+];
+const QUICK_AMOUNTS=[150,250,350,500];
+function dateKey(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function shiftDate(dateStr,days){ const d=new Date(dateStr+'T00:00:00'); d.setDate(d.getDate()+days); return dateKey(d); }
+function drinkById(id){ return DRINKS.find(d=>d.id===id)||null; }
+function validateAmount(ml){ const n=+ml; if(!isFinite(n)||n<1||n>2000) return {ok:false,errors:['amount must be 1 to 2000 ml'],ml:null}; return {ok:true,errors:[],ml:Math.round(n)}; }
+function validateGoal(ml){ const n=+ml; if(!isFinite(n)||n<250||n>5000) return {ok:false,errors:['goal must be 250 to 5000 ml'],goal:null}; return {ok:true,errors:[],goal:Math.round(n)}; }
+function validateEntry(e){
+ if(!e||typeof e!=='object') return {ok:false,errors:['entry missing'],entry:null};
+ const errs=[];
+ if(typeof e.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(e.date)) errs.push('date must be YYYY-MM-DD');
+ if(!drinkById(e.drink)) errs.push('pick a drink from the list');
+ const a=validateAmount(e.ml); if(!a.ok) errs.push(a.errors[0]);
+ return errs.length?{ok:false,errors:errs,entry:null}:{ok:true,errors:[],entry:{date:e.date,drink:e.drink,ml:a.ml,time:typeof e.time==='string'?e.time.slice(0,5):''}};
+}
+function dayEntries(entries,dateStr){ return (Array.isArray(entries)?entries:[]).filter(e=>e&&e.date===dateStr); }
+function dayTotal(entries,dateStr,waterOnly){ return dayEntries(entries,dateStr).reduce((a,e)=>{ if(waterOnly){ const d=drinkById(e.drink); if(!d||!d.isWater) return a; } return a+(+e.ml||0); },0); }
+function drinkTotals(entries,dateStr){
+ const out={}; DRINKS.forEach(d=>out[d.id]=0);
+ dayEntries(entries,dateStr).forEach(e=>{ if(out[e.drink]!=null) out[e.drink]+=(+e.ml||0); });
+ return out;
+}
+function progressPct(totalMl,goalMl){ const g=+goalMl; if(!isFinite(g)||g<=0) return 0; const p=Math.floor((+totalMl||0)/g*100); return Math.max(0,Math.min(999,p)); }
+function goalMet(entries,dateStr,goalMl){ return dayTotal(entries,dateStr,true)>=(+goalMl||Infinity); }
+function computeStreak(entries,goalMl,todayStr){
+ // Consecutive days (ending today, or yesterday if today is not met yet)
+ // on which the water goal was met.
+ let streak=0; let cursor=todayStr;
+ if(!goalMet(entries,cursor,goalMl)) cursor=shiftDate(cursor,-1);
+ while(goalMet(entries,cursor,goalMl)){ streak++; cursor=shiftDate(cursor,-1); if(streak>3660) break; }
+ return streak;
+}
+function weekData(entries,todayStr){
+ const out=[]; for(let i=6;i>=0;i--){ const ds=shiftDate(todayStr,-i); out.push({date:ds,waterMl:dayTotal(entries,ds,true),allMl:dayTotal(entries,ds,false)}); } return out;
+}
+function parseReminderTimes(s){
+ if(typeof s!=='string') return {ok:false,errors:['times missing'],times:[]};
+ const errs=[],out=[];
+ s.split(',').forEach(part=>{ const t=part.trim(); if(!t) return; const m=/^(\d{1,2}):(\d{2})$/.exec(t); if(!m){ errs.push('use HH:MM, e.g. 9:00'); return; } const h=+m[1],mi=+m[2]; if(h>23||mi>59){ errs.push('use HH:MM, e.g. 9:00'); return; } out.push(String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0')); });
+ const uniq=Array.from(new Set(out)).sort();
+ if(!errs.length&&!uniq.length) errs.push('add at least one time');
+ return errs.length?{ok:false,errors:errs,times:[]}:{ok:true,errors:[],times:uniq};
+}
+function nextReminder(times,nowHHMM){
+ const list=Array.isArray(times)?times.slice().sort():[]; if(!list.length) return null;
+ for(const t of list){ if(t>nowHHMM) return {time:t,tomorrow:false}; }
+ return {time:list[0],tomorrow:true};
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let state=loadJSON('dwater',{entries:[],goal:2000,reminders:['09:00','13:00','17:00']});
+if(!Array.isArray(state.entries)) state.entries=[];
+if(!validateGoal(state.goal).ok) state.goal=2000;
+if(!Array.isArray(state.reminders)) state.reminders=['09:00','13:00','17:00'];
+function save(){ try{ localStorage.setItem('dwater',JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function nowTime(){ const d=new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function addEntry(ml){ const err=document.getElementById('logErr'); const v=validateEntry({date:dateKey(new Date()),drink:document.getElementById('drinkSel').value,ml,time:nowTime()}); if(!v.ok){ err.textContent=v.errors.join('; '); return; } err.textContent=''; state.entries.push(v.entry); save(); renderAll(); }
+const drinkSel=document.getElementById('drinkSel'); DRINKS.forEach(d=>{ const o=document.createElement('option'); o.value=d.id; o.textContent=d.name; drinkSel.appendChild(o); });
+const quickRow=document.getElementById('quickRow'); QUICK_AMOUNTS.forEach(ml=>{ const b=document.createElement('button'); b.textContent='+'+ml+' ml'; b.addEventListener('click',()=>addEntry(ml)); quickRow.appendChild(b); });
+document.getElementById('customAdd').addEventListener('click',()=>addEntry(+document.getElementById('customMl').value));
+document.getElementById('undoBtn').addEventListener('click',()=>{ const today=dateKey(new Date()); for(let i=state.entries.length-1;i>=0;i--){ if(state.entries[i].date===today){ state.entries.splice(i,1); break; } } save(); renderAll(); });
+document.getElementById('goalSave').addEventListener('click',()=>{ const err=document.getElementById('goalErr'); const v=validateGoal(document.getElementById('goalMl').value); if(!v.ok){ err.textContent=v.errors.join('; '); return; } err.textContent='Goal saved.'; state.goal=v.goal; save(); renderAll(); });
+document.getElementById('remSave').addEventListener('click',()=>{ const err=document.getElementById('remErr'); const v=parseReminderTimes(document.getElementById('remTimes').value); if(!v.ok){ err.textContent=v.errors.join('; '); return; } err.textContent='Reminder times saved.'; state.reminders=v.times; save(); renderAll(); });
+function renderAll(){
+ const today=dateKey(new Date()); const water=dayTotal(state.entries,today,true); const all=dayTotal(state.entries,today,false);
+ const pct=progressPct(water,state.goal);
+ document.getElementById('ring').textContent=pct+'%';
+ document.getElementById('todayStats').innerHTML='<p><strong>'+water+' ml</strong> of water towards your '+state.goal+' ml guide goal &middot; '+all+' ml of all drinks today.</p>';
+ const dt=drinkTotals(state.entries,today);
+ document.getElementById('drinkTotals').innerHTML='<p>'+DRINKS.filter(d=>dt[d.id]>0).map(d=>'<span class="tag">'+esc(d.name)+': '+dt[d.id]+' ml</span>').join(' ')+'</p>';
+ const streak=computeStreak(state.entries,state.goal,today);
+ document.getElementById('streakOut').innerHTML='<p>Goal streak: <strong>'+streak+' day'+(streak===1?'':'s')+'</strong> in a row meeting your guide goal.</p>';
+ const wk=weekData(state.entries,today); const max=Math.max(state.goal,1);
+ document.getElementById('weekChart').innerHTML=wk.map(d=>'<div class="bar-row"><span style="width:74px">'+esc(d.date.slice(5))+'</span><div class="bar-track"><div class="bar-fill" style="width:'+Math.min(100,Math.round(d.waterMl/max*100))+'%"></div></div><span>'+d.waterMl+' ml</span></div>').join('');
+ const nx=nextReminder(state.reminders,nowTime());
+ document.getElementById('remNext').innerHTML= nx? '<p>Next planned drink: <strong>'+esc(nx.time)+(nx.tomorrow?' tomorrow':' today')+'</strong>.</p>' : '<p>No reminder times set.</p>';
+ const list=dayEntries(state.entries,today);
+ document.getElementById('logList').innerHTML= list.length? list.slice().reverse().map(e=>{ const d=drinkById(e.drink); return '<p>'+esc(e.time||'')+' — '+esc(d?d.name:e.drink)+' &middot; '+e.ml+' ml</p>'; }).join('') : 'Nothing logged yet today.';
+ document.getElementById('goalMl').value=state.goal;
+ document.getElementById('remTimes').value=state.reminders.join(', ');
+}
+renderAll();
+</script>
+</body>
+</html>

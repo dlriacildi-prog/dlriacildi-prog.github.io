@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Meme Maker — free</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:10px;padding:14px 16px}
+  .logo{font-size:42px;font-weight:900;color:#ffea00;line-height:1;position:relative}
+  .logo sup{font-size:14px;color:#ffea00;position:absolute;top:2px;right:-12px}
+  h1{font-size:20px;margin:0} .free{color:#ffea00;font-weight:700}
+  main{flex:1;padding:16px;display:flex;flex-direction:column;gap:14px;max-width:640px;margin:0 auto;width:100%}
+  input,select{font-size:16px;padding:12px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;width:100%}
+  input[type=color]{padding:4px;height:48px}
+  input[type=checkbox]{width:auto;padding:0}
+  input[type=range]{padding:0}
+  button{font-size:17px;padding:14px;border-radius:12px;border:2px solid #ffea00;background:#ffea00;color:#111;font-weight:800;cursor:pointer;width:100%}
+  button.secondary{background:#222;color:#ffea00}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex;gap:10px;flex-wrap:wrap} .row>*{flex:1;min-width:0}
+  @media (max-width:480px){ .row>*{flex:1 1 130px} header{padding:10px 12px} main{padding:12px} h1{font-size:18px} }
+  .chk{display:flex;align-items:center;gap:8px;font-size:15px}
+  canvas{background:#222;border-radius:8px;align-self:center;max-width:100%;height:auto}
+  .note{font-size:13px;color:#999;margin:0}
+  footer{padding:10px;text-align:center}
+  .adslot{border:1px dashed #555;color:#888;font-size:12px;padding:10px;border-radius:8px;max-width:520px;margin:0 auto}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Meme Maker</h1><div class="free">free</div></div></header>
+<main>
+  <label>Pick a photo
+    <input id="file" type="file" accept="image/*">
+  </label>
+  <label id="file2wrap" style="display:none">Second photo
+    <input id="file2" type="file" accept="image/*">
+  </label>
+  <label id="file3wrap" style="display:none">Third photo (grid)
+    <input id="file3" type="file" accept="image/*">
+  </label>
+  <label id="file4wrap" style="display:none">Fourth photo (grid)
+    <input id="file4" type="file" accept="image/*">
+  </label>
+  <div class="row">
+    <label class="chk"><input id="blankChk" type="checkbox"> No photo — blank background</label>
+    <label>Background colour <input id="blankColour" type="color" value="#3a3a3a"></label>
+  </div>
+  <div class="row">
+    <button id="rotBtn" class="secondary" type="button">Rotate 90°</button>
+    <button id="flipBtn" class="secondary" type="button">Flip sideways</button>
+  </div>
+  <label>Top text <input id="top" type="text" placeholder="TOP TEXT"></label>
+  <label>Middle text <input id="middle" type="text" placeholder="MIDDLE TEXT (optional)"></label>
+  <label>Bottom text <input id="bottom" type="text" placeholder="BOTTOM TEXT"></label>
+  <div class="row">
+    <label style="flex:2">Extra caption <input id="extra" type="text" placeholder="EXTRA CAPTION (optional)"></label>
+    <label>goes
+      <select id="extraPos"><option value="top">at the top</option><option value="middle" selected>in the middle</option><option value="bottom">at the bottom</option></select>
+    </label>
+  </div>
+  <label class="chk"><input id="capsChk" type="checkbox" checked> ALL CAPS (classic meme look) — untick to keep your own capitalisation</label>
+  <div class="row">
+    <label>Layout
+      <select id="styleSel"><option value="classic">Classic meme</option><option value="modern">Modern — caption band on top</option><option value="poster">Poster — black frame + caption band</option><option value="split">Split — two photos stacked, then vs now (extra)</option><option value="side">Side split — two photos side by side (extra)</option><option value="grid">Grid — four photos, 2 × 2 collage (extra)</option></select>
+    </label>
+  </div>
+  <div class="row">
+    <label>Text colour
+      <select id="colour"><option value="#ffffff">White</option><option value="#ffea00">D yellow</option><option value="#ff8c00">Orange</option><option value="#00e5ff">Cyan</option><option value="#ff4081">Pink</option><option value="#76ff03">Lime</option><option value="#111111">Black</option></select>
+    </label>
+    <label>…or mix your own <input id="colourCustom" type="color" value="#ffffff"></label>
+  </div>
+  <div class="row">
+    <label>Font
+      <select id="fontSel"><option value="impact">Impact (classic)</option><option value="bold">Arial Black</option><option value="serif">Serif</option><option value="typewriter">Typewriter</option><option value="comic">Comic</option></select>
+    </label>
+    <label>Outline
+      <select id="outlineSel"><option value="off">Off</option><option value="thin">Thin</option><option value="normal" selected>Normal</option><option value="thick">Thick</option></select>
+    </label>
+    <label>Outline colour <input id="outlineColour" type="color" value="#000000"></label>
+  </div>
+  <div class="row">
+    <label>Text size <span id="sizeVal">100%</span>
+      <input id="sizeRange" type="range" min="50" max="200" step="10" value="100">
+    </label>
+    <label>Alignment
+      <select id="alignSel"><option value="center">Centre</option><option value="left">Left</option><option value="right">Right</option></select>
+    </label>
+  </div>
+  <div class="row">
+    <label>Border width <span id="borderVal">0</span>
+      <input id="borderRange" type="range" min="0" max="40" step="2" value="0">
+    </label>
+    <label>Border colour <input id="borderColour" type="color" value="#ffffff"></label>
+  </div>
+  <div class="row">
+    <label style="flex:2">Sticker — type an emoji or short word <input id="sticker" type="text" maxlength="12" placeholder="e.g. 😂 or WOW"></label>
+    <label>corner
+      <select id="stickerPos"><option value="top-left">Top left</option><option value="top-right">Top right</option><option value="bottom-left">Bottom left</option><option value="bottom-right" selected>Bottom right</option><option value="centre">Centre</option></select>
+    </label>
+    <label>Sticker size <span id="stickerVal">18%</span>
+      <input id="stickerSize" type="range" min="8" max="50" step="2" value="18">
+    </label>
+  </div>
+  <label class="chk"><input id="fryChk" type="checkbox"> Deep fry it (heavy saturation + contrast, for the joke)</label>
+  <canvas id="cv" width="640" height="400" aria-label="Your meme"></canvas>
+  <div class="row">
+    <label>Format
+      <select id="formatSel"><option value="png">PNG</option><option value="jpeg">JPG (smaller file)</option></select>
+    </label>
+  </div>
+  <button id="dl" disabled>Download</button>
+  <button id="share" class="secondary" disabled>Share</button>
+  <p class="note" id="status">Pick a photo — or tick “No photo” for a blank background — to start.</p>
+  <p class="note">Everything happens on this device — your photo is not uploaded anywhere. No watermark, ever.</p>
+</main>
+<script src="logic.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const cv=$('cv'), ctx=cv.getContext('2d');
+let imgs=[null,null,null,null];
+let rotation=0, flipped=false;
+const urls=[null,null,null,null];
+const W=im=>im.naturalWidth||im.width, H=im=>im.naturalHeight||im.height;
+
+function makeBlank(){
+  const c=document.createElement('canvas'); c.width=1000; c.height=750;
+  const g=c.getContext('2d'); g.fillStyle=$('blankColour').value; g.fillRect(0,0,c.width,c.height);
+  return c;
+}
+function baseImg(){ return imgs[0] || ($('blankChk').checked ? makeBlank() : null); }
+function ready(){
+  const mode=$('styleSel').value;
+  let ok=false;
+  if(mode==='grid') ok=imgs.some(Boolean)||$('blankChk').checked;
+  else ok=!!baseImg();
+  $('dl').disabled=!ok; $('share').disabled=!ok;
+  $('status').textContent = ok ? 'Looking good — download or share when you are happy.'
+    : 'Pick a photo — or tick “No photo” for a blank background — to start.';
+}
+function measureFor(fontName){ return (text,px)=>{ ctx.font=DMeme.fontFor(fontName,px); return ctx.measureText(text).width; }; }
+
+/* One caption block inside rect at position top/middle/bottom. */
+function caption(text, rect, position, opts){
+  opts=opts||{};
+  if(!DMeme.prepare(text, opts.caps)) return;
+  const fontName=opts.font||$('fontSel').value;
+  const measure=measureFor(fontName);
+  const sizeMul=($('sizeRange').value||100)/100;
+  const maxH=opts.maxH||rect.h*0.32;
+  const fit=DMeme.fit(text, rect.w*0.92, maxH, measure, Math.max(12,Math.floor(rect.w/8*sizeMul)), 10, opts.caps);
+  ctx.font=DMeme.fontFor(fontName, fit.fontPx);
+  const al=DMeme.alignX(opts.align||$('alignSel').value, rect.w, rect.w*0.04);
+  ctx.textAlign=al.textAlign;
+  const outline=$('outlineSel').value;
+  const doStroke = opts.stroke!==false && outline!=='off';
+  ctx.lineWidth=Math.max(2, fit.fontPx/DMeme.strokeDivisor(outline==='off'?'normal':outline));
+  ctx.strokeStyle=$('outlineColour').value;
+  ctx.fillStyle=opts.colour||$('colourCustom').value;
+  ctx.lineJoin='round';
+  const margin=Math.max(8, rect.h*0.04);
+  const ys=DMeme.baselines(fit.lines, fit.fontPx, rect.h, position, margin);
+  fit.lines.forEach((line,i)=>{
+    const y=rect.y+ys[i], x=rect.x+al.x;
+    if(doStroke) ctx.strokeText(line, x, y);
+    ctx.fillText(line, x, y);
+  });
+}
+function cover(im, rect){
+  if(!im){ ctx.fillStyle=$('blankColour').value; ctx.fillRect(rect.x,rect.y,rect.w,rect.h); return; }
+  const sc=Math.max(rect.w/W(im), rect.h/H(im));
+  const sw=rect.w/sc, sh=rect.h/sc;
+  ctx.drawImage(im,(W(im)-sw)/2,(H(im)-sh)/2,sw,sh,rect.x,rect.y,rect.w,rect.h);
+}
+/* Single photo with rotate/flip applied, drawn into rect (0,0,ew,eh). */
+function drawPhoto(im, ew, eh){
+  ctx.save();
+  ctx.translate(ew/2, eh/2);
+  ctx.rotate(rotation*Math.PI/180);
+  if(flipped) ctx.scale(-1,1);
+  const swap=rotation%180!==0;
+  const dw=swap?eh:ew, dh=swap?ew:eh;
+  const sc=Math.max(dw/W(im), dh/H(im));
+  const sw=dw/sc, sh=dh/sc;
+  ctx.drawImage(im,(W(im)-sw)/2,(H(im)-sh)/2,sw,sh,-dw/2,-dh/2,dw,dh);
+  ctx.restore();
+}
+function fryOn(){ if($('fryChk').checked){ try{ ctx.filter='saturate(3.2) contrast(1.45) brightness(1.05)'; }catch(e){} } }
+function fryOff(){ try{ ctx.filter='none'; }catch(e){} }
+function drawSticker(Wd, Hd){
+  const s=($('sticker').value||'').trim(); if(!s) return;
+  let px=Math.round(Wd*($('stickerSize').value||18)/100);
+  const a=DMeme.stickerAnchor($('stickerPos').value, Wd, Hd, Math.round(Wd*0.03));
+  ctx.save();
+  ctx.font=px+'px system-ui, sans-serif';
+  const tw=ctx.measureText(s).width;
+  if(tw>Wd*0.92 && tw>0){ px=Math.max(10, Math.floor(px*(Wd*0.92)/tw)); ctx.font=px+'px system-ui, sans-serif'; }
+  ctx.fillStyle=$('colourCustom').value;
+  ctx.textAlign=a.textAlign; ctx.textBaseline=a.textBaseline;
+  ctx.fillText(s, a.x, a.y);
+  ctx.restore();
+}
+function drawBorder(Wd, Hd){
+  const bw=parseInt($('borderRange').value,10)||0; if(!bw) return;
+  ctx.save(); ctx.strokeStyle=$('borderColour').value; ctx.lineWidth=bw;
+  ctx.strokeRect(bw/2, bw/2, Wd-bw, Hd-bw); ctx.restore();
+}
+function finish(Wd, Hd){ drawSticker(Wd,Hd); drawBorder(Wd,Hd); }
+
+function draw(){
+  const mode=$('styleSel').value;
+  $('file2wrap').style.display=(mode==='split'||mode==='side'||mode==='grid')?'':'none';
+  $('file3wrap').style.display=mode==='grid'?'':'none';
+  $('file4wrap').style.display=mode==='grid'?'':'none';
+  ready();
+  const src=baseImg();
+  if(!src && mode!=='grid'){
+    cv.width=640; cv.height=400;
+    ctx.fillStyle='#222'; ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.fillStyle='#888'; ctx.font='20px system-ui'; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
+    ctx.fillText('Pick a photo to start', cv.width/2, cv.height/2);
+    return;
+  }
+  const caps=$('capsChk').checked;
+  const top=$('top').value, mid=$('middle').value, bot=$('bottom').value, extra=$('extra').value;
+
+  if(mode==='split'||mode==='side'){
+    const L = mode==='split' ? DMeme.splitLayout(W(src), H(src), Math.round(W(src)*0.02))
+                             : DMeme.sideSplitLayout(W(src), H(src), Math.round(W(src)*0.02));
+    const E=DMeme.exportSize(L.width, L.height, 2048);
+    cv.width=E.width; cv.height=E.height;
+    const k=E.width/L.width;
+    ctx.fillStyle='#000'; ctx.fillRect(0,0,cv.width,cv.height);
+    fryOn();
+    if(mode==='split'){ cover(src, sc(L.top,k)); cover(imgs[1], sc(L.bottom,k)); fryOff();
+      caption(top, sc(L.top,k), 'top', {caps}); caption(bot, sc(L.bottom,k), 'bottom', {caps});
+    } else { cover(src, sc(L.left,k)); cover(imgs[1], sc(L.right,k)); fryOff();
+      caption(top, sc(L.left,k), 'top', {caps}); caption(bot, sc(L.right,k), 'bottom', {caps});
+    }
+    finish(cv.width, cv.height); return;
+  }
+  if(mode==='grid'){
+    const first=imgs.find(Boolean)||makeBlank();
+    const E=DMeme.exportSize(W(first), H(first), 2048);
+    const L=DMeme.gridLayout(E.width, E.height, Math.round(E.width*0.015));
+    cv.width=E.width; cv.height=E.height;
+    ctx.fillStyle='#000'; ctx.fillRect(0,0,cv.width,cv.height);
+    fryOn();
+    L.cells.forEach((cell,i)=>cover(imgs[i]||($('blankChk').checked?makeBlank():null), cell));
+    fryOff();
+    caption(top, L.cells[0], 'top', {caps}); caption(bot, L.cells[3], 'bottom', {caps});
+    finish(cv.width, cv.height); return;
+  }
+  /* Single-image modes, with rotate/flip and the export cap. */
+  const swap=rotation%180!==0;
+  const E=DMeme.exportSize(swap?H(src):W(src), swap?W(src):H(src), 2048);
+  if(mode==='poster'){
+    const P=DMeme.posterLayout(E.width, E.height);
+    cv.width=P.width; cv.height=P.height;
+    ctx.fillStyle='#000'; ctx.fillRect(0,0,cv.width,cv.height);
+    fryOn(); drawPhoto(src, E.width, E.height); fryOff();
+    /* drawPhoto draws at 0,0 — shift into the frame */
+    const snap=document.createElement('canvas'); snap.width=E.width; snap.height=E.height;
+    snap.getContext('2d').drawImage(cv,0,0,E.width,E.height);
+    ctx.fillStyle='#000'; ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.drawImage(snap, P.imageX, P.imageY);
+    ctx.strokeStyle='#fff'; ctx.lineWidth=Math.max(2,P.border*0.08);
+    ctx.strokeRect(P.border*0.5, P.border*0.5, P.width-P.border, E.height+P.border);
+    const bandRect={x:0, y:P.imageY+E.height, w:P.width, h:P.band+P.border};
+    const title=DMeme.prepare(bot, caps), sub=DMeme.prepare(top, caps);
+    const mainText=title?bot:top;
+    if(title||sub){
+      const m=measureFor('serif');
+      const f=DMeme.fit(mainText, P.width*0.9, bandRect.h*0.55, m, Math.floor(P.width/13), 12, caps);
+      ctx.font=DMeme.fontFor('serif', f.fontPx); ctx.textAlign='center'; ctx.fillStyle='#fff';
+      f.lines.forEach((line,i)=>ctx.fillText(line, P.width/2, bandRect.y+P.border*0.4+f.fontPx*(i+1)));
+      if(title&&sub){
+        const subMaxH=Math.max(12, Math.min(bandRect.h*0.3, P.height-6-(bandRect.y+P.border*0.4+f.fontPx*f.lines.length*1.25)));
+        const f2=DMeme.fit(top, P.width*0.9, subMaxH, m, Math.floor(P.width/22), 10, caps);
+        ctx.font=DMeme.fontFor('serif', f2.fontPx);
+        const y0=bandRect.y+P.border*0.4+f.fontPx*f.lines.length*1.25+f2.fontPx;
+        f2.lines.forEach((line,i)=>ctx.fillText(line, P.width/2, y0+i*f2.fontPx*1.15));
+      }
+    }
+    finish(cv.width, cv.height); return;
+  }
+  if(mode==='modern'){
+    const M=DMeme.modernLayout(E.width, E.height);
+    cv.width=M.width; cv.height=M.height;
+    ctx.fillStyle='#fff'; ctx.fillRect(0,0,cv.width,cv.height);
+    fryOn();
+    ctx.save(); ctx.translate(0, M.band); drawPhoto(src, E.width, E.height); ctx.restore();
+    fryOff();
+    caption(top, {x:0,y:0,w:M.width,h:M.band}, 'middle', {caps, colour:'#111111', stroke:false, maxH:M.band*0.9});
+    const photoRect={x:0, y:M.band, w:M.width, h:E.height};
+    caption(mid, photoRect, 'middle', {caps});
+    caption(bot, photoRect, 'bottom', {caps});
+    if(extra) caption(extra, photoRect, $('extraPos').value, {caps});
+    finish(cv.width, cv.height); return;
+  }
+  /* classic */
+  cv.width=E.width; cv.height=E.height;
+  fryOn(); drawPhoto(src, E.width, E.height); fryOff();
+  const full={x:0,y:0,w:cv.width,h:cv.height};
+  caption(top, full, 'top', {caps});
+  caption(mid, full, 'middle', {caps});
+  caption(bot, full, 'bottom', {caps});
+  if(extra) caption(extra, full, $('extraPos').value, {caps});
+  finish(cv.width, cv.height);
+}
+function sc(r,k){ return {x:r.x*k, y:r.y*k, w:r.w*k, h:r.h*k}; }
+
+function loadInto(idx, file){
+  if(!file) return;
+  if(urls[idx]) URL.revokeObjectURL(urls[idx]);
+  const url=URL.createObjectURL(file); urls[idx]=url;
+  const im=new Image();
+  im.onload=()=>{ imgs[idx]=im; draw(); };
+  im.onerror=()=>{ $('status').textContent='That file could not be read as a photo — try another one.'; };
+  im.src=url;
+}
+[['file',0],['file2',1],['file3',2],['file4',3]].forEach(([id,idx])=>{
+  $(id).addEventListener('change',e=>loadInto(idx,(e.target.files||[])[0]));
+});
+['top','middle','bottom','extra','sticker'].forEach(id=>$(id).addEventListener('input',draw));
+['colour','fontSel','outlineSel','styleSel','alignSel','extraPos','stickerPos','formatSel'].forEach(id=>$(id).addEventListener('change',draw));
+['capsChk','blankChk','fryChk'].forEach(id=>$(id).addEventListener('change',draw));
+['blankColour','outlineColour','borderColour'].forEach(id=>$(id).addEventListener('input',draw));
+$('colour').addEventListener('change',()=>{ $('colourCustom').value=$('colour').value; draw(); });
+$('colourCustom').addEventListener('input',draw);
+$('sizeRange').addEventListener('input',()=>{ $('sizeVal').textContent=$('sizeRange').value+'%'; draw(); });
+$('borderRange').addEventListener('input',()=>{ $('borderVal').textContent=$('borderRange').value; draw(); });
+$('stickerSize').addEventListener('input',()=>{ $('stickerVal').textContent=$('stickerSize').value+'%'; draw(); });
+$('rotBtn').addEventListener('click',()=>{ rotation=(rotation+90)%360; draw(); });
+$('flipBtn').addEventListener('click',()=>{ flipped=!flipped; draw(); });
+function exportBlob(cb){
+  const fmt=$('formatSel').value;
+  if(fmt==='jpeg') cv.toBlob(cb,'image/jpeg',0.92); else cv.toBlob(cb,'image/png');
+}
+$('dl').addEventListener('click',()=>{
+  exportBlob(b=>{
+    if(!b){ $('status').textContent='Export failed — try a smaller photo.'; return; }
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(b);
+    a.download='d-meme.'+($('formatSel').value==='jpeg'?'jpg':'png');
+    a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  });
+});
+$('share').addEventListener('click',()=>{
+  exportBlob(async b=>{
+    if(!b){ $('status').textContent='Export failed — try a smaller photo.'; return; }
+    const fmt=$('formatSel').value;
+    const file=new File([b],'d-meme.'+(fmt==='jpeg'?'jpg':'png'),{type:b.type});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      try{ await navigator.share({files:[file]}); }catch(e){ /* user closed the share sheet */ }
+    } else {
+      $('status').textContent='Sharing is not available in this browser — use Download instead.';
+    }
+  });
+});
+draw();
+</script>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>D Meme Maker</strong> &mdash; part of the Big D system.</p><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>We're not here to f spiders.</p></div>
+<footer>
+<!-- PENDING ADSENSE REACTIVATION — single banner ad slot: drop the real AdSense unit here on reactivation; no live ad code until then -->
+<div class="adslot">Ad</div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>D Steps</title>
+<style>
+  :root{
+    --bg:#f4f5ef; --surface:#ffffff; --surface2:#eceee3; --ink:#171a12; --muted:#5c6252;
+    --line:#d9dccb; --yellow:#ffea00; --yellow-ink:#8a6d00; --green:#65a30d; --green-bright:#84cc16;
+    --danger:#dc2626; --ring-track:#e3e6d5; --tile:#fffdf0; --tile-line:#d8d2a8;
+    --ad-bg:#eef0e4;
+    --shadow:0 10px 28px rgba(23,26,18,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101208; --surface:#1a1d12; --surface2:#23261a; --ink:#f2f4e6; --muted:#a9ae97;
+      --line:#333826; --yellow:#ffea00; --yellow-ink:#ffea00; --green:#a3e635; --green-bright:#a3e635;
+      --ring-track:#2c301e; --tile:#22241a; --tile-line:#4a4d33;
+      --ad-bg:#1c1f13; --shadow:0 10px 28px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.45;}
+  button,[role="button"],select,input{min-height:44px}
+  button{font:inherit;cursor:pointer}
+  .wrap{max-width:560px;margin:0 auto;padding:18px 16px 28px}
+
+  /* Header */
+  header.top{display:flex;align-items:center;gap:12px;padding:4px 0 14px}
+  .logo{position:relative;width:52px;height:52px;flex:0 0 52px;background:var(--tile);
+    border:2px solid var(--tile-line);border-radius:10px;box-shadow:0 3px 0 var(--tile-line),var(--shadow);
+    display:flex;align-items:center;justify-content:center}
+  .logo .d{font-size:36px;font-weight:900;line-height:1;color:var(--yellow);
+    text-shadow:0 0 0 var(--yellow),1.5px 1.5px 0 rgba(23,26,18,.55);letter-spacing:-.02em;
+    font-family:"Arial Black","Avenir Next",system-ui,sans-serif}
+  .logo .e{position:absolute;right:4px;bottom:2px;font-size:11px;font-weight:800;color:var(--muted)}
+  .brand h1{margin:0;font-size:26px;font-weight:900;letter-spacing:-.02em;line-height:1.05}
+  .brand p{margin:2px 0 0;font-size:13px;font-weight:700;color:var(--green)}
+  .free{margin-left:auto;text-align:right;font-size:12px;font-weight:800;color:var(--muted);line-height:1.3}
+  .free b{display:block;color:var(--ink);font-size:13px}
+
+  /* Ring card */
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+  .counter{padding:20px 18px 16px;text-align:center}
+  .date-line{font-size:13px;font-weight:700;color:var(--muted);margin:0 0 6px}
+  .ring-wrap{position:relative;width:230px;height:230px;margin:2px auto 4px}
+  .ring-wrap svg{transform:rotate(-90deg);display:block}
+  .ring-bg{stroke:var(--ring-track)}
+  .ring-fg{stroke:var(--green-bright);stroke-linecap:round;transition:stroke-dashoffset .35s ease}
+  .ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+  .steps-num{font-size:52px;font-weight:900;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+  .steps-label{font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin-top:4px}
+  .goal-line{font-size:14px;color:var(--muted);margin:6px 0 0}
+  .goal-line b{color:var(--ink)}
+  .goal-done{color:var(--green);font-weight:800}
+
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:center}
+  .stat .v{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
+  .stat .k{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+
+  /* Controls */
+  .controls{display:flex;gap:10px;margin-top:14px}
+  .btn{border:0;border-radius:14px;font-weight:900;font-size:17px;padding:13px 18px;min-height:56px}
+  .btn-main{flex:1;background:var(--yellow);color:#171a12;box-shadow:0 4px 0 #c9a600}
+  .btn-main:active{transform:translateY(2px);box-shadow:0 2px 0 #c9a600}
+  .btn-main.counting{background:var(--surface2);color:var(--ink);box-shadow:0 4px 0 var(--line)}
+  .btn-reset{background:var(--surface);color:var(--danger);border:2px solid var(--line);min-width:96px}
+  .btn-reset.confirm{border-color:var(--danger);background:var(--danger);color:#fff}
+  .status{margin:12px 2px 0;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:0 0 10px}
+  .dot.on{background:var(--green-bright);box-shadow:0 0 0 4px rgba(132,204,22,.25)}
+  .dot.warn{background:#f59e0b}
+  .honest{margin:6px 2px 0;font-size:13px;color:var(--muted)}
+
+  /* Sections */
+  section.block{margin-top:16px;padding:16px 18px}
+  section.block h2{margin:0 0 12px;font-size:16px;font-weight:900;letter-spacing:-.01em}
+  .row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+  .field{flex:1;min-width:120px}
+  .field label{display:block;font-size:13px;font-weight:800;color:var(--muted);margin:0 0 5px}
+  .field input,.field select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);
+    border-radius:10px;background:var(--surface);color:var(--ink)}
+  .field input:focus,.field select:focus{outline:3px solid var(--yellow);outline-offset:1px;border-color:transparent}
+  .btn-small{background:var(--ink);color:var(--bg);border:0;border-radius:10px;font-weight:800;font-size:15px;padding:11px 18px;min-height:48px}
+  @media (prefers-color-scheme: dark){ .btn-small{background:var(--yellow);color:#171a12} }
+
+  .sens-head{display:flex;justify-content:space-between;align-items:baseline}
+  .sens-head output{font-weight:900;font-size:14px;color:var(--green)}
+  input[type="range"]{width:100%;accent-color:var(--green);min-height:44px;padding:0}
+  .sens-scale{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--muted);margin-top:-4px}
+  .sens-note{font-size:13px;color:var(--muted);margin:8px 0 0}
+
+  /* History */
+  .bars{display:flex;align-items:end;gap:8px;height:110px;padding-top:6px}
+  .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:end}
+  .bar{width:100%;max-width:38px;border-radius:7px 7px 3px 3px;background:var(--surface2);border:1px solid var(--line);
+    min-height:4px;position:relative}
+  .bar.fill{background:var(--green-bright);border-color:transparent}
+  .bar.today{background:var(--yellow);border-color:#c9a600}
+  .bar-val{font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .bar-day{font-size:12px;font-weight:800;color:var(--muted)}
+  .bar-col.today .bar-day{color:var(--ink)}
+  .hist-total{font-size:13px;color:var(--muted);margin:10px 0 0}
+  .hist-total b{color:var(--ink)}
+
+  /* Ad slots */
+  .banner-slot{width:100%;max-width:728px;margin:14px auto 0;overflow:hidden;line-height:0;min-height:50px}.banner-slot:empty{display:none}.banner-slot .ad-label{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#888;line-height:1.4;text-align:center}
+
+  footer{margin-top:22px;text-align:center}
+  .feedback{font-size:14px;font-weight:700;color:var(--ink);margin:0}
+  .feedback a{color:var(--green);font-weight:900}
+  .foot-note{font-size:12px;color:var(--muted);margin:8px 0 0}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:var(--ink);color:var(--bg);
+    font-weight:800;font-size:14px;padding:12px 20px;border-radius:999px;opacity:0;transition:all .25s ease;pointer-events:none;
+    max-width:92vw;text-align:center;z-index:50}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="logo" aria-hidden="true"><span class="d">D</span><span class="e">e</span></div>
+    <div class="brand">
+      <h1>D Steps</h1>
+      <p>Step counter</p>
+    </div>
+    <div class="free"><b>Free. Forever.</b>No account needed</div>
+  </header>
+
+  <div class="card counter">
+    <p class="date-line" id="dateLine">Today</p>
+    <div class="ring-wrap" role="img" aria-label="Daily goal progress ring">
+      <svg width="230" height="230" viewBox="0 0 230 230">
+        <circle class="ring-bg" cx="115" cy="115" r="100" fill="none" stroke-width="16"/>
+        <circle class="ring-fg" id="ringFg" cx="115" cy="115" r="100" fill="none" stroke-width="16"
+          stroke-dasharray="628.3" stroke-dashoffset="628.3"/>
+      </svg>
+      <div class="ring-center">
+        <div class="steps-num" id="stepsNum">0</div>
+        <div class="steps-label">Steps</div>
+      </div>
+    </div>
+    <p class="goal-line" id="goalLine">Goal: <b>10,000</b> steps</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="v" id="distVal">0.00 km</div><div class="k">Distance</div></div>
+    <div class="stat"><div class="v" id="calVal">0 kcal</div><div class="k">Calories</div></div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-main" id="toggleBtn" type="button">▶ Start counting</button>
+    <button class="btn btn-reset" id="resetBtn" type="button">Reset</button>
+  </div>
+  <p class="status"><span class="dot" id="statusDot"></span><span id="statusText">Ready — tap Start counting.</span></p>
+  <p class="honest">Counting only works while D Steps is open on screen — it stops in the background.</p>
+
+  
+
+  <section class="card block">
+    <h2>Sensitivity</h2>
+    <div class="sens-head">
+      <label for="sensRange" style="font-size:13px;font-weight:800;color:var(--muted)">Motion sensitivity</label>
+      <output id="sensOut">Medium</output>
+    </div>
+    <input type="range" id="sensRange" min="1" max="10" step="1" value="5" aria-label="Motion sensitivity, 1 is least sensitive, 10 is most sensitive" />
+    <div class="sens-scale"><span>Fewer false steps</span><span>Catches light steps</span></div>
+    <p class="sens-note">Counting too many steps from bumps? Slide left. Missing steps? Slide right.</p>
+  </section>
+
+  <section class="card block">
+    <h2>Add steps manually</h2>
+    <div class="row">
+      <div class="field">
+        <label for="manualInput">Steps to add</label>
+        <input type="number" id="manualInput" inputmode="numeric" min="1" max="100000" placeholder="e.g. 500" />
+      </div>
+      <button class="btn-small" id="manualBtn" type="button">Add steps</button>
+    </div>
+  </section>
+
+  <section class="card block">
+    <h2>Your measurements</h2>
+    <div class="row">
+      <div class="field">
+        <label for="strideInput">Stride length (cm)</label>
+        <input type="number" id="strideInput" inputmode="decimal" min="30" max="150" step="1" />
+      </div>
+      <div class="field">
+        <label for="weightInput">Weight (kg)</label>
+        <input type="number" id="weightInput" inputmode="decimal" min="25" max="300" step="0.5" />
+      </div>
+      <div class="field">
+        <label for="goalInput">Daily goal (steps)</label>
+        <input type="number" id="goalInput" inputmode="numeric" min="100" max="100000" step="100" />
+      </div>
+    </div>
+    <p class="sens-note">Distance uses your stride length. Calories use your weight. Settings and history stay on this device only.</p>
+  </section>
+
+  <section class="card block">
+    <h2>Last 7 days</h2>
+    <div class="bars" id="bars"></div>
+    <p class="hist-total" id="histTotal"></p>
+    <p class="hist-total" id="histSummary"></p>
+    <div class="row" style="margin-top:10px">
+      <button class="btn-small" id="copyWeekBtn" type="button">Copy 7-day summary</button>
+    </div>
+  </section>
+
+  <div class="banner-slot" data-banner-slot="footer"><span class="ad-label">Advertisement</span><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-1291106312008409" data-ad-slot="4700776143" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>
+
+  <footer>
+    <p class="feedback">Does the paid version do something we don't? Tell us and we'll build it.</p>
+    <p class="feedback">What app do you want free next?</p>
+    <p class="foot-note">We're not here to f spiders. Big D Apps — FAPS — Free Apps.</p>
+    <p class="foot-note">Free for life · No subscriptions · No purchases · No account · Nothing leaves this device</p>
+    <p class="foot-note"><b>The Big D Guarantee:</b> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed.<br/>D Steps • Part of the Big D system. D Steps is free — no subscription, no purchases. Paid rival shown for comparison only: Pacer Premium — from US$3.99/mo / US$49.99/yr.</p>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var LS_KEY = "d-steps-v1";
+
+  // ---------- storage (this device only) ----------
+  function todayKey(d){
+    d = d || new Date();
+    var m = String(d.getMonth()+1).padStart(2,"0"), day = String(d.getDate()).padStart(2,"0");
+    return d.getFullYear()+"-"+m+"-"+day;
+  }
+  var store = { days:{}, stride:75, weight:80, goal:10000, sens:5, lifetime:0 };
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(raw){ var p = JSON.parse(raw); if(p && typeof p==="object"){
+      if(p.days && typeof p.days==="object"){
+        // keep only sane day values (finite, >= 0); drop anything corrupt
+        Object.keys(p.days).forEach(function(k){
+          var v = +p.days[k];
+          if(isFinite(v) && v >= 0) store.days[k] = Math.floor(v);
+        });
+      }
+      if(+p.stride>0) store.stride = +p.stride;
+      if(+p.weight>0) store.weight = +p.weight;
+      if(+p.goal>0) store.goal = +p.goal;
+      if(+p.sens>=1 && +p.sens<=10) store.sens = +p.sens;
+      if(isFinite(+p.lifetime) && +p.lifetime>=0) store.lifetime = Math.floor(+p.lifetime);
+    }}
+  }catch(e){}
+  // first run after this feature shipped: seed lifetime from the days on file
+  if(!store.lifetime){
+    Object.keys(store.days).forEach(function(k){ store.lifetime += store.days[k]; });
+  }
+  // prune to last 7 days
+  function prune(){
+    var keep = {};
+    for(var i=0;i<7;i++){ var d=new Date(); d.setDate(d.getDate()-i); keep[todayKey(d)]=1; }
+    Object.keys(store.days).forEach(function(k){ if(!keep[k]) delete store.days[k]; });
+  }
+  prune();
+  var saveTimer = null;
+  function save(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(store)); }catch(e){} }, 150);
+  }
+  function stepsToday(){ return store.days[todayKey()] || 0; }
+  function setStepsToday(n){
+    var prev = stepsToday();
+    var next = Math.max(0, Math.floor(n));
+    if(next > prev) store.lifetime += next - prev; // resets never subtract
+    store.days[todayKey()] = next; save(); render();
+  }
+
+  // ---------- elements ----------
+  function $(id){ return document.getElementById(id); }
+  var stepsNum=$("stepsNum"), ringFg=$("ringFg"), goalLine=$("goalLine"),
+      distVal=$("distVal"), calVal=$("calVal"), toggleBtn=$("toggleBtn"),
+      resetBtn=$("resetBtn"), statusDot=$("statusDot"), statusText=$("statusText"),
+      sensRange=$("sensRange"), sensOut=$("sensOut"), barsEl=$("bars"), histTotal=$("histTotal"),
+      toastEl=$("toast");
+  var CIRC = 628.3;
+
+  var toastTimer=null;
+  function toast(msg){
+    toastEl.textContent = msg; toastEl.classList.add("show");
+    clearTimeout(toastTimer); toastTimer=setTimeout(function(){ toastEl.classList.remove("show"); }, 2400);
+  }
+
+  // date line
+  var dayNames=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  var monNames=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  function paintDate(){
+    var now = new Date();
+    $("dateLine").textContent = dayNames[now.getDay()]+" "+now.getDate()+" "+monNames[now.getMonth()]+" "+now.getFullYear();
+  }
+  paintDate();
+  // If the app stays open past midnight, roll over to the new day
+  // (fresh count, fresh date line, pruned history) instead of showing
+  // yesterday's date over today's steps.
+  var currentDay = todayKey();
+  setInterval(function(){
+    if(todayKey() !== currentDay){
+      currentDay = todayKey();
+      prune();
+      paintDate();
+      render();
+    }
+  }, 30000);
+
+  // settings inputs
+  $("strideInput").value = store.stride;
+  $("weightInput").value = store.weight;
+  $("goalInput").value = store.goal;
+  sensRange.value = store.sens;
+
+  function sensLabel(v){
+    if(v<=3) return "Low";
+    if(v<=6) return "Medium";
+    if(v<=8) return "High";
+    return "Very high";
+  }
+  function threshold(){ // dynamic-acceleration peak threshold in m/s^2; higher sensitivity = lower threshold
+    return 3.4 - (store.sens * 0.24); // sens 1 -> 3.16, sens 5 -> 2.2, sens 10 -> 1.0
+  }
+
+  // ---------- rendering ----------
+  function fmt(n){ return n.toLocaleString("en-AU"); }
+  // Week summary over day values ordered oldest -> newest (last = today).
+  // streak: consecutive goal days ending today; if today is still below
+  // goal (day in progress), the run ending yesterday counts instead.
+  function weekSummary(values, goal){
+    var total=0, best=0, goalDays=0;
+    values.forEach(function(v){ total+=v; if(v>best) best=v; if(goal>0 && v>=goal) goalDays++; });
+    var streak=0, i=values.length-1;
+    if(i>=0 && !(goal>0 && values[i]>=goal)) i--; // today still in progress
+    while(i>=0 && goal>0 && values[i]>=goal){ streak++; i--; }
+    return { total: total, avg: values.length ? total/values.length : 0,
+             best: best, goalDays: goalDays, streak: streak, days: values.length };
+  }
+  function render(){
+    var s = stepsToday();
+    stepsNum.textContent = fmt(s);
+    var frac = store.goal>0 ? Math.min(s/store.goal, 1) : 0;
+    ringFg.style.strokeDashoffset = String(CIRC * (1 - frac));
+    if(s >= store.goal && store.goal>0){
+      goalLine.innerHTML = '<span class="goal-done">Goal reached — ' + fmt(store.goal) + ' steps. Nice work.</span>';
+    } else {
+      goalLine.innerHTML = "Goal: <b>"+fmt(store.goal)+"</b> steps · "+fmt(store.goal - s)+" to go";
+    }
+    var distKm = s * (store.stride/100) / 1000;
+    distVal.textContent = distKm < 1 ? Math.round(distKm*1000)+" m" : distKm.toFixed(2)+" km";
+    var kcal = distKm * store.weight * 0.9;
+    calVal.textContent = fmt(Math.round(kcal))+" kcal";
+    renderHistory();
+  }
+  var histSummaryEl = document.getElementById("histSummary");
+  function renderHistory(){
+    barsEl.innerHTML = "";
+    var total = 0, max = Math.max(store.goal, 1);
+    var weekValues = [];
+    var shortDays=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+    for(var i=6;i>=0;i--){
+      var d = new Date(); d.setDate(d.getDate()-i);
+      var v = store.days[todayKey(d)] || 0;
+      weekValues.push(v);
+      total += v; if(v>max) max=v;
+      var col = document.createElement("div");
+      col.className = "bar-col" + (i===0 ? " today" : "");
+      var val = document.createElement("div"); val.className="bar-val"; val.textContent = v>=1000 ? (Math.round(v/100)/10)+"k" : String(v);
+      var bar = document.createElement("div");
+      bar.className = "bar" + (v>0 ? " fill" : "") + (i===0 ? " today" : "");
+      bar.style.height = Math.max(4, Math.round((v/max)*64)) + "px";
+      var day = document.createElement("div"); day.className="bar-day"; day.textContent = i===0 ? "Today" : shortDays[d.getDay()];
+      col.appendChild(val); col.appendChild(bar); col.appendChild(day);
+      barsEl.appendChild(col);
+    }
+    histTotal.innerHTML = "7-day total: <b>"+fmt(total)+"</b> steps · All-time total: <b>"+fmt(store.lifetime)+"</b> steps";
+    var ws = weekSummary(weekValues, store.goal);
+    histSummaryEl.innerHTML = "Daily average <b>"+fmt(Math.round(ws.avg))+"</b> · Best day <b>"+fmt(ws.best)+"</b> steps · Goal hit <b>"+ws.goalDays+" of "+ws.days+"</b> days" +
+      (ws.streak>0 ? " · Goal streak <b>"+ws.streak+" day"+(ws.streak===1?"":"s")+"</b>" : "");
+  }
+
+  function setStatus(mode, text){
+    statusDot.className = "dot" + (mode==="on" ? " on" : mode==="warn" ? " warn" : "");
+    statusText.textContent = text;
+  }
+
+  // ---------- step detection (peak detection on dynamic acceleration) ----------
+  var counting = false;
+  var gravity = 9.81;          // low-pass estimate of gravity magnitude
+  var armed = true, lastStepTime = 0;
+  var peakVal = 0;
+
+  function onMotion(e){
+    if(!counting) return;
+    if(!sensorSeen){
+      sensorSeen = true;
+      setStatus("on", "Counting — walk with your phone in hand or pocket.");
+    }
+    var a = e.accelerationIncludingGravity;
+    if(!a || a.x===null || a.x===undefined) return;
+    var mag = Math.sqrt(a.x*a.x + a.y*a.y + a.z*a.z);
+    if(!isFinite(mag)) return;
+    // low-pass filter tracks gravity; the remainder is body movement
+    gravity = 0.82 * gravity + 0.18 * mag;
+    var dyn = mag - gravity;
+    var th = threshold();
+    var t = Date.now();
+    if(dyn > peakVal) peakVal = dyn;
+    // a step = dynamic acceleration rises above threshold, then falls back
+    // below half threshold (peak confirmed), with a refractory gap so one
+    // footfall can't count twice
+    if(armed && dyn > th){
+      armed = false;
+    } else if(!armed && dyn < th * 0.45){
+      if(t - lastStepTime > 280 && peakVal > th){
+        lastStepTime = t;
+        setStepsToday(stepsToday() + 1);
+      }
+      peakVal = 0;
+      armed = true;
+    }
+  }
+
+  var listening = false;
+  var sensorSeen = false;
+  function attachSensor(){
+    if(listening) return;
+    window.addEventListener("devicemotion", onMotion, { passive:true });
+    // Fresh-motion tracking lives in onMotion itself (it sets sensorSeen
+    // on the first event of each session); startCounting resets it per
+    // session. No one-shot probe listener here — a {once:true} probe can
+    // be consumed by an earlier session and never re-arm.
+    listening = true;
+  }
+
+  var wakeLock = null;
+  function keepAwake(on){
+    try{
+      if(on && navigator.wakeLock){ navigator.wakeLock.request("screen").then(function(w){ wakeLock = w; }).catch(function(){}); }
+      else if(wakeLock){ wakeLock.release(); wakeLock = null; }
+    }catch(e){}
+  }
+
+  function startCounting(){
+    counting = true;
+    sensorSeen = false;
+    toggleBtn.textContent = "⏸ Pause";
+    toggleBtn.classList.add("counting");
+    setStatus("", "Starting — waiting for motion data…");
+    keepAwake(true);
+    setTimeout(function(){
+      if(counting && !sensorSeen){
+        setStatus("warn", "No motion data coming in — sensor may be blocked. Manual add below still works.");
+      }
+    }, 2500);
+  }
+  function pauseCounting(msg){
+    counting = false;
+    toggleBtn.textContent = "▶ Start counting";
+    toggleBtn.classList.remove("counting");
+    setStatus("", msg || "Paused.");
+    keepAwake(false);
+  }
+
+  toggleBtn.addEventListener("click", function(){
+    if(counting){ pauseCounting(); return; }
+    // iOS 13+ requires an explicit permission tap
+    if(typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function"){
+      DeviceMotionEvent.requestPermission().then(function(res){
+        if(res === "granted"){ attachSensor(); startCounting(); }
+        else { setStatus("warn", "Motion permission denied — you can still add steps manually below."); toast("Permission denied — manual add still works"); }
+      }).catch(function(){
+        setStatus("warn", "Motion permission didn't go through — you can still add steps manually below.");
+      });
+      return;
+    }
+    if(typeof DeviceMotionEvent === "undefined"){
+      setStatus("warn", "No motion sensor found on this device — add steps manually below.");
+      toast("No motion sensor here — manual add works");
+      return;
+    }
+    attachSensor();
+    startCounting();
+  });
+
+  document.addEventListener("visibilitychange", function(){
+    if(document.hidden && counting){
+      pauseCounting("Paused — counting stops while the app isn't on screen.");
+    }
+  });
+
+  // ---------- reset (two-tap confirm, no popups) ----------
+  var resetArmed = false, resetTimer = null;
+  resetBtn.addEventListener("click", function(){
+    if(!resetArmed){
+      resetArmed = true;
+      resetBtn.textContent = "Tap again to reset";
+      resetBtn.classList.add("confirm");
+      resetTimer = setTimeout(function(){
+        resetArmed = false; resetBtn.textContent = "Reset"; resetBtn.classList.remove("confirm");
+      }, 3000);
+      return;
+    }
+    clearTimeout(resetTimer);
+    resetArmed = false; resetBtn.textContent = "Reset"; resetBtn.classList.remove("confirm");
+    setStepsToday(0);
+    toast("Today's count reset to 0");
+  });
+
+  // ---------- sensitivity ----------
+  function updateSens(){
+    store.sens = +sensRange.value;
+    sensOut.textContent = sensLabel(store.sens);
+    save();
+  }
+  sensRange.addEventListener("input", updateSens);
+  sensOut.textContent = sensLabel(store.sens);
+
+  // ---------- manual add ----------
+  $("manualBtn").addEventListener("click", function(){
+    var v = parseInt($("manualInput").value, 10);
+    if(!v || v <= 0){ toast("Enter how many steps to add first"); return; }
+    if(v > 100000){ toast("That's a lot — add up to 100,000 at a time"); return; }
+    setStepsToday(stepsToday() + v);
+    $("manualInput").value = "";
+    toast("Added " + fmt(v) + " steps");
+  });
+
+  // ---------- settings ----------
+  function bindSetting(id, key, min, max){
+    $(id).addEventListener("change", function(){
+      var v = parseFloat($(id).value);
+      if(isFinite(v) && v >= min && v <= max){ store[key] = v; save(); render(); toast("Saved"); }
+      else { $(id).value = store[key]; }
+    });
+  }
+  bindSetting("strideInput", "stride", 30, 150);
+  bindSetting("weightInput", "weight", 25, 300);
+  bindSetting("goalInput", "goal", 100, 100000);
+
+  // ---------- copy 7-day summary (share/export) ----------
+  $("copyWeekBtn").addEventListener("click", function(){
+    var fullDays=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+    var lines=["D Steps — last 7 days",""];
+    var vals=[];
+    for(var i=6;i>=0;i--){
+      var d=new Date(); d.setDate(d.getDate()-i);
+      var v = store.days[todayKey(d)] || 0;
+      vals.push(v);
+      lines.push((i===0 ? "Today" : fullDays[d.getDay()])+" "+todayKey(d)+": "+fmt(v)+" steps");
+    }
+    var ws = weekSummary(vals, store.goal);
+    lines.push("");
+    lines.push("7-day total: "+fmt(ws.total)+" steps · Daily average: "+fmt(Math.round(ws.avg))+" · Best day: "+fmt(ws.best));
+    lines.push("Goal ("+fmt(store.goal)+") hit "+ws.goalDays+" of "+ws.days+" days · All-time total: "+fmt(store.lifetime)+" steps");
+    var text = lines.join("\n");
+    function done(ok){ toast(ok ? "7-day summary copied" : "Copy didn't work on this device"); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(false); });
+    } else { done(false); }
+  });
+
+  render();
+})();
+</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1291106312008409" crossorigin="anonymous"></script>
+</body>
+</html>

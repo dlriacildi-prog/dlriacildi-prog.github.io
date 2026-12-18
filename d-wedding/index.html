@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Wedding — free</title>
+<meta name="description" content="Plan the whole wedding: countdown, budget, guests, tables, vendors and checklist, free">
+<style>
+:root{--yellow:#ffea00;--green:#3dff2e;--green-dark:#12b76a;--ink:#101400;--paper:#fdfff2;--muted:#5a633f;--card:#ffffff;--line:#dfe8b0}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);font-size:16px}
+header{background:linear-gradient(100deg,var(--yellow),var(--green));border-bottom:4px solid var(--ink);padding:14px 16px}
+header h1{margin:6px 0 0;font-size:26px}
+.wrap{max-width:980px;margin:0 auto;padding:0 12px}
+.store-link{display:inline-block;background:var(--ink);color:var(--yellow);font-weight:800;font-size:14px;padding:8px 18px;border-radius:999px;text-decoration:none;min-height:44px;line-height:28px}
+.free-badge{background:var(--ink);color:var(--green);font-size:13px;padding:3px 10px;border-radius:999px;vertical-align:middle}
+main{padding:16px 0 8px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px}
+.card h2{margin:0 0 10px;font-size:20px}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;font-size:16px;min-height:44px;background:#fff;color:var(--ink)}
+button{cursor:pointer;border:2px solid var(--ink);border-radius:10px;background:var(--yellow);color:var(--ink);font-weight:800;font-size:15px;padding:12px 16px;min-height:44px}
+button.green{background:var(--green)}
+button.small{padding:6px 12px;min-height:36px;font-size:14px}
+button.danger{background:#fff;border-color:#c0392b;color:#c0392b}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>div{flex:1;min-width:140px}
+.item{border:2px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:#fff}
+.item .meta{color:var(--muted);font-size:14px}
+.over{border-color:#c0392b;background:#fff5f5}
+.msg{min-height:22px;font-weight:700;color:#c0392b;font-size:14px}
+.okmsg{color:var(--green-dark)}
+.countdown{font-size:30px;font-weight:900}
+.pill{display:inline-block;background:var(--green);border:1.5px solid var(--ink);border-radius:999px;padding:1px 10px;font-size:13px;font-weight:800}
+.pill.red{background:#ffb3ab}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+#landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 16px;background:linear-gradient(160deg,var(--yellow) 0%,var(--green) 100%)}
+#landing .d-mark{display:inline-flex;align-items:center;justify-content:center;width:84px;height:84px;background:#fffbe6;color:#ffea00;-webkit-text-stroke:2px #111827;position:relative;border:4px solid #101400;border-radius:18px;font-weight:900;font-size:52px;line-height:1}
+#landing .d-mark span{position:absolute;right:6px;bottom:2px;font-size:18px;line-height:1;color:#111827;-webkit-text-stroke:0}
+#landing h1{margin:18px 0 0;font-size:34px}
+#landing .one-line{margin:10px 0 26px;font-size:clamp(16px,4.5vw,20px);font-weight:600}
+.big-btn{font-size:19px;padding:16px 34px;border-radius:14px}
+body.app-hidden header,body.app-hidden main,body.app-hidden .d-suite-footer{display:none}
+</style>
+</head>
+<body class="app-hidden">
+<section id="landing">
+  <span class="d-mark" aria-hidden="true">D<span>e</span></span>
+  <h1>D Wedding</h1>
+  <p class="one-line">Countdown, budget, guests, tables, vendors and the checklist — one calm plan.</p>
+  <button class="big-btn" id="enterBtn" type="button">Start planning</button>
+</section>
+<header>
+  <div class="wrap">
+    <a class="store-link" href="../">&#8592; D Store</a>
+    <h1>D Wedding <span class="free-badge">Free</span></h1>
+  </div>
+</header>
+<main class="wrap">
+  <p class="msg" id="msg" role="alert"></p>
+
+  <section class="card">
+    <h2>The big day</h2>
+    <div class="row">
+      <div><label for="wedDate">Wedding date</label><input id="wedDate" type="date"></div>
+      <div><label for="wedNames">Couple names</label><input id="wedNames" type="text" placeholder="e.g. Alex &amp; Sam"></div>
+    </div>
+    <p><button id="saveDateBtn" type="button">Save</button></p>
+    <div id="countdown"></div>
+  </section>
+
+  <section class="card">
+    <h2>Budget health</h2>
+    <div id="budgetSummary"></div>
+    <div class="row">
+      <div><label for="budCat">Category *</label><input id="budCat" type="text" placeholder="e.g. Venue, Catering, Dress"></div>
+      <div><label for="budBudget">Budgeted ($)</label><input id="budBudget" type="number" step="0.01" min="0"></div>
+      <div><label for="budSpent">Spent so far ($)</label><input id="budSpent" type="number" step="0.01" min="0"></div>
+    </div>
+    <p><button id="addBudgetBtn" type="button">Add budget category</button></p>
+    <div id="budgetList"></div>
+  </section>
+
+  <section class="card">
+    <h2>Guests</h2>
+    <div id="guestSummary"></div>
+    <div class="row">
+      <div><label for="guestName">Guest name *</label><input id="guestName" type="text"></div>
+      <div><label for="guestSide">Side / group</label><input id="guestSide" type="text" placeholder="e.g. Partner A family, friends"></div>
+      <div><label for="guestParty">Party size</label><input id="guestParty" type="number" min="1" value="1"></div>
+    </div>
+    <div class="row">
+      <div><label for="guestRsvp">RSVP</label><select id="guestRsvp"><option value="invited">Invited</option><option value="confirmed">Confirmed</option><option value="declined">Declined</option><option value="maybe">Maybe</option></select></div>
+      <div><label for="guestMeal">Meal choice</label><input id="guestMeal" type="text" placeholder="e.g. Beef, Veg, Kids"></div>
+      <div><label for="guestTable">Table / seating group</label><input id="guestTable" type="text" placeholder="e.g. Table 3"></div>
+    </div>
+    <p><button id="addGuestBtn" type="button">Add guest</button></p>
+    <div id="guestList"></div>
+  </section>
+
+  <section class="card">
+    <h2>Vendors</h2>
+    <div id="vendorSummary"></div>
+    <div class="row">
+      <div><label for="venName">Vendor name *</label><input id="venName" type="text"></div>
+      <div><label for="venService">Service</label><input id="venService" type="text" placeholder="e.g. Photographer"></div>
+    </div>
+    <div class="row">
+      <div><label for="venCost">Total cost ($)</label><input id="venCost" type="number" step="0.01" min="0"></div>
+      <div><label for="venPaid">Paid so far incl. deposit ($)</label><input id="venPaid" type="number" step="0.01" min="0"></div>
+    </div>
+    <p><button id="addVendorBtn" type="button">Add vendor</button></p>
+    <div id="vendorList"></div>
+  </section>
+
+  <section class="card">
+    <h2>Checklist</h2>
+    <p><button id="seedTasksBtn" type="button" class="green">Load the standard checklist</button></p>
+    <div class="row">
+      <div><label for="taskTitle">Task *</label><input id="taskTitle" type="text"></div>
+      <div><label for="taskDays">Days before the wedding</label><input id="taskDays" type="number" min="0" value="30"></div>
+    </div>
+    <p><button id="addTaskBtn" type="button">Add task</button></p>
+    <div id="taskList"></div>
+  </section>
+
+  <!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+</main>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>D Wedding — part of the Big D system</p><p>We're not here to f spiders</p></div>
+<script>
+// === LOGIC START ===
+var RSVPS = ['invited','confirmed','declined','maybe'];
+function emptyWedState(){ return {date:'', names:'', budget:[], guests:[], vendors:[], tasks:[], seq:0}; }
+function wedNextId(state, prefix){ state.seq += 1; return prefix + state.seq; }
+function isValidWedDate(s){ if(typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; var d = new Date(s + 'T00:00:00Z'); return !isNaN(d.getTime()) && d.toISOString().slice(0,10) === s; }
+function wedDaysBetween(a, b){ var da = new Date(a + 'T00:00:00Z'), db = new Date(b + 'T00:00:00Z'); return Math.round((db - da) / 86400000); }
+function wedAddDays(dateStr, n){ var d = new Date(dateStr + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0,10); }
+function wmoney(n){ return Math.round(Number(n || 0) * 100) / 100; }
+function wfmt(n){ return '$' + wmoney(n).toLocaleString('en-AU', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+function daysToWedding(state, today){ if(!isValidWedDate(state.date) || !isValidWedDate(today)) return null; return wedDaysBetween(today, state.date); }
+function setWeddingDate(state, date, names){
+  if(!isValidWedDate(date)) return {ok:false, error:'Pick a valid wedding date'};
+  state.date = date; state.names = String(names || '').trim();
+  return {ok:true};
+}
+function addBudgetLine(state, input){
+  if(!input || !String(input.category||'').trim()) return {ok:false, error:'Category is required'};
+  var b = Number(input.budgeted), s = Number(input.spent);
+  if(input.budgeted !== '' && input.budgeted !== null && input.budgeted !== undefined && (isNaN(b) || b < 0)) return {ok:false, error:'Budgeted amount must be zero or more'};
+  if(input.spent !== '' && input.spent !== null && input.spent !== undefined && (isNaN(s) || s < 0)) return {ok:false, error:'Spent amount must be zero or more'};
+  var line = {id: wedNextId(state,'b'), category: String(input.category).trim(), budgeted: wmoney(isNaN(b) ? 0 : b), spent: wmoney(isNaN(s) ? 0 : s)};
+  state.budget.push(line);
+  return {ok:true, line: line};
+}
+function setBudgetSpent(state, id, spent){
+  var line = null; for(var i=0;i<state.budget.length;i++){ if(state.budget[i].id === id) line = state.budget[i]; }
+  if(!line) return {ok:false, error:'Budget category not found'};
+  var s = Number(spent);
+  if(isNaN(s) || s < 0) return {ok:false, error:'Spent amount must be zero or more'};
+  line.spent = wmoney(s);
+  return {ok:true, line: line};
+}
+function budgetHealth(state){
+  var rows = state.budget.map(function(l){
+    var diff = wmoney(l.budgeted - l.spent);
+    return {id: l.id, category: l.category, budgeted: l.budgeted, spent: l.spent, remaining: diff, over: l.spent > l.budgeted, pctUsed: l.budgeted > 0 ? Math.round(l.spent / l.budgeted * 1000) / 10 : (l.spent > 0 ? 100 : 0)};
+  });
+  var tb = rows.reduce(function(s,r){ return s + r.budgeted; }, 0);
+  var ts = rows.reduce(function(s,r){ return s + r.spent; }, 0);
+  return {rows: rows, totalBudgeted: wmoney(tb), totalSpent: wmoney(ts), totalRemaining: wmoney(tb - ts), overCount: rows.filter(function(r){ return r.over; }).length, overallPct: tb > 0 ? Math.round(ts / tb * 1000) / 10 : 0};
+}
+function addGuest(state, input){
+  if(!input || !String(input.name||'').trim()) return {ok:false, error:'Guest name is required'};
+  var party = parseInt(input.partySize, 10);
+  if(isNaN(party) || party < 1) party = 1;
+  var rsvp = RSVPS.indexOf(input.rsvp) >= 0 ? input.rsvp : 'invited';
+  var g = {id: wedNextId(state,'g'), name: String(input.name).trim(), side: String(input.side||'').trim(), partySize: party, rsvp: rsvp, meal: String(input.meal||'').trim(), table: String(input.table||'').trim()};
+  state.guests.push(g);
+  return {ok:true, guest: g};
+}
+function setGuestRsvp(state, id, rsvp){
+  if(RSVPS.indexOf(rsvp) < 0) return {ok:false, error:'Unknown RSVP status'};
+  for(var i=0;i<state.guests.length;i++){ if(state.guests[i].id === id){ state.guests[i].rsvp = rsvp; return {ok:true}; } }
+  return {ok:false, error:'Guest not found'};
+}
+function guestRollup(state){
+  var r = {entries: state.guests.length, invitedHeads: 0, confirmedHeads: 0, declinedHeads: 0, maybeHeads: 0, awaitingHeads: 0, meals: {}, tables: {}};
+  state.guests.forEach(function(g){
+    if(g.rsvp === 'confirmed'){ r.confirmedHeads += g.partySize; if(g.meal){ r.meals[g.meal] = (r.meals[g.meal] || 0) + g.partySize; } if(g.table){ r.tables[g.table] = (r.tables[g.table] || 0) + g.partySize; } }
+    else if(g.rsvp === 'declined'){ r.declinedHeads += g.partySize; }
+    else if(g.rsvp === 'maybe'){ r.maybeHeads += g.partySize; }
+    else { r.awaitingHeads += g.partySize; }
+    if(g.rsvp !== 'declined') r.invitedHeads += g.partySize;
+  });
+  return r;
+}
+function addVendor(state, input){
+  if(!input || !String(input.name||'').trim()) return {ok:false, error:'Vendor name is required'};
+  var cost = Number(input.cost), paid = Number(input.paid);
+  if(input.cost !== '' && input.cost !== null && input.cost !== undefined && (isNaN(cost) || cost < 0)) return {ok:false, error:'Cost must be zero or more'};
+  if(input.paid !== '' && input.paid !== null && input.paid !== undefined && (isNaN(paid) || paid < 0)) return {ok:false, error:'Paid amount must be zero or more'};
+  var v = {id: wedNextId(state,'v'), name: String(input.name).trim(), service: String(input.service||'').trim(), cost: wmoney(isNaN(cost) ? 0 : cost), paid: wmoney(isNaN(paid) ? 0 : paid)};
+  state.vendors.push(v);
+  return {ok:true, vendor: v};
+}
+function vendorBalance(state){
+  var rows = state.vendors.map(function(v){ return {id: v.id, name: v.name, service: v.service, cost: v.cost, paid: v.paid, owing: wmoney(v.cost - v.paid), settled: v.cost > 0 && v.paid >= v.cost}; });
+  return {rows: rows, totalCost: wmoney(rows.reduce(function(s,r){ return s + r.cost; }, 0)), totalPaid: wmoney(rows.reduce(function(s,r){ return s + r.paid; }, 0)), totalOwing: wmoney(rows.reduce(function(s,r){ return s + r.owing; }, 0))};
+}
+function defaultChecklist(){
+  return [
+    {title:'Book the venue', daysBefore: 365}, {title:'Book photographer', daysBefore: 300},
+    {title:'Book celebrant', daysBefore: 270}, {title:'Buy outfits', daysBefore: 180},
+    {title:'Order cake', daysBefore: 120}, {title:'Send invitations', daysBefore: 90},
+    {title:'Book hair and makeup trial', daysBefore: 60}, {title:'Finalise guest list and seating', daysBefore: 30},
+    {title:'Confirm all vendors', daysBefore: 14}, {title:'Pick up outfits and rings check', daysBefore: 7},
+    {title:'Pack an emergency kit', daysBefore: 1}
+  ];
+}
+function seedChecklist(state){
+  var added = 0;
+  defaultChecklist().forEach(function(t){
+    var exists = state.tasks.some(function(x){ return x.title === t.title; });
+    if(!exists){ state.tasks.push({id: wedNextId(state,'t'), title: t.title, daysBefore: t.daysBefore, done: false}); added++; }
+  });
+  return added;
+}
+function addTask(state, input){
+  if(!input || !String(input.title||'').trim()) return {ok:false, error:'Task title is required'};
+  var d = parseInt(input.daysBefore, 10);
+  if(isNaN(d) || d < 0) return {ok:false, error:'Days before must be zero or more'};
+  var task = {id: wedNextId(state,'t'), title: String(input.title).trim(), daysBefore: d, done: false};
+  state.tasks.push(task);
+  return {ok:true, task: task};
+}
+function taskDueDate(state, task){ if(!isValidWedDate(state.date)) return ''; return wedAddDays(state.date, -task.daysBefore); }
+function sortedTasks(state){
+  return state.tasks.slice().sort(function(a,b){ return b.daysBefore - a.daysBefore; }).map(function(task){
+    return {id: task.id, title: task.title, daysBefore: task.daysBefore, done: task.done, dueDate: taskDueDate(state, task)};
+  });
+}
+function toggleTask(state, id){
+  for(var i=0;i<state.tasks.length;i++){ if(state.tasks[i].id === id){ state.tasks[i].done = !state.tasks[i].done; return state.tasks[i].done; } }
+  return null;
+}
+function removeWedById(list, id){ for(var i=0;i<list.length;i++){ if(list[i].id === id){ list.splice(i,1); return true; } } return false; }
+// === LOGIC END ===
+
+var KEY = 'd-wedding:state';
+var state = emptyWedState();
+try { var saved = localStorage.getItem(KEY); if(saved){ var parsed = JSON.parse(saved); if(parsed && parsed.budget) state = parsed; } } catch(e){}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+function todayStr(){ var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function showMsg(text, ok){ var el = document.getElementById('msg'); el.textContent = text || ''; el.className = 'msg' + (ok ? ' okmsg' : ''); }
+function render(){
+  document.getElementById('wedDate').value = state.date || '';
+  document.getElementById('wedNames').value = state.names || '';
+  var days = daysToWedding(state, todayStr());
+  var cd = document.getElementById('countdown');
+  if(days === null) cd.innerHTML = '<p>Set your wedding date to start the countdown.</p>';
+  else if(days > 0) cd.innerHTML = '<p class="countdown">' + days + ' days to go' + (state.names ? ' — ' + esc(state.names) : '') + '</p>';
+  else if(days === 0) cd.innerHTML = '<p class="countdown">Today is the day!</p>';
+  else cd.innerHTML = '<p class="countdown">Married ' + (-days) + ' days ago — congratulations!</p>';
+  var bh = budgetHealth(state);
+  var bs = '<p><strong>Budgeted:</strong> ' + wfmt(bh.totalBudgeted) + ' · <strong>Spent:</strong> ' + wfmt(bh.totalSpent) + ' (' + bh.overallPct + '%) · <strong>Remaining:</strong> ' + wfmt(bh.totalRemaining) + (bh.overCount ? ' · <span class="pill red">' + bh.overCount + ' categor' + (bh.overCount === 1 ? 'y' : 'ies') + ' over budget</span>' : '') + '</p>';
+  if(bh.rows.length){ bs += '<table><tr><th>Category</th><th>Budget</th><th>Spent</th><th>Under / over</th></tr>' + bh.rows.map(function(r){ return '<tr' + (r.over ? ' class="over"' : '') + '><td>' + esc(r.category) + '</td><td>' + wfmt(r.budgeted) + '</td><td>' + wfmt(r.spent) + ' (' + r.pctUsed + '%)</td><td>' + (r.over ? 'Over by ' + wfmt(-r.remaining) : wfmt(r.remaining) + ' left') + '</td></tr>'; }).join('') + '</table>'; }
+  document.getElementById('budgetSummary').innerHTML = bs;
+  var bl = '';
+  bh.rows.forEach(function(r){ bl += '<div class="item"><strong>' + esc(r.category) + '</strong> <span class="meta">update spent:</span> <input type="number" step="0.01" min="0" value="' + r.spent + '" data-spent-for="' + r.id + '" style="max-width:130px;display:inline-block;min-height:36px;padding:6px"> <button type="button" class="small" data-save-spent="' + r.id + '">Save spent</button> <button type="button" class="small danger" data-del-budget="' + r.id + '">Remove</button></div>'; });
+  document.getElementById('budgetList').innerHTML = bl;
+  var gr = guestRollup(state);
+  var mealText = Object.keys(gr.meals).map(function(k){ return esc(k) + ': ' + gr.meals[k]; }).join(' · ');
+  var tableText = Object.keys(gr.tables).map(function(k){ return esc(k) + ': ' + gr.tables[k]; }).join(' · ');
+  document.getElementById('guestSummary').innerHTML = '<p><strong>' + gr.entries + ' guest entries · ' + gr.invitedHeads + ' invited heads</strong><br>Confirmed: ' + gr.confirmedHeads + ' · Maybe: ' + gr.maybeHeads + ' · Still to reply: ' + gr.awaitingHeads + ' · Declined: ' + gr.declinedHeads + (mealText ? '<br>Meals (confirmed): ' + mealText : '') + (tableText ? '<br>Tables (confirmed heads): ' + tableText : '') + '</p>';
+  var gl = '';
+  state.guests.forEach(function(g){ gl += '<div class="item"><strong>' + esc(g.name) + '</strong> <span class="meta">×' + g.partySize + (g.side ? ' · ' + esc(g.side) : '') + (g.meal ? ' · meal: ' + esc(g.meal) : '') + (g.table ? ' · ' + esc(g.table) : '') + '</span> <select data-rsvp-for="' + g.id + '" style="max-width:150px;display:inline-block;min-height:36px;padding:6px">' + RSVPS.map(function(r){ return '<option value="' + r + '"' + (g.rsvp === r ? ' selected' : '') + '>' + r + '</option>'; }).join('') + '</select> <button type="button" class="small danger" data-del-guest="' + g.id + '">Remove</button></div>'; });
+  document.getElementById('guestList').innerHTML = gl || '<p>No guests yet.</p>';
+  var vb = vendorBalance(state);
+  document.getElementById('vendorSummary').innerHTML = '<p><strong>Total vendor cost:</strong> ' + wfmt(vb.totalCost) + ' · <strong>Paid (incl. deposits):</strong> ' + wfmt(vb.totalPaid) + ' · <strong>Still owing:</strong> ' + wfmt(vb.totalOwing) + '</p>';
+  var vl = '';
+  vb.rows.forEach(function(r){ vl += '<div class="item"><strong>' + esc(r.name) + '</strong>' + (r.service ? ' <span class="meta">' + esc(r.service) + '</span>' : '') + '<br><span class="meta">Cost ' + wfmt(r.cost) + ' · paid ' + wfmt(r.paid) + ' · owing ' + wfmt(r.owing) + (r.settled ? ' · <span class="pill">Settled</span>' : '') + '</span> <button type="button" class="small danger" data-del-vendor="' + r.id + '">Remove</button></div>'; });
+  document.getElementById('vendorList').innerHTML = vl || '<p>No vendors yet.</p>';
+  var tl = '';
+  sortedTasks(state).forEach(function(task){ tl += '<div class="item"><label style="display:flex;gap:10px;align-items:center;margin:0;font-size:16px"><input type="checkbox" data-task-toggle="' + task.id + '"' + (task.done ? ' checked' : '') + ' style="width:24px;height:24px;min-height:24px"> <span' + (task.done ? ' style="text-decoration:line-through"' : '') + '>' + esc(task.title) + '</span></label> <span class="meta">' + task.daysBefore + ' days before' + (task.dueDate ? ' · due ' + esc(task.dueDate) : ' · set the wedding date to see the due date') + '</span> <button type="button" class="small danger" data-del-task="' + task.id + '">Remove</button></div>'; });
+  document.getElementById('taskList').innerHTML = tl || '<p>No tasks yet — load the standard checklist or add your own.</p>';
+}
+document.getElementById('enterBtn').addEventListener('click', function(){ document.body.classList.remove('app-hidden'); });
+document.getElementById('saveDateBtn').addEventListener('click', function(){
+  var r = setWeddingDate(state, document.getElementById('wedDate').value, document.getElementById('wedNames').value);
+  if(!r.ok){ showMsg(r.error); return; }
+  save(); render(); showMsg('Wedding date saved.', true);
+});
+document.getElementById('addBudgetBtn').addEventListener('click', function(){
+  var r = addBudgetLine(state, {category: document.getElementById('budCat').value, budgeted: document.getElementById('budBudget').value, spent: document.getElementById('budSpent').value});
+  if(!r.ok){ showMsg(r.error); return; }
+  save(); render(); showMsg('Budget category added.', true);
+});
+document.getElementById('addGuestBtn').addEventListener('click', function(){
+  var r = addGuest(state, {name: document.getElementById('guestName').value, side: document.getElementById('guestSide').value, partySize: document.getElementById('guestParty').value, rsvp: document.getElementById('guestRsvp').value, meal: document.getElementById('guestMeal').value, table: document.getElementById('guestTable').value});
+  if(!r.ok){ showMsg(r.error); return; }
+  save(); render(); showMsg('Guest added.', true);
+});
+document.getElementById('addVendorBtn').addEventListener('click', function(){
+  var r = addVendor(state, {name: document.getElementById('venName').value, service: document.getElementById('venService').value, cost: document.getElementById('venCost').value, paid: document.getElementById('venPaid').value});
+  if(!r.ok){ showMsg(r.error); return; }
+  save(); render(); showMsg('Vendor added.', true);
+});
+document.getElementById('seedTasksBtn').addEventListener('click', function(){ var n = seedChecklist(state); save(); render(); showMsg(n ? ('Added ' + n + ' checklist tasks.') : 'Checklist already loaded.', true); });
+document.getElementById('addTaskBtn').addEventListener('click', function(){
+  var r = addTask(state, {title: document.getElementById('taskTitle').value, daysBefore: document.getElementById('taskDays').value});
+  if(!r.ok){ showMsg(r.error); return; }
+  save(); render(); showMsg('Task added.', true);
+});
+document.addEventListener('click', function(ev){
+  var el = ev.target;
+  if(el.getAttribute('data-del-budget')){ removeWedById(state.budget, el.getAttribute('data-del-budget')); save(); render(); }
+  else if(el.getAttribute('data-del-guest')){ removeWedById(state.guests, el.getAttribute('data-del-guest')); save(); render(); }
+  else if(el.getAttribute('data-del-vendor')){ removeWedById(state.vendors, el.getAttribute('data-del-vendor')); save(); render(); }
+  else if(el.getAttribute('data-del-task')){ removeWedById(state.tasks, el.getAttribute('data-del-task')); save(); render(); }
+  else if(el.getAttribute('data-save-spent')){ var id = el.getAttribute('data-save-spent'); var input = document.querySelector('input[data-spent-for="' + id + '"]'); var r = setBudgetSpent(state, id, input ? input.value : ''); if(!r.ok){ showMsg(r.error); return; } save(); render(); showMsg('Spent updated.', true); }
+});
+document.addEventListener('change', function(ev){
+  var el = ev.target;
+  if(el.getAttribute('data-rsvp-for')){ var r = setGuestRsvp(state, el.getAttribute('data-rsvp-for'), el.value); if(r.ok){ save(); render(); } }
+  else if(el.getAttribute('data-task-toggle')){ toggleTask(state, el.getAttribute('data-task-toggle')); save(); render(); }
+});
+render();
+</script>
+</body>
+</html>

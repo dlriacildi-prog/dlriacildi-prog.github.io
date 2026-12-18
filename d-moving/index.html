@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Moving — free</title>
+<meta name="description" content="Plan the house move: numbered boxes, room checklists, printable labels and find-anything search, free">
+<style>
+:root{--yellow:#ffea00;--green:#3dff2e;--green-dark:#12b76a;--ink:#101400;--paper:#fdfff2;--muted:#5a633f;--card:#ffffff;--line:#dfe8b0}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);font-size:16px}
+header{background:linear-gradient(100deg,var(--yellow),var(--green));border-bottom:4px solid var(--ink);padding:14px 16px}
+header h1{margin:6px 0 0;font-size:26px}
+.wrap{max-width:980px;margin:0 auto;padding:0 12px}
+.store-link{display:inline-block;background:var(--ink);color:var(--yellow);font-weight:800;font-size:14px;padding:8px 18px;border-radius:999px;text-decoration:none;min-height:44px;line-height:28px}
+.free-badge{background:var(--ink);color:var(--green);font-size:13px;padding:3px 10px;border-radius:999px;vertical-align:middle}
+main{padding:16px 0 8px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px}
+.card h2{margin:0 0 10px;font-size:20px}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;font-size:16px;min-height:44px;background:#fff;color:var(--ink)}
+button{cursor:pointer;border:2px solid var(--ink);border-radius:10px;background:var(--yellow);color:var(--ink);font-weight:800;font-size:15px;padding:12px 16px;min-height:44px}
+button.green{background:var(--green)}
+button.small{padding:6px 12px;min-height:36px;font-size:14px}
+button.danger{background:#fff;border-color:#c0392b;color:#c0392b}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>div{flex:1;min-width:140px}
+.item{border:2px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:#fff}
+.item .meta{color:var(--muted);font-size:14px}
+.msg{min-height:22px;font-weight:700;color:#c0392b;font-size:14px}
+.okmsg{color:var(--green-dark)}
+.countdown{font-size:30px;font-weight:900}
+.pill{display:inline-block;background:var(--green);border:1.5px solid var(--ink);border-radius:999px;padding:1px 10px;font-size:13px;font-weight:800}
+.pill.red{background:#ffb3ab}
+.boxlabel{border:4px solid var(--ink);border-radius:8px;padding:18px;margin:12px 0;text-align:center;background:#fff;page-break-inside:avoid}
+.boxlabel .num{font-size:56px;font-weight:900;line-height:1}
+.boxlabel .room{font-size:30px;font-weight:900;text-transform:uppercase}
+.boxlabel .fragile{font-size:24px;font-weight:900;color:#c0392b;border:3px solid #c0392b;border-radius:8px;display:inline-block;padding:2px 16px;margin-top:8px}
+.boxlabel .contents{font-size:15px;color:var(--muted);margin-top:8px}
+#landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 16px;background:linear-gradient(160deg,var(--yellow) 0%,var(--green) 100%)}
+#landing .d-mark{display:inline-flex;align-items:center;justify-content:center;width:84px;height:84px;background:#fffbe6;color:#ffea00;-webkit-text-stroke:2px #111827;position:relative;border:4px solid #101400;border-radius:18px;font-weight:900;font-size:52px;line-height:1}
+#landing .d-mark span{position:absolute;right:6px;bottom:2px;font-size:18px;line-height:1;color:#111827;-webkit-text-stroke:0}
+#landing h1{margin:18px 0 0;font-size:34px}
+#landing .one-line{margin:10px 0 26px;font-size:clamp(16px,4.5vw,20px);font-weight:600}
+.big-btn{font-size:19px;padding:16px 34px;border-radius:14px}
+body.app-hidden header,body.app-hidden main,body.app-hidden .d-suite-footer{display:none}
+@media print{ header,#landing,.no-print{display:none !important} body{background:#fff} .card{border:none;padding:0} }
+</style>
+</head>
+<body class="app-hidden">
+<section id="landing">
+  <span class="d-mark" aria-hidden="true">D<span>e</span></span>
+  <h1>D Moving</h1>
+  <p class="one-line">Numbered boxes, room checklists and labels — know where everything is.</p>
+  <button class="big-btn" id="enterBtn" type="button">Plan my move</button>
+</section>
+<header>
+  <div class="wrap">
+    <a class="store-link" href="../">&#8592; D Store</a>
+    <h1>D Moving <span class="free-badge">Free</span></h1>
+  </div>
+</header>
+<main class="wrap">
+  <p class="msg" id="msg" role="alert"></p>
+
+  <section class="card no-print">
+    <h2>Moving day</h2>
+    <div class="row">
+      <div><label for="moveDate">Moving date</label><input id="moveDate" type="date"></div>
+    </div>
+    <p><button id="saveDateBtn" type="button">Save date</button></p>
+    <div id="countdown"></div>
+    <div id="progress"></div>
+  </section>
+
+  <section class="card no-print">
+    <h2>Find it</h2>
+    <label for="findBox">Search every box by contents, room or number</label>
+    <input id="findBox" type="text" placeholder="e.g. kettle, plates, box 3…">
+    <div id="findResults"></div>
+  </section>
+
+  <section class="card no-print">
+    <h2>Add a box</h2>
+    <div class="row">
+      <div><label for="boxRoom">Destination room *</label><input id="boxRoom" type="text" placeholder="e.g. Kitchen, Main bedroom, Garage"></div>
+      <div><label for="boxFrom">Packing from (old room)</label><input id="boxFrom" type="text"></div>
+    </div>
+    <label for="boxContents">Contents (one item per line) *</label>
+    <textarea id="boxContents" placeholder="Kettle&#10;Toaster&#10;Mugs x6"></textarea>
+    <label style="display:flex;gap:10px;align-items:center;font-size:16px"><input type="checkbox" id="boxFragile" style="width:24px;height:24px;min-height:24px"> Fragile — handle with care</label>
+    <p><button id="addBoxBtn" type="button">Add box (auto-numbered)</button></p>
+    <div id="boxList"></div>
+  </section>
+
+  <section class="card">
+    <h2>Box labels</h2>
+    <p class="no-print">One big label per box: number, destination room and fragile warning. Print this section and tape one to each box.</p>
+    <p class="no-print"><button id="printLabelsBtn" type="button" class="green">Print labels</button></p>
+    <div id="labelList"></div>
+  </section>
+
+  <section class="card no-print">
+    <h2>Packing checklist</h2>
+    <p><button id="seedTasksBtn" type="button" class="green">Load the standard room-by-room checklist</button></p>
+    <div class="row">
+      <div><label for="taskRoom">Room</label><input id="taskRoom" type="text" placeholder="e.g. Kitchen"></div>
+      <div><label for="taskTitle">Task *</label><input id="taskTitle" type="text" placeholder="e.g. Defrost the freezer"></div>
+      <div><label for="taskDays">Days before moving day</label><input id="taskDays" type="number" min="0" value="7"></div>
+    </div>
+    <p><button id="addTaskBtn" type="button">Add task</button></p>
+    <div id="taskList"></div>
+  </section>
+
+  <!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+</main>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>D Moving — part of the Big D system</p><p>We're not here to f spiders</p></div>
+<script>
+// === LOGIC START ===
+function emptyMoveState(){ return {moveDate:'', boxes:[], tasks:[], seq:0}; }
+function moveNextId(state, prefix){ state.seq += 1; return prefix + state.seq; }
+function isValidMoveDate(s){ if(typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; var d = new Date(s + 'T00:00:00Z'); return !isNaN(d.getTime()) && d.toISOString().slice(0,10) === s; }
+function moveDaysBetween(a, b){ var da = new Date(a + 'T00:00:00Z'), db = new Date(b + 'T00:00:00Z'); return Math.round((db - da) / 86400000); }
+function moveAddDays(dateStr, n){ var d = new Date(dateStr + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0,10); }
+function daysToMove(state, today){ if(!isValidMoveDate(state.moveDate) || !isValidMoveDate(today)) return null; return moveDaysBetween(today, state.moveDate); }
+function setMoveDate(state, date){
+  if(!isValidMoveDate(date)) return {ok:false, error:'Pick a valid moving date'};
+  state.moveDate = date;
+  return {ok:true};
+}
+function parseContents(text){
+  return String(text || '').split(/\r?\n/).map(function(x){ return x.trim(); }).filter(function(x){ return x.length > 0; });
+}
+function nextBoxNumber(state){
+  var max = 0;
+  state.boxes.forEach(function(b){ if(b.number > max) max = b.number; });
+  return max + 1;
+}
+function addBox(state, input){
+  if(!input || !String(input.room||'').trim()) return {ok:false, error:'Destination room is required'};
+  var contents = Array.isArray(input.contents) ? input.contents.map(function(x){ return String(x).trim(); }).filter(function(x){ return x; }) : parseContents(input.contents);
+  if(!contents.length) return {ok:false, error:'List at least one thing in the box'};
+  var box = {id: moveNextId(state,'b'), number: nextBoxNumber(state), room: String(input.room).trim(), fromRoom: String(input.fromRoom||'').trim(), contents: contents, fragile: !!input.fragile, packed: true};
+  state.boxes.push(box);
+  return {ok:true, box: box};
+}
+function findBoxById(state, id){ for(var i=0;i<state.boxes.length;i++){ if(state.boxes[i].id === id) return state.boxes[i]; } return null; }
+function findBoxes(state, query){
+  var q = String(query || '').trim().toLowerCase();
+  if(!q) return state.boxes.slice();
+  return state.boxes.filter(function(b){
+    if(String(b.number) === q) return true;
+    if(b.room.toLowerCase().indexOf(q) >= 0) return true;
+    if(b.fromRoom && b.fromRoom.toLowerCase().indexOf(q) >= 0) return true;
+    return b.contents.some(function(c){ return c.toLowerCase().indexOf(q) >= 0; });
+  });
+}
+function boxLabel(box){
+  var lines = ['BOX ' + box.number, String(box.room || '').toUpperCase()];
+  if(box.fragile) lines.push('FRAGILE');
+  lines.push(box.contents.join(', '));
+  return lines;
+}
+function boxesByRoom(state){
+  var out = {};
+  state.boxes.forEach(function(b){ if(!out[b.room]) out[b.room] = {room: b.room, boxes: 0, items: 0, fragile: 0}; out[b.room].boxes++; out[b.room].items += b.contents.length; if(b.fragile) out[b.room].fragile++; });
+  return Object.keys(out).sort().map(function(k){ return out[k]; });
+}
+function defaultPackingChecklist(){
+  return [
+    {room:'Whole house', title:'Book removalist or truck', daysBefore: 28},
+    {room:'Whole house', title:'Redirect mail and update address', daysBefore: 14},
+    {room:'Kitchen', title:'Use up freezer food', daysBefore: 7},
+    {room:'Kitchen', title:'Defrost the freezer', daysBefore: 1},
+    {room:'Kitchen', title:'Pack an essentials box: kettle, mugs, tea, snacks', daysBefore: 1},
+    {room:'Bathroom', title:'Pack toiletries and medicines last', daysBefore: 1},
+    {room:'Bedroom', title:'Strip beds and pack bedding', daysBefore: 0},
+    {room:'Lounge', title:'Unplug and photograph TV cable setup', daysBefore: 2},
+    {room:'Garage', title:'Drain fuel from mower and tools', daysBefore: 3},
+    {room:'Whole house', title:'Final walkthrough: every cupboard and drawer', daysBefore: 0}
+  ];
+}
+function seedMoveTasks(state){
+  var added = 0;
+  defaultPackingChecklist().forEach(function(t){
+    var exists = state.tasks.some(function(x){ return x.title === t.title; });
+    if(!exists){ state.tasks.push({id: moveNextId(state,'t'), room: t.room, title: t.title, daysBefore: t.daysBefore, done: false}); added++; }
+  });
+  return added;
+}
+function addMoveTask(state, input){
+  if(!input || !String(input.title||'').trim()) return {ok:false, error:'Task title is required'};
+  var d = parseInt(input.daysBefore, 10);
+  if(isNaN(d) || d < 0) return {ok:false, error:'Days before must be zero or more'};
+  var task = {id: moveNextId(state,'t'), room: String(input.room||'').trim(), title: String(input.title).trim(), daysBefore: d, done: false};
+  state.tasks.push(task);
+  return {ok:true, task: task};
+}
+function moveTaskDueDate(state, task){ if(!isValidMoveDate(state.moveDate)) return ''; return moveAddDays(state.moveDate, -task.daysBefore); }
+function sortedMoveTasks(state){
+  return state.tasks.slice().sort(function(a,b){ return b.daysBefore - a.daysBefore; }).map(function(task){
+    return {id: task.id, room: task.room, title: task.title, daysBefore: task.daysBefore, done: task.done, dueDate: moveTaskDueDate(state, task)};
+  });
+}
+function toggleMoveTask(state, id){
+  for(var i=0;i<state.tasks.length;i++){ if(state.tasks[i].id === id){ state.tasks[i].done = !state.tasks[i].done; return state.tasks[i].done; } }
+  return null;
+}
+function packingProgress(state){
+  var totalTasks = state.tasks.length;
+  var doneTasks = state.tasks.filter(function(x){ return x.done; }).length;
+  return {boxes: state.boxes.length, items: state.boxes.reduce(function(s,b){ return s + b.contents.length; }, 0), fragileBoxes: state.boxes.filter(function(b){ return b.fragile; }).length, totalTasks: totalTasks, doneTasks: doneTasks, taskPct: totalTasks ? Math.round(doneTasks / totalTasks * 100) : 0, byRoom: boxesByRoom(state)};
+}
+function removeMoveById(list, id){ for(var i=0;i<list.length;i++){ if(list[i].id === id){ list.splice(i,1); return true; } } return false; }
+// === LOGIC END ===
+
+var KEY = 'd-moving:state';
+var state = emptyMoveState();
+try { var saved = localStorage.getItem(KEY); if(saved){ var parsed = JSON.parse(saved); if(parsed && parsed.boxes) state = parsed; } } catch(e){}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+function todayStr(){ var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function showMsg(text, ok){ var el = document.getElementById('msg'); el.textContent = text || ''; el.className = 'msg' + (ok ? ' okmsg' : ''); }
+function boxItemHtml(b){
+  return '<div class="item"><strong>Box ' + b.number + '</strong> → ' + esc(b.room) + (b.fragile ? ' <span class="pill red">FRAGILE</span>' : '') + (b.fromRoom ? '<br><span class="meta">Packed from: ' + esc(b.fromRoom) + '</span>' : '') + '<br><span class="meta">' + b.contents.map(esc).join(', ') + '</span> <button type="button" class="small danger" data-del-box="' + b.id + '">Remove</button></div>';
+}
+function render(){
+  document.getElementById('moveDate').value = state.moveDate || '';
+  var days = daysToMove(state, todayStr());
+  var cd = document.getElementById('countdown');
+  if(days === null) cd.innerHTML = '<p>Set your moving date to start the countdown.</p>';
+  else if(days > 0) cd.innerHTML = '<p class="countdown">' + days + ' days until moving day</p>';
+  else if(days === 0) cd.innerHTML = '<p class="countdown">Moving day is today — good luck!</p>';
+  else cd.innerHTML = '<p class="countdown">Moved ' + (-days) + ' days ago</p>';
+  var p = packingProgress(state);
+  var pr = '<p><strong>' + p.boxes + ' boxes · ' + p.items + ' items listed · ' + p.fragileBoxes + ' fragile</strong><br>Checklist: ' + p.doneTasks + ' of ' + p.totalTasks + ' tasks done (' + p.taskPct + '%)</p>';
+  if(p.byRoom.length){ pr += '<p>' + p.byRoom.map(function(r){ return esc(r.room) + ': ' + r.boxes + ' box(es), ' + r.items + ' item(s)' + (r.fragile ? ', ' + r.fragile + ' fragile' : ''); }).join('<br>') + '</p>'; }
+  document.getElementById('progress').innerHTML = pr;
+  var q = document.getElementById('findBox').value;
+  var found = findBoxes(state, q);
+  document.getElementById('findResults').innerHTML = q ? (found.length ? found.map(boxItemHtml).join('') : '<p>No box matches that search.</p>') : '';
+  document.getElementById('boxList').innerHTML = state.boxes.length ? state.boxes.map(boxItemHtml).join('') : '<p>No boxes yet.</p>';
+  var ll = '';
+  state.boxes.forEach(function(b){ ll += '<div class="boxlabel"><div class="num">BOX ' + b.number + '</div><div class="room">' + esc(b.room) + '</div>' + (b.fragile ? '<div class="fragile">FRAGILE</div>' : '') + '<div class="contents">' + b.contents.map(esc).join(' · ') + '</div></div>'; });
+  document.getElementById('labelList').innerHTML = ll || '<p>No boxes yet — labels appear here as you add boxes.</p>';
+  var tl = '';
+  sortedMoveTasks(state).forEach(function(task){ tl += '<div class="item"><label style="display:flex;gap:10px;align-items:center;margin:0;font-size:16px"><input type="checkbox" data-task-toggle="' + task.id + '"' + (task.done ? ' checked' : '') + ' style="width:24px;height:24px;min-height:24px"> <span' + (task.done ? ' style="text-decoration:line-through"' : '') + '>' + esc(task.title) + '</span></label> <span class="meta">' + (task.room ? esc(task.room) + ' · ' : '') + task.daysBefore + ' days before' + (task.dueDate ? ' · due ' + esc(task.dueDate) : ' · set the moving date to see the due date') + '</span> <button type="button" class="small danger" data-del-task="' + task.id + '">Remove</button></div>'; });
+  document.getElementById('taskList').innerHTML = tl || '<p>No tasks yet — load the standard checklist or add your own.</p>';
+}
+document.getElementById('enterBtn').addEventListener('click', function(){ document.body.classList.remove('app-hidden'); });
+document.getElementById('saveDateBtn').addEventListener('click', function(){
+  var r = setMoveDate(state, document.getElementById('moveDate').value);
+  if(!r.ok){ showMsg(r.error); return; }
+  save(); render(); showMsg('Moving date saved.', true);
+});
+document.getElementById('addBoxBtn').addEventListener('click', function(){
+  var r = addBox(state, {room: document.getElementById('boxRoom').value, fromRoom: document.getElementById('boxFrom').value, contents: document.getElementById('boxContents').value, fragile: document.getElementById('boxFragile').checked});
+  if(!r.ok){ showMsg(r.error); return; }
+  document.getElementById('boxContents').value = ''; document.getElementById('boxFragile').checked = false;
+  save(); render(); showMsg('Box ' + r.box.number + ' added.', true);
+});
+document.getElementById('findBox').addEventListener('input', render);
+document.getElementById('printLabelsBtn').addEventListener('click', function(){ window.print(); });
+document.getElementById('seedTasksBtn').addEventListener('click', function(){ var n = seedMoveTasks(state); save(); render(); showMsg(n ? ('Added ' + n + ' checklist tasks.') : 'Checklist already loaded.', true); });
+document.getElementById('addTaskBtn').addEventListener('click', function(){
+  var r = addMoveTask(state, {room: document.getElementById('taskRoom').value, title: document.getElementById('taskTitle').value, daysBefore: document.getElementById('taskDays').value});
+  if(!r.ok){ showMsg(r.error); return; }
+  save(); render(); showMsg('Task added.', true);
+});
+document.addEventListener('click', function(ev){
+  var el = ev.target;
+  if(el.getAttribute('data-del-box')){ removeMoveById(state.boxes, el.getAttribute('data-del-box')); save(); render(); }
+  else if(el.getAttribute('data-del-task')){ removeMoveById(state.tasks, el.getAttribute('data-del-task')); save(); render(); }
+});
+document.addEventListener('change', function(ev){
+  var el = ev.target;
+  if(el.getAttribute('data-task-toggle')){ toggleMoveTask(state, el.getAttribute('data-task-toggle')); save(); render(); }
+});
+render();
+</script>
+</body>
+</html>

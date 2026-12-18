@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Shifts — free</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px}.logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}.logo sup{font-size:13px;position:absolute;top:3px;right:5px}
+h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+.card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+.row{display:flex;gap:8px}.row>*{flex:1}button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+button.primary{background:#ffea00;color:#111;font-weight:800;width:100%}button.small{font-size:13px;padding:8px}
+.err{color:#ff9d7a;font-size:14px;min-height:18px}.big{font-size:28px;font-weight:900;color:#ffea00}
+.tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+.d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}a{color:#ffd94d}
+.shift{border-top:1px solid #2e3944;padding:8px 0}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Shifts</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+<div class="card"><h2>Honest limits — read first</h2>
+<p><strong>Personal estimates only.</strong> D Shifts tracks your own shifts and estimates your pay from the hourly rate and multipliers <em>you</em> enter. It is <strong>not</strong> employer rostering, <strong>not</strong> payroll, and it does <strong>not</strong> interpret any award or agreement. Penalty multipliers here are simple numbers you set yourself — they are not official award rates, and award rates change, so check your real payslip.</p>
+<p>Everything is stored on this device only. No account, nothing sent anywhere.</p></div>
+
+<div class="card"><h2>Your rates (you set these)</h2>
+<label for="jobName">Job name</label><input id="jobName" type="text" placeholder="e.g. Cafe, Warehouse">
+<label for="baseRate">Base hourly rate ($)</label><input id="baseRate" type="number" min="0" step="0.01" value="30">
+<div class="row">
+<div><label for="multWeekend">Weekend multiplier (×)</label><input id="multWeekend" type="number" min="0" step="0.05" value="1.5"></div>
+<div><label for="multHoliday">Public holiday multiplier (×)</label><input id="multHoliday" type="number" min="0" step="0.05" value="2"></div>
+<div><label for="multNight">Night / overtime multiplier (×)</label><input id="multNight" type="number" min="0" step="0.05" value="1.25"></div>
+</div>
+<button class="small" id="saveSettings" style="margin-top:8px">Save rates</button><div class="err" id="settingsMsg"></div></div>
+
+<div class="card"><h2>Add a shift</h2>
+<label for="shiftDate">Date</label><input id="shiftDate" type="date">
+<div class="row">
+<div><label for="shiftStart">Start</label><input id="shiftStart" type="time" value="09:00"></div>
+<div><label for="shiftEnd">End (next day is fine — overnight shifts work)</label><input id="shiftEnd" type="time" value="17:00"></div>
+<div><label for="shiftBreak">Unpaid break (minutes)</label><input id="shiftBreak" type="number" min="0" step="5" value="30"></div>
+</div>
+<label for="shiftKind">Rate type</label><select id="shiftKind">
+<option value="base">Base rate</option><option value="weekend">Weekend (your multiplier)</option>
+<option value="holiday">Public holiday (your multiplier)</option><option value="night">Night / overtime (your multiplier)</option>
+</select>
+<label for="shiftNote">Note / shift-swap note</label><input id="shiftNote" type="text" placeholder="e.g. Swapped Sat with Sam — owes me a Sunday">
+<button class="primary" id="addShift" style="margin-top:10px">Add shift</button>
+<div class="err" id="shiftErr"></div></div>
+
+<div class="card"><h2>Week view &amp; estimated pay</h2>
+<label for="weekPick">Week starting (any day in the week works)</label><input id="weekPick" type="date">
+<div id="totals"></div>
+<div id="weekList"></div></div>
+
+<div class="card"><h2>All shifts</h2><div id="allList">No shifts yet.</div>
+<div class="row" style="margin-top:8px"><button class="small" id="exportCsv">Export CSV</button><button class="small" id="clearAll">Clear all shifts</button></div>
+<div class="err" id="exportMsg"></div></div>
+
+<div class="card"><h2>Payslip checker — expected vs actual (our extra)</h2>
+<p>Enter what you were actually paid for a period and D Shifts compares it with your estimate from the shifts above, and flags any shortfall in dollars.</p>
+<div class="row">
+<div><label for="checkFrom">Period from</label><input id="checkFrom" type="date"></div>
+<div><label for="checkTo">Period to</label><input id="checkTo" type="date"></div>
+</div>
+<label for="actualPaid">Actually paid ($, gross)</label><input id="actualPaid" type="number" min="0" step="0.01">
+<button class="primary" id="runCheck" style="margin-top:10px">Check my payslip</button>
+<div id="checkResult"></div></div>
+
+<p style="font-size:12px;color:#aeb9c2">Estimates only, from rates you entered. Not payroll, not an official payslip, and not award interpretation. If a payslip looks wrong, raise it with your employer or check the official sources yourself.</p>
+</main>
+<footer><!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on --><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+<p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+<p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+<p>What app do you want free next?</p>
+<p>We're not here to f spiders</p>
+<p>D Shifts — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+function round2(n){ return Math.round((+n||0)*100)/100; }
+function timeToMinutes(t){
+ if(typeof t!=='string') return null;
+ const m=/^(\d{1,2}):(\d{2})$/.exec(t.trim()); if(!m) return null;
+ const h=+m[1], mi=+m[2]; if(h<0||h>23||mi<0||mi>59) return null;
+ return h*60+mi;
+}
+function shiftDurationMinutes(start,end){
+ const s=timeToMinutes(start), e=timeToMinutes(end);
+ if(s==null||e==null) return null;
+ let d=e-s; if(d<=0) d+=1440; // overnight shift crosses midnight
+ return d;
+}
+function paidMinutes(start,end,breakMin){
+ const d=shiftDurationMinutes(start,end); if(d==null) return null;
+ const b=+breakMin; if(!isFinite(b)||b<0||b>=d) return null;
+ return d-b;
+}
+function multiplierFor(kind,settings){
+ const mults=(settings&&settings.multipliers)||{};
+ if(kind==='weekend') return +mults.weekend;
+ if(kind==='holiday') return +mults.holiday;
+ if(kind==='night') return +mults.night;
+ return 1;
+}
+function shiftPay(shift,settings){
+ if(!shift||!settings) return null;
+ const pm=paidMinutes(shift.start,shift.end,shift.breakMin); if(pm==null) return null;
+ const rate=+settings.rate; const mult=multiplierFor(shift.kind,settings);
+ if(!isFinite(rate)||rate<0||!isFinite(mult)||mult<0) return null;
+ const hours=pm/60;
+ return {paidMinutes:pm,hours:round2(hours),multiplier:mult,pay:round2(hours*rate*mult)};
+}
+function validateShift(s){
+ if(!s||typeof s!=='object') return {ok:false,errors:['shift missing']};
+ const errs=[];
+ if(typeof s.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s.date)) errs.push('date must be YYYY-MM-DD');
+ if(timeToMinutes(s.start)==null) errs.push('start time is not valid');
+ if(timeToMinutes(s.end)==null) errs.push('end time is not valid');
+ if(!errs.length&&paidMinutes(s.start,s.end,s.breakMin)==null) errs.push('break must be less than the shift length');
+ if(!['base','weekend','holiday','night'].includes(s.kind)) errs.push('rate type is not valid');
+ return errs.length?{ok:false,errors:errs}:{ok:true,errors:[]};
+}
+function validateSettings(st){
+ if(!st||typeof st!=='object') return {ok:false,errors:['settings missing']};
+ const errs=[]; const rate=+st.rate;
+ if(!isFinite(rate)||rate<=0||rate>10000) errs.push('rate must be more than 0');
+ const mults=st.multipliers||{};
+ ['weekend','holiday','night'].forEach(k=>{ const v=+mults[k]; if(!isFinite(v)||v<=0||v>10) errs.push(k+' multiplier must be more than 0 and at most 10'); });
+ return errs.length?{ok:false,errors:errs}:{ok:true,errors:[]};
+}
+function dateKey(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function weekStartKey(dateStr){
+ const d=new Date(dateStr+'T00:00:00'); if(isNaN(d)) return null;
+ const dow=(d.getDay()+6)%7; // Monday = 0
+ d.setDate(d.getDate()-dow); return dateKey(d);
+}
+function addDaysKey(dateStr,days){ const d=new Date(dateStr+'T00:00:00'); d.setDate(d.getDate()+days); return dateKey(d); }
+function periodTotals(shifts,settings,fromKey,toKey){
+ let hours=0,pay=0,count=0;
+ (Array.isArray(shifts)?shifts:[]).forEach(s=>{ if(s.date>=fromKey&&s.date<=toKey){ const p=shiftPay(s,settings); if(p){ hours+=p.hours; pay+=p.pay; count++; } } });
+ return {hours:round2(hours),pay:round2(pay),count};
+}
+function weekTotals(shifts,settings,anyDateStr){
+ const ws=weekStartKey(anyDateStr); if(!ws) return null;
+ const week=periodTotals(shifts,settings,ws,addDaysKey(ws,6));
+ const fortnight=periodTotals(shifts,settings,ws,addDaysKey(ws,13));
+ return {weekStart:ws,week,fortnight};
+}
+function payslipCheck(expectedPay,actualPay){
+ const exp=round2(expectedPay), act=round2(actualPay);
+ if(!isFinite(exp)||!isFinite(act)) return null;
+ const diff=round2(act-exp);
+ return {expected:exp,actual:act,diff,shortfall:diff<0?round2(-diff):0,flag:diff<0?'SHORTFALL':(diff>0?'OVER':'MATCH')};
+}
+function shiftsToCSV(shifts,settings){
+ const rows=[['date','start','end','break_minutes','rate_type','paid_hours','multiplier','estimated_pay','note'].join(',')];
+ (Array.isArray(shifts)?shifts:[]).slice().sort((a,b)=>a.date<b.date?-1:1).forEach(s=>{
+  const p=shiftPay(s,settings); if(!p) return;
+  const note=String(s.note||'').replace(/"/g,'""');
+  rows.push([s.date,s.start,s.end,s.breakMin,s.kind,p.hours,p.multiplier,p.pay.toFixed(2),'"'+note+'"'].join(','));
+ });
+ return rows.join('\n');
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let state=loadJSON('dshifts',{settings:{job:'',rate:30,multipliers:{weekend:1.5,holiday:2,night:1.25}},shifts:[]});
+if(!state.settings) state.settings={job:'',rate:30,multipliers:{weekend:1.5,holiday:2,night:1.25}};
+if(!Array.isArray(state.shifts)) state.shifts=[];
+function save(){ try{ localStorage.setItem('dshifts',JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function money(n){ return '$'+(+n).toFixed(2); }
+const $=id=>document.getElementById(id);
+function fillSettings(){ $('jobName').value=state.settings.job||''; $('baseRate').value=state.settings.rate; $('multWeekend').value=state.settings.multipliers.weekend; $('multHoliday').value=state.settings.multipliers.holiday; $('multNight').value=state.settings.multipliers.night; }
+$('saveSettings').addEventListener('click',()=>{ const st={job:$('jobName').value.trim().slice(0,60),rate:+$('baseRate').value,multipliers:{weekend:+$('multWeekend').value,holiday:+$('multHoliday').value,night:+$('multNight').value}}; const v=validateSettings(st); if(!v.ok){ $('settingsMsg').textContent=v.errors.join('; '); return; } state.settings=st; save(); $('settingsMsg').textContent='Rates saved.'; render(); });
+$('addShift').addEventListener('click',()=>{ const s={date:$('shiftDate').value,start:$('shiftStart').value,end:$('shiftEnd').value,breakMin:+$('shiftBreak').value,kind:$('shiftKind').value,note:$('shiftNote').value.trim().slice(0,120)}; const v=validateShift(s); if(!v.ok){ $('shiftErr').textContent=v.errors.join('; '); return; } $('shiftErr').textContent=''; state.shifts.push(s); save(); $('shiftNote').value=''; render(); });
+function shiftLine(s){ const p=shiftPay(s,state.settings); return '<div class="shift"><strong>'+esc(s.date)+'</strong> '+esc(s.start)+'–'+esc(s.end)+' <span class="tag">'+esc(s.kind)+'</span><br>'+(p? p.hours+' paid hrs × '+money(state.settings.rate)+' × '+p.multiplier+' = <strong>'+money(p.pay)+'</strong>' : 'check this shift')+(s.note? '<br>Note: '+esc(s.note):'')+' <button class="small" data-del="'+esc(s.date+'|'+s.start+'|'+s.end)+'">Delete</button></div>'; }
+function render(){
+ const today=dateKey(new Date()); if(!$('weekPick').value) $('weekPick').value=today;
+ const t=weekTotals(state.shifts,state.settings,$('weekPick').value||today);
+ if(t){ $('totals').innerHTML='<p class="big">'+money(t.week.pay)+' <span style="font-size:15px">est. this week</span></p><p>Week of '+t.weekStart+': '+t.week.hours+' paid hrs, '+t.week.count+' shifts. Fortnight from '+t.weekStart+': <strong>'+money(t.fortnight.pay)+'</strong> ('+t.fortnight.hours+' hrs, '+t.fortnight.count+' shifts).</p>';
+  const ws=t.weekStart, we=addDaysKey(ws,6); const list=state.shifts.filter(s=>s.date>=ws&&s.date<=we).sort((a,b)=>a.date<b.date?-1:1);
+  $('weekList').innerHTML=list.length?list.map(shiftLine).join(''):'<p>No shifts in this week yet.</p>'; }
+ $('allList').innerHTML=state.shifts.length? state.shifts.slice().sort((a,b)=>a.date<b.date?1:-1).map(shiftLine).join('') : 'No shifts yet.';
+}
+document.addEventListener('click',e=>{ const b=e.target.closest('button[data-del]'); if(!b) return; const parts=b.dataset.del.split('|'); const i=state.shifts.findIndex(s=>s.date===parts[0]&&s.start===parts[1]&&s.end===parts[2]); if(i>=0){ state.shifts.splice(i,1); save(); render(); } });
+$('weekPick').addEventListener('change',render);
+$('exportCsv').addEventListener('click',()=>{ if(!state.shifts.length){ $('exportMsg').textContent='Add a shift first.'; return; } const csv=shiftsToCSV(state.shifts,state.settings); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='d-shifts.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); $('exportMsg').textContent='CSV downloaded.'; });
+$('clearAll').addEventListener('click',()=>{ if(confirm('Delete all shifts on this device?')){ state.shifts=[]; save(); render(); } });
+$('runCheck').addEventListener('click',()=>{ const from=$('checkFrom').value,to=$('checkTo').value,act=+$('actualPaid').value; if(!from||!to||!isFinite(act)){ $('checkResult').innerHTML='<p>Pick both dates and enter what you were actually paid.</p>'; return; } const t=periodTotals(state.shifts,state.settings,from,to); const r=payslipCheck(t.pay,act); if(!r){ $('checkResult').innerHTML='<p>Could not run that check.</p>'; return; }
+ $('checkResult').innerHTML='<p>Expected (your estimate): <strong>'+money(r.expected)+'</strong> for '+t.hours+' paid hrs across '+t.count+' shifts.<br>Actually paid: <strong>'+money(r.actual)+'</strong>.<br>'+(r.flag==='SHORTFALL'? '<strong style="color:#ff9d7a">Shortfall flagged: '+money(r.shortfall)+' less than your estimate.</strong> Check the hours and rate type on those shifts, then raise it with your employer if it still does not add up.' : r.flag==='OVER'? 'You were paid '+money(r.diff)+' more than your estimate — nice one.' : 'Matches your estimate exactly.')+'</p>'; });
+$('shiftDate').value=dateKey(new Date()); fillSettings(); render();
+</script>
+</body>
+</html>

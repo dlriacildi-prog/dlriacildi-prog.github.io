@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Fast — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800;width:100%} button.small{font-size:13px;padding:8px}
+ button.sel{background:#ffea00;color:#111;font-weight:700}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .hist{border-bottom:1px solid #2e3944;padding:8px 0;font-size:14px;color:#d7dee5}.hist:last-child{border-bottom:none}
+ .big{font-size:34px;font-weight:800;text-align:center;color:#fff}
+ .ringwrap{text-align:center}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+ .note{font-size:12px;color:#aeb9c2;border:1px solid #3a4753;border-radius:8px;padding:8px}
+ .stage{border-left:3px solid #3a4753;padding:6px 10px;margin:6px 0;font-size:14px;color:#d7dee5}
+ .stage.on{border-left-color:#ffea00;color:#fff}
+ .bar-row{display:flex;align-items:center;gap:8px;font-size:12px;color:#aeb9c2;margin:3px 0}
+ .bar{height:12px;background:#ffea00;border-radius:3px;min-width:2px}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Fast</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>100% private — on this device only</h2>
+ <p>No account, no cloud, no data taken. Your fasts, history, notes and weight log stay in this browser on this device, and you can download a full copy of your own data any time below.</p>
+ <p class="note"><strong>Timer and log only:</strong> D Fast is a fasting timer and log. It is not a medical app, it does not provide medical advice, and it makes no health-outcome or weight-loss claims. A weight note is just a note you write for yourself. If you have health concerns, talk to a doctor.</p></div>
+
+ <div class="card"><h2>Your fast</h2>
+ <div class="ringwrap">
+ <svg width="180" height="180" viewBox="0 0 180 180"><circle cx="90" cy="90" r="78" fill="none" stroke="#2e3944" stroke-width="12"/><circle id="ring" cx="90" cy="90" r="78" fill="none" stroke="#ffea00" stroke-width="12" stroke-linecap="round" stroke-dasharray="490.1" stroke-dashoffset="490.1" transform="rotate(-90 90 90)"/></svg>
+ <div class="big" id="timerBig">Not fasting</div>
+ <p id="timerDetail">Pick a schedule below and tap Start fast.</p>
+ </div>
+ <label>Schedule</label>
+ <div class="row" id="presetBox"></div>
+ <label for="customHours">Custom fast length (hours, 1–72)</label>
+ <input id="customHours" type="number" min="1" max="72" step="0.5" placeholder="e.g. 14">
+ <div class="err" id="fastErr"></div>
+ <button class="primary" id="startBtn">Start fast</button>
+ <label for="weightNote">Weight note (optional, saved with this fast when you end it)</label>
+ <input id="weightNote" placeholder="e.g. morning weight or any note for yourself">
+ <button class="primary" id="endBtn" style="margin-top:8px">End fast &amp; save to history</button>
+ </div>
+
+ <div class="card"><h2>Fasting stages — general information only</h2>
+ <p>Commonly described phases of a fast, shown for general information. They are rough guides, not measurements of your body and not medical advice. While a fast is running, the stage for your elapsed time is highlighted.</p>
+ <div id="stageList"></div></div>
+
+ <div class="card"><h2>Eating-window planner</h2>
+ <p>Got a dinner or event? Work backwards from it: tell D Fast when the eating window should end, and it works out when the window opens and when your fast starts. This is the extra the paid apps don't give you.</p>
+ <label for="eventTime">Eating window ends (date &amp; time)</label>
+ <input id="eventTime" type="datetime-local">
+ <label for="planHours">Fast length for this plan (hours)</label>
+ <input id="planHours" type="number" min="1" max="72" step="0.5" value="16">
+ <div class="err" id="planErr"></div>
+ <button class="primary" id="planBtn">Work out my plan</button>
+ <p id="planOut"></p>
+ </div>
+
+ <div class="card"><h2>Streaks &amp; weekly trends</h2><div id="stats"></div></div>
+
+ <div class="card"><h2>Fast history</h2><div id="history"></div></div>
+
+ <div class="card"><h2>Weight log</h2>
+ <p>Your own dated weight entries, kept on this device only. This is a log, not a medical record and not advice — it just shows the numbers you entered, and the change since your first entry.</p>
+ <div class="row"><div><label for="wDate">Date</label><input id="wDate" type="date"></div>
+ <div><label for="wKg">Weight (kg)</label><input id="wKg" type="number" min="20" max="400" step="0.1" placeholder="e.g. 82.5"></div></div>
+ <div class="err" id="wMsg"></div>
+ <button class="primary" id="wAdd">Add weight</button>
+ <p id="wSummary"></p><div id="wChart"></div><div id="wList"></div></div>
+
+ <div class="card"><h2>Your data — you own it</h2>
+ <div class="row"><button class="small" id="exportBtn">Download my data (JSON)</button>
+ <button class="small" id="clearBtn">Delete everything</button></div>
+ <label for="importFile">Import a D Fast JSON file</label><input id="importFile" type="file" accept=".json,application/json">
+ <div class="err" id="ioMsg"></div></div>
+</main>
+<footer><div class="banner-slot"><!-- PENDING ADSENSE REACTIVATION -->Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Fast — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const PRESETS = {'16:8':16,'18:6':18,'20:4':20,'OMAD':23};
+function isValidDateString(s){
+  if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d=new Date(s+'T00:00:00Z'); return !isNaN(d) && d.toISOString().slice(0,10)===s;
+}
+function addDays(iso,days){ const d=new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+days); return d.toISOString().slice(0,10); }
+function validHours(h){ return typeof h==='number' && isFinite(h) && h>=1 && h<=72; }
+function validateCurrent(raw){
+  const errors=[];
+  if(!raw||typeof raw!=='object') return {ok:false,errors:['fast is missing'],fast:null};
+  if(typeof raw.startMs!=='number'||!isFinite(raw.startMs)||raw.startMs<=0) errors.push('a real start time is required');
+  if(!validHours(raw.targetHours)) errors.push('fast length must be between 1 and 72 hours');
+  if(errors.length) return {ok:false,errors:errors,fast:null};
+  return {ok:true,errors:[],fast:{startMs:raw.startMs,targetHours:raw.targetHours}};
+}
+function fastProgress(current,nowMs){
+  if(!current) return null;
+  const targetMs=current.targetHours*3600000;
+  const elapsedMs=Math.max(0,nowMs-current.startMs);
+  const remainingMs=Math.max(0,targetMs-elapsedMs);
+  return {elapsedMs:elapsedMs,remainingMs:remainingMs,targetMs:targetMs,
+    pct:targetMs?Math.min(100,Math.round(elapsedMs/targetMs*1000)/10):0,done:elapsedMs>=targetMs};
+}
+function formatDuration(ms){
+  if(typeof ms!=='number'||!isFinite(ms)||ms<0) ms=0;
+  const s=Math.floor(ms/1000); const h=Math.floor(s/3600), m=Math.floor((s%3600)/60), sec=s%60;
+  const pad=n=>String(n).padStart(2,'0');
+  return h+':'+pad(m)+':'+pad(sec);
+}
+function validateCompleted(raw){
+  const errors=[];
+  if(!raw||typeof raw!=='object') return {ok:false,errors:['entry is missing'],entry:null};
+  if(typeof raw.startMs!=='number'||!isFinite(raw.startMs)||raw.startMs<=0) errors.push('a real start time is required');
+  if(typeof raw.endMs!=='number'||!isFinite(raw.endMs)||raw.endMs<=0) errors.push('a real end time is required');
+  if(errors.length===0&&raw.endMs<raw.startMs) errors.push('end cannot be before start');
+  if(!validHours(raw.targetHours)) errors.push('fast length must be between 1 and 72 hours');
+  if(errors.length) return {ok:false,errors:errors,entry:null};
+  const durMs=raw.endMs-raw.startMs;
+  return {ok:true,errors:[],entry:{startMs:raw.startMs,endMs:raw.endMs,targetHours:raw.targetHours,
+    durationHours:Math.round(durMs/360000)/10, reachedTarget:durMs>=raw.targetHours*3600000,
+    weightNote:typeof raw.weightNote==='string'?raw.weightNote.trim().slice(0,200):''}};
+}
+function sortHistory(list){ return (Array.isArray(list)?list.slice():[]).sort((a,b)=>a.startMs-b.startMs); }
+function endDateOf(entry){ return new Date(entry.endMs).toISOString().slice(0,10); }
+function computeStreak(history,todayIso){
+  const days=new Set(sortHistory(history).map(endDateOf));
+  let streak=0; let cur=todayIso;
+  if(!days.has(cur)) cur=addDays(cur,-1);
+  while(days.has(cur)){ streak++; cur=addDays(cur,-1); }
+  return streak;
+}
+function weeklyTrends(history,todayIso){
+  const start=addDays(todayIso,-6);
+  const inWeek=sortHistory(history).filter(e=>{ const d=endDateOf(e); return d>=start&&d<=todayIso; });
+  return {fasts:inWeek.length,
+    totalHours:Math.round(inWeek.reduce((x,e)=>x+e.durationHours,0)*10)/10,
+    reached:inWeek.filter(e=>e.reachedTarget).length,
+    totalAll:sortHistory(history).length};
+}
+function planEatingWindow(eventIso,fastHours){
+  // eventIso: 'YYYY-MM-DDTHH:MM' — the moment the eating window ENDS.
+  const errors=[];
+  if(typeof eventIso!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(eventIso)||!isValidDateString(eventIso.slice(0,10))) errors.push('pick a real date and time for the event');
+  if(!validHours(fastHours)) errors.push('fast length must be between 1 and 72 hours');
+  if(errors.length) return {ok:false,errors:errors,plan:null};
+  const endMs=new Date(eventIso).getTime();
+  if(isNaN(endMs)) return {ok:false,errors:['pick a real date and time for the event'],plan:null};
+  const eatingHours=24-fastHours>0?24-fastHours:0;
+  const eatStartMs=endMs-eatingHours*3600000;
+  return {ok:true,errors:[],plan:{eatStartMs:eatStartMs,eatEndMs:endMs,fastStartMs:endMs,
+    nextEatMs:endMs+fastHours*3600000,eatingHours:eatingHours,fastHours:fastHours}};
+}
+const STAGES=[
+ {from:0,  to:4,  name:'Getting started', note:'The first few hours after your last meal.'},
+ {from:4,  to:8,  name:'Settling in', note:'Hunger often comes in waves and passes.'},
+ {from:8,  to:12, name:'Cruising', note:'Many people find this stretch feels steady.'},
+ {from:12, to:16, name:'Deep fast', note:'Past the half-day mark — a common daily target zone.'},
+ {from:16, to:20, name:'Extended', note:'Beyond a 16-hour fast. Take care and stop if you feel unwell.'},
+ {from:20, to:24, name:'Long fast', note:'Approaching a full day. Break the fast gently.'},
+ {from:24, to:Infinity, name:'Beyond 24 hours', note:'Long fasts are not for everyone — medical guidance is recommended.'}
+];
+function stageForHours(h){
+  const hrs=Number(h); if(!isFinite(hrs)||hrs<0) return null;
+  for(const s of STAGES) if(hrs>=s.from&&hrs<s.to) return s;
+  return STAGES[STAGES.length-1];
+}
+function validateWeightEntry(raw){
+  const errors=[];
+  if(!raw||typeof raw!=='object') return {ok:false,errors:['entry is missing'],entry:null};
+  if(!isValidDateString(raw.date)) errors.push('a real date is required');
+  const k=Number(raw.kg);
+  if(!isFinite(k)||k<20||k>400) errors.push('weight must be between 20 and 400 kg');
+  if(errors.length) return {ok:false,errors:errors,entry:null};
+  return {ok:true,errors:[],entry:{date:raw.date,kg:Math.round(k*10)/10}};
+}
+function sortWeights(log){ return (Array.isArray(log)?log.slice():[]).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0); }
+function addWeight(log,dateIso,kg){
+  const v=validateWeightEntry({date:dateIso,kg:kg});
+  if(!v.ok) return null;
+  const out=(Array.isArray(log)?log:[]).filter(w=>w.date!==dateIso);
+  out.push(v.entry);
+  return sortWeights(out);
+}
+function weightChange(log){
+  const l=Array.isArray(log)?log:[]; if(l.length<2) return null;
+  return Math.round((l[l.length-1].kg-l[0].kg)*10)/10;
+}
+function chartBars(log,maxBars){
+  const l=sortWeights(log).slice(-(maxBars||12)); if(!l.length) return [];
+  const vals=l.map(w=>w.kg); const min=Math.min.apply(null,vals), max=Math.max.apply(null,vals); const span=(max-min)||1;
+  return l.map(w=>({date:w.date, kg:w.kg, pct:20+Math.round((w.kg-min)/span*80)}));
+}
+function exportData(state){
+  return JSON.stringify({app:'d-fast',version:1,current:state.current||null,history:sortHistory(state.history||[]),weights:sortWeights(state.weights||[])},null,2);
+}
+function parseImport(text){
+  let j; try{ j=JSON.parse(text); }catch(e){ return {ok:false,errors:['that file is not valid JSON'],state:null}; }
+  if(!j||typeof j!=='object'||!Array.isArray(j.history)) return {ok:false,errors:['that file does not look like a D Fast export'],state:null};
+  const errors=[]; const history=[];
+  j.history.forEach(r=>{ const v=validateCompleted(r); if(v.ok) history.push(v.entry); else errors.push('a saved fast was skipped: '+v.errors.join('; ')); });
+  let current=null;
+  if(j.current){ const v=validateCurrent(j.current); if(v.ok) current=v.fast; else errors.push('the in-progress fast was skipped'); }
+  const weights=[];
+  if(Array.isArray(j.weights)) j.weights.forEach(r=>{ const v=validateWeightEntry(r); if(v.ok) weights.push(v.entry); else errors.push('a weight entry was skipped: '+v.errors.join('; ')); });
+  return {ok:errors.length===0,errors:errors,state:{current:current,history:sortHistory(history),weights:sortWeights(weights)}};
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let saved=loadJSON('dfast',{current:null,history:[]});
+let state={current:null,history:[]};
+if(saved&&saved.current){ const v=validateCurrent(saved.current); if(v.ok) state.current=v.fast; }
+if(saved&&Array.isArray(saved.history)) saved.history.forEach(r=>{ const v=validateCompleted(r); if(v.ok) state.history.push(v.entry); });
+state.history=sortHistory(state.history);
+function save(){ try{ localStorage.setItem('dfast', JSON.stringify(state)); }catch(e){} }
+let weights=[];
+(function(){ const raw=loadJSON('dfast-weights',[]); if(Array.isArray(raw)) raw.forEach(r=>{ const v=validateWeightEntry(r); if(v.ok) weights.push(v.entry); }); weights=sortWeights(weights); })();
+function saveWeights(){ try{ localStorage.setItem('dfast-weights', JSON.stringify(weights)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+let chosenHours=16;
+const presetBox=document.getElementById('presetBox');
+Object.keys(PRESETS).forEach(name=>{
+  const b=document.createElement('button'); b.type='button'; b.className='small'+(PRESETS[name]===16?' sel':''); b.textContent=name+' ('+PRESETS[name]+'h)';
+  b.addEventListener('click',()=>{ chosenHours=PRESETS[name]; document.getElementById('customHours').value='';
+    presetBox.querySelectorAll('button').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); });
+  presetBox.appendChild(b);
+});
+function todayIso(){ return new Date().toLocaleDateString('en-CA'); }
+function renderTimer(){
+  const big=document.getElementById('timerBig'), det=document.getElementById('timerDetail'), ring=document.getElementById('ring');
+  if(!state.current){ big.textContent='Not fasting'; det.textContent='Pick a schedule below and tap Start fast.'; ring.style.strokeDashoffset='490.1'; return; }
+  const p=fastProgress(state.current,Date.now());
+  big.textContent=formatDuration(p.elapsedMs);
+  det.innerHTML='Target '+esc(state.current.targetHours)+'h · Elapsed '+formatDuration(p.elapsedMs)+' · Remaining '+formatDuration(p.remainingMs)+(p.done?' · <strong>Target reached</strong> — end the fast whenever you are ready.':'');
+  ring.style.strokeDashoffset=String(490.1*(1-p.pct/100));
+}
+function renderStats(){
+  const box=document.getElementById('stats'); const t=weeklyTrends(state.history,todayIso()); const streak=computeStreak(state.history,todayIso());
+  box.innerHTML='<p><span class="tag">Current streak: '+streak+' day'+(streak===1?'':'s')+'</span><span class="tag">Fasts (last 7 days): '+t.fasts+'</span><span class="tag">Hours fasted (last 7 days): '+t.totalHours+'</span><span class="tag">Targets reached (last 7 days): '+t.reached+'</span><span class="tag">Total fasts logged: '+t.totalAll+'</span></p>'+
+   (t.totalAll?'':'<p>No completed fasts yet — your streaks and weekly trends build from your own history, nothing is guessed.</p>');
+}
+function renderHistory(){
+  const box=document.getElementById('history');
+  if(!state.history.length){ box.innerHTML='<p>No fasts logged yet.</p>'; return; }
+  box.innerHTML=sortHistory(state.history).slice().reverse().map(e=>{
+    return '<div class="hist"><strong>'+esc(new Date(e.startMs).toLocaleString('en-AU'))+'</strong> → '+esc(new Date(e.endMs).toLocaleString('en-AU'))+' · '+e.durationHours+'h of '+e.targetHours+'h target'+(e.reachedTarget?' · target reached':'')+(e.weightNote?' · Note: '+esc(e.weightNote):'')+' <button class="small" data-del="'+e.startMs+'">Delete</button></div>';
+  }).join('');
+}
+function renderStages(){
+  const hrs=state.current?fastProgress(state.current,Date.now()).elapsedMs/3600000:-1;
+  const cur=state.current?stageForHours(hrs):null;
+  document.getElementById('stageList').innerHTML=STAGES.map(s=>'<div class="stage'+(cur&&s.name===cur.name?' on':'')+'"><strong>'+esc(s.name)+'</strong> — '+s.from+'–'+(s.to===Infinity?'24+':s.to)+'h<br>'+esc(s.note)+'</div>').join('');
+}
+function renderWeight(){
+  const ch=weightChange(weights);
+  document.getElementById('wSummary').innerHTML=weights.length? 'Entries: '+weights.length+(ch===null?'':' — change since first entry: <strong>'+(ch>0?'+':'')+ch+' kg</strong>') : 'No weight entries yet.';
+  document.getElementById('wChart').innerHTML=chartBars(weights,12).map(b=>'<div class="bar-row"><span style="width:82px">'+esc(b.date)+'</span><div class="bar" style="width:'+b.pct+'%"></div><span>'+b.kg+' kg</span></div>').join('');
+  document.getElementById('wList').innerHTML=sortWeights(weights).slice().reverse().slice(0,10).map(w=>'<div class="hist">'+esc(w.date)+' — '+w.kg+' kg</div>').join('');
+}
+function renderAll(){ renderTimer(); renderStats(); renderHistory(); renderStages(); renderWeight(); }
+document.getElementById('startBtn').addEventListener('click',()=>{
+  const err=document.getElementById('fastErr');
+  const custom=document.getElementById('customHours').value;
+  const hours=custom!==''?parseFloat(custom):chosenHours;
+  const v=validateCurrent({startMs:Date.now(),targetHours:hours});
+  if(state.current){ err.textContent='A fast is already running — end it first.'; return; }
+  if(!v.ok){ err.textContent='Check the fast: '+v.errors.join('; ')+'.'; return; }
+  err.textContent=''; state.current=v.fast; save(); renderAll();
+});
+document.getElementById('endBtn').addEventListener('click',()=>{
+  const err=document.getElementById('fastErr');
+  if(!state.current){ err.textContent='No fast is running.'; return; }
+  const v=validateCompleted({startMs:state.current.startMs,endMs:Date.now(),targetHours:state.current.targetHours,weightNote:document.getElementById('weightNote').value});
+  if(!v.ok){ err.textContent='Check the fast: '+v.errors.join('; ')+'.'; return; }
+  err.textContent=''; state.history=sortHistory(state.history.concat([v.entry])); state.current=null;
+  document.getElementById('weightNote').value=''; save(); renderAll();
+});
+document.getElementById('planBtn').addEventListener('click',()=>{
+  const err=document.getElementById('planErr'); const out=document.getElementById('planOut');
+  const r=planEatingWindow(document.getElementById('eventTime').value,parseFloat(document.getElementById('planHours').value));
+  if(!r.ok){ err.textContent='Check the plan: '+r.errors.join('; ')+'.'; out.textContent=''; return; }
+  err.textContent='';
+  out.innerHTML='Your eating window opens <strong>'+esc(new Date(r.plan.eatStartMs).toLocaleString('en-AU'))+'</strong> and ends <strong>'+esc(new Date(r.plan.eatEndMs).toLocaleString('en-AU'))+'</strong>. Your fast starts at '+esc(new Date(r.plan.fastStartMs).toLocaleString('en-AU'))+', and the next eating window opens about '+esc(new Date(r.plan.nextEatMs).toLocaleString('en-AU'))+'.';
+});
+document.getElementById('history').addEventListener('click',e=>{ const b=e.target.closest('button[data-del]'); if(!b) return; state.history=state.history.filter(x=>x.startMs!==+b.dataset.del); save(); renderAll(); });
+document.getElementById('wAdd').addEventListener('click',()=>{
+  const msg=document.getElementById('wMsg');
+  const out=addWeight(weights,document.getElementById('wDate').value,document.getElementById('wKg').value);
+  if(!out){ msg.textContent='Enter a date and a weight between 20 and 400 kg.'; return; }
+  msg.textContent=''; weights=out; saveWeights(); renderWeight();
+});
+document.getElementById('exportBtn').addEventListener('click',()=>{
+  const blob=new Blob([exportData({current:state.current,history:state.history,weights:weights})],{type:'application/json'}); const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='d-fast-data.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),300);
+});
+document.getElementById('importFile').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0]; const msg=document.getElementById('ioMsg'); if(!f) return;
+  const r=new FileReader(); r.onload=()=>{ const res=parseImport(String(r.result||'')); if(res.state){ state={current:res.state.current,history:res.state.history}; weights=res.state.weights||[]; save(); saveWeights(); renderAll(); msg.textContent=res.ok?'':'Imported with notes: '+res.errors.join('; '); } else { msg.textContent='Import failed: '+res.errors.join('; '); } };
+  r.readAsText(f);
+});
+document.getElementById('clearBtn').addEventListener('click',()=>{ if(!state.current&&!state.history.length&&!weights.length) return; if(!confirm('Delete ALL your D Fast data from this device? Download a copy first if you want to keep it.')) return; state={current:null,history:[]}; weights=[]; save(); saveWeights(); renderAll(); });
+document.getElementById('wDate').value=todayIso();
+renderAll();
+setInterval(()=>{ renderTimer(); renderStages(); },1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Piano — free</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+  .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+  .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+  h1{font-size:22px;margin:0}
+  .free{color:#ffea00;font-weight:700;font-size:14px}
+  main{flex:1;padding:8px 16px 16px;max-width:720px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+  .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}
+  .card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+  p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+  label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+  select{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+  .row{display:flex;gap:8px}.row>*{flex:1}
+  button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+  button.primary{background:#ffea00;color:#111;font-weight:800;width:100%}
+  button.small{font-size:13px;padding:8px}
+  button.sel{background:#ffea00;color:#111;font-weight:800}
+  button:disabled{opacity:.45;cursor:default}
+  .err{color:#ff9d7a;font-size:14px;min-height:18px}
+  .ok{color:#9fe870;font-size:14px}
+  .big{font-size:24px;font-weight:900;color:#ffea00}
+  .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px 2px 2px 0;color:#ffd94d}
+  .keys{position:relative;height:190px;background:#0b0e11;border-radius:10px;overflow:hidden;user-select:none;touch-action:none}
+  .wkey{position:absolute;top:0;height:100%;background:#f4f4f0;border:1px solid #9aa0a3;border-radius:0 0 6px 6px;color:#333;font-size:11px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;cursor:pointer}
+  .wkey.on{background:#ffea00}
+  .wkey.next{box-shadow:inset 0 -14px 0 #7ec850}
+  .bkey{position:absolute;top:0;height:58%;background:#15181c;border:1px solid #000;border-radius:0 0 5px 5px;color:#ddd;font-size:9px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;cursor:pointer;z-index:2}
+  .bkey.on{background:#b8a800;color:#111}
+  .bkey.next{box-shadow:inset 0 -10px 0 #7ec850}
+  .lesson{border-left:5px solid #ffea00;padding:8px 0 8px 10px;margin:10px 0}
+  .lesson h3{margin:0 0 4px;font-size:15px}
+  .lesson.done{opacity:.55;border-left-color:#3a4753}
+  .seq{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+  .seq span{background:#12181e;border:1px solid #2e3944;border-radius:8px;padding:8px 10px;font-weight:800;font-size:14px;color:#aeb9c2}
+  .seq span.cur{background:#ffea00;color:#111;border-color:#ffea00}
+  .seq span.hit{background:#2c4a22;color:#9fe870;border-color:#2c4a22}
+  .sheet{background:#fff;color:#111;border-radius:10px;padding:14px;font-size:13px;line-height:1.6;white-space:pre-wrap}
+  footer{padding:10px 16px;text-align:center}
+  .banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:720px;margin:0 auto}
+  .d-suite-footer{max-width:720px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}
+  a{color:#ffd94d}
+  .note{font-size:12px;color:#aeb9c2}
+  @media print{ body{background:#fff} header,main .card,footer,.d-suite-footer{display:none} main .card.sheetcard{display:block;background:#fff;border:none} }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">D<sup>e</sup></div>
+  <div><h1>D Piano</h1><div class="free">free — part of the Big D system</div></div>
+</header>
+<main>
+  <div class="card">
+    <h2>Learn piano — all of it free</h2>
+    <p>A beginner-to-intermediate lesson path that <strong>listens and scores</strong> your note accuracy, a playable on-screen keyboard, chords, scales and 5-minute daily workouts — free, with no lessons locked. Simply Piano charges up to $149.99 a year and locks its course behind that paywall; D Piano has no paywall.</p>
+    <p class="note">Honest limits: D Piano has <strong>no licensed song library</strong> — hit songs are licensed, and we will not pirate them. Every melody here is original or a traditional public-domain tune. There is no hand or posture correction (no phone app can honestly do that from a microphone), and mic scoring hears one note at a time. Everything runs on your device; the mic is only used when you tap Start mic, and no audio ever leaves your device.</p>
+    <p id="streakOut" class="ok"></p>
+  </div>
+
+  <div class="card">
+    <h2>Keyboard</h2>
+    <p>Tap or click the keys, or use your computer keyboard (A W S E D F T G Y H U J K for one octave). The keyboard spans three octaves. The next note of a lesson or melody lights up green at the bottom of its key.</p>
+    <div class="keys" id="keysOut"></div>
+    <p id="lastNote" class="note">Notes run C3 to B5 — middle C is C4.</p>
+  </div>
+
+  <div class="card">
+    <h2>Lesson path</h2>
+    <p>Work down the path in order. Play each lesson's notes on the keyboard, a MIDI keyboard, or your real piano with the mic on — every note is scored. Progress and your practice streak are saved on this device.</p>
+    <p id="progressOut" class="ok"></p>
+    <label for="handSel">Hand mode for Hear it / Play along</label>
+    <select id="handSel"><option value="both">Both hands — lessons as written</option><option value="right">Right hand</option><option value="left">Left hand — patterns drop an octave</option></select>
+    <p class="note">Left hand mode plays right-hand patterns an octave lower, down toward C3; Right hand mode plays the left-hand lesson an octave up. The notes shown under each lesson follow the hand you pick.</p>
+    <div id="lessonsOut"></div>
+  </div>
+
+  <div class="card">
+    <h2>Listen &amp; score (mic practice)</h2>
+    <p>Pick a lesson above, tap Start mic, then play the lit notes on your real piano, one at a time. In tune means within 50 cents of the target note — a real piano note, not a chord.</p>
+    <div class="row">
+      <button id="micBtn">Start mic</button>
+      <button id="midiBtn">Connect MIDI keyboard</button>
+    </div>
+    <div id="micOut"><p class="note">Mic and MIDI are off until you tap. MIDI uses the Web MIDI API where the browser offers it; if yours doesn't, the on-screen keys and mic still work.</p></div>
+    <div class="err" id="micErr"></div>
+  </div>
+
+  <div class="card">
+    <h2>Chords &amp; scales</h2>
+    <label for="chordSel">Chord</label>
+    <select id="chordSel"></select>
+    <div id="chordOut" style="margin-top:8px"></div>
+    <label for="scaleSel">Scale (one octave, from C4 unless the scale says otherwise)</label>
+    <select id="scaleSel"></select>
+    <div id="scaleOut" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Melodies — original &amp; public domain</h2>
+    <p>Traditional tunes and short original D Piano studies. Press Play to hear one, or Follow along and play it yourself on the lit keys.</p>
+    <label for="melSel">Melody</label>
+    <select id="melSel"></select>
+    <div class="row" style="margin-top:8px">
+      <button id="melPlayBtn">Play it</button>
+      <button id="melFollowBtn">Follow along</button>
+    </div>
+    <div id="melOut" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h2>5-minute daily workout</h2>
+    <p>A short rotating drill — one scale, one chord change, one melody line — built from today's date, so it is the same all day and different tomorrow.</p>
+    <button class="primary" id="workoutBtn">Show today's workout</button>
+    <div id="workoutOut" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card sheetcard">
+    <h2>Printable practice sheet</h2>
+    <p>Every lesson has a printable practice sheet — the paid rivals keep printable material behind the subscription. Pick a lesson and print this card.</p>
+    <label for="sheetSel">Lesson</label>
+    <select id="sheetSel"></select>
+    <div class="sheet" id="sheetOut" style="margin-top:8px"></div>
+    <button class="primary" id="printBtn" style="margin-top:8px">Print this sheet</button>
+  </div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Piano — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+// Notes and pitch maths (equal temperament, A4 = 440 Hz) — same proven
+// approach as the fleet D Guitar tuner/practice code.
+const NOTE_NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const SEMI={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
+function noteToMidi(name){
+  const mm=/^([A-G](?:#|b)?)(-?\d)$/.exec(String(name||'').trim());
+  if(!mm) return null;
+  return (parseInt(mm[2],10)+1)*12+SEMI[mm[1]];
+}
+function midiToFreq(midi){ return 440*Math.pow(2,(midi-69)/12); }
+function midiToName(midi){
+  if(!Number.isInteger(midi)||midi<0||midi>127) return null;
+  return NOTE_NAMES[midi%12]+(Math.floor(midi/12)-1);
+}
+function noteToFreq(name){ const m=noteToMidi(name); return m===null?null:Math.round(midiToFreq(m)*100)/100; }
+function freqToNote(freq){
+  if(typeof freq!=='number'||!isFinite(freq)||freq<=0) return null;
+  const midi=Math.round(69+12*Math.log2(freq/440));
+  const exact=midiToFreq(midi);
+  return { name:NOTE_NAMES[((midi%12)+12)%12]+(Math.floor(midi/12)-1), midi:midi, cents:Math.round(1200*Math.log2(freq/exact)) };
+}
+function centsOff(freq, targetFreq){
+  if(!(freq>0)||!(targetFreq>0)) return null;
+  return Math.round(1200*Math.log2(freq/targetFreq));
+}
+// A heard frequency counts as the target note if it lands within tol cents of it.
+function heardMatches(freq, targetMidi, tolCents){
+  if(!(freq>0)||!Number.isInteger(targetMidi)) return false;
+  const c=centsOff(freq, midiToFreq(targetMidi));
+  return c!==null && Math.abs(c)<=(tolCents||50);
+}
+// Autocorrelation pitch detection (RMS gate, correlation peak search with
+// parabolic interpolation). Returns Hz or -1 when no clear pitch.
+function autoCorrelate(buf, sampleRate){
+  const SIZE=buf.length;
+  let rms=0;
+  for(let i=0;i<SIZE;i++) rms+=buf[i]*buf[i];
+  rms=Math.sqrt(rms/SIZE);
+  if(rms<0.01) return -1;
+  let r1=0, r2=SIZE-1;
+  const thres=0.2;
+  for(let i=0;i<SIZE/2;i++) if(Math.abs(buf[i])<thres){ r1=i; break; }
+  for(let i=1;i<SIZE/2;i++) if(Math.abs(buf[SIZE-i])<thres){ r2=SIZE-i; break; }
+  const b=buf.slice(r1,r2);
+  const N=b.length;
+  if(N<32) return -1;
+  const corr=new Array(N).fill(0);
+  for(let lag=0;lag<N;lag++){
+    let sum=0;
+    for(let i=0;i<N-lag;i++) sum+=b[i]*b[i+lag];
+    corr[lag]=sum;
+  }
+  let d=0;
+  while(d<N-1 && corr[d]>corr[d+1]) d++;
+  let maxVal=-1, maxLag=-1;
+  for(let i=d;i<N;i++) if(corr[i]>maxVal){ maxVal=corr[i]; maxLag=i; }
+  if(maxLag<=0) return -1;
+  let T0=maxLag;
+  if(maxLag>0 && maxLag<N-1){
+    const x1=corr[maxLag-1], x2=corr[maxLag], x3=corr[maxLag+1];
+    const a=(x1+x3-2*x2)/2, bb=(x3-x1)/2;
+    if(a) T0=maxLag-bb/(2*a);
+  }
+  const freq=sampleRate/T0;
+  return (freq>=50 && freq<=2000) ? freq : -1;
+}
+// --- Keyboard range: C4 (midi 60) to B5 (midi 83) ---
+const KEY_LO=60, KEY_HI=83;
+function isBlack(midi){ return [1,3,6,8,10].includes(midi%12); }
+function keyLayout(){
+  const out=[];
+  for(let m=KEY_LO;m<=KEY_HI;m++) out.push({midi:m, name:midiToName(m), black:isBlack(m)});
+  return out;
+}
+// --- Full on-screen keyboard: C3 (midi 48) to B5 (midi 83), three octaves ---
+// Ported from the V1 build's wider keyboard. keyLayout() above stays the
+// C4..B5 range the lesson path is written and tested against; the keyboard
+// on screen spans all three octaves so left-hand and bass notes are playable.
+const FULL_LO=48, FULL_HI=83;
+function fullKeyLayout(){
+  const out=[];
+  for(let m=FULL_LO;m<=FULL_HI;m++) out.push({midi:m, name:midiToName(m), black:isBlack(m)});
+  return out;
+}
+// --- Chords: root + quality -> midi notes from the root in octave 4 ---
+const CHORD_TYPES={
+  'major':[0,4,7], 'minor':[0,3,7], '7':[0,4,7,10], 'maj7':[0,4,7,11],
+  'min7':[0,3,7,10], 'dim':[0,3,6], 'aug':[0,4,8], 'sus4':[0,5,7], 'sus2':[0,2,7]
+};
+const CHORD_LIST=[];
+['C','D','E','F','G','A','B'].forEach(r=>{
+  CHORD_LIST.push({name:r, root:noteToMidi(r+'4'), intervals:CHORD_TYPES.major, quality:'major'});
+  CHORD_LIST.push({name:r+'m', root:noteToMidi(r+'4'), intervals:CHORD_TYPES.minor, quality:'minor'});
+});
+CHORD_LIST.push({name:'C7', root:noteToMidi('C4'), intervals:CHORD_TYPES['7'], quality:'7'});
+CHORD_LIST.push({name:'G7', root:noteToMidi('G4'), intervals:CHORD_TYPES['7'], quality:'7'});
+CHORD_LIST.push({name:'Fmaj7', root:noteToMidi('F4'), intervals:CHORD_TYPES.maj7, quality:'maj7'});
+CHORD_LIST.push({name:'Am7', root:noteToMidi('A4'), intervals:CHORD_TYPES.min7, quality:'min7'});
+CHORD_LIST.push({name:'Bdim', root:noteToMidi('B4'), intervals:CHORD_TYPES.dim, quality:'dim'});
+function chordNotes(chord){
+  if(!chord||!Number.isInteger(chord.root)||!Array.isArray(chord.intervals)) return null;
+  return chord.intervals.map(iv=>chord.root+iv);
+}
+function chordByName(name){
+  return CHORD_LIST.find(c=>c.name===name)||null;
+}
+// --- Scales: semitone patterns from a root ---
+const SCALES=[
+  {name:'C major', root:60, steps:[0,2,4,5,7,9,11,12]},
+  {name:'G major', root:67, steps:[0,2,4,5,7,9,11,12]},
+  {name:'F major', root:65, steps:[0,2,4,5,7,9,11,12]},
+  {name:'A natural minor', root:69, steps:[0,2,3,5,7,8,10,12]},
+  {name:'C major pentatonic', root:60, steps:[0,2,4,7,9,12]},
+  {name:'C blues', root:60, steps:[0,3,5,6,7,10,12]},
+  {name:'C chromatic', root:60, steps:[0,1,2,3,4,5,6,7,8,9,10,11,12]}
+];
+function scaleNotes(scale){
+  if(!scale||!Number.isInteger(scale.root)||!Array.isArray(scale.steps)) return null;
+  return scale.steps.map(s=>scale.root+s);
+}
+// --- Lessons: original D Piano teaching cards, in order. notes are midi. ---
+const LESSONS=[
+  {id:'middle-c', title:'1 · Finding middle C', body:'Middle C is the white key just left of the pair of black keys near the middle of the piano. Play it four times, counting out loud. Every lesson after this one starts from here.', notes:[60,60,60,60], tip:'Look for groups of two black keys — C is always the white key on their left.'},
+  {id:'five-fingers', title:'2 · Five fingers, five notes', body:'Rest your right hand with the thumb on middle C. Play C D E F G, one finger per note, thumb first. Keep your wrist level and your fingers curved, like holding a tennis ball.', notes:[60,62,64,65,67], tip:'Number your fingers 1 (thumb) to 5 (little finger). This position is called C position.'},
+  {id:'back-down', title:'3 · Coming back down', body:'From G, walk back down: G F E D C. Coming down cleanly is half the skill — lift each finger only as high as it needs to go.', notes:[67,65,64,62,60], tip:'Say the note names out loud as you come down. It wires the names to the keys.'},
+  {id:'skips', title:'4 · Skips and steps', body:'Music moves by steps (neighbour keys) and skips (leaving a key out). Play C E G E C — every note is a skip. Feel the wider stretch.', notes:[60,64,67,64,60], tip:'Those three notes, C E G, are the C major chord you will meet properly in lesson 6.'},
+  {id:'left-hand', title:'5 · Left hand joins in', body:'Your left little finger starts on the C below middle C. Play C G C G with fingers 5 and 1 — a simple bass pattern. The keyboard runs down to C3, and Left hand mode (in the lesson path card) drops patterns like this one into the real bass octave.', notes:[60,67,60,67], tip:'Bass patterns like this sit under almost every simple song.'},
+  {id:'c-chord', title:'6 · The C major chord', body:'Play C, E and G together — that is a C major chord, the home chord of the key of C. On the keyboard here, play the three notes one after another, then try them together with three fingers.', notes:[60,64,67], tip:'Chords are notes played together; the lessons score them one at a time so the mic can hear you.'},
+  {id:'g-chord', title:'7 · The G major chord', body:'G B D is the G chord. In C position your hand already sits on G and D — add B with finger 2 of the left hand, or stretch the right hand up. Play G B D, then back to C E G.', notes:[67,71,74,72,67,64,60], tip:'Moving between C and G chords is the backbone of hundreds of simple tunes.'},
+  {id:'f-chord', title:'8 · The F major chord', body:'F A C is the F chord. Play F A C, then C E G, then G B D, then C E G again — you have just played the most common chord loop in popular music.', notes:[65,69,72,72,69,65,60,64,67], tip:'Keep your hand in C position; every note of these three chords is under your fingers.'},
+  {id:'scale-c', title:'9 · The C major scale', body:'Up: C D E F G A B C. Down again. The scale is the alphabet of the key — melodies are just the letters rearranged. Play it slowly enough that every note is even.', notes:[60,62,64,65,67,69,71,72,71,69,67,65,64,62,60], tip:'Going up past G, your thumb tucks under — on a real piano that tuck is the whole trick of scales.'},
+  {id:'melody-ode', title:'10 · First melody: Ode to Joy', body:'Beethoven\u2019s Ode to Joy (1824, public domain) uses only C-position notes. Play the first line slowly: E E F G G F E D. The full tune is in the Melodies card below.', notes:[64,64,65,67,67,65,64,62], tip:'If a note surprises you, stop and fix just that note, then run the line again.'},
+  {id:'intervals', title:'11 · Hearing intervals', body:'Play C then G (a fifth), C then E (a third), C then C an octave up. Sing each gap quietly as you play — hearing the jump is as much the skill as finding the keys.', notes:[60,67,60,64,60,72], tip:'A fifth sounds open and strong; a third sounds warm. Movie themes are built from these jumps.'},
+  {id:'workout-habit', title:'12 · Building the habit', body:'Five honest minutes a day beats an hour once a week. Finish this path by playing the C scale up and down once, cleanly — then use the daily workout card; it rotates your drills for you.', notes:[60,62,64,65,67,69,71,72,71,69,67,65,64,62,60], tip:'Tick lessons off as you master them, not as you read them. Slow and clean wins.'}
+];
+function lessonById(id){ return LESSONS.find(l=>l.id===id)||null; }
+// --- Hand mode (ported from the V1 build) ---
+// Most lessons are written for the right hand; 'left-hand' is the left-hand
+// lesson. Asking for the other hand transposes the pattern by an octave —
+// down for the left hand (the full keyboard now reaches C3), up for the
+// right. 'both' (or asking for the hand a lesson is written for) plays it
+// exactly as written. Lesson data itself is never changed.
+const LESSON_HAND={'left-hand':'left'};
+function lessonHand(lesson){ return (lesson&&LESSON_HAND[lesson.id])||'right'; }
+function lessonNotesForHand(lesson, handMode){
+  if(!lesson||!Array.isArray(lesson.notes)) return [];
+  const hand=lessonHand(lesson);
+  if(handMode!=='left'&&handMode!=='right') return lesson.notes.slice();
+  if(hand===handMode) return lesson.notes.slice();
+  const shift=(hand==='right')?-12:12;
+  return lesson.notes.map(m=>m+shift);
+}
+// --- Melodies: public-domain traditional tunes + original studies. notes are midi, beats are quarter-note lengths ---
+const MELODIES=[
+  {name:'Ode to Joy (Beethoven, 1824 — public domain)', notes:[64,64,65,67,67,65,64,62,60,60,62,64,64,62,62], beats:[1,1,1,1,1,1,1,1,1,1,1,1,1.5,0.5,2]},
+  {name:'Twinkle Twinkle Little Star (traditional)', notes:[60,60,67,67,69,69,67,65,65,64,64,62,62,60], beats:[1,1,1,1,1,1,2,1,1,1,1,1,1,2]},
+  {name:'Mary Had a Little Lamb (traditional)', notes:[64,62,60,62,64,64,64,62,62,62,64,67,67], beats:[1,1,1,1,1,1,2,1,1,2,1,1,2]},
+  {name:'Hot Cross Buns (traditional)', notes:[64,62,60,64,62,60,60,60,60,60,62,62,62,62,64,62,60], beats:[1,1,2,1,1,2,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,1,1,2]},
+  {name:'Lightly Row (traditional)', notes:[60,64,67,64,65,69,67,64,65,64,62,60,62,64,60], beats:[1,1,1,1,1,1,2,1,1,1,1,1,1,1,2]},
+  {name:'Morning Steps (original D Piano study)', notes:[60,62,64,67,69,67,64,62,64,65,64,62,60], beats:[1,1,1,1,1,1,1,1,0.5,0.5,1,1,2]},
+  {name:'River Heads Waltz (original D Piano study)', notes:[60,64,67,72,69,67,65,64,62,64,60], beats:[1,1,1,1,1,1,1,1,1,1,3]}
+];
+function melodyByName(name){ return MELODIES.find(m=>m.name===name)||null; }
+// --- Scoring: compare a played sequence with a target sequence ---
+function scoreAttempt(target, played){
+  if(!Array.isArray(target)||!target.length) return {ok:false, correct:0, total:0, pct:0, firstMiss:-1};
+  const p=Array.isArray(played)?played:[];
+  let correct=0, firstMiss=-1;
+  for(let i=0;i<target.length;i++){
+    if(p[i]===target[i]) correct++;
+    else if(firstMiss===-1) firstMiss=i;
+  }
+  return { ok: firstMiss===-1 && p.length>=target.length, correct:correct, total:target.length, pct:Math.round(correct/target.length*100), firstMiss:firstMiss };
+}
+// --- Timing stat (ported from the V1 build, as an extra stat only) ---
+// V1 folded timing into its score; here scoreAttempt above stays exactly as
+// it was and still decides completion. timingScore only reports how close
+// each correct note landed to its expected beat: events are {note, t} with
+// t in ms, target note i is expected at events[0].t + i*beatMs, and a hit
+// within one beat earns credit fading to 0 at a full beat off the beat.
+function timingScore(target, events, beatMs){
+  if(!Array.isArray(target)||!target.length||!Array.isArray(events)||!events.length) return {timing:0, pct:0, hits:0};
+  const step=(typeof beatMs==='number'&&beatMs>0)?beatMs:1000;
+  const start=events[0]&&typeof events[0].t==='number'?events[0].t:0;
+  const used=new Array(events.length).fill(false);
+  let sum=0, hits=0;
+  for(let i=0;i<target.length;i++){
+    const expectT=start+i*step;
+    let best=-1, bestDt=Infinity;
+    for(let j=0;j<events.length;j++){
+      if(used[j]||!events[j]||events[j].note!==target[i]||typeof events[j].t!=='number') continue;
+      const dt=Math.abs(events[j].t-expectT);
+      if(dt<bestDt){ bestDt=dt; best=j; }
+    }
+    if(best>=0&&bestDt<=step){ used[best]=true; hits++; sum+=Math.max(0,1-bestDt/step); }
+  }
+  const timing=sum/target.length;
+  return { timing:timing, pct:Math.round(timing*100), hits:hits };
+}
+// Practice streaks on local calendar dates (YYYY-MM-DD strings).
+function dayDiff(a,b){ // whole days from a to b
+  const da=Date.parse(a+'T00:00:00Z'), db=Date.parse(b+'T00:00:00Z');
+  if(!isFinite(da)||!isFinite(db)) return null;
+  return Math.round((db-da)/86400000);
+}
+function updateStreak(state, today){
+  const s={ last: state&&typeof state.last==='string'?state.last:null, streak: state&&Number.isInteger(state.streak)?state.streak:0 };
+  if(s.last===today) return s;
+  const d=s.last?dayDiff(s.last,today):null;
+  s.streak=(d===1)?s.streak+1:1;
+  s.last=today;
+  return s;
+}
+function toggleLesson(doneIds, id){
+  const base=Array.isArray(doneIds)?doneIds.slice():[];
+  if(!LESSONS.some(l=>l.id===id)) return base;
+  const i=base.indexOf(id);
+  if(i>=0) base.splice(i,1); else base.push(id);
+  return base;
+}
+function progressPct(doneIds){
+  if(!Array.isArray(doneIds)||!doneIds.length) return 0;
+  const valid=doneIds.filter(id=>LESSONS.some(l=>l.id===id));
+  return Math.round(valid.length/LESSONS.length*100);
+}
+// Daily workout: deterministic pick from the date string.
+function dailyWorkout(dateStr){
+  let h=0;
+  const str=String(dateStr||'');
+  for(let i=0;i<str.length;i++) h=(Math.imul(h,31)+str.charCodeAt(i))>>>0;
+  const scale=SCALES[h%SCALES.length];
+  const chordA=CHORD_LIST[h%CHORD_LIST.length];
+  const chordB=CHORD_LIST[(h>>3)%CHORD_LIST.length];
+  const mel=MELODIES[(h>>5)%MELODIES.length];
+  return { scale:scale.name, chordFrom:chordA.name, chordTo:chordB.name, melody:mel.name,
+    lines:['Minute 1–2: play the '+scale.name+' scale up and down, slowly and evenly.',
+      'Minute 3: change between '+chordA.name+' and '+chordB.name+', four slow beats each, three rounds.',
+      'Minute 4–5: play the first line of "'+mel.name+'" — fix any note that surprises you, then run it once through.'] };
+}
+// Web MIDI: parse a raw MIDI message into note on/off.
+function parseMidiMessage(data){
+  if(!data||data.length<3) return null;
+  const status=data[0]&0xF0, note=data[1], vel=data[2];
+  if(!Number.isInteger(note)||note<0||note>127) return null;
+  if(status===0x90 && vel>0) return {type:'on', note:note, velocity:vel};
+  if(status===0x80 || (status===0x90 && vel===0)) return {type:'off', note:note, velocity:vel};
+  return null;
+}
+// Printable practice sheet text for a lesson.
+function practiceSheet(lesson){
+  if(!lesson) return '';
+  const names=lesson.notes.map(m=>midiToName(m)).join('  ');
+  return 'D PIANO — PRACTICE SHEET\n'+lesson.title+'\n\nPlay these notes, in order:\n'+names+'\n\n'+lesson.body+'\n\nTip: '+lesson.tip+'\n\nPractised on: ____ / ____ / ______   Best clean run: ______ times in a row';
+}
+// === LOGIC END ===
+
+function loadJSON(key,fallback){ try{ const v=JSON.parse(localStorage.getItem(key)); return v==null?fallback:v; }catch(e){ return fallback; } }
+function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+let saved=loadJSON('dpiano',{});
+let state={ done:Array.isArray(saved.done)?saved.done:[], streak:(saved.streak&&typeof saved.streak==='object')?saved.streak:{last:null,streak:0} };
+function save(){ try{ localStorage.setItem('dpiano',JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function renderStreak(){
+  document.getElementById('streakOut').textContent= state.streak.streak>0 ? ('Practice streak: '+state.streak.streak+' day'+(state.streak.streak===1?'':'s')+' — last practised '+state.streak.last+'.') : 'No practice streak yet — finish a lesson note sequence today to start one.';
+}
+function markPractised(){ state.streak=updateStreak(state.streak, todayStr()); save(); renderStreak(); }
+
+// --- Audio ---
+let audioCtx=null;
+function ctx(){ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); return audioCtx; }
+function tone(midi, when, dur){
+  const ac=ctx(), o=ac.createOscillator(), o2=ac.createOscillator(), g=ac.createGain();
+  o.type='triangle'; o.frequency.value=midiToFreq(midi);
+  o2.type='sine'; o2.frequency.value=midiToFreq(midi)*2;
+  const g2=ac.createGain(); g2.gain.value=0.25;
+  g.gain.setValueAtTime(0.0001,when);
+  g.gain.exponentialRampToValueAtTime(0.28,when+0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001,when+dur);
+  o.connect(g); o2.connect(g2); g2.connect(g); g.connect(ac.destination);
+  o.start(when); o2.start(when); o.stop(when+dur+0.05); o2.stop(when+dur+0.05);
+}
+
+// --- Keyboard ---
+let followTarget=null, followIdx=0, followPlayed=[], followKind='', followEvents=[];
+const keysOut=document.getElementById('keysOut');
+const layout=fullKeyLayout();
+const whiteCount=layout.filter(k=>!k.black).length;
+const keyEls={};
+layout.forEach(k=>{
+  const el=document.createElement('div');
+  el.dataset.midi=k.midi;
+  if(k.black){
+    const whitesBefore=layout.filter(x=>!x.black && x.midi<k.midi).length;
+    el.className='bkey';
+    el.style.left='calc('+(whitesBefore*(100/whiteCount))+'% - '+(100/whiteCount*0.31)+'%)';
+    el.style.width=(100/whiteCount*0.62)+'%';
+    el.textContent=k.name;
+  }else{
+    const wi=layout.filter(x=>!x.black && x.midi<k.midi).length;
+    el.className='wkey';
+    el.style.left=(wi*(100/whiteCount))+'%';
+    el.style.width=(100/whiteCount)+'%';
+    el.textContent=k.name;
+  }
+  el.addEventListener('pointerdown',e=>{ e.preventDefault(); pressNote(k.midi,true); });
+  keysOut.appendChild(el);
+  keyEls[k.midi]=el;
+});
+function highlightNext(){
+  Object.values(keyEls).forEach(el=>el.classList.remove('next'));
+  if(followTarget && followIdx<followTarget.length){
+    const el=keyEls[followTarget[followIdx]];
+    if(el) el.classList.add('next');
+  }
+}
+function flashKey(midi){
+  const el=keyEls[midi]; if(!el) return;
+  el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),220);
+}
+function pressNote(midi, audible){
+  if(audible) tone(midi, ctx().currentTime+0.02, 0.9);
+  flashKey(midi);
+  document.getElementById('lastNote').textContent='Last note: '+midiToName(midi)+' ('+Math.round(midiToFreq(midi))+' Hz)';
+  if(followTarget && followIdx<followTarget.length){
+    followPlayed.push(midi);
+    followEvents.push({note:midi, t:performance.now()});
+    if(midi===followTarget[followIdx]){ followIdx++; }
+    renderFollow();
+    if(followIdx>=followTarget.length) finishFollow();
+  }
+}
+const PC_KEYS={a:60,w:61,s:62,e:63,d:64,f:65,t:66,g:67,y:68,h:69,u:70,j:71,k:72};
+document.addEventListener('keydown',e=>{
+  if(e.repeat||e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.tagName==='TEXTAREA') return;
+  const m=PC_KEYS[e.key.toLowerCase()];
+  if(m) pressNote(m,true);
+});
+
+// --- Follow-along (lessons & melodies) ---
+const seqOut=document.createElement('div');
+function startFollow(notes, kind, label){
+  followTarget=notes.slice(); followIdx=0; followPlayed=[]; followKind=kind; followEvents=[];
+  const host=document.getElementById(kind==='lesson'?'lessonsOut':'melOut');
+  document.querySelectorAll('.followbox').forEach(el=>el.remove());
+  const box=document.createElement('div'); box.className='followbox';
+  box.innerHTML='<p><strong>'+esc(label)+'</strong> — play the lit key. <span class="followmsg"></span></p><div class="seq"></div>';
+  if(kind==='lesson'){ const l=lessonById(label); }
+  host.appendChild(box);
+  renderFollow(); highlightNext();
+}
+function renderFollow(){
+  const box=document.querySelector('.followbox'); if(!box||!followTarget) return;
+  const seq=box.querySelector('.seq');
+  seq.innerHTML=followTarget.map((m,i)=>'<span class="'+(i<followIdx?'hit':i===followIdx?'cur':'')+'">'+esc(midiToName(m))+'</span>').join('');
+  highlightNext();
+}
+function finishFollow(){
+  const box=document.querySelector('.followbox'); if(!box) return;
+  const sc=scoreAttempt(followTarget, followPlayed);
+  const ts=timingScore(followTarget, followEvents, 1000);
+  const timingNote=' Timing: '+ts.pct+'% against a steady beat — an extra stat only; lessons complete on note accuracy.';
+  const msg=box.querySelector('.followmsg');
+  if(sc.ok){
+    msg.innerHTML='<span class="ok">Complete — '+sc.pct+'% note accuracy. Nice work.'+timingNote+'</span>';
+    markPractised();
+    if(followKind==='lesson' && currentLessonId && !state.done.includes(currentLessonId)){
+      const doneTitle=lessonById(currentLessonId).title;
+      state.done=toggleLesson(state.done, currentLessonId); save(); renderLessons();
+      document.getElementById('progressOut').textContent+=' — '+doneTitle+' completed just now. Nice work.';
+    }
+  }else{
+    msg.innerHTML='<span class="ok">Sequence finished: '+sc.correct+' of '+sc.total+' notes in the right order ('+sc.pct+'%). Run it again to complete it.'+timingNote+'</span>';
+    markPractised();
+  }
+  followTarget=null; highlightNext();
+}
+
+// --- Lessons UI ---
+let currentLessonId=null;
+function currentHandMode(){ const s=document.getElementById('handSel'); return s?s.value:'both'; }
+document.getElementById('handSel').addEventListener('change',()=>renderLessons());
+function renderLessons(){
+  const out=document.getElementById('lessonsOut');
+  document.getElementById('progressOut').textContent='Progress: '+progressPct(state.done)+'% ('+state.done.filter(id=>LESSONS.some(l=>l.id===id)).length+' of '+LESSONS.length+' lessons completed)';
+  out.innerHTML='';
+  LESSONS.forEach(l=>{
+    const done=state.done.includes(l.id);
+    const div=document.createElement('div'); div.className='lesson'+(done?' done':'');
+    div.innerHTML='<h3>'+esc(l.title)+(done?' ✓':'')+'</h3><p>'+esc(l.body)+'</p><p class="note">'+esc(l.tip)+'</p>'+
+      '<div class="seq">'+lessonNotesForHand(l,currentHandMode()).map(m=>'<span>'+esc(midiToName(m))+'</span>').join('')+'</div>'+
+      '<div class="row"><button class="small" data-hear="'+esc(l.id)+'">Hear it</button><button class="small" data-follow="'+esc(l.id)+'">Play along</button></div>';
+    out.appendChild(div);
+  });
+  out.querySelectorAll('button[data-hear]').forEach(b=>b.addEventListener('click',()=>{
+    const l=lessonById(b.dataset.hear); const ac=ctx(); let t=ac.currentTime+0.05;
+    lessonNotesForHand(l,currentHandMode()).forEach(m=>{ tone(m, t, 0.55); t+=0.5; });
+  }));
+  out.querySelectorAll('button[data-follow]').forEach(b=>b.addEventListener('click',()=>{
+    currentLessonId=b.dataset.follow;
+    const l=lessonById(currentLessonId);
+    startFollow(lessonNotesForHand(l,currentHandMode()),'lesson',currentLessonId);
+    const box=document.querySelector('.followbox');
+    if(box){ box.querySelector('p strong').textContent=l.title; box.scrollIntoView({block:'nearest'}); }
+  }));
+}
+renderLessons(); renderStreak();
+
+// --- Chords & scales UI ---
+const chordSel=document.getElementById('chordSel');
+CHORD_LIST.forEach(c=>{ const o=document.createElement('option'); o.value=c.name; o.textContent=c.name+' ('+c.quality+')'; chordSel.appendChild(o); });
+function showChord(){
+  const c=chordByName(chordSel.value)||CHORD_LIST[0]; const notes=chordNotes(c);
+  document.getElementById('chordOut').innerHTML='<p><span class="big">'+esc(c.name)+'</span> — notes: <strong>'+notes.map(m=>esc(midiToName(m))).join(' · ')+'</strong></p><button class="small" id="playChordBtn">Play this chord</button>';
+  document.getElementById('playChordBtn').addEventListener('click',()=>{
+    const ac=ctx(); let t=ac.currentTime+0.05;
+    notes.forEach(m=>{ tone(m,t,1.1); t+=0.07; flashKey(m); });
+  });
+}
+chordSel.addEventListener('change',showChord); showChord();
+const scaleSel=document.getElementById('scaleSel');
+SCALES.forEach((s,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent=s.name; scaleSel.appendChild(o); });
+function showScale(){
+  const s=SCALES[+scaleSel.value]||SCALES[0]; const notes=scaleNotes(s);
+  document.getElementById('scaleOut').innerHTML='<p><strong>'+esc(s.name)+'</strong>: '+notes.map(m=>esc(midiToName(m))).join(' · ')+'</p><button class="small" id="playScaleBtn">Play this scale</button>';
+  document.getElementById('playScaleBtn').addEventListener('click',()=>{
+    const ac=ctx(); let t=ac.currentTime+0.05;
+    notes.forEach(m=>{ tone(m,t,0.5); t+=0.42; flashKey(m); });
+  });
+}
+scaleSel.addEventListener('change',showScale); showScale();
+
+// --- Melodies UI ---
+const melSel=document.getElementById('melSel');
+MELODIES.forEach(m=>{ const o=document.createElement('option'); o.value=m.name; o.textContent=m.name; melSel.appendChild(o); });
+document.getElementById('melPlayBtn').addEventListener('click',()=>{
+  const m=melodyByName(melSel.value); const ac=ctx(); let t=ac.currentTime+0.05;
+  m.notes.forEach((n,i)=>{ tone(n,t,0.55*m.beats[i]+0.25); flashKey(n); t+=0.52*m.beats[i]; });
+  document.getElementById('melOut').innerHTML='<p>Playing: <strong>'+esc(m.name)+'</strong> — '+m.notes.map(n=>esc(midiToName(n))).join(' ')+'</p>';
+});
+document.getElementById('melFollowBtn').addEventListener('click',()=>{
+  const m=melodyByName(melSel.value);
+  currentLessonId=null;
+  startFollow(m.notes,'melody',m.name);
+});
+
+// --- Workout ---
+document.getElementById('workoutBtn').addEventListener('click',()=>{
+  const w=dailyWorkout(todayStr());
+  document.getElementById('workoutOut').innerHTML='<p><strong>Today\u2019s 5-minute workout</strong></p>'+w.lines.map(l=>'<p>'+esc(l)+'</p>').join('');
+});
+
+// --- Practice sheet ---
+const sheetSel=document.getElementById('sheetSel');
+LESSONS.forEach(l=>{ const o=document.createElement('option'); o.value=l.id; o.textContent=l.title; sheetSel.appendChild(o); });
+function showSheet(){ document.getElementById('sheetOut').textContent=practiceSheet(lessonById(sheetSel.value)); }
+sheetSel.addEventListener('change',showSheet); showSheet();
+document.getElementById('printBtn').addEventListener('click',()=>window.print());
+
+// --- Mic listen & score ---
+let micStream=null, micRaf=null, analyser=null, lastHeardAt=0;
+document.getElementById('micBtn').addEventListener('click',async()=>{
+  const err=document.getElementById('micErr'), out=document.getElementById('micOut'), btn=document.getElementById('micBtn');
+  if(micStream){ stopMic(); btn.textContent='Start mic'; return; }
+  err.textContent='';
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ err.textContent='This browser does not offer microphone access, so mic scoring cannot run here. The on-screen keyboard, MIDI and lessons all work without it.'; return; }
+  try{ micStream=await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch(e){ err.textContent='Microphone was not allowed. Mic scoring needs mic access — allow it in the browser prompt, or keep learning with the on-screen keys.'; return; }
+  const ac=ctx();
+  const src=ac.createMediaStreamSource(micStream);
+  analyser=ac.createAnalyser(); analyser.fftSize=2048;
+  src.connect(analyser);
+  btn.textContent='Stop mic';
+  const buf=new Float32Array(analyser.fftSize);
+  function loop(){
+    micRaf=requestAnimationFrame(loop);
+    analyser.getFloatTimeDomainData(buf);
+    const freq=autoCorrelate(buf, ac.sampleRate);
+    if(freq===-1){ out.innerHTML='<p class="note">Listening… play one clear note on your piano.</p>'; return; }
+    const n=freqToNote(freq);
+    const now=performance.now();
+    let extra='';
+    if(followTarget && followIdx<followTarget.length && now-lastHeardAt>450 && heardMatches(freq, followTarget[followIdx], 50)){
+      lastHeardAt=now;
+      pressNote(followTarget[followIdx], false);
+      extra=' <span class="ok">That is the lit note — scored.</span>';
+    }
+    out.innerHTML='<p>You played <strong>'+esc(n.name)+'</strong> ('+freq.toFixed(1)+' Hz, '+Math.abs(n.cents)+' cents '+(n.cents>=0?'sharp':'flat')+' of the nearest note).'+extra+'</p>';
+  }
+  loop();
+});
+function stopMic(){
+  if(micRaf) cancelAnimationFrame(micRaf);
+  if(micStream){ micStream.getTracks().forEach(t=>t.stop()); micStream=null; }
+  analyser=null;
+}
+
+// --- MIDI ---
+document.getElementById('midiBtn').addEventListener('click',async()=>{
+  const err=document.getElementById('micErr'), out=document.getElementById('micOut');
+  err.textContent='';
+  if(!navigator.requestMIDIAccess){ err.textContent='This browser does not offer Web MIDI, so a MIDI keyboard cannot connect here. The on-screen keys and mic practice still work.'; return; }
+  try{
+    const access=await navigator.requestMIDIAccess();
+    let count=0;
+    access.inputs.forEach(inp=>{
+      count++;
+      inp.onmidimessage=e=>{
+        const msg=parseMidiMessage(e.data);
+        if(msg&&msg.type==='on') pressNote(msg.note,true);
+      };
+    });
+    out.innerHTML= count? '<p class="ok">MIDI connected — '+count+' input device(s). Play your keyboard; notes light up and score in Play along mode.</p>' : '<p>No MIDI input device was found. Plug the keyboard in and tap Connect again.</p>';
+  }catch(e){
+    err.textContent='MIDI access was not allowed. Allow it in the browser prompt, or keep using the on-screen keys.';
+  }
+});
+</script>
+</body>
+</html>

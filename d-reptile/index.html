@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D Reptile — free</title><meta name="description" content="Track reptile feeding with history-based due dates, sheds, weights and vet notes free">
+<style>
+:root{--yellow:#ffea00;--green:#3dff2e;--green-dark:#12b76a;--ink:#101400;--paper:#fdfff2;--muted:#5a633f;--card:#ffffff;--line:#dfe8b0}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--paper);color:var(--ink);font-size:16px}
+header{background:linear-gradient(100deg,var(--yellow),var(--green));border-bottom:4px solid var(--ink);padding:14px 16px}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px}
+h1{font-size:28px;margin:6px 0}h2{font-size:20px;margin:0 0 10px}h3{font-size:17px}
+input,select,textarea{font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;width:100%;margin:4px 0 10px;background:#fff}
+button,.big-btn{min-height:48px;padding:12px 20px;border-radius:999px;border:2px solid var(--ink);background:var(--yellow);font-weight:800;font-size:16px;cursor:pointer}
+button.alt{background:#fff}button.green{background:var(--green)}
+label{font-weight:700;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+.item{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;background:#fdfff2}
+.badge{display:inline-block;background:var(--ink);color:var(--yellow);padding:3px 10px;border-radius:999px;font-size:14px;font-weight:700}
+.flag{background:#ffe1e1;border:1px solid #c00;padding:8px;border-radius:8px;margin:4px 0}
+.ok{background:#e6ffe6;padding:8px;border-radius:8px;margin:4px 0}
+.store-link{display:inline-block;background:var(--ink);color:var(--yellow);font-weight:800;font-size:14px;padding:8px 18px;border-radius:999px;text-decoration:none}
+#landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 16px;background:linear-gradient(160deg,var(--yellow) 0%,var(--green) 100%)}
+#landing .d-mark{display:inline-flex;align-items:center;justify-content:center;width:84px;height:84px;background:#fffbe6;color:#ffea00;-webkit-text-stroke:2px #111827;position:relative;border:4px solid #101400;border-radius:18px;font-weight:900;font-size:52px;line-height:1}
+#landing .d-mark span{position:absolute;right:6px;bottom:2px;font-size:18px;line-height:1;color:#111827;-webkit-text-stroke:0}
+#landing h1{margin:18px 0 0}#landing .one-line{margin:10px 0 26px;font-size:clamp(16px,4.5vw,20px);font-weight:600}
+body.app-hidden header,body.app-hidden main,body.app-hidden .d-suite-footer{display:none}
+.bigcount{font-size:72px;font-weight:900;text-align:center;line-height:1}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left}
+</style></head>
+<body class="app-hidden">
+<section id="landing"><span class="d-mark" aria-hidden="true">D<span>e</span></span><h1>D Reptile</h1><p class="one-line">Log reptile feeding, sheds, weights and enclosure readings.</p><button class="big-btn" id="enterBtn" type="button">Open D Reptile</button></section>
+<header><div class="wrap"><a class="store-link" href="../">&larr; D Store</a><h1>D Reptile <span class="badge">Free</span></h1></div></header>
+<main class="wrap">
+
+<section class="card"><h2>Animals</h2><label>Name</label><input id="animalName"><label>Species</label><input id="animalSpecies"><label>Sex</label><input id="animalSex"><button id="animalAdd" type="button">Add animal</button><div id="animalList"></div></section>
+<section class="card"><h2>Feeding</h2><label>Date</label><input type="date" id="feedDate"><label>Animal</label><select id="feedAnimal"></select><label>Prey / food</label><input id="feedPrey" placeholder="e.g. Medium rat"><label>Result</label><select id="feedResult"><option value="accepted">Accepted</option><option value="refused">Refused</option></select><button class="green" id="feedAdd" type="button">Log feeding</button><div id="feedDue"></div><div id="feedList"></div></section>
+<section class="card"><h2>Sheds</h2><label>Date</label><input type="date" id="shedDate"><label>Animal</label><select id="shedAnimal"></select><label>Completeness</label><select id="shedComplete"><option value="complete">Complete</option><option value="partial">Partial</option></select><button class="alt" id="shedAdd" type="button">Log shed</button><div id="shedList"></div></section>
+<section class="card"><h2>Weight &amp; length</h2><label>Date</label><input type="date" id="weightDate"><label>Animal</label><select id="weightAnimal"></select><label>Weight (g)</label><input type="number" step="0.1" id="weightGrams"><label>Length (cm, optional)</label><input type="number" step="0.1" id="weightLength"><button class="alt" id="weightAdd" type="button">Log weight</button><div id="weightList"></div></section>
+<section class="card"><h2>Enclosure readings</h2><label>Date</label><input type="date" id="readDate"><label>Animal / enclosure</label><select id="readAnimal"></select><label>Temperature °C</label><input type="number" step="0.1" id="readTemp"><label>Humidity %</label><input type="number" step="1" id="readHum"><button class="alt" id="readAdd" type="button">Log reading</button><div id="readList"></div></section>
+<section class="card"><h2>Vet notes</h2><label>Date</label><input type="date" id="vetDate"><label>Animal</label><select id="vetAnimal"></select><label>Note</label><textarea id="vetNote"></textarea><button class="alt" id="vetAdd" type="button">Add vet note</button><div id="vetList"></div></section>
+
+<!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+</main>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>D Reptile — part of the Big D system</p><p>We're not here to f spiders</p></div>
+<script>
+// === LOGIC START ===
+
+function parseT(s){const p=String(s).split('-').map(Number);return Date.UTC(p[0],p[1]-1,p[2]);}
+function addDays(s,n){return new Date(parseT(s)+n*86400000).toISOString().slice(0,10);}
+function addAnimal(list,a){if(!a||!a.name||!String(a.name).trim())return null;return list.concat([{name:String(a.name).trim(),species:a.species||'',sex:a.sex||'',notes:a.notes||''}]);}
+function addFeeding(list,f){if(!f||!f.date||!f.animal||!f.prey)return null;if(f.accepted!=='accepted'&&f.accepted!=='refused')return null;return list.concat([{date:f.date,animal:f.animal,prey:f.prey,accepted:f.accepted}]);}
+function feedingStats(list,animal){const mine=list.filter(x=>x.animal===animal).slice().sort((a,b)=>a.date<b.date?-1:1);const accepted=mine.filter(x=>x.accepted==='accepted');const refused=mine.length-accepted.length;let avg=null;if(accepted.length>=2){let total=0;for(let i=1;i<accepted.length;i++)total+=(parseT(accepted[i].date)-parseT(accepted[i-1].date))/86400000;avg=Math.round((total/(accepted.length-1))*10)/10;}
+const last=accepted.length?accepted[accepted.length-1].date:(mine.length?mine[mine.length-1].date:null);const nextDue=(avg!==null&&last)?addDays(last,Math.round(avg)):null;return{total:mine.length,accepted:accepted.length,refused:refused,avgIntervalDays:avg,lastFed:last,nextDue:nextDue};}
+function addShed(list,s){if(!s||!s.date||!s.animal)return null;return list.concat([{date:s.date,animal:s.animal,complete:s.complete==='partial'?'partial':'complete',notes:s.notes||''}]);}
+function addWeight(list,w){if(!w||!w.date||!w.animal||w.grams===''||isNaN(Number(w.grams)))return null;const e={date:w.date,animal:w.animal,grams:Number(w.grams)};if(w.lengthCm!==''&&w.lengthCm!==undefined&&!isNaN(Number(w.lengthCm)))e.lengthCm=Number(w.lengthCm);return list.concat([e]);}
+function weightTrend(list,animal){return list.filter(x=>x.animal===animal).slice().sort((a,b)=>a.date<b.date?-1:1);}
+function weightChange(list,animal){const tr=weightTrend(list,animal);if(tr.length<2)return null;return Math.round((tr[tr.length-1].grams-tr[0].grams)*10)/10;}
+function addReading(list,r){if(!r||!r.date||!r.animal)return null;const e={date:r.date,animal:r.animal};if(r.tempC!==''&&!isNaN(Number(r.tempC)))e.tempC=Number(r.tempC);if(r.humidity!==''&&!isNaN(Number(r.humidity)))e.humidity=Number(r.humidity);if(e.tempC===undefined&&e.humidity===undefined)return null;return list.concat([e]);}
+function addVetNote(list,v){if(!v||!v.date||!v.animal||!v.note||!String(v.note).trim())return null;return list.concat([{date:v.date,animal:v.animal,note:String(v.note).trim()}]);}
+
+// === LOGIC END ===
+
+const K='d-d-reptile:';let animals=[],feeds=[],sheds=[],weights=[],reads=[],vets=[];
+try{animals=JSON.parse(localStorage.getItem(K+'animals')||'[]');feeds=JSON.parse(localStorage.getItem(K+'feeds')||'[]');sheds=JSON.parse(localStorage.getItem(K+'sheds')||'[]');weights=JSON.parse(localStorage.getItem(K+'weights')||'[]');reads=JSON.parse(localStorage.getItem(K+'reads')||'[]');vets=JSON.parse(localStorage.getItem(K+'vets')||'[]')}catch(e){}
+function save(){localStorage.setItem(K+'animals',JSON.stringify(animals));localStorage.setItem(K+'feeds',JSON.stringify(feeds));localStorage.setItem(K+'sheds',JSON.stringify(sheds));localStorage.setItem(K+'weights',JSON.stringify(weights));localStorage.setItem(K+'reads',JSON.stringify(reads));localStorage.setItem(K+'vets',JSON.stringify(vets))}
+function render(){['feedAnimal','shedAnimal','weightAnimal','readAnimal','vetAnimal'].forEach(id=>{document.getElementById(id).innerHTML=animals.map(a=>'<option>'+a.name+'</option>').join('')});
+document.getElementById('animalList').innerHTML=animals.map(a=>{const s=feedingStats(feeds,a.name);const wc=weightChange(weights,a.name);return '<div class="item"><strong>'+a.name+'</strong> — '+a.species+(s.nextDue?'<br>Next feed due (from its own average interval): <strong>'+s.nextDue+'</strong>':'')+(wc!==null?'<br>Weight change: '+wc+' g':'')+'</div>'}).join('')||'<p>No animals yet.</p>';
+document.getElementById('feedList').innerHTML=feeds.slice().reverse().map(f=>'<div class="item">'+f.date+' — '+f.animal+': '+f.prey+' ('+f.accepted+')</div>').join('');
+document.getElementById('feedDue').innerHTML=animals.map(a=>{const s=feedingStats(feeds,a.name);return s.avgIntervalDays?'<p>'+a.name+': feeds every ~'+s.avgIntervalDays+' days on average, next due '+s.nextDue+'</p>':''}).join('');
+document.getElementById('shedList').innerHTML=sheds.slice().reverse().map(s=>'<div class="item">'+s.date+' — '+s.animal+': '+s.complete+' shed</div>').join('');
+document.getElementById('weightList').innerHTML=weights.slice().reverse().map(w=>'<div class="item">'+w.date+' — '+w.animal+': '+w.grams+' g'+(w.lengthCm?' · '+w.lengthCm+' cm':'')+'</div>').join('');
+document.getElementById('readList').innerHTML=reads.slice().reverse().map(r=>'<div class="item">'+r.date+' — '+r.animal+': '+(r.tempC!==undefined?r.tempC+'°C ':'')+(r.humidity!==undefined?r.humidity+'% humidity':'')+'</div>').join('');
+document.getElementById('vetList').innerHTML=vets.slice().reverse().map(v=>'<div class="item">'+v.date+' — '+v.animal+': '+v.note+'</div>').join('');}
+document.getElementById('animalAdd').addEventListener('click',()=>{const n=addAnimal(animals,{name:document.getElementById('animalName').value,species:document.getElementById('animalSpecies').value,sex:document.getElementById('animalSex').value});if(n){animals=n;save();render();}});
+document.getElementById('feedAdd').addEventListener('click',()=>{const n=addFeeding(feeds,{date:document.getElementById('feedDate').value,animal:document.getElementById('feedAnimal').value,prey:document.getElementById('feedPrey').value,accepted:document.getElementById('feedResult').value});if(n){feeds=n;save();render();}});
+document.getElementById('shedAdd').addEventListener('click',()=>{const n=addShed(sheds,{date:document.getElementById('shedDate').value,animal:document.getElementById('shedAnimal').value,complete:document.getElementById('shedComplete').value});if(n){sheds=n;save();render();}});
+document.getElementById('weightAdd').addEventListener('click',()=>{const n=addWeight(weights,{date:document.getElementById('weightDate').value,animal:document.getElementById('weightAnimal').value,grams:document.getElementById('weightGrams').value,lengthCm:document.getElementById('weightLength').value});if(n){weights=n;save();render();}});
+document.getElementById('readAdd').addEventListener('click',()=>{const n=addReading(reads,{date:document.getElementById('readDate').value,animal:document.getElementById('readAnimal').value,tempC:document.getElementById('readTemp').value,humidity:document.getElementById('readHum').value});if(n){reads=n;save();render();}});
+document.getElementById('vetAdd').addEventListener('click',()=>{const n=addVetNote(vets,{date:document.getElementById('vetDate').value,animal:document.getElementById('vetAnimal').value,note:document.getElementById('vetNote').value});if(n){vets=n;save();render();}});
+render();
+
+document.getElementById('enterBtn').addEventListener('click',function(){document.getElementById('landing').style.display='none';document.body.classList.remove('app-hidden');});
+</script></body></html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Recipes — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px} .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none} .logo sup{font-size:13px;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0} .free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px} .card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5} label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:100px} button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer} button.primary{background:#ffea00;color:#111;font-weight:800;width:100%} button.small{font-size:13px;padding:8px}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px} .big{font-size:24px;font-weight:900;color:#ffea00}
+ .warn{border-left:5px solid #ff8c00;padding:8px 10px;background:#1a2027}
+ .pill{display:inline-block;background:#222b33;border:1px solid #ffea00;border-radius:999px;padding:3px 10px;margin:2px;font-size:13px}
+ ul{margin:6px 0;padding-left:20px;font-size:14px;line-height:1.5;color:#d7dee5} ol{margin:6px 0;padding-left:20px;font-size:15px;line-height:1.6;color:#d7dee5}
+ footer{padding:10px 16px;text-align:center} .banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+ .timer{font-size:32px;font-weight:900;color:#ffea00;text-align:center;min-height:40px}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Recipes</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card warn"><h2>Honest limit</h2><p>Import works by pasting recipe text in yourself — D Recipes does not scrape websites, and there is no cloud sync: your recipes live on this device only, so use the JSON export below to back them up or move them.</p><p>Unlimited recipes with a meal planner, automatic shopping lists, pantry and cook mode — the paid rival caps its free tier at 50 recipes and charges for the rest; here there is no cap.</p><p><strong>Extra:</strong> "Use it up" mode — pick the pantry ingredients you need to clear and it ranks your saved recipes by how many of them each recipe uses.</p></div>
+
+ <div class="card"><h2>Add a recipe</h2>
+ <label>Title</label><input id="rTitle" placeholder="e.g. Veggie stir fry">
+ <div class="row"><div><label>Time (minutes)</label><input id="rTime" type="number" min="0" value="30"></div><div><label>Servings</label><input id="rServings" type="number" min="1" value="4"></div><div><label>Tags (comma separated)</label><input id="rTags" placeholder="dinner, quick"></div></div>
+ <label>Ingredients — one per line, e.g. "200 g flour" or "1/2 cup sugar"</label><textarea id="rIngs" rows="6"></textarea>
+ <label>Steps — one per line</label><textarea id="rSteps" rows="5"></textarea>
+ <button class="primary" id="addBtn" style="margin-top:10px">Save recipe</button><div class="err" id="addErr"></div></div>
+
+ <div class="card"><h2>Paste-text import</h2><p>Paste a whole recipe as plain text (from a message, a note, anywhere). First line is the title; a line saying "Ingredients" and a line saying "Method", "Steps" or "Instructions" split the sections if present.</p>
+ <textarea id="pasteText" rows="8" placeholder="Paste recipe text here"></textarea>
+ <button class="primary" id="pasteBtn" style="margin-top:8px">Import pasted recipe</button><div class="err" id="pasteErr"></div></div>
+
+ <div class="card"><h2>Your recipes</h2>
+ <div class="row"><div><label>Search</label><input id="search" placeholder="title, ingredient or tag"></div><div><label>Tag filter</label><input id="tagFilter" placeholder="e.g. dinner"></div></div>
+ <div id="recipeList"></div></div>
+
+ <div class="card"><h2>Recipe viewer &amp; serving scaler</h2><div id="viewer"><p>Pick a recipe above to view, scale and cook it.</p></div></div>
+
+ <div class="card"><h2>Weekly meal planner</h2><div id="planner"></div>
+ <button class="primary" id="shopBtn" style="margin-top:8px">Build shopping list from this week's plan</button>
+ <div id="shopOut"></div></div>
+
+ <div class="card"><h2>Pantry &amp; "Use it up"</h2>
+ <label>Pantry ingredients — one per line (just the food name, e.g. "eggs")</label><textarea id="pantry" rows="4"></textarea>
+ <button class="primary" id="pantrySave" style="margin-top:8px">Save pantry</button>
+ <button class="primary" id="useUpBtn" style="margin-top:8px">Use it up — rank my recipes</button>
+ <div id="useUpOut"></div></div>
+
+ <div class="card"><h2>Backup — JSON export / import</h2><p>Export saves all your recipes, planner and pantry as one JSON file, on your device.</p>
+ <div class="row"><button id="exportBtn">Export JSON</button><button id="importBtn">Import from text below</button></div>
+ <textarea id="jsonBox" rows="5" placeholder="Exported JSON appears here; paste JSON here to import it"></textarea><div class="err" id="jsonErr"></div></div>
+</main>
+<footer><!-- PENDING ADSENSE REACTIVATION --><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Recipes — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+var UNICODE_FRAC={'½':0.5,'¼':0.25,'¾':0.75,'⅓':1/3,'⅔':2/3,'⅛':0.125,'⅜':0.375,'⅝':0.625,'⅞':0.875};
+function parseQuantityToken(tok){
+  if(typeof tok!=='string') return null;
+  tok=tok.trim();
+  if(Object.prototype.hasOwnProperty.call(UNICODE_FRAC,tok)) return UNICODE_FRAC[tok];
+  let m=tok.match(/^(\d+)\s+([½¼¾⅓⅔⅛⅜⅝⅞])$/); if(m) return parseInt(m[1],10)+UNICODE_FRAC[m[2]];
+  m=tok.match(/^(\d+)([½¼¾⅓⅔⅛⅜⅝⅞])$/); if(m) return parseInt(m[1],10)+UNICODE_FRAC[m[2]];
+  m=tok.match(/^(\d+)\s+(\d+)\/(\d+)$/); if(m){ const d=parseInt(m[3],10); if(!d) return null; return parseInt(m[1],10)+parseInt(m[2],10)/d; }
+  m=tok.match(/^(\d+)\/(\d+)$/); if(m){ const d=parseInt(m[2],10); if(!d) return null; return parseInt(m[1],10)/d; }
+  m=tok.match(/^(\d+(?:\.\d+)?)$/); if(m) return parseFloat(m[1]);
+  return null;
+}
+function stepTimerSeconds(stepText){
+  const s=String(stepText||'').toLowerCase();
+  const hm=s.match(/(\d+(?:\.\d+)?)\s*hours?\b/); const mm=s.match(/(\d+(?:\.\d+)?)\s*(?:minutes?|mins?)\b/); const sm=s.match(/(\d+(?:\.\d+)?)\s*(?:seconds?|secs?)\b/);
+  let total=0; if(hm) total+=parseFloat(hm[1])*3600; if(mm) total+=parseFloat(mm[1])*60; if(sm) total+=parseFloat(sm[1]);
+  return total>0?Math.round(total):0;
+}
+var UNITS=['g','kg','mg','ml','l','cup','cups','tbsp','tsp','tablespoon','tablespoons','teaspoon','teaspoons','can','cans','clove','cloves','pinch','bunch','slice','slices','piece','pieces','pack','packs'];
+function parseIngredientLine(line){
+  if(typeof line!=='string') return null;
+  const s=line.trim().replace(/\s+/g,' ');
+  if(!s) return null;
+  const parts=s.split(' ');
+  let qty=null, idx=0;
+  if(parts.length>=2){ const mixed=parseQuantityToken(parts[0]+' '+parts[1]); if(mixed!==null){ qty=mixed; idx=2; } }
+  if(qty===null){ const single=parseQuantityToken(parts[0]); if(single!==null){ qty=single; idx=1; } }
+  let unit='';
+  if(idx<parts.length&&UNITS.indexOf(parts[idx].toLowerCase())!==-1){ unit=parts[idx].toLowerCase(); idx++; }
+  const name=parts.slice(idx).join(' ').replace(/^of\s+/i,'').trim().toLowerCase();
+  return {qty:qty,unit:unit,name:name||s.toLowerCase(),raw:s};
+}
+function formatQty(q){
+  if(q===null||q===undefined||!isFinite(q)) return '';
+  const rounded=Math.round(q*100)/100;
+  if(Number.isInteger(rounded)) return String(rounded);
+  const whole=Math.floor(rounded); const frac=rounded-whole;
+  const fracs=[[0.25,'1/4'],[1/3,'1/3'],[0.5,'1/2'],[2/3,'2/3'],[0.75,'3/4']];
+  for(const f of fracs){ if(Math.abs(frac-f[0])<0.04) return (whole>0?whole+' ':'')+f[1]; }
+  return String(rounded);
+}
+function scaleQuantity(qty,fromServings,toServings){
+  if(qty===null||qty===undefined||!isFinite(qty)) return null;
+  if(!isFinite(fromServings)||!isFinite(toServings)||fromServings<=0||toServings<=0) return null;
+  return Math.round(qty*toServings/fromServings*100)/100;
+}
+function scaleIngredient(ing,fromServings,toServings){
+  const q=scaleQuantity(ing.qty,fromServings,toServings);
+  return {qty:q,unit:ing.unit,name:ing.name,text:(q===null?'':formatQty(q)+' ')+(ing.unit?ing.unit+' ':'')+ing.name};
+}
+function aggregateShopping(recipes){
+  const map={}; const order=[];
+  (recipes||[]).forEach(r=>{ (r.ingredients||[]).forEach(line=>{
+    const ing=typeof line==='string'?parseIngredientLine(line):line;
+    if(!ing||!ing.name) return;
+    const scaled=scaleIngredient(ing,r.servings||1,r.planServings||r.servings||1);
+    const key=scaled.name+'|'+scaled.unit;
+    if(!map[key]){ map[key]={name:scaled.name,unit:scaled.unit,qty:null}; order.push(key); }
+    if(scaled.qty!==null){ map[key].qty=(map[key].qty===null?0:map[key].qty)+scaled.qty; map[key].qty=Math.round(map[key].qty*100)/100; }
+  }); });
+  return order.map(k=>{ const e=map[k]; return {name:e.name,unit:e.unit,qty:e.qty,text:(e.qty===null?'':formatQty(e.qty)+' ')+(e.unit?e.unit+' ':'')+e.name}; });
+}
+function parseRecipeText(text){
+  if(typeof text!=='string'||!text.trim()) return null;
+  const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(l=>l.length>0);
+  if(!lines.length) return null;
+  const title=lines[0].replace(/^#+\s*/,'');
+  let mode='auto'; const ingredients=[], steps=[];
+  for(let i=1;i<lines.length;i++){
+    const l=lines[i]; const low=l.toLowerCase().replace(/:$/,'');
+    if(low==='ingredients'){ mode='ing'; continue; }
+    if(low==='method'||low==='steps'||low==='instructions'||low==='directions'){ mode='step'; continue; }
+    if(mode==='ing'){ ingredients.push(l); continue; }
+    if(mode==='step'){ steps.push(l); continue; }
+    if(parseIngredientLine(l).qty!==null){ ingredients.push(l); } else { steps.push(l); }
+  }
+  return {title:title,ingredients:ingredients,steps:steps,time:0,servings:4,tags:[]};
+}
+function rankByPantry(recipes,pantry){
+  const p=(pantry||[]).map(x=>String(x).trim().toLowerCase()).filter(Boolean);
+  return (recipes||[]).map(r=>{
+    const names=(r.ingredients||[]).map(line=>{ const ing=typeof line==='string'?parseIngredientLine(line):line; return ing?ing.name:''; });
+    const used=p.filter(item=>names.some(n=>n.indexOf(item)!==-1||item.indexOf(n)!==-1));
+    return {title:r.title,usedCount:used.length,used:used};
+  }).sort((a,b)=>b.usedCount-a.usedCount);
+}
+function searchRecipes(recipes,query,tag){
+  const q=(query||'').trim().toLowerCase(); const t=(tag||'').trim().toLowerCase();
+  return (recipes||[]).filter(r=>{
+    if(t&&!(r.tags||[]).some(x=>x.toLowerCase()===t)) return false;
+    if(!q) return true;
+    if(r.title.toLowerCase().indexOf(q)!==-1) return true;
+    if((r.tags||[]).some(x=>x.toLowerCase().indexOf(q)!==-1)) return true;
+    return (r.ingredients||[]).some(line=>String(line).toLowerCase().indexOf(q)!==-1);
+  });
+}
+function exportJSON(data){ return JSON.stringify(data,null,2); }
+function importJSON(text){
+  try{ const v=JSON.parse(text); if(!v||!Array.isArray(v.recipes)) return {ok:false,error:'that JSON has no recipes list',data:null}; return {ok:true,error:'',data:v}; }
+  catch(e){ return {ok:false,error:'not valid JSON',data:null}; }
+}
+// === LOGIC END ===
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function loadJSON(k,f){try{const v=JSON.parse(localStorage.getItem(k));return v==null?f:v;}catch(e){return f;}}
+function saveAll(){ try{localStorage.setItem('drecipes-data',JSON.stringify(state));}catch(e){} }
+let state=loadJSON('drecipes-data',{recipes:[],planner:{},pantry:[]});
+if(!state||!Array.isArray(state.recipes)) state={recipes:[],planner:{},pantry:[]};
+if(!state.planner) state.planner={}; if(!Array.isArray(state.pantry)) state.pantry=[];
+let viewing=-1, viewServings=0, cookStep=-1;
+var DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+function renderList(){
+  const list=searchRecipes(state.recipes,document.getElementById('search').value,document.getElementById('tagFilter').value);
+  const el=document.getElementById('recipeList');
+  if(!state.recipes.length){ el.innerHTML='<p>No recipes yet — add one above.</p>'; return; }
+  el.innerHTML=list.length?list.map(r=>{ const i=state.recipes.indexOf(r); return '<p><strong>'+esc(r.title)+'</strong> — '+r.time+' min, serves '+r.servings+' '+((r.tags||[]).map(t=>'<span class="pill">'+esc(t)+'</span>').join(''))+' <button class="small" data-view="'+i+'">View / cook</button> <button class="small" data-del="'+i+'">Delete</button></p>'; }).join(''):'<p>No recipes match that search.</p>';
+  el.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{ viewing=parseInt(b.getAttribute('data-view'),10); viewServings=state.recipes[viewing].servings; cookStep=-1; renderViewer(); }));
+  el.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{ state.recipes.splice(parseInt(b.getAttribute('data-del'),10),1); saveAll(); renderList(); renderPlanner(); }));
+}
+function scaledLines(r,toServ){ return (r.ingredients||[]).map(line=>{ const ing=parseIngredientLine(line); if(!ing) return line; if(ing.qty===null) return line; const s=scaleIngredient(ing,r.servings,toServ); return s.text; }); }
+function renderViewer(){
+  const el=document.getElementById('viewer');
+  if(viewing<0||!state.recipes[viewing]){ el.innerHTML='<p>Pick a recipe above to view, scale and cook it.</p>'; return; }
+  const r=state.recipes[viewing];
+  let h='<p class="big">'+esc(r.title)+'</p><p>'+r.time+' min · base servings '+r.servings+'</p>';
+  h+='<div class="row"><div><label>Cook for (servings)</label><input id="vs" type="number" min="1" value="'+viewServings+'"></div></div><button class="small" id="vsBtn">Rescale ingredients</button>';
+  h+='<h3>Ingredients</h3><ul>'+scaledLines(r,viewServings).map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>';
+  h+='<h3>Steps</h3><ol>'+(r.steps||[]).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>';
+  h+='<h3>Cook mode</h3><div id="cookOut"><p>Step through one big step at a time.</p></div><div class="timer" id="cookTimer"></div><div class="row"><button id="cookTimerBtn">No time in this step</button></div><p>Step timer is an in-page countdown only — it does not beep, and it stops if you close this tab. It ends on a "Time!" state.</p><div class="row"><button id="cookPrev">Previous step</button><button class="primary" id="cookNext">Next step</button></div>';
+  el.innerHTML=h;
+  document.getElementById('vsBtn').addEventListener('click',()=>{ const v=parseInt(document.getElementById('vs').value,10); if(v>0){ viewServings=v; renderViewer(); } });
+  let cookTimerInt=null, cookTimerLeft=0;
+  function stopCookTimer(){ if(cookTimerInt){ clearInterval(cookTimerInt); cookTimerInt=null; } const box=document.getElementById('cookTimer'); if(box) box.textContent=''; }
+  function renderCook(){ stopCookTimer(); const out=document.getElementById('cookOut'); const tBtn=document.getElementById('cookTimerBtn'); if(cookStep<0){ out.innerHTML='<p>Tap Next step to start cooking.</p>'; if(tBtn) tBtn.textContent='No time in this step'; return; } if(cookStep>=(r.steps||[]).length){ out.innerHTML='<p class="big">Done — enjoy!</p>'; if(tBtn) tBtn.textContent='No time in this step'; return; } out.innerHTML='<p class="big">Step '+(cookStep+1)+' of '+r.steps.length+'</p><p style="font-size:20px">'+esc(r.steps[cookStep])+'</p>'; const secs=stepTimerSeconds(r.steps[cookStep]); if(tBtn) tBtn.textContent=secs?('Start step timer ('+Math.floor(secs/60)+'m '+(secs%60)+'s)'):'No time in this step'; }
+  document.getElementById('cookTimerBtn').addEventListener('click',()=>{ if(cookStep<0||cookStep>=(r.steps||[]).length) return; const secs=stepTimerSeconds(r.steps[cookStep]); if(!secs) return; stopCookTimer(); cookTimerLeft=secs; const box=document.getElementById('cookTimer'); const tick=()=>{ if(cookTimerLeft<=0){ if(cookTimerInt){ clearInterval(cookTimerInt); cookTimerInt=null; } box.textContent='Time!'; return; } box.textContent=Math.floor(cookTimerLeft/60)+':'+String(cookTimerLeft%60).padStart(2,'0'); cookTimerLeft--; }; tick(); cookTimerInt=setInterval(tick,1000); });
+  document.getElementById('cookNext').addEventListener('click',()=>{ cookStep++; renderCook(); });
+  document.getElementById('cookPrev').addEventListener('click',()=>{ if(cookStep>0) cookStep--; renderCook(); });
+  renderCook();
+}
+function renderPlanner(){
+  const el=document.getElementById('planner');
+  el.innerHTML=DAYS.map((d,di)=>{ const sel=state.planner[d]||''; return '<label>'+d+'</label><select data-day="'+d+'"><option value="">— nothing planned —</option>'+state.recipes.map((r,i)=>'<option value="'+i+'"'+(String(i)===String(sel)?' selected':'')+'>'+esc(r.title)+'</option>').join('')+'</select>'; }).join('');
+  el.querySelectorAll('[data-day]').forEach(s=>s.addEventListener('change',()=>{ state.planner[s.getAttribute('data-day')]=s.value; saveAll(); }));
+  document.getElementById('pantry').value=state.pantry.join('\n');
+}
+document.getElementById('addBtn').addEventListener('click',()=>{
+  const err=document.getElementById('addErr'); err.textContent='';
+  const title=document.getElementById('rTitle').value.trim();
+  if(!title){ err.textContent='Give the recipe a title.'; return; }
+  const ings=document.getElementById('rIngs').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const steps=document.getElementById('rSteps').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  if(!ings.length){ err.textContent='Add at least one ingredient.'; return; }
+  state.recipes.push({title:title,time:Math.max(0,parseInt(document.getElementById('rTime').value,10)||0),servings:Math.max(1,parseInt(document.getElementById('rServings').value,10)||1),tags:document.getElementById('rTags').value.split(',').map(t=>t.trim()).filter(Boolean),ingredients:ings,steps:steps});
+  saveAll(); renderList(); renderPlanner(); err.textContent=''; document.getElementById('rTitle').value='';
+});
+document.getElementById('pasteBtn').addEventListener('click',()=>{
+  const err=document.getElementById('pasteErr'); const r=parseRecipeText(document.getElementById('pasteText').value);
+  if(!r){ err.textContent='Paste some recipe text first.'; return; }
+  state.recipes.push(r); saveAll(); renderList(); renderPlanner(); err.textContent=''; document.getElementById('pasteErr').textContent='Imported: '+r.title;
+});
+document.getElementById('search').addEventListener('input',renderList);
+document.getElementById('tagFilter').addEventListener('input',renderList);
+document.getElementById('shopBtn').addEventListener('click',()=>{
+  const planned=[];
+  DAYS.forEach(d=>{ const idx=state.planner[d]; if(idx!==''&&idx!==undefined&&state.recipes[idx]) planned.push(state.recipes[idx]); });
+  const list=aggregateShopping(planned);
+  document.getElementById('shopOut').innerHTML=planned.length?(list.length?'<h3>Shopping list ('+planned.length+' planned recipes)</h3><ul>'+list.map(i=>'<li>'+esc(i.text)+'</li>').join('')+'</ul>':'<p>Planned recipes have no ingredients listed.</p>'):'<p>Plan at least one day above first.</p>';
+});
+document.getElementById('pantrySave').addEventListener('click',()=>{ state.pantry=document.getElementById('pantry').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean); saveAll(); });
+document.getElementById('useUpBtn').addEventListener('click',()=>{
+  state.pantry=document.getElementById('pantry').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean); saveAll();
+  const ranked=rankByPantry(state.recipes,state.pantry);
+  document.getElementById('useUpOut').innerHTML=ranked.length?'<ul>'+ranked.map(r=>'<li><strong>'+esc(r.title)+'</strong> — uses '+r.usedCount+' pantry item(s)'+(r.used.length?': '+r.used.map(esc).join(', '):'')+'</li>').join('')+'</ul>':'<p>Add recipes and pantry items first.</p>';
+});
+document.getElementById('exportBtn').addEventListener('click',()=>{ document.getElementById('jsonBox').value=exportJSON(state); });
+document.getElementById('importBtn').addEventListener('click',()=>{
+  const r=importJSON(document.getElementById('jsonBox').value); const err=document.getElementById('jsonErr');
+  if(!r.ok){ err.textContent=r.error; return; }
+  state=r.data; if(!state.planner) state.planner={}; if(!Array.isArray(state.pantry)) state.pantry=[];
+  saveAll(); renderList(); renderPlanner(); renderViewer(); err.textContent='Imported '+state.recipes.length+' recipe(s).';
+});
+renderList(); renderPlanner();
+</script>
+</body>
+</html>

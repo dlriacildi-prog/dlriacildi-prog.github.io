@@ -1,0 +1,1518 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>D Design Maker</title>
+    <style>
+      /* Self-hosted fonts (in ./assets/fonts) — the page makes no external requests. */
+      @font-face {
+        font-family: "Archivo";
+        src: url("assets/fonts/archivo-var.woff2") format("woff2");
+        font-weight: 100 900; font-style: normal; font-display: swap;
+      }
+      @font-face {
+        font-family: "Archivo Black";
+        src: url("assets/fonts/archivo-black.woff2") format("woff2");
+        font-weight: 400; font-style: normal; font-display: swap;
+      }
+    </style>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f2f3f0;
+        --surface: #ffffff;
+        --surface-2: #e9ebe6;
+        --ink: #16181d;
+        --ink-soft: #4c5158;
+        --line: #d6d9d2;
+        --yellow: #ffea00;
+        --yellow-ink: #16181d;
+        --green: #0e7a3d;
+        --green-soft: #e2f2e6;
+        --danger: #b3261e;
+        --radius: 14px;
+        --shadow: 0 10px 30px rgba(20, 24, 18, 0.10);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101214;
+          --surface: #1a1d20;
+          --surface-2: #24282c;
+          --ink: #f2f3ef;
+          --ink-soft: #a9aeb2;
+          --line: #33373c;
+          --green-soft: #173324;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.45;
+      }
+      button, input, select, textarea { font: inherit; color: inherit; }
+      button { cursor: pointer; }
+      button, [role="button"], select, input:not([type="checkbox"], [type="radio"]) { min-height: 2.5rem; }
+      :focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+
+      /* ---------- Header ---------- */
+      header {
+        position: sticky; top: 0; z-index: 20;
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
+      }
+      .header-in {
+        max-width: 1180px; margin: 0 auto; padding: 10px 16px;
+        display: flex; align-items: center; gap: 12px;
+      }
+      .dmark {
+        position: relative; flex: 0 0 auto;
+        width: 46px; height: 46px; border-radius: 10px;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        display: grid; place-items: center;
+      }
+      .dmark .d {
+        font-family: "Archivo Black", "Archivo", sans-serif;
+        font-size: 30px; line-height: 1; color: var(--yellow);
+        text-shadow: 1.5px 0 0 var(--ink), -1.5px 0 0 var(--ink), 0 1.5px 0 var(--ink), 0 -1.5px 0 var(--ink);
+        transform: translate(-2px, -1px);
+      }
+      .dmark .e {
+        position: absolute; right: 5px; bottom: 3px;
+        font-size: 11px; font-weight: 800; color: var(--ink-soft); line-height: 1;
+      }
+      .brand h1 { font-size: 20px; margin: 0; letter-spacing: -0.01em; font-weight: 800; }
+      .brand p { margin: 0; font-size: 13px; color: var(--ink-soft); }
+      .free-pill {
+        margin-left: auto; flex: 0 0 auto;
+        background: var(--yellow); color: var(--yellow-ink);
+        font-weight: 800; font-size: 14px;
+        padding: 8px 16px; border-radius: 999px;
+        border: 2px solid var(--ink);
+      }
+
+      /* ---------- Layout ---------- */
+      main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 8px; }
+      .intro { max-width: 640px; }
+      .intro h2 { font-size: clamp(26px, 4.5vw, 38px); line-height: 1.08; margin: 6px 0 8px; letter-spacing: -0.02em; font-weight: 800; }
+      .intro p { margin: 0; color: var(--ink-soft); font-size: 16px; }
+      .job-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+      .job-chips span {
+        font-size: 13px; font-weight: 700; padding: 6px 12px;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+      }
+
+      section.block { margin-top: 28px; }
+      .block-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+      .block-head h3 { margin: 0; font-size: 19px; font-weight: 800; }
+      .block-head p { margin: 0; color: var(--ink-soft); font-size: 14px; }
+
+      /* ---------- Template grid ---------- */
+      .tpl-grid {
+        display: grid; gap: 12px;
+        grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+      }
+      .tpl-card {
+        background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius);
+        padding: 8px; text-align: left; display: flex; flex-direction: column; gap: 8px;
+        min-height: 44px;
+      }
+      .tpl-card canvas { width: 100%; height: auto; border-radius: 8px; display: block; background: var(--surface-2); }
+      .tpl-card .tname { font-weight: 800; font-size: 14px; line-height: 1.2; }
+      .tpl-card .tjob { font-size: 12px; color: var(--ink-soft); font-weight: 600; }
+      .tpl-card[aria-pressed="true"] { border-color: var(--ink); box-shadow: var(--shadow); }
+      .tpl-card[aria-pressed="true"] .tname::after { content: " ✓"; color: var(--green); }
+
+      /* ---------- Studio ---------- */
+      .studio {
+        display: grid; gap: 20px; margin-top: 6px;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+        align-items: start;
+      }
+      @media (max-width: 860px) { .studio { grid-template-columns: 1fr; } }
+      .stage-wrap {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 14px; box-shadow: var(--shadow);
+        position: sticky; top: 78px;
+      }
+      @media (max-width: 860px) { .stage-wrap { position: static; } }
+      #stage { width: 100%; height: auto; display: block; border-radius: 8px; background: var(--surface-2); }
+      .format-row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+      .seg {
+        flex: 1 1 100px; border: 2px solid var(--line); background: var(--surface);
+        border-radius: 10px; padding: 8px 6px; font-weight: 700; font-size: 14px; line-height: 1.25;
+      }
+      .seg small { display: block; font-weight: 600; color: var(--ink-soft); font-size: 12px; }
+      .seg[aria-pressed="true"] { border-color: var(--ink); background: var(--yellow); color: var(--yellow-ink); }
+      .seg[aria-pressed="true"] small { color: var(--yellow-ink); opacity: 0.75; }
+      .export-btn {
+        width: 100%; margin-top: 12px; min-height: 52px;
+        background: var(--ink); color: var(--bg);
+        border: 2px solid var(--ink); border-radius: 12px;
+        font-size: 17px; font-weight: 800;
+      }
+      @media (prefers-color-scheme: dark) { .export-btn { background: var(--yellow); color: var(--yellow-ink); border-color: var(--yellow); } }
+      .export-note { margin: 10px 2px 0; font-size: 13px; color: var(--ink-soft); }
+      .export-status { margin: 6px 2px 0; font-size: 14px; font-weight: 700; color: var(--green); min-height: 20px; }
+
+      /* ---------- Controls ---------- */
+      .panel {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 16px; margin-bottom: 16px;
+      }
+      .panel h4 { margin: 0 0 4px; font-size: 16px; font-weight: 800; }
+      .panel .hint { margin: 0 0 12px; font-size: 13px; color: var(--ink-soft); }
+      .field { margin-bottom: 12px; }
+      .field:last-child { margin-bottom: 0; }
+      label.flabel { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+      .field input[type="text"], .field textarea {
+        width: 100%; border: 1.5px solid var(--line); border-radius: 10px;
+        background: var(--bg); padding: 10px 12px; font-size: 16px;
+      }
+      .field textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
+      .photo-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+      .file-btn {
+        display: inline-flex; align-items: center; gap: 8px;
+        background: var(--yellow); color: var(--yellow-ink); border: 2px solid var(--ink);
+        border-radius: 10px; padding: 9px 16px; font-weight: 800; font-size: 15px; min-height: 44px;
+        cursor: pointer;
+      }
+      .ghost-btn {
+        background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px;
+        padding: 8px 14px; font-weight: 700; font-size: 14px; min-height: 44px;
+      }
+      .photo-name { font-size: 13px; color: var(--ink-soft); font-weight: 600; word-break: break-all; }
+      input[type="range"] { width: 100%; min-height: 36px; accent-color: var(--green); }
+      .range-row { display: flex; align-items: center; gap: 10px; }
+      .range-row output { font-weight: 700; font-size: 13px; min-width: 40px; text-align: right; }
+
+      .palettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+      .pal-btn {
+        border: 2px solid var(--line); background: var(--surface); border-radius: 10px;
+        padding: 8px; display: flex; flex-direction: column; gap: 6px; align-items: stretch;
+      }
+      .pal-btn .dots { display: flex; gap: 5px; }
+      .pal-btn .dots i { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.25); display: block; }
+      .pal-btn .pname { font-size: 12px; font-weight: 700; text-align: left; }
+      .pal-btn[aria-pressed="true"] { border-color: var(--ink); }
+      .color-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+      .color-cell label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+      .color-cell input[type="color"] {
+        width: 100%; height: 44px; border: 1.5px solid var(--line); border-radius: 10px;
+        background: var(--bg); padding: 4px; cursor: pointer;
+      }
+      .font-row { display: flex; gap: 8px; flex-wrap: wrap; }
+      .font-btn {
+        flex: 1 1 100px; border: 2px solid var(--line); background: var(--surface);
+        border-radius: 10px; padding: 9px 6px; font-weight: 700; font-size: 15px;
+      }
+      .font-btn[aria-pressed="true"] { border-color: var(--ink); background: var(--green-soft); }
+      .font-btn.f-bold { font-family: "Archivo Black", sans-serif; font-weight: 400; }
+      .font-btn.f-classic { font-family: Georgia, serif; }
+      .font-btn.f-mono { font-family: "Courier New", monospace; font-weight: 700; }
+
+      /* ---------- Ad slots: empty and collapsed, no ad code ---------- */
+      .ad-slot { height: 0; min-height: 0; margin: 0; padding: 0; overflow: hidden; border: 0; }
+
+      /* ---------- Rating cards (gentle, non-modal, skippable) ---------- */
+      .rate-card {
+        position: fixed; left: 50%; transform: translateX(-50%);
+        bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 40;
+        width: min(430px, calc(100vw - 24px));
+        background: var(--surface); color: var(--ink);
+        border: 2px solid var(--ink); border-radius: 16px; box-shadow: var(--shadow);
+        padding: 16px;
+      }
+      .rate-card[hidden] { display: none; }
+      .rate-card h5 { margin: 0 0 4px; font-size: 16px; font-weight: 800; }
+      .rate-card p { margin: 0 0 12px; font-size: 14px; color: var(--ink-soft); }
+      .rate-card .stars { font-size: 24px; letter-spacing: 4px; color: var(--yellow); text-shadow: 0 0 1px var(--ink); margin-bottom: 10px; }
+      .rate-actions { display: flex; gap: 8px; }
+      .rate-actions button { flex: 1; border-radius: 10px; font-weight: 800; font-size: 14px; padding: 10px; min-height: 44px; }
+      .rate-yes { background: var(--yellow); color: var(--yellow-ink); border: 2px solid var(--ink); }
+      .rate-no { background: var(--surface); border: 1.5px solid var(--line); }
+
+      /* ---------- Footer ---------- */
+      footer { max-width: 1180px; margin: 34px auto 0; padding: 22px 16px 40px; border-top: 1px solid var(--line); }
+      .guarantee {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 18px; display: grid; gap: 14px;
+        grid-template-columns: auto 1fr;
+      }
+      @media (max-width: 560px) { .guarantee { grid-template-columns: 1fr; } }
+      .guarantee h3 { margin: 0 0 6px; font-size: 18px; font-weight: 800; }
+      .guarantee p { margin: 0; color: var(--ink-soft); font-size: 14.5px; max-width: 62ch; }
+      .guarantee .big-lines { margin-top: 14px; display: grid; gap: 8px; }
+      .guarantee .big-lines p { color: var(--ink); font-weight: 700; font-size: 16px; }
+      .foot-small { margin-top: 14px; font-size: 13px; color: var(--ink-soft); }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-in">
+        <div class="dmark" aria-hidden="true"><span class="d">D</span><span class="e">e</span></div>
+        <div class="brand">
+          <h1>Design Maker</h1>
+          <p>Posters &amp; posts for your shop, made on your phone</p>
+        </div>
+        <span class="free-pill">Free</span>
+      </div>
+    </header>
+
+    <main>
+      <div class="intro">
+        <h2>Make the post. Get back to work.</h2>
+        <p>Pick a design, drop in your photo, change the words and colours, and save a PNG or JPG sized for your feed, story or page. Everything happens on this device — nothing is uploaded.</p>
+        <div class="job-chips" aria-label="Made for">
+          <span>Cafés</span><span>Salons &amp; barbers</span><span>Tattoo studios</span><span>Tradies</span><span>Shops</span>
+        </div>
+      </div>
+
+      <section class="block" aria-labelledby="tpl-h">
+        <div class="block-head">
+          <h3 id="tpl-h">1 · Pick a design</h3>
+          <p>22 original templates for the jobs you post every week.</p>
+        </div>
+        <div class="tpl-grid" id="tplGrid"></div>
+      </section>
+
+      <section class="block" aria-labelledby="studio-h">
+        <div class="block-head">
+          <h3 id="studio-h">2 · Make it yours</h3>
+          <p>Edit the words, photo and colours — the preview updates as you type.</p>
+        </div>
+        <div class="studio">
+          <div class="stage-wrap">
+            <canvas id="stage" width="1080" height="1080" aria-label="Preview of your design"></canvas>
+            <div class="format-row" role="group" aria-label="Post size">
+              <button type="button" class="seg" data-format="square" aria-pressed="true">Square<small>1080 × 1080 · feed post</small></button>
+              <button type="button" class="seg" data-format="story" aria-pressed="false">Story<small>1080 × 1920 · story / reel cover</small></button>
+              <button type="button" class="seg" data-format="landscape" aria-pressed="false">Landscape<small>1200 × 628 · page / link post</small></button>
+              <button type="button" class="seg" data-format="portrait" aria-pressed="false">Portrait<small>1080 × 1350 · feed post 4:5</small></button>
+              <button type="button" class="seg" data-format="youtube" aria-pressed="false">YouTube<small>1280 × 720 · video thumbnail</small></button>
+              <button type="button" class="seg" data-format="print" aria-pressed="false">Print A4<small>1240 × 1754 · flyer / poster</small></button>
+            </div>
+            <div class="format-row" role="group" aria-label="File type">
+              <button type="button" class="seg" data-extype="png" aria-pressed="true">PNG<small>best for text &amp; logos</small></button>
+              <button type="button" class="seg" data-extype="jpg" aria-pressed="false">JPG<small>smaller file, good for photos</small></button>
+            </div>
+            <button type="button" class="export-btn" id="exportBtn">Download PNG</button>
+            <p class="export-status" id="exportStatus" role="status"></p>
+            <p class="export-note">The file saves straight to your device at full size, ready to post or print. No account, no watermark, no export limits.</p>
+          </div>
+
+          <div>
+            <div class="panel">
+              <h4>Your words</h4>
+              <p class="hint">Leave a line blank and it simply won't appear on the design.</p>
+              <div class="field">
+                <label class="flabel" for="fBiz">Business name</label>
+                <input type="text" id="fBiz" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label class="flabel" for="fHead">Headline</label>
+                <input type="text" id="fHead" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label class="flabel" for="fSub">Second line</label>
+                <input type="text" id="fSub" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label class="flabel" for="fBody">Details — one per line</label>
+                <textarea id="fBody"></textarea>
+                <p class="hint" style="margin:8px 0 0">Price lists and hours: write <strong>Name&nbsp;|&nbsp;Price</strong> on each line, e.g. <em>Classic Cut&nbsp;|&nbsp;$45</em>.</p>
+              </div>
+              <div class="field">
+                <label class="flabel" for="fFoot">Bottom line / call to action</label>
+                <input type="text" id="fFoot" autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="panel">
+              <h4>Your photo</h4>
+              <p class="hint">Use a shot of the special, the shop, the work — straight from your phone. It never leaves the device.</p>
+              <div class="photo-row">
+                <label class="file-btn" for="photoInput">Add your photo</label>
+                <input type="file" id="photoInput" accept="image/*" hidden />
+                <button type="button" class="ghost-btn" id="photoRemove" disabled>Remove photo</button>
+              </div>
+              <div class="photo-row" style="margin-top:12px">
+                <label class="file-btn" for="logoInput">Add your logo</label>
+                <input type="file" id="logoInput" accept="image/*" hidden />
+                <button type="button" class="ghost-btn" id="logoRemove" disabled>Remove logo</button>
+              </div>
+              <p class="photo-name" id="logoName">No logo yet — add one and it sits in the top corner of every design.</p>
+              <p class="photo-name" id="photoName">No photo yet — the design shows a photo spot you can fill.</p>
+              <div class="field" style="margin-top:12px">
+                <label class="flabel" for="photoX">Photo position — left / right</label>
+                <div class="range-row">
+                  <input type="range" id="photoX" min="-100" max="100" value="0" />
+                  <output id="photoXOut" for="photoX">Centre</output>
+                </div>
+              </div>
+              <div class="field">
+                <label class="flabel" for="photoY">Photo position — up / down</label>
+                <div class="range-row">
+                  <input type="range" id="photoY" min="-100" max="100" value="0" />
+                  <output id="photoYOut" for="photoY">Centre</output>
+                </div>
+              </div>
+              <div class="field">
+                <label class="flabel" for="photoZoom">Photo zoom</label>
+                <div class="range-row">
+                  <input type="range" id="photoZoom" min="100" max="250" value="100" />
+                  <output id="photoZoomOut" for="photoZoom">100%</output>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <h4>Colours</h4>
+              <p class="hint">Start from a set, then tweak any colour yourself.</p>
+              <div class="palettes" id="palettes"></div>
+              <label class="flabel" for="bgStyle">Background style</label>
+              <select id="bgStyle" style="width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px;margin-bottom:12px">
+                <option value="solid">Solid colour</option>
+                <option value="gradient">Gradient — background fading to accent</option>
+                <option value="dots">Dots pattern in accent</option>
+              </select>
+              <div class="color-row">
+                <div class="color-cell">
+                  <label for="cBg">Background</label>
+                  <input type="color" id="cBg" value="#191919" />
+                </div>
+                <div class="color-cell">
+                  <label for="cAccent">Accent</label>
+                  <input type="color" id="cAccent" value="#ffea00" />
+                </div>
+                <div class="color-cell">
+                  <label for="cInk">Text</label>
+                  <input type="color" id="cInk" value="#ffffff" />
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <h4>My brand kit</h4>
+              <p class="hint">Save your business name, colours and lettering once - they are kept on this device and applied to every design you open next. Canva charges for its Brand Kit; this one is free.</p>
+              <div class="row-btns">
+                <button type="button" class="ghost-btn" id="brandSave">Save my brand</button>
+                <button type="button" class="ghost-btn" id="brandApply">Apply my brand</button>
+                <button type="button" class="ghost-btn" id="brandClear">Forget brand</button>
+              </div>
+              <p class="photo-name" id="brandNote">No brand saved yet.</p>
+            </div>
+
+            <div class="panel">
+              <h4>My designs</h4>
+              <p class="hint">Save a design on this device and come back to it any time — words, colours, size and lettering are kept. Photos and logos are not stored; re-add them after loading. Poster apps charge for extra saves and exports — here they are free and unlimited.</p>
+              <div class="row-btns" style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="ghost-btn" id="designSave">Save this design</button>
+                <button type="button" class="ghost-btn" id="designLoad">Load selected</button>
+                <button type="button" class="ghost-btn" id="designDelete">Delete selected</button>
+              </div>
+              <div class="field" style="margin-top:12px">
+                <label class="flabel" for="designList">Saved designs</label>
+                <select id="designList" style="width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px"></select>
+              </div>
+              <p class="photo-name" id="designNote">No designs saved yet.</p>
+            </div>
+
+            <div class="panel">
+              <h4>Lettering</h4>
+              <p class="hint">Three type styles, sized to fit your words automatically.</p>
+              <div class="font-row" role="group" aria-label="Lettering style">
+                <button type="button" class="font-btn f-bold" data-font="bold" aria-pressed="true">Bold</button>
+                <button type="button" class="font-btn f-classic" data-font="classic" aria-pressed="false">Classic</button>
+                <button type="button" class="font-btn f-mono" data-font="mono" aria-pressed="false">Typewriter</button>
+              </div>
+              <div class="field" style="margin-top:14px">
+                <label class="flabel" for="textScale">Headline size</label>
+                <div class="range-row">
+                  <input type="range" id="textScale" min="75" max="130" value="100" />
+                  <output id="textScaleOut" for="textScale">100%</output>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Empty, collapsed banner ad slot. No ad network code. -->
+    <!-- ADSENSE SLOT — PENDING ADSENSE REACTIVATION — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+    <div class="ad-slot" aria-hidden="true"></div>
+
+    <footer>
+      <div class="guarantee">
+        <div class="dmark" aria-hidden="true"><span class="d">D</span><span class="e">e</span></div>
+        <div>
+          <h3>The Big D Guarantee</h3>
+          <p>Free apps for life, pro from day one, as good as or better than the original paid app. No subscriptions, no purchases ever, no free trials, no videos to watch to unlock anything, no account needed, no data taken, no cookies, no hidden costs, agendas or terms. Only a few minimal, non-invasive banner ads to keep the lights on.</p>
+          <div class="big-lines">
+            <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+            <p>What app do you want free next?</p>
+          </div>
+        </div>
+      </div>
+      <p class="foot-small">We're not here to f spiders — we're here to do work and get it done.</p>
+      <p class="foot-small">D Design Maker — part of the Big D system. Every design on this page is an original template made for this app. Your photos and words stay on your device.</p>
+    </footer>
+
+    <!-- Gentle rating card 1 of 2: non-modal, skippable, never blocks the editor. -->
+    <div class="rate-card" id="rateCard1" hidden role="group" aria-label="Enjoying D Design Maker?">
+      <h5>Enjoying D Design Maker?</h5>
+      <div class="stars" aria-hidden="true">★★★★★</div>
+      <p>If it's saving you time on your shop posts, a quick rating helps other small businesses find it. Totally up to you.</p>
+      <div class="rate-actions">
+        <button type="button" class="rate-no" data-dismiss="rateCard1">Not now</button>
+        <button type="button" class="rate-yes" data-dismiss="rateCard1">Love it — thanks!</button>
+      </div>
+    </div>
+
+    <!-- Gentle rating card 2 of 2: non-modal, skippable, never blocks the editor. -->
+    <div class="rate-card" id="rateCard2" hidden role="group" aria-label="One more quick question">
+      <h5>You're on a roll</h5>
+      <p>That's a few designs saved. If D Design Maker is doing the job, a rating would mean a lot — and if it's missing something, that's the feedback we build from.</p>
+      <div class="rate-actions">
+        <button type="button" class="rate-no" data-dismiss="rateCard2">Maybe later</button>
+        <button type="button" class="rate-yes" data-dismiss="rateCard2">Will do — thanks!</button>
+      </div>
+    </div>
+
+    <script>
+    "use strict";
+
+    /* ================= Data: 22 original templates ================= */
+    var PALETTES = [
+      { name: "Charcoal & Gold", bg: "#191919", accent: "#ffd500", ink: "#ffffff" },
+      { name: "Paper & Chilli",  bg: "#fff8ec", accent: "#e4572e", ink: "#1e1e1e" },
+      { name: "Deep Forest",     bg: "#123332", accent: "#8fce62", ink: "#f4f7f2" },
+      { name: "Harbour Blue",    bg: "#0e3a53", accent: "#ffc857", ink: "#ffffff" },
+      { name: "Salon Blush",     bg: "#fbe9ec", accent: "#c2436b", ink: "#33272a" },
+      { name: "Workshop Slate",  bg: "#eef1f3", accent: "#0057b8", ink: "#12212e" },
+      { name: "Ink & Red",       bg: "#111111", accent: "#d7263d", ink: "#f5f0e6" },
+      { name: "Fresh Garden",    bg: "#eaf6ec", accent: "#1e7a46", ink: "#17301f" }
+    ];
+
+    var TEMPLATES = [
+      { id: "special", name: "Today's Special", job: "Café · Bakery", layout: "hero", pal: 0,
+        biz: "Sunny Side Café", head: "Today's Special", sub: "Slow-cooked beef pie with mash & gravy",
+        body: "", foot: "Only $16 · Until sold out" },
+      { id: "pricelist", name: "Price List", job: "Salon · Barber", layout: "list", pal: 4,
+        biz: "The Clip Joint", head: "Price List", sub: "Walk-ins welcome",
+        body: "Classic Cut | $35\nSkin Fade | $40\nCut & Beard Trim | $55\nKids Cut (under 12) | $25\nHot Towel Shave | $30",
+        foot: "Open Tuesday to Saturday" },
+      { id: "hours", name: "Opening Hours", job: "Any shop", layout: "hours", pal: 5,
+        biz: "Harbour Hardware", head: "Opening Hours", sub: "Come say g'day",
+        body: "Monday – Friday | 7am – 5pm\nSaturday | 8am – 4pm\nSunday | 9am – 2pm\nPublic holidays | Closed",
+        foot: "Find us on the main street" },
+      { id: "sale", name: "Big Sale", job: "Retail", layout: "badge", pal: 1,
+        biz: "Rack & Rail Clothing", head: "50% OFF", sub: "End of season sale — everything must go",
+        body: "", foot: "This weekend only · In store" },
+      { id: "walkins", name: "Walk-ins Welcome", job: "Tattoo studio", layout: "poster", pal: 6,
+        biz: "Blackline Tattoo", head: "Walk-ins Welcome", sub: "Flash designs from $80 — first in, first inked",
+        body: "", foot: "Open today until 6pm" },
+      { id: "booknow", name: "Book Now", job: "Salon · Beauty", layout: "split", pal: 4,
+        biz: "Glow Room Beauty", head: "Book Now", sub: "Appointments open for this week — balayage, facials & nails",
+        body: "", foot: "Message us to book your spot" },
+      { id: "quote", name: "Free Quotes", job: "Tradie", layout: "split", pal: 5,
+        biz: "Davo's Decks & Fences", head: "Free Quotes", sub: "Decks, fences & repairs — done right, done once",
+        body: "", foot: "Call or message for a free measure & quote" },
+      { id: "opening", name: "Grand Opening", job: "Any business", layout: "bold", pal: 2,
+        biz: "Little Fern Florist", head: "We're Open!", sub: "Grand opening this Saturday — free posy with every bunch",
+        body: "", foot: "Doors open 8am · See you there" },
+      { id: "fresh", name: "Fresh Out of the Oven", job: "Bakery · Café", layout: "hero", pal: 1,
+        biz: "The Daily Loaf", head: "Fresh Out of the Oven", sub: "Sourdough, croissants & pies — baked at dawn, gone by lunch",
+        body: "", foot: "Get in early" },
+      { id: "jobdone", name: "Job Done Right", job: "Tradie", layout: "poster", pal: 3,
+        biz: "Northside Plumbing", head: "Job Done Right", sub: "Another bathroom rescue finished — no leaks, no mess, no worries",
+        body: "", foot: "Book your job today" },
+      { id: "happyhour", name: "Happy Hour", job: "Café · Bar", layout: "badge", pal: 3,
+        biz: "The Corner Tap", head: "4–6 PM", sub: "Happy hour — $8 schooners & $12 spritzes",
+        body: "", foot: "Every Friday · Bar snacks till late" },
+      { id: "newstock", name: "New In Stock", job: "Retail", layout: "hero", pal: 7,
+        biz: "Fern & Found Homewares", head: "New In Stock", sub: "Handmade ceramics just landed — small batch, won't last",
+        body: "", foot: "In store & ready to take home" },
+      { id: "flashday", name: "Flash Day", job: "Tattoo studio", layout: "bold", pal: 6,
+        biz: "Blackline Tattoo", head: "Flash Day", sub: "One day only — set designs, set prices, no bookings needed",
+        body: "", foot: "Saturday from 10am · Cash & card" },
+      { id: "thanks", name: "Thank You", job: "Any business", layout: "card", pal: 7,
+        biz: "Sunny Side Café", head: "Thank You!", sub: "To every regular, every first-timer and everyone who told a mate about us — you're the reason we're here.",
+        body: "", foot: "See you tomorrow" },
+      { id: "cafemenu", name: "Café Menu", job: "Menu · Café", layout: "list", pal: 1,
+        biz: "Sunny Side Café", head: "Menu", sub: "Made fresh all day",
+        body: "Bacon & Egg Roll | $12\nAvocado Toast | $14\nBeef Pie & Mash | $16\nChicken Burger | $18\nFlat White | $5\nFresh Orange Juice | $7",
+        foot: "Kitchen open 7am – 2pm" },
+      { id: "hiring", name: "Now Hiring", job: "Hiring · Any business", layout: "bold", pal: 3,
+        biz: "Harbour Hardware", head: "We're Hiring!", sub: "Casual retail assistant wanted — weekends, award rates, great crew. No experience needed, attitude counts.",
+        body: "", foot: "Drop your resume in store or message us" },
+      { id: "localssay", name: "What Locals Say", job: "Quote · Testimonial", layout: "card", pal: 2,
+        biz: "Glow Room Beauty", head: "Five Stars", sub: "\"Best facial I've ever had — my skin has never looked this good. Already booked my next one.\" — Jess, regular since 2023",
+        body: "", foot: "Book your spot this week" },
+      { id: "beforeafter", name: "Before & After", job: "Before/after · Tradie · Salon", layout: "beforeafter", pal: 5,
+        biz: "Northside Plumbing", head: "Before & After", sub: "Same bathroom, one week apart — full reno, waterproofing & fit-off",
+        body: "", foot: "Free quotes · Book your job today" },
+      { id: "weekendsale", name: "Weekend Sale", job: "Sale · Retail", layout: "badge", pal: 6,
+        biz: "Rack & Rail Clothing", head: "30% OFF", sub: "Weekend sale — storewide, Saturday & Sunday only",
+        body: "", foot: "In store · While stock lasts" },
+      { id: "trivianight", name: "Trivia Night", job: "Event · Café · Bar", layout: "poster", pal: 0,
+        biz: "The Corner Tap", head: "Trivia Night", sub: "Teams of 2–6 — $500 jackpot, bar vouchers & bragging rights every Thursday from 7pm",
+        body: "", foot: "Book a table · Walk-ins welcome" },
+      { id: "servicesprices", name: "Services & Prices", job: "Price list · Tradie", layout: "list", pal: 5,
+        biz: "Davo's Decks & Fences", head: "Services & Prices", sub: "Free measure & quote",
+        body: "Deck Build (per m²) | from $320\nFence Panel | from $95\nGate Install | $180\nRepairs (per hour) | $85\nStain & Seal (per m²) | $28",
+        foot: "Licensed & insured · Local crew" },
+      { id: "marketday", name: "Market Day", job: "Event · Retail", layout: "hero", pal: 7,
+        biz: "Fern & Found Homewares", head: "Market Day", sub: "Find our stall at the riverfront markets — handmade ceramics, plants & gifts, this Sunday 8am–1pm",
+        body: "", foot: "Card & cash · See you there" }
+    ];
+
+    var FORMATS = {
+      square:    [1080, 1080],
+      story:     [1080, 1920],
+      landscape: [1200, 628],
+      portrait:  [1080, 1350],
+      youtube:   [1280, 720],
+      print:     [1240, 1754]
+    };
+
+    var FONTSETS = {
+      bold:    { head: '"Archivo Black","Arial Black",sans-serif', body: '"Archivo",Arial,sans-serif', headWeight: "400", bodyWeight: "600" },
+      classic: { head: 'Georgia,"Times New Roman",serif',          body: 'Georgia,"Times New Roman",serif', headWeight: "700", bodyWeight: "400" },
+      mono:    { head: '"Courier New",Courier,monospace',          body: '"Courier New",Courier,monospace', headWeight: "700", bodyWeight: "700" }
+    };
+
+    /* ================= State (in-memory only; nothing is stored or uploaded) ================= */
+    var state = {
+      template: TEMPLATES[0],
+      format: "square",
+      font: "bold",
+      photo: null,
+      photoName: "",
+      photoZoom: 1,
+      photoX: 0,
+      photoY: 0,
+      logo: null,
+      bgStyle: "solid",
+      exportType: "png",
+      textScale: 1,
+      paletteIndex: 0,
+      bg: "", accent: "", ink: "",
+      biz: "", head: "", sub: "", body: "", foot: "",
+      exports: 0,
+      rate1Shown: false,
+      rate2Shown: false
+    };
+
+    function loadTemplate(t) {
+      state.template = t;
+      state.paletteIndex = t.pal;
+      var p = PALETTES[t.pal];
+      state.bg = p.bg; state.accent = p.accent; state.ink = p.ink;
+      state.biz = t.biz; state.head = t.head; state.sub = t.sub; state.body = t.body; state.foot = t.foot;
+    }
+
+    /* ================= Brand kit (Group-5 extra, on-device only) ================= */
+    var BRAND_KEY = "d-design-maker-brand-v1";
+    function brandSnapshot() {
+      return { biz: state.biz, bg: state.bg, accent: state.accent, ink: state.ink, font: state.font, paletteIndex: state.paletteIndex };
+    }
+    function saveBrand() {
+      try { localStorage.setItem(BRAND_KEY, JSON.stringify(brandSnapshot())); return true; } catch (e) { return false; }
+    }
+    function loadBrand() {
+      try { var b = JSON.parse(localStorage.getItem(BRAND_KEY) || "null"); return (b && typeof b === "object") ? b : null; } catch (e) { return null; }
+    }
+    function applyBrand(b) {
+      if (!b) return false;
+      if (typeof b.biz === "string") state.biz = b.biz;
+      ["bg", "accent", "ink"].forEach(function (k) { if (typeof b[k] === "string" && b[k]) state[k] = b[k]; });
+      if (typeof b.font === "string" && FONTSETS[b.font]) state.font = b.font;
+      if (typeof b.paletteIndex === "number") state.paletteIndex = b.paletteIndex;
+      return true;
+    }
+    window.DDesignBrand = { snapshot: brandSnapshot, save: saveBrand, load: loadBrand, apply: applyBrand };
+
+    /* ================= Canvas helpers ================= */
+    function rr(ctx, x, y, w, h, r) {
+      r = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+    function setFont(ctx, kind, size, fs) {
+      var f = FONTSETS[fs];
+      ctx.font = (kind === "head" ? f.headWeight : f.bodyWeight) + " " + size + "px " + (kind === "head" ? f.head : f.body);
+    }
+    function wrapText(ctx, text, maxW) {
+      if (!text) return [];
+      var words = String(text).split(/\s+/), lines = [], cur = "";
+      for (var i = 0; i < words.length; i++) {
+        var test = cur ? cur + " " + words[i] : words[i];
+        if (ctx.measureText(test).width > maxW && cur) { lines.push(cur); cur = words[i]; }
+        else cur = test;
+      }
+      if (cur) lines.push(cur);
+      return lines;
+    }
+    function fitSize(ctx, text, kind, fs, start, maxW, maxLines, min) {
+      var size = start;
+      while (size > min) {
+        setFont(ctx, kind, size, fs);
+        if (wrapText(ctx, text, maxW).length <= maxLines) break;
+        size -= Math.max(2, Math.round(size * 0.06));
+      }
+      setFont(ctx, kind, size, fs);
+      return size;
+    }
+    function drawLines(ctx, lines, x, y, lh, align) {
+      ctx.textAlign = align || "left";
+      for (var i = 0; i < lines.length; i++) ctx.fillText(lines[i], x, y + i * lh);
+      return y + lines.length * lh;
+    }
+    function drawPhotoCover(ctx, img, x, y, w, h, zoom, panX, panY) {
+      var scale = Math.max(w / img.width, h / img.height) * (zoom || 1);
+      var dw = img.width * scale, dh = img.height * scale;
+      var ox = (w - dw) / 2 + (panX || 0) * (dw - w) / 2;
+      var oy = (h - dh) / 2 + (panY || 0) * (dh - h) / 2;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+      ctx.drawImage(img, x + ox, y + oy, dw, dh);
+      ctx.restore();
+    }
+    function drawPhotoSpot(ctx, x, y, w, h, accent, inkOnAccent) {
+      ctx.save();
+      ctx.fillStyle = accent; ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = "rgba(0,0,0,0.16)"; ctx.lineWidth = Math.max(2, w * 0.006);
+      var step = Math.max(26, w * 0.09);
+      ctx.beginPath();
+      for (var d = -h; d < w + h; d += step) { ctx.moveTo(x + d, y + h); ctx.lineTo(x + d + h, y); }
+      ctx.stroke();
+      /* simple photo glyph: frame, sun, hills */
+      var cx = x + w / 2, cy = y + h / 2, s = Math.min(w, h) * 0.16;
+      ctx.strokeStyle = inkOnAccent; ctx.lineWidth = Math.max(3, s * 0.09);
+      ctx.globalAlpha = 0.85;
+      ctx.strokeRect(cx - s, cy - s * 0.78, s * 2, s * 1.56);
+      ctx.beginPath(); ctx.arc(cx - s * 0.52, cy - s * 0.32, s * 0.2, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - s, cy + s * 0.78); ctx.lineTo(cx - s * 0.25, cy + s * 0.05);
+      ctx.lineTo(cx + s * 0.25, cy + s * 0.55); ctx.lineTo(cx + s * 0.6, cy + s * 0.2);
+      ctx.lineTo(cx + s, cy + s * 0.78); ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = inkOnAccent;
+      setFont(ctx, "body", Math.max(13, Math.min(w, h) * 0.055), "bold");
+      ctx.textAlign = "center";
+      ctx.fillText("YOUR PHOTO HERE", cx, cy + s * 1.35);
+      ctx.restore();
+    }
+    function star(ctx, cx, cy, r, color) {
+      ctx.save(); ctx.fillStyle = color; ctx.beginPath();
+      for (var i = 0; i < 10; i++) {
+        var rad = i % 2 === 0 ? r : r * 0.45;
+        var a = -Math.PI / 2 + i * Math.PI / 5;
+        var px = cx + Math.cos(a) * rad, py = cy + Math.sin(a) * rad;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.fill(); ctx.restore();
+    }
+    function parseRows(body) {
+      return String(body || "").split("\n").map(function (l) { return l.trim(); })
+        .filter(function (l) { return l.length > 0; })
+        .map(function (l) {
+          var idx = l.lastIndexOf("|");
+          if (idx > -1) return { name: l.slice(0, idx).trim(), val: l.slice(idx + 1).trim() };
+          return { name: l, val: "" };
+        });
+    }
+    function pill(ctx, cx, y, text, fs, bg, fg, base) {
+      if (!text) return y;
+      setFont(ctx, "body", base, fs);
+      var w = ctx.measureText(text).width + base * 1.7;
+      var h = base * 1.9;
+      ctx.fillStyle = bg; rr(ctx, cx - w / 2, y, w, h, h / 2); ctx.fill();
+      ctx.fillStyle = fg; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(text, cx, y + h / 2 + base * 0.04);
+      ctx.textBaseline = "alphabetic";
+      return y + h;
+    }
+    function fitOneLine(ctx, text, kind, fs, base, maxW) {
+      setFont(ctx, kind, base, fs);
+      while (base > 12 && ctx.measureText(text).width > maxW) { base *= 0.92; setFont(ctx, kind, base, fs); }
+      return base;
+    }
+    function bizTag(ctx, cx, y, text, fs, color, base, maxW) {
+      if (!text) return y;
+      setFont(ctx, "body", base, fs);
+      if (maxW) { while (base > 12 && ctx.measureText(text.toUpperCase()).width > maxW) { base *= 0.92; setFont(ctx, "body", base, fs); } }
+      ctx.fillStyle = color; ctx.textAlign = "center";
+      ctx.fillText(text.toUpperCase(), cx, y);
+      var w = ctx.measureText(text.toUpperCase()).width;
+      ctx.fillRect(cx - w / 2, y + base * 0.45, w, Math.max(2, base * 0.1));
+      return y + base * 1.1;
+    }
+</script>
+
+    <script>
+    "use strict";
+    /* ================= Layout painters =================
+       Every painter receives (ctx, W, H, d) where d is the design data.
+       All layouts are original to this app. */
+    function mixHex(a, b, t) {
+      function ch(h, i) { return parseInt(h.slice(i, i + 2), 16); }
+      if (!/^#[0-9a-f]{6}$/i.test(a) || !/^#[0-9a-f]{6}$/i.test(b)) return a;
+      var r = Math.round(ch(a, 1) + (ch(b, 1) - ch(a, 1)) * t), g = Math.round(ch(a, 3) + (ch(b, 3) - ch(a, 3)) * t), bl = Math.round(ch(a, 5) + (ch(b, 5) - ch(a, 5)) * t);
+      return "rgb(" + r + "," + g + "," + bl + ")";
+    }
+    function baseFill(ctx, W, H, d) {
+      if (d.bgStyle === "gradient") {
+        var g = ctx.createLinearGradient(0, 0, W * 0.3, H);
+        g.addColorStop(0, d.bg); g.addColorStop(1, mixHex(d.bg, d.accent, 0.38));
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      } else {
+        ctx.fillStyle = d.bg; ctx.fillRect(0, 0, W, H);
+        if (d.bgStyle === "dots") {
+          var u = Math.min(W, H), step = u * 0.09;
+          ctx.fillStyle = d.accent; ctx.globalAlpha = 0.16;
+          for (var yy = step / 2; yy < H; yy += step) for (var xx = step / 2; xx < W; xx += step) {
+            ctx.beginPath(); ctx.arc(xx, yy, u * 0.008, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        }
+      }
+    }
+    function drawLogoBadge(ctx, W, H, d) {
+      if (!d.logo) return;
+      var u = Math.min(W, H), r = u * 0.075, cx = W - r - u * 0.035, cy = r + u * 0.035;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+      drawPhotoCover(ctx, d.logo, cx - r, cy - r, r * 2, r * 2, 1, 0, 0);
+      ctx.restore();
+      ctx.save();
+      ctx.strokeStyle = d.accent; ctx.lineWidth = Math.max(3, u * 0.008);
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+
+    function paintHero(ctx, W, H, d) {
+      baseFill(ctx, W, H, d);
+      var u = Math.min(W, H);
+      var photoH = H * (H > W ? 0.46 : 0.44);
+      if (d.photo) drawPhotoCover(ctx, d.photo, 0, 0, W, photoH, d.photoZoom, d.photoX, d.photoY);
+      else drawPhotoSpot(ctx, 0, 0, W, photoH, d.accent, d.bg);
+      ctx.fillStyle = d.accent; ctx.fillRect(0, photoH, W, u * 0.018);
+      var cx = W / 2;
+      /* The pill is anchored to the bottom; the text block must fit above it. */
+      var pillBase = u * 0.04, pillH = pillBase * 1.9;
+      var pillY = H - u * 0.05 - pillH;
+      var limit = d.foot ? pillY - u * 0.04 : H - u * 0.05;
+      var y = photoH + u * 0.12;
+      ctx.fillStyle = d.ink;
+      if (d.biz) y = bizTag(ctx, cx, y, d.biz, d.fs, d.accent, u * 0.037, W * 0.88) + u * 0.05;
+      var ss = u * 0.042;
+      var hs = u * 0.115 * d.textScale, hLines = [], subLines = [];
+      var subMax = 99; /* truncation is kept outside the re-wrap, so the loop always ends */
+      while (true) {
+        setFont(ctx, "head", hs, d.fs);
+        hLines = wrapText(ctx, d.head, W * 0.88);
+        setFont(ctx, "body", ss, d.fs);
+        subLines = d.sub ? wrapText(ctx, d.sub, W * 0.82).slice(0, subMax) : [];
+        var total = hLines.length * hs * 1.08 + (subLines.length ? u * 0.025 + subLines.length * ss * 1.35 : 0);
+        if (y + total <= limit) break;
+        if (hs > u * 0.068) { hs -= Math.max(3, hs * 0.06); continue; }
+        if (subMax > 1) { subMax--; continue; }
+        break;
+      }
+      ctx.fillStyle = d.ink;
+      setFont(ctx, "head", hs, d.fs);
+      y = drawLines(ctx, hLines, cx, y, hs * 1.08, "center");
+      if (subLines.length) {
+        setFont(ctx, "body", ss, d.fs); ctx.globalAlpha = 0.85;
+        drawLines(ctx, subLines, cx, y + u * 0.025 + ss * 0.85, ss * 1.35, "center");
+        ctx.globalAlpha = 1;
+      }
+      if (d.foot) pill(ctx, cx, pillY, d.foot, d.fs, d.accent, d.bg, pillBase);
+    }
+
+    function paintSplit(ctx, W, H, d) {
+      baseFill(ctx, W, H, d);
+      var u = Math.min(W, H);
+      var wide = W >= H;
+      var pw = wide ? W * 0.44 : W, ph = wide ? H : H * 0.38;
+      if (d.photo) drawPhotoCover(ctx, d.photo, 0, 0, pw, ph, d.photoZoom, d.photoX, d.photoY);
+      else drawPhotoSpot(ctx, 0, 0, pw, ph, d.accent, d.bg);
+      var tx = wide ? pw + W * 0.06 : W * 0.08;
+      var tw = wide ? W - pw - W * 0.12 : W * 0.84;
+      var cx = tx + tw / 2;
+      var y = wide ? H * 0.24 : ph + u * 0.15;
+      ctx.fillStyle = d.ink;
+      y = bizTag(ctx, cx, y, d.biz, d.fs, d.accent, u * 0.036, W * 0.88) + u * 0.05;
+      var hs = fitSize(ctx, d.head, "head", d.fs, u * 0.105 * d.textScale, tw, 3, 20);
+      ctx.fillStyle = d.ink;
+      y = drawLines(ctx, wrapText(ctx, d.head, tw), cx, y, hs * 1.08, "center") + u * 0.028;
+      if (d.sub) {
+        var ss = u * 0.04;
+        setFont(ctx, "body", ss, d.fs); ctx.globalAlpha = 0.85;
+        /* Cap the second line to the space left above the bottom line. */
+        var subLimit = d.foot ? H - u * 0.19 : H - u * 0.06;
+        var maxSub = Math.max(1, Math.floor((subLimit - y) / (ss * 1.35)));
+        y = drawLines(ctx, wrapText(ctx, d.sub, tw).slice(0, Math.min(4, maxSub)), cx, y, ss * 1.35, "center");
+        ctx.globalAlpha = 1;
+      }
+      if (d.foot) {
+        setFont(ctx, "body", u * 0.036, d.fs);
+        var lines = wrapText(ctx, d.foot, tw).slice(0, 2);
+        ctx.fillStyle = d.accent; ctx.textAlign = "center";
+        drawLines(ctx, lines, cx, Math.min(y + u * 0.05, H - u * 0.08), u * 0.05, "center");
+      }
+    }
+
+    function paintPoster(ctx, W, H, d) {
+      var u = Math.min(W, H);
+      if (d.photo) {
+        drawPhotoCover(ctx, d.photo, 0, 0, W, H, d.photoZoom, d.photoX, d.photoY);
+        var g = ctx.createLinearGradient(0, H * 0.3, 0, H);
+        g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,0.82)");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      } else {
+        baseFill(ctx, W, H, d);
+        ctx.fillStyle = d.accent;
+        ctx.beginPath(); ctx.arc(W * 0.85, H * 0.12, u * 0.34, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 0.35;
+        ctx.beginPath(); ctx.arc(W * 0.08, H * 0.3, u * 0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      var fg = d.photo ? "#ffffff" : d.ink;
+      var x = W * 0.08, maxW = W * 0.84;
+      var hs = fitSize(ctx, d.head, "head", d.fs, u * 0.12 * d.textScale, maxW, 3, 20);
+      var hLines = wrapText(ctx, d.head, maxW);
+      var subLines = [];
+      var ss = u * 0.042;
+      if (d.sub) { setFont(ctx, "body", ss, d.fs); subLines = wrapText(ctx, d.sub, maxW).slice(0, 3); }
+      var blockH = hLines.length * hs * 1.08 + (subLines.length ? u * 0.03 + subLines.length * ss * 1.35 : 0);
+      var y = H - u * 0.1 - blockH;
+      if (d.biz) {
+        fitOneLine(ctx, d.biz.toUpperCase(), "body", d.fs, u * 0.036, maxW); ctx.fillStyle = d.photo ? d.accent : d.accent;
+        ctx.textAlign = "left"; ctx.fillText(d.biz.toUpperCase(), x, y - u * 0.045);
+      }
+      ctx.fillStyle = fg; ctx.textAlign = "left";
+      setFont(ctx, "head", hs, d.fs);
+      y = drawLines(ctx, hLines, x, y + hs * 0.9, hs * 1.08, "left");
+      if (subLines.length) {
+        setFont(ctx, "body", ss, d.fs); ctx.globalAlpha = 0.92;
+        drawLines(ctx, subLines, x, y + ss * 0.6, ss * 1.35, "left");
+        ctx.globalAlpha = 1;
+      }
+      if (d.foot) {
+        setFont(ctx, "body", u * 0.036, d.fs);
+        var fw = ctx.measureText(d.foot).width + u * 0.09, fh = u * 0.095;
+        ctx.fillStyle = d.accent; rr(ctx, x, u * 0.055, Math.min(fw, maxW), fh, fh / 2); ctx.fill();
+        ctx.fillStyle = d.photo ? "#111111" : d.bg; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(d.foot, x + Math.min(fw, maxW) / 2, u * 0.055 + fh / 2 + 2);
+        ctx.textBaseline = "alphabetic";
+      }
+    }
+
+    function paintList(ctx, W, H, d) {
+      baseFill(ctx, W, H, d);
+      var u = Math.min(W, H);
+      var bandH = H * (H > W ? 0.2 : 0.26);
+      ctx.fillStyle = d.accent; ctx.fillRect(0, 0, W, bandH);
+      ctx.fillStyle = d.bg; ctx.textAlign = "center";
+      var y = bandH * 0.38;
+      if (d.biz) { fitOneLine(ctx, d.biz.toUpperCase(), "body", d.fs, u * 0.036, W * 0.88); ctx.fillText(d.biz.toUpperCase(), W / 2, y); y += bandH * 0.42; }
+      var hs = fitSize(ctx, d.head, "head", d.fs, u * 0.085 * d.textScale, W * 0.86, 1, 18);
+      ctx.fillStyle = d.bg;
+      ctx.fillText(d.head, W / 2, y + hs * 0.35);
+      var rows = parseRows(d.body);
+      var top = bandH + u * 0.1, bottom = H - (d.foot ? u * 0.17 : u * 0.07);
+      var rh = rows.length ? Math.min((bottom - top) / rows.length, u * 0.115) : 0;
+      var rs = Math.min(u * 0.044, rh * 0.42);
+      setFont(ctx, "body", rs, d.fs);
+      for (var i = 0; i < rows.length; i++) {
+        var ry = top + rh * (i + 0.68);
+        if (ry > bottom + rh * 0.4) break;
+        ctx.fillStyle = d.ink; ctx.textAlign = "left";
+        ctx.fillText(rows[i].name, W * 0.09, ry);
+        var nw = ctx.measureText(rows[i].name).width;
+        if (rows[i].val) {
+          ctx.textAlign = "right"; ctx.fillText(rows[i].val, W * 0.91, ry);
+          var vw = ctx.measureText(rows[i].val).width;
+          ctx.save();
+          ctx.strokeStyle = d.accent; ctx.lineWidth = Math.max(2, rs * 0.09);
+          ctx.setLineDash([0.1, rs * 0.32]); ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(W * 0.09 + nw + rs * 0.6, ry - rs * 0.18);
+          ctx.lineTo(W * 0.91 - vw - rs * 0.6, ry - rs * 0.18);
+          ctx.stroke(); ctx.restore();
+        }
+      }
+      if (d.foot) pill(ctx, W / 2, H - u * 0.13, d.foot, d.fs, d.accent, d.bg, u * 0.038);
+    }
+
+    function paintHours(ctx, W, H, d) {
+      baseFill(ctx, W, H, d);
+      var u = Math.min(W, H);
+      var mx = W * 0.08, my = H * 0.07;
+      ctx.fillStyle = d.accent; rr(ctx, mx, my, W - mx * 2, H - my * 2, u * 0.04); ctx.fill();
+      ctx.fillStyle = d.bg; rr(ctx, mx + u * 0.022, my + u * 0.022, W - mx * 2 - u * 0.044, H - my * 2 - u * 0.044, u * 0.03); ctx.fill();
+      var cx = W / 2, y = my + u * 0.13;
+      ctx.fillStyle = d.ink;
+      y = bizTag(ctx, cx, y, d.biz, d.fs, d.accent, u * 0.037, W * 0.88) + u * 0.055;
+      var hs = fitSize(ctx, d.head, "head", d.fs, u * 0.1 * d.textScale, W * 0.78, 2, 20);
+      ctx.fillStyle = d.ink;
+      y = drawLines(ctx, wrapText(ctx, d.head, W * 0.78), cx, y, hs * 1.08, "center") + u * 0.02;
+      if (d.sub) {
+        setFont(ctx, "body", u * 0.04, d.fs); ctx.globalAlpha = 0.8;
+        y = drawLines(ctx, wrapText(ctx, d.sub, W * 0.76).slice(0, 2), cx, y, u * 0.055, "center") + u * 0.03;
+        ctx.globalAlpha = 1;
+      }
+      ctx.fillStyle = d.accent; ctx.fillRect(W * 0.2, y, W * 0.6, Math.max(2, u * 0.008));
+      y += u * 0.075;
+      var rows = parseRows(d.body);
+      var bottom = H - my - (d.foot ? u * 0.16 : u * 0.08);
+      var rh = rows.length ? Math.min((bottom - y) / rows.length, u * 0.105) : 0;
+      var rs = Math.min(u * 0.042, rh * 0.44);
+      setFont(ctx, "body", rs, d.fs);
+      for (var i = 0; i < rows.length; i++) {
+        var ry = y + rh * (i + 0.7);
+        if (ry > bottom + rh * 0.4) break;
+        ctx.fillStyle = d.ink; ctx.textAlign = "left";
+        ctx.fillText(rows[i].name, W * 0.15, ry);
+        ctx.textAlign = "right"; ctx.fillStyle = d.accent;
+        ctx.fillText(rows[i].val, W * 0.85, ry);
+      }
+      if (d.foot) {
+        setFont(ctx, "body", u * 0.037, d.fs);
+        ctx.fillStyle = d.ink; ctx.textAlign = "center"; ctx.globalAlpha = 0.85;
+        ctx.fillText(d.foot, cx, H - my - u * 0.055);
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    function paintBadge(ctx, W, H, d) {
+      baseFill(ctx, W, H, d);
+      var u = Math.min(W, H);
+      var cx = W / 2;
+      /* Business name sits above the badge, never inside it. */
+      if (d.biz) {
+        var bizText = d.biz.toUpperCase();
+        fitOneLine(ctx, bizText, "body", d.fs, u * 0.037, W * 0.88);
+        ctx.fillStyle = d.accent; ctx.textAlign = "center";
+        ctx.fillText(bizText, cx, u * 0.105);
+        var bw = ctx.measureText(bizText).width;
+        ctx.fillRect(cx - bw / 2, u * 0.105 + u * 0.02, bw, Math.max(2, u * 0.008));
+      }
+      var r = H > W ? u * 0.3 : (W > H ? u * 0.235 : u * 0.26);
+      var cy = u * 0.17 + r;
+      star(ctx, W * 0.1, u * 0.1, u * 0.04, d.accent);
+      star(ctx, W * 0.9, u * 0.1, u * 0.032, d.accent);
+      ctx.save();
+      ctx.strokeStyle = d.accent; ctx.lineWidth = u * 0.012;
+      ctx.setLineDash([u * 0.02, u * 0.016]);
+      ctx.beginPath(); ctx.arc(cx, cy, r + u * 0.035, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = d.accent;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+      var hs = fitSize(ctx, d.head, "head", d.fs, r * 0.62 * d.textScale, r * 1.5, 2, 18);
+      ctx.fillStyle = d.bg;
+      var hLines = wrapText(ctx, d.head, r * 1.5);
+      drawLines(ctx, hLines, cx, cy - (hLines.length - 1) * hs * 0.53 + hs * 0.34, hs * 1.05, "center");
+      /* Second line is capped to the space above the bottom pill, so the
+         pill can never cover it. */
+      var pillH = u * 0.078;
+      var pillY = d.foot ? H - u * 0.055 - pillH : H;
+      var y = cy + r + u * 0.095;
+      if (d.sub) {
+        var ss = u * 0.043;
+        setFont(ctx, "body", ss, d.fs); ctx.fillStyle = d.ink;
+        var avail = (d.foot ? pillY - u * 0.035 : H - u * 0.05) - y;
+        var maxLines = Math.max(1, Math.floor(avail / (ss * 1.35)));
+        drawLines(ctx, wrapText(ctx, d.sub, W * 0.84).slice(0, Math.min(3, maxLines)), cx, y, ss * 1.35, "center");
+      }
+      if (d.foot) pill(ctx, cx, pillY, d.foot, d.fs, d.ink, d.bg, u * 0.038);
+    }
+
+    function paintBold(ctx, W, H, d) {
+      baseFill(ctx, W, H, d);
+      var u = Math.min(W, H);
+      var bandH = u * 0.13;
+      ctx.fillStyle = d.accent; ctx.fillRect(0, 0, W, bandH);
+      if (d.biz) {
+        fitOneLine(ctx, d.biz.toUpperCase(), "body", d.fs, u * 0.04, W * 0.88); ctx.fillStyle = d.bg; ctx.textAlign = "center";
+        ctx.fillText(d.biz.toUpperCase(), W / 2, bandH * 0.66);
+      }
+      ctx.fillStyle = d.accent; ctx.fillRect(W * 0.1, H - bandH, W * 0.8, u * 0.014);
+      var cx = W / 2;
+      var hs = u * 0.145 * d.textScale;
+      var hLines = [], subLines = [], ss = u * 0.043, blockH = 0;
+      var pillTop = d.foot ? H - bandH - u * 0.085 : H - u * 0.04;
+      var subMax = 3; /* truncation is kept outside the re-wrap, so the loop always ends */
+      while (true) {
+        setFont(ctx, "head", hs, d.fs);
+        hLines = wrapText(ctx, d.head, W * 0.88);
+        setFont(ctx, "body", ss, d.fs);
+        subLines = d.sub ? wrapText(ctx, d.sub, W * 0.8).slice(0, subMax) : [];
+        blockH = hLines.length * hs * 1.06 + (subLines.length ? u * 0.045 + subLines.length * ss * 1.35 : 0);
+        /* The centred block must clear the top band and the bottom pill. */
+        if ((H - blockH) / 2 >= bandH + u * 0.05 && (H + blockH) / 2 <= pillTop - u * 0.03) break;
+        if (hs > u * 0.07) { hs -= Math.max(3, hs * 0.06); continue; }
+        if (subMax > 1) { subMax--; continue; }
+        break;
+      }
+      ctx.fillStyle = d.ink;
+      var y = (H - blockH) / 2 + hs * 0.85;
+      setFont(ctx, "head", hs, d.fs);
+      y = drawLines(ctx, hLines, cx, y, hs * 1.06, "center");
+      if (subLines.length) {
+        setFont(ctx, "body", ss, d.fs); ctx.globalAlpha = 0.85;
+        drawLines(ctx, subLines, cx, y + ss * 0.9, ss * 1.35, "center");
+        ctx.globalAlpha = 1;
+      }
+      if (d.foot) pill(ctx, cx, H - bandH - u * 0.085, d.foot, d.fs, d.accent, d.bg, u * 0.038);
+    }
+
+    function paintBeforeAfter(ctx, W, H, d) {
+      baseFill(ctx, W, H, d);
+      var u = Math.min(W, H);
+      var photoH = H * 0.52;
+      var pw = W / 2;
+      /* Two photo panels side by side, split by an accent divider. With no
+         photo loaded each panel shows the app's own photo spot; with one,
+         the same shot fills both panels so the split reads as a comparison. */
+      if (d.photo) {
+        drawPhotoCover(ctx, d.photo, 0, 0, pw, photoH, d.photoZoom, d.photoX, d.photoY);
+        drawPhotoCover(ctx, d.photo, pw, 0, pw, photoH, d.photoZoom, d.photoX, d.photoY);
+      } else {
+        drawPhotoSpot(ctx, 0, 0, pw, photoH, d.accent, d.bg);
+        drawPhotoSpot(ctx, pw, 0, pw, photoH, d.bg, d.accent);
+      }
+      ctx.fillStyle = d.accent; ctx.fillRect(pw - u * 0.006, 0, u * 0.012, photoH);
+      ctx.fillRect(0, photoH, W, u * 0.018);
+      /* BEFORE / AFTER labels */
+      var labBase = u * 0.034;
+      [["BEFORE", pw / 2], ["AFTER", pw + pw / 2]].forEach(function (pair) {
+        setFont(ctx, "body", labBase, d.fs);
+        var lw = ctx.measureText(pair[0]).width + labBase * 1.6, lh = labBase * 1.9;
+        ctx.fillStyle = d.accent; rr(ctx, pair[1] - lw / 2, photoH - lh - u * 0.03, lw, lh, lh / 2); ctx.fill();
+        ctx.fillStyle = d.bg; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(pair[0], pair[1], photoH - lh / 2 - u * 0.03 + labBase * 0.04);
+        ctx.textBaseline = "alphabetic";
+      });
+      var cx = W / 2;
+      var pillBase = u * 0.038, pillH = pillBase * 1.9;
+      var pillY = H - u * 0.05 - pillH;
+      var limit = d.foot ? pillY - u * 0.035 : H - u * 0.05;
+      var y = photoH + u * 0.115;
+      ctx.fillStyle = d.ink;
+      if (d.biz) y = bizTag(ctx, cx, y, d.biz, d.fs, d.accent, u * 0.036, W * 0.88) + u * 0.045;
+      var hs = fitSize(ctx, d.head, "head", d.fs, u * 0.1 * d.textScale, W * 0.88, 2, 20);
+      ctx.fillStyle = d.ink;
+      y = drawLines(ctx, wrapText(ctx, d.head, W * 0.88), cx, y, hs * 1.08, "center") + u * 0.025;
+      if (d.sub) {
+        var ss = u * 0.04;
+        setFont(ctx, "body", ss, d.fs); ctx.globalAlpha = 0.85;
+        var maxSub = Math.max(1, Math.floor((limit - y) / (ss * 1.35)));
+        drawLines(ctx, wrapText(ctx, d.sub, W * 0.82).slice(0, Math.min(3, maxSub)), cx, y, ss * 1.35, "center");
+        ctx.globalAlpha = 1;
+      }
+      if (d.foot) pill(ctx, cx, pillY, d.foot, d.fs, d.accent, d.bg, pillBase);
+    }
+
+    function paintCard(ctx, W, H, d) {
+      baseFill(ctx, W, H, d);
+      var u = Math.min(W, H);
+      var mx = W * 0.09, my = H * (H > W ? 0.16 : 0.1);
+      ctx.fillStyle = d.accent; rr(ctx, mx + u * 0.02, my + u * 0.025, W - mx * 2, H - my * 2, u * 0.035); ctx.fill();
+      ctx.fillStyle = "#ffffff"; rr(ctx, mx, my, W - mx * 2, H - my * 2, u * 0.035); ctx.fill();
+      var cx = W / 2, y = my + u * 0.1;
+      star(ctx, cx, y + u * 0.03, u * 0.05, d.accent);
+      y += u * 0.15;
+      ctx.fillStyle = "#191919";
+      y = bizTag(ctx, cx, y, d.biz, d.fs, d.accent, u * 0.036, W * 0.88) + u * 0.05;
+      var hs = fitSize(ctx, d.head, "head", d.fs, u * 0.105 * d.textScale, W * 0.68, 2, 20);
+      ctx.fillStyle = "#191919";
+      y = drawLines(ctx, wrapText(ctx, d.head, W * 0.68), cx, y, hs * 1.08, "center") + u * 0.03;
+      if (d.sub) {
+        var ss = u * 0.04;
+        setFont(ctx, "body", ss, d.fs); ctx.globalAlpha = 0.75;
+        var footY = my + (H - my * 2) - u * 0.055;
+        var maxSub = Math.max(1, Math.floor((footY - u * 0.05 - y) / (ss * 1.4)));
+        y = drawLines(ctx, wrapText(ctx, d.sub, W * 0.64).slice(0, Math.min(5, maxSub)), cx, y, ss * 1.4, "center");
+        ctx.globalAlpha = 1;
+      }
+      if (d.foot) {
+        setFont(ctx, "body", u * 0.038, d.fs);
+        ctx.fillStyle = d.accent; ctx.textAlign = "center";
+        ctx.fillText(d.foot, cx, my + (H - my * 2) - u * 0.055);
+      }
+    }
+
+    var PAINTERS = { hero: paintHero, split: paintSplit, poster: paintPoster, list: paintList, hours: paintHours, badge: paintBadge, bold: paintBold, card: paintCard, beforeafter: paintBeforeAfter };
+
+    function designData() {
+      return {
+        layout: state.template.layout, fs: state.font,
+        bg: state.bg, accent: state.accent, ink: state.ink,
+        biz: state.biz, head: state.head, sub: state.sub, body: state.body, foot: state.foot,
+        photo: state.photo, photoZoom: state.photoZoom, photoX: state.photoX, photoY: state.photoY,
+        logo: state.logo, bgStyle: state.bgStyle, textScale: state.textScale
+      };
+    }
+    function drawInto(ctx, W, H, d) {
+      ctx.save();
+      ctx.clearRect(0, 0, W, H);
+      (PAINTERS[d.layout] || paintHero)(ctx, W, H, d);
+      drawLogoBadge(ctx, W, H, d);
+      ctx.restore();
+    }
+</script>
+
+    <script>
+    "use strict";
+    /* ================= UI wiring ================= */
+    var $ = function (id) { return document.getElementById(id); };
+    var stage = $("stage"), sctx = stage.getContext("2d");
+
+    function redraw() {
+      var dims = FORMATS[state.format];
+      if (stage.width !== dims[0] || stage.height !== dims[1]) { stage.width = dims[0]; stage.height = dims[1]; }
+      drawInto(sctx, dims[0], dims[1], designData());
+    }
+
+    function syncFields() {
+      $("fBiz").value = state.biz; $("fHead").value = state.head;
+      $("fSub").value = state.sub; $("fBody").value = state.body; $("fFoot").value = state.foot;
+      $("cBg").value = state.bg; $("cAccent").value = state.accent; $("cInk").value = state.ink;
+      document.querySelectorAll(".pal-btn").forEach(function (b, i) {
+        b.setAttribute("aria-pressed", i === state.paletteIndex ? "true" : "false");
+      });
+      document.querySelectorAll(".font-btn").forEach(function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-font") === state.font ? "true" : "false");
+      });
+      var bs = $("bgStyle"); if (bs) bs.value = state.bgStyle;
+      document.querySelectorAll(".tpl-card").forEach(function (c) {
+        c.setAttribute("aria-pressed", c.getAttribute("data-id") === state.template.id ? "true" : "false");
+      });
+    }
+
+    function buildTemplates() {
+      var grid = $("tplGrid");
+      TEMPLATES.forEach(function (t) {
+        var btn = document.createElement("button");
+        btn.type = "button"; btn.className = "tpl-card";
+        btn.setAttribute("data-id", t.id); btn.setAttribute("aria-pressed", "false");
+        var cv = document.createElement("canvas");
+        cv.width = 288; cv.height = 288; cv.setAttribute("aria-hidden", "true");
+        var p = PALETTES[t.pal];
+        drawInto(cv.getContext("2d"), 288, 288, {
+          layout: t.layout, fs: "bold", bg: p.bg, accent: p.accent, ink: p.ink,
+          biz: t.biz, head: t.head, sub: t.sub, body: t.body, foot: t.foot,
+          photo: null, photoZoom: 1, textScale: 1
+        });
+        var nm = document.createElement("span"); nm.className = "tname"; nm.textContent = t.name;
+        var jb = document.createElement("span"); jb.className = "tjob"; jb.textContent = t.job;
+        btn.appendChild(cv); btn.appendChild(nm); btn.appendChild(jb);
+        btn.addEventListener("click", function () {
+          loadTemplate(t); applyBrand(loadBrand()); syncFields(); redraw();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function buildPalettes() {
+      var wrap = $("palettes");
+      PALETTES.forEach(function (p, i) {
+        var btn = document.createElement("button");
+        btn.type = "button"; btn.className = "pal-btn"; btn.setAttribute("aria-pressed", "false");
+        var dots = document.createElement("span"); dots.className = "dots";
+        [p.bg, p.accent, p.ink].forEach(function (c) {
+          var dot = document.createElement("i"); dot.style.background = c; dots.appendChild(dot);
+        });
+        var nm = document.createElement("span"); nm.className = "pname"; nm.textContent = p.name;
+        btn.appendChild(dots); btn.appendChild(nm);
+        btn.addEventListener("click", function () {
+          state.paletteIndex = i;
+          state.bg = p.bg; state.accent = p.accent; state.ink = p.ink;
+          $("cBg").value = p.bg; $("cAccent").value = p.accent; $("cInk").value = p.ink;
+          syncFields(); redraw();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function bindText(id, key) {
+      $(id).addEventListener("input", function (e) { state[key] = e.target.value; redraw(); });
+    }
+    bindText("fBiz", "biz"); bindText("fHead", "head"); bindText("fSub", "sub");
+    bindText("fBody", "body"); bindText("fFoot", "foot");
+
+    [["cBg", "bg"], ["cAccent", "accent"], ["cInk", "ink"]].forEach(function (pair) {
+      $(pair[0]).addEventListener("input", function (e) {
+        state[pair[1]] = e.target.value; state.paletteIndex = -1; syncFields(); redraw();
+      });
+    });
+
+    document.querySelectorAll(".seg[data-format]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.format = btn.getAttribute("data-format");
+        document.querySelectorAll(".seg[data-format]").forEach(function (b) {
+          b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+        });
+        redraw();
+      });
+    });
+
+    document.querySelectorAll(".font-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.font = btn.getAttribute("data-font");
+        document.querySelectorAll(".font-btn").forEach(function (b) {
+          b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+        });
+        redraw();
+      });
+    });
+
+    $("textScale").addEventListener("input", function (e) {
+      state.textScale = e.target.value / 100;
+      $("textScaleOut").textContent = e.target.value + "%";
+      redraw();
+    });
+    [["photoX", "photoX", "photoXOut"], ["photoY", "photoY", "photoYOut"]].forEach(function (cfg) {
+      $(cfg[0]).addEventListener("input", function (e) {
+        state[cfg[1]] = e.target.value / 100;
+        $(cfg[2]).textContent = e.target.value === "0" ? "Centre" : e.target.value + "%";
+        redraw();
+      });
+    });
+    $("photoZoom").addEventListener("input", function (e) {
+      state.photoZoom = e.target.value / 100;
+      $("photoZoomOut").textContent = e.target.value + "%";
+      redraw();
+    });
+
+    $("photoInput").addEventListener("change", function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        state.photo = img; state.photoName = file.name;
+        $("photoName").textContent = "Using: " + file.name;
+        $("photoRemove").disabled = false;
+        redraw();
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        $("photoName").textContent = "That file couldn't be read as a photo — try another one.";
+      };
+      img.src = url;
+    });
+    $("logoInput").addEventListener("change", function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        state.logo = img;
+        $("logoName").textContent = "Using logo: " + file.name;
+        $("logoRemove").disabled = false;
+        redraw();
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); $("logoName").textContent = "That file couldn't be read as an image — try another one."; };
+      img.src = url;
+    });
+    $("logoRemove").addEventListener("click", function () {
+      state.logo = null; $("logoInput").value = "";
+      $("logoName").textContent = "No logo yet — add one and it sits in the top corner of every design.";
+      $("logoRemove").disabled = true;
+      redraw();
+    });
+    $("bgStyle").addEventListener("change", function (e) { state.bgStyle = e.target.value; redraw(); });
+
+    $("photoRemove").addEventListener("click", function () {
+      state.photo = null; state.photoName = "";
+      $("photoInput").value = "";
+      $("photoName").textContent = "No photo yet — the design shows a photo spot you can fill.";
+      $("photoRemove").disabled = true;
+      redraw();
+    });
+
+    document.querySelectorAll("[data-extype]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.exportType = btn.getAttribute("data-extype");
+        document.querySelectorAll("[data-extype]").forEach(function (b) {
+          b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+        });
+        $("exportBtn").textContent = "Download " + state.exportType.toUpperCase();
+      });
+    });
+
+    /* ================= Export ================= */
+    $("exportBtn").addEventListener("click", function () {
+      var dims = FORMATS[state.format];
+      /* Render a dedicated full-size canvas so the export is exact,
+         independent of the on-screen preview size. */
+      var out = document.createElement("canvas");
+      out.width = dims[0]; out.height = dims[1];
+      drawInto(out.getContext("2d"), dims[0], dims[1], designData());
+      var isJpg = state.exportType === "jpg";
+      var mime = isJpg ? "image/jpeg" : "image/png";
+      var ext = isJpg ? "jpg" : "png";
+      var fname = "d-design-" + state.template.id + "-" + state.format + "." + ext;
+      if (out.toBlob) {
+        out.toBlob(function (blob) {
+          if (!blob) { $("exportStatus").textContent = "Export didn't work in this browser — try a screenshot of the preview instead."; return; }
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = fname;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+          afterExport(dims);
+        }, mime, 0.92);
+      } else {
+        var a2 = document.createElement("a");
+        a2.href = out.toDataURL(mime, 0.92);
+        a2.download = fname;
+        document.body.appendChild(a2); a2.click(); a2.remove();
+        afterExport(dims);
+      }
+    });
+
+    function afterExport(dims) {
+      state.exports += 1;
+      $("exportStatus").textContent = "Saved " + state.exportType.toUpperCase() + " · " + dims[0] + " × " + dims[1] + " · " + state.template.name;
+      /* Gentle, skippable rating cards: at most two, never modal, never blocking. */
+      if (state.exports === 1 && !state.rate1Shown) {
+        state.rate1Shown = true;
+        setTimeout(function () { $("rateCard1").hidden = false; }, 900);
+      } else if (state.exports === 3 && !state.rate2Shown) {
+        state.rate2Shown = true;
+        setTimeout(function () { $("rateCard2").hidden = false; }, 900);
+      }
+    }
+
+    document.querySelectorAll("[data-dismiss]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        $(btn.getAttribute("data-dismiss")).hidden = true;
+      });
+    });
+
+    /* ================= My designs (on-device only) ================= */
+    var DESIGNS_KEY = "d-design-maker-designs-v1";
+    function designSnapshot() {
+      return { templateId: state.template.id, format: state.format, font: state.font, bg: state.bg, accent: state.accent, ink: state.ink,
+        paletteIndex: state.paletteIndex, biz: state.biz, head: state.head, sub: state.sub, body: state.body, foot: state.foot,
+        photoZoom: state.photoZoom, photoX: state.photoX, photoY: state.photoY, textScale: state.textScale, bgStyle: state.bgStyle, savedAt: Date.now() };
+    }
+    function listDesigns() {
+      try { var v = JSON.parse(localStorage.getItem(DESIGNS_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+    }
+    function storeDesigns(list) { try { localStorage.setItem(DESIGNS_KEY, JSON.stringify(list)); return true; } catch (e) { return false; } }
+    function applyDesign(snap) {
+      if (!snap || typeof snap !== "object") return false;
+      var t = null;
+      TEMPLATES.forEach(function (x) { if (x.id === snap.templateId) t = x; });
+      if (t) state.template = t;
+      ["biz", "head", "sub", "body", "foot", "bg", "accent", "ink", "bgStyle"].forEach(function (k) { if (typeof snap[k] === "string" && snap[k]) state[k] = snap[k]; });
+      if (FORMATS[snap.format]) state.format = snap.format;
+      if (FONTSETS[snap.font]) state.font = snap.font;
+      ["photoZoom", "photoX", "photoY", "textScale"].forEach(function (k) { if (typeof snap[k] === "number" && isFinite(snap[k])) state[k] = snap[k]; });
+      if (typeof snap.paletteIndex === "number") state.paletteIndex = snap.paletteIndex;
+      document.querySelectorAll(".seg[data-format]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-format") === state.format ? "true" : "false"); });
+      $("photoZoom").value = Math.round(state.photoZoom * 100); $("photoZoomOut").textContent = Math.round(state.photoZoom * 100) + "%";
+      $("photoX").value = Math.round(state.photoX * 100); $("photoY").value = Math.round(state.photoY * 100);
+      $("photoXOut").textContent = state.photoX === 0 ? "Centre" : Math.round(state.photoX * 100) + "%";
+      $("photoYOut").textContent = state.photoY === 0 ? "Centre" : Math.round(state.photoY * 100) + "%";
+      $("textScale").value = Math.round(state.textScale * 100); $("textScaleOut").textContent = Math.round(state.textScale * 100) + "%";
+      syncFields(); redraw();
+      return true;
+    }
+    window.DDesignProjects = { snapshot: designSnapshot, list: listDesigns, apply: applyDesign };
+    (function initDesigns() {
+      var sel = $("designList"), note = $("designNote");
+      function refresh() {
+        var list = listDesigns();
+        sel.innerHTML = "";
+        list.forEach(function (d, i) {
+          var o = document.createElement("option"); o.value = String(i);
+          o.textContent = (d.head || d.templateId || "Design") + " — " + new Date(d.savedAt || Date.now()).toLocaleDateString();
+          sel.appendChild(o);
+        });
+        note.textContent = list.length ? list.length + " design(s) saved on this device." : "No designs saved yet.";
+      }
+      $("designSave").addEventListener("click", function () {
+        var list = listDesigns(); list.unshift(designSnapshot());
+        note.textContent = storeDesigns(list) ? "Design saved on this device." : "This browser refused storage, so the design could not be saved.";
+        refresh();
+      });
+      $("designLoad").addEventListener("click", function () {
+        var list = listDesigns(), d = list[Number(sel.value)];
+        note.textContent = (d && applyDesign(d)) ? "Design loaded. Re-add your photo or logo if it needs one." : "Pick a saved design first.";
+      });
+      $("designDelete").addEventListener("click", function () {
+        var list = listDesigns(), i = Number(sel.value);
+        if (list[i]) { list.splice(i, 1); storeDesigns(list); note.textContent = "Design deleted from this device."; }
+        refresh();
+      });
+      refresh();
+    })();
+
+    /* ================= Init ================= */
+    loadTemplate(TEMPLATES[0]);
+    buildTemplates();
+    buildPalettes();
+    (function initBrand() {
+      var note = $("brandNote");
+      var saved = loadBrand();
+      if (saved) { applyBrand(saved); note.textContent = "Brand saved on this device" + (saved.biz ? " for " + saved.biz : "") + " - applied to this design."; }
+      $("brandSave").addEventListener("click", function () {
+        note.textContent = saveBrand() ? "Brand saved on this device. It will be applied to every design you open." : "This browser refused storage, so the brand could not be saved.";
+      });
+      $("brandApply").addEventListener("click", function () {
+        var b = loadBrand();
+        if (b) { applyBrand(b); syncFields(); redraw(); note.textContent = "Your saved brand has been applied."; }
+        else note.textContent = "No brand saved yet - set your name, colours and lettering, then tap Save my brand.";
+      });
+      $("brandClear").addEventListener("click", function () {
+        try { localStorage.removeItem(BRAND_KEY); } catch (e) {}
+        note.textContent = "Brand forgotten on this device.";
+      });
+    })();
+    syncFields();
+    redraw();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        /* Redraw once webfonts arrive so canvas lettering uses them. */
+        buildTemplatesRefresh();
+        redraw();
+      });
+    }
+    function buildTemplatesRefresh() {
+      document.querySelectorAll(".tpl-card canvas").forEach(function (cv, i) {
+        var t = TEMPLATES[i]; if (!t) return;
+        var p = PALETTES[t.pal];
+        drawInto(cv.getContext("2d"), cv.width, cv.height, {
+          layout: t.layout, fs: "bold", bg: p.bg, accent: p.accent, ink: p.ink,
+          biz: t.biz, head: t.head, sub: t.sub, body: t.body, foot: t.foot,
+          photo: null, photoZoom: 1, textScale: 1
+        });
+      });
+    }
+    </script>
+  </body>
+</html>

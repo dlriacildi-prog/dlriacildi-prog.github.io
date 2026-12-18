@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D Row Counter — free</title><meta name="description" content="Count knitting and crochet rows with pattern repeats, linked secondary counters and stitch tracking free">
+<style>
+:root{--yellow:#ffea00;--green:#3dff2e;--green-dark:#12b76a;--ink:#101400;--paper:#fdfff2;--muted:#5a633f;--card:#ffffff;--line:#dfe8b0}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--paper);color:var(--ink);font-size:16px}
+header{background:linear-gradient(100deg,var(--yellow),var(--green));border-bottom:4px solid var(--ink);padding:14px 16px}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px}
+h1{font-size:28px;margin:6px 0}h2{font-size:20px;margin:0 0 10px}h3{font-size:17px}
+input,select,textarea{font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;width:100%;margin:4px 0 10px;background:#fff}
+button,.big-btn{min-height:48px;padding:12px 20px;border-radius:999px;border:2px solid var(--ink);background:var(--yellow);font-weight:800;font-size:16px;cursor:pointer}
+button.alt{background:#fff}button.green{background:var(--green)}
+label{font-weight:700;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+.item{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;background:#fdfff2}
+.badge{display:inline-block;background:var(--ink);color:var(--yellow);padding:3px 10px;border-radius:999px;font-size:14px;font-weight:700}
+.flag{background:#ffe1e1;border:1px solid #c00;padding:8px;border-radius:8px;margin:4px 0}
+.ok{background:#e6ffe6;padding:8px;border-radius:8px;margin:4px 0}
+.store-link{display:inline-block;background:var(--ink);color:var(--yellow);font-weight:800;font-size:14px;padding:8px 18px;border-radius:999px;text-decoration:none}
+#landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 16px;background:linear-gradient(160deg,var(--yellow) 0%,var(--green) 100%)}
+#landing .d-mark{display:inline-flex;align-items:center;justify-content:center;width:84px;height:84px;background:#fffbe6;color:#ffea00;-webkit-text-stroke:2px #111827;position:relative;border:4px solid #101400;border-radius:18px;font-weight:900;font-size:52px;line-height:1}
+#landing .d-mark span{position:absolute;right:6px;bottom:2px;font-size:18px;line-height:1;color:#111827;-webkit-text-stroke:0}
+#landing h1{margin:18px 0 0}#landing .one-line{margin:10px 0 26px;font-size:clamp(16px,4.5vw,20px);font-weight:600}
+body.app-hidden header,body.app-hidden main,body.app-hidden .d-suite-footer{display:none}
+.bigcount{font-size:72px;font-weight:900;text-align:center;line-height:1}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left}
+</style></head>
+<body class="app-hidden">
+<section id="landing"><span class="d-mark" aria-hidden="true">D<span>e</span></span><h1>D Row Counter</h1><p class="one-line">Count rows, pattern repeats and stitches for every project.</p><button class="big-btn" id="enterBtn" type="button">Open D Row Counter</button></section>
+<header><div class="wrap"><a class="store-link" href="../">&larr; D Store</a><h1>D Row Counter <span class="badge">Free</span></h1></div></header>
+<main class="wrap">
+
+<section class="card"><h2>New project</h2><label>Project name</label><input id="projName" placeholder="e.g. Blue jumper"><label>Pattern repeat — every N rows</label><input type="number" id="projRepeat" value="0"><label>Linked secondary counter — fires every N rows (0 = off)</label><input type="number" id="projSecondary" value="0"><label>Starting stitch count</label><input type="number" id="projStitches" value="0"><button id="projAdd" type="button">Add project</button></section>
+<section class="card"><h2>Project</h2><label>Choose project</label><select id="projSelect"></select><div id="counterOut"></div>
+<div class="bigcount" id="rowCount">0</div>
+<button class="green" id="rowPlus" type="button" style="width:100%;font-size:22px;min-height:72px">+ Row</button>
+<div class="row"><button class="alt" id="rowMinus" type="button">− Row</button><button class="alt" id="undoBtn" type="button">Undo</button></div>
+<div id="secondaryOut"></div>
+<h3>Stitches this row: <span id="stitchCount">0</span></h3>
+<div class="row"><button class="alt" id="stitchMinus" type="button">− Stitch</button><button class="alt" id="stitchPlus" type="button">+ Stitch</button></div>
+<label>Notes</label><textarea id="projNotes"></textarea><button class="alt" id="notesSave" type="button">Save notes</button></section>
+
+<!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+</main>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>D Row Counter — part of the Big D system</p><p>We're not here to f spiders</p></div>
+<script>
+// === LOGIC START ===
+
+function createProject(name,repeatEvery,secondaryEvery,stitches){if(!name||!String(name).trim())return null;repeatEvery=Number(repeatEvery)||0;secondaryEvery=Number(secondaryEvery)||0;if(repeatEvery<0||secondaryEvery<0)return null;return{name:String(name).trim(),row:0,repeats:0,rowInRepeat:0,stitches:Number(stitches)||0,repeatEvery:repeatEvery,secondaryEvery:secondaryEvery,secondaryFired:false,notes:'',history:[]};}
+function snapshot(p){return{row:p.row,repeats:p.repeats,rowInRepeat:p.rowInRepeat,stitches:p.stitches,secondaryFired:p.secondaryFired};}
+function incrementRow(p){const n=Object.assign({},p,{history:p.history.concat([snapshot(p)])});n.row=p.row+1;if(p.repeatEvery>0){n.rowInRepeat=n.row%p.repeatEvery===0&&n.row>0?p.repeatEvery:n.row%p.repeatEvery;n.repeats=Math.floor(n.row/p.repeatEvery);}else{n.rowInRepeat=0;n.repeats=0;}n.secondaryFired=p.secondaryEvery>0&&n.row%p.secondaryEvery===0;return n;}
+function decrementRow(p){if(p.row<=0)return Object.assign({},p);const n=Object.assign({},p,{history:p.history.concat([snapshot(p)])});n.row=p.row-1;if(p.repeatEvery>0){n.rowInRepeat=n.row===0?0:(n.row%p.repeatEvery===0?p.repeatEvery:n.row%p.repeatEvery);n.repeats=Math.floor(n.row/p.repeatEvery);}else{n.rowInRepeat=0;n.repeats=0;}n.secondaryFired=p.secondaryEvery>0&&n.row>0&&n.row%p.secondaryEvery===0;return n;}
+function adjustStitches(p,delta){const n=Object.assign({},p,{history:p.history.concat([snapshot(p)])});n.stitches=Math.max(0,p.stitches+Number(delta||0));return n;}
+function undo(p){if(!p.history||!p.history.length)return Object.assign({},p);const prev=p.history[p.history.length-1];return Object.assign({},p,prev,{history:p.history.slice(0,-1)});}
+function secondaryDue(p){return p.secondaryEvery>0&&p.row>0&&p.row%p.secondaryEvery===0;}
+function rowsUntilSecondary(p){if(!p.secondaryEvery)return null;const r=p.row%p.secondaryEvery;return r===0?p.secondaryEvery:p.secondaryEvery-r;}
+function addProject(list,p){if(!p)return null;return list.concat([p]);}
+function setNotes(p,notes){return Object.assign({},p,{notes:String(notes||'')});}
+
+// === LOGIC END ===
+
+const K='d-d-row-counter:projects';let projects=[],current=0;
+try{projects=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){}
+function save(){localStorage.setItem(K,JSON.stringify(projects))}
+function cur(){return projects[current]}
+function render(){const sel=document.getElementById('projSelect');sel.innerHTML=projects.map((p,i)=>'<option value="'+i+'">'+p.name+'</option>').join('');sel.value=String(current);const p=cur();if(!p){document.getElementById('rowCount').textContent='0';document.getElementById('counterOut').innerHTML='<p>Add a project to start counting.</p>';document.getElementById('stitchCount').textContent='0';document.getElementById('secondaryOut').innerHTML='';return;}
+document.getElementById('rowCount').textContent=p.row;document.getElementById('stitchCount').textContent=p.stitches;document.getElementById('projNotes').value=p.notes||'';
+document.getElementById('counterOut').innerHTML='<p><strong>'+p.name+'</strong>'+(p.repeatEvery?'<br>Pattern repeats completed: <strong>'+p.repeats+'</strong> (row '+p.rowInRepeat+' of '+p.repeatEvery+' in current repeat)':'')+'</p>';
+document.getElementById('secondaryOut').innerHTML=p.secondaryEvery?(secondaryDue(p)?'<div class="flag">Secondary counter fires on this row — do the linked step now.</div>':'<p>Secondary counter: next fires in '+rowsUntilSecondary(p)+' row(s).</p>'):'';}
+document.getElementById('projAdd').addEventListener('click',()=>{const p=createProject(document.getElementById('projName').value,document.getElementById('projRepeat').value,document.getElementById('projSecondary').value,document.getElementById('projStitches').value);const n=addProject(projects,p);if(n){projects=n;current=projects.length-1;save();render();}});
+document.getElementById('projSelect').addEventListener('change',()=>{current=Number(document.getElementById('projSelect').value);render();});
+document.getElementById('rowPlus').addEventListener('click',()=>{if(cur()){projects[current]=incrementRow(cur());save();render();}});
+document.getElementById('rowMinus').addEventListener('click',()=>{if(cur()){projects[current]=decrementRow(cur());save();render();}});
+document.getElementById('undoBtn').addEventListener('click',()=>{if(cur()){projects[current]=undo(cur());save();render();}});
+document.getElementById('stitchPlus').addEventListener('click',()=>{if(cur()){projects[current]=adjustStitches(cur(),1);save();render();}});
+document.getElementById('stitchMinus').addEventListener('click',()=>{if(cur()){projects[current]=adjustStitches(cur(),-1);save();render();}});
+document.getElementById('notesSave').addEventListener('click',()=>{if(cur()){projects[current]=setNotes(cur(),document.getElementById('projNotes').value);save();render();}});
+render();
+
+document.getElementById('enterBtn').addEventListener('click',function(){document.getElementById('landing').style.display='none';document.body.classList.remove('app-hidden');});
+</script></body></html>

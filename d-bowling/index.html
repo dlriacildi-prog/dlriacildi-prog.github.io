@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Bowling — free</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px}.logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}.logo sup{font-size:13px;position:absolute;top:3px;right:5px}
+h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+main{flex:1;padding:8px 16px 16px;max-width:720px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+.card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+button.primary{background:#ffea00;color:#111;font-weight:800}button.small{font-size:13px;padding:8px}button.pin{flex:0 0 52px;font-weight:800}button.pin:disabled{opacity:.3;cursor:default}
+.err{color:#ff9d7a;font-size:14px;min-height:18px}.big{font-size:36px;font-weight:900;color:#ffea00;text-align:center}
+.frames{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.frame{background:#12181e;border:1px solid #3a4753;border-radius:8px;padding:6px 2px;text-align:center;min-height:64px}.frame .fn{font-size:11px;color:#aeb9c2}.frame .fr{font-size:13px;font-weight:700;min-height:18px}.frame .fc{font-size:15px;font-weight:900;color:#ffea00}
+.tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+.d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}a{color:#ffd94d}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Bowling</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+<div class="card"><h2>Your stats</h2><div id="stats">No games saved yet.</div><div id="ballStats"></div></div>
+
+<div class="card"><h2>Score a game — pin by pin</h2>
+<p>Tap how many pins each ball knocked down. Scoring follows full ten-pin rules, including strikes, spares and the three-ball 10th frame. Every feature is unlocked from first open — no locked stats, no locked history.</p>
+<div class="frames" id="frames"></div>
+<div class="big" id="runningTotal">0</div>
+<p id="nextInfo" style="text-align:center"></p>
+<div class="row" id="pinPad"></div>
+<div class="row" style="margin-top:8px"><button id="undoBtn">Undo last ball</button><button id="clearBtn">Clear game</button></div>
+<div class="err" id="scoreErr"></div></div>
+
+<div class="card"><h2>Save this game</h2>
+<label for="gDate">Date</label><input id="gDate" type="date">
+<label for="gSeries">Series / league name</label><input id="gSeries" type="text" placeholder="e.g. Tuesday League — Week 4" maxlength="60">
+<label for="gBall">Ball used (ball-arsenal log)</label><input id="gBall" type="text" placeholder="e.g. Storm Blue 14lb" maxlength="40">
+<label for="gLeave">Spare-leave notes</label><textarea id="gLeave" rows="2" placeholder="e.g. Left the 7-10 in frame 4; kept missing the 7 pin spare" maxlength="300"></textarea>
+<label for="gNotes">Notes</label><textarea id="gNotes" rows="2" maxlength="300"></textarea>
+<div class="err" id="saveErr"></div>
+<button class="primary" id="saveBtn" style="width:100%">Save completed game</button></div>
+
+<div class="card"><h2>Series &amp; league log</h2><div id="logList">No games saved yet.</div>
+<div class="row" style="margin-top:8px"><button class="small" id="exportBtn">Copy log as text</button><button class="small" id="wipeBtn">Delete all saved games</button></div></div>
+
+<p style="font-size:12px;color:#aeb9c2">D Bowling scores standard ten-pin games only. It does not connect to a league, a bowling centre or any online service. Everything is stored on this device only.</p>
+</main>
+<footer><!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on --><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+<p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+<p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+<p>What app do you want free next?</p>
+<p>We're not here to f spiders</p>
+<p>D Bowling — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+function frameStarts(rolls){
+ // returns array of start indices for frames 1..10 given a (possibly partial) legal roll sequence
+ const starts=[]; let i=0;
+ for(let f=0;f<9;f++){ starts.push(i); if(i>=rolls.length) break; if(rolls[i]===10){ i+=1; } else { i+=2; } if(i>rolls.length) break; }
+ if(starts.length===9||rolls.length>=i) { if(starts.length<10 && i<=rolls.length) starts.push(i); }
+ return starts;
+}
+function nextMaxPins(rolls){
+ if(!Array.isArray(rolls)) return null;
+ for(const r of rolls){ if(!Number.isInteger(r)||r<0||r>10) return null; }
+ if(isComplete(rolls)) return 0;
+ let i=0;
+ for(let f=0;f<9;f++){
+   if(i>=rolls.length) return 10;
+   if(rolls[i]===10){ i+=1; continue; }
+   if(i+1>=rolls.length) return 10-rolls[i];
+   i+=2;
+ }
+ // 10th frame
+ const t=rolls.slice(i);
+ if(t.length===0) return 10;
+ if(t.length===1) return t[0]===10?10:10-t[0];
+ // t.length===2, game not complete means a third ball is due
+ if(t[0]===10){ return t[1]===10?10:10-t[1]===10&&false?10:(t[1]<10? (/* after strike then non-strike, pins reset only if second was strike or spare-like? standard: third ball max is 10 if second strike, else 10-second */ 10-t[1]) : 10); }
+ return 10; // spare in 10th: fresh rack
+}
+function isComplete(rolls){
+ if(!Array.isArray(rolls)||rolls.length<12) { /* may still be complete check below */ }
+ if(!Array.isArray(rolls)) return false;
+ let i=0;
+ for(let f=0;f<9;f++){
+   if(i>=rolls.length) return false;
+   if(rolls[i]===10){ i+=1; } else { if(i+1>=rolls.length) return false; i+=2; }
+ }
+ const t=rolls.slice(i);
+ if(t.length<2) return false;
+ if(t[0]===10||t[0]+t[1]===10) return t.length>=3;
+ return t.length>=2;
+}
+function validateRolls(rolls){
+ if(!Array.isArray(rolls)) return {ok:false,errors:['rolls missing']};
+ const sim=[]; const errs=[];
+ for(const r of rolls){
+   if(!Number.isInteger(r)||r<0||r>10){ errs.push('each ball must be a whole number of pins from 0 to 10'); break; }
+   const max=nextMaxPins(sim);
+   if(max===null||r>max){ errs.push('ball of '+r+' exceeds the '+max+' pins standing'); break; }
+   if(isComplete(sim)){ errs.push('game is already complete'); break; }
+   sim.push(r);
+ }
+ return errs.length?{ok:false,errors:errs}:{ok:true,errors:[]};
+}
+function scoreGame(rolls){
+ const v=validateRolls(rolls); if(!v.ok) return null;
+ let score=0; let i=0; const frames=[];
+ for(let f=0;f<9;f++){
+   if(i>=rolls.length){ frames.push(null); continue; }
+   if(rolls[i]===10){
+     if(i+2<rolls.length|| (i+2===rolls.length&&false)) {}
+     if(i+2<=rolls.length-1){ score+=10+rolls[i+1]+rolls[i+2]; frames.push(score); } else frames.push(null);
+     i+=1;
+   } else if(i+1<rolls.length){
+     if(rolls[i]+rolls[i+1]===10){
+       if(i+2<=rolls.length-1){ score+=10+rolls[i+2]; frames.push(score); } else frames.push(null);
+     } else { score+=rolls[i]+rolls[i+1]; frames.push(score); }
+     i+=2;
+   } else frames.push(null);
+ }
+ if(isComplete(rolls)){ const t=rolls.slice(i); score+=t[0]+t[1]+(t[2]||0); frames.push(score); } else frames.push(null);
+ return {total:isComplete(rolls)?score:null,frames:frames,complete:isComplete(rolls)};
+}
+function frameRollDisplay(rolls){
+ const out=[]; let i=0;
+ for(let f=0;f<9;f++){
+   if(i>=rolls.length){ out.push(''); continue; }
+   if(rolls[i]===10){ out.push('X'); i+=1; }
+   else if(i+1<rolls.length){ const a=rolls[i],b=rolls[i+1]; out.push((a===0?'–':a)+' '+(a+b===10?'/':(b===0?'–':b))); i+=2; }
+   else { out.push(String(rolls[i])); i+=1; }
+ }
+ const t=rolls.slice(i).map((r,idx,arr)=>{ if(r===10) return 'X'; if(idx===1&&arr[0]!==10&&arr[0]+r===10) return '/'; if(idx===2&&arr[1]!==10&&arr[0]===10&&arr[1]+r===10) return '/'; return r===0?'–':String(r); });
+ out.push(t.join(' '));
+ return out;
+}
+function countMarks(rolls){
+ // strikes and spares in frames 1-9, plus strike/spare opportunities
+ let strikes=0,spares=0,firstBalls=0,spareChances=0,spareMade=0,i=0;
+ for(let f=0;f<9&&i<rolls.length;f++){
+   firstBalls++;
+   if(rolls[i]===10){ strikes++; i+=1; }
+   else if(i+1<rolls.length){ spareChances++; if(rolls[i]+rolls[i+1]===10){ spares++; spareMade++; } i+=2; }
+   else i+=1;
+ }
+ return {strikes,spares,firstBalls,spareChances,spareMade};
+}
+function validateGame(g){
+ if(!g||typeof g!=='object') return {ok:false,errors:['game missing'],game:null};
+ const errs=[];
+ if(typeof g.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(g.date)) errs.push('date must be YYYY-MM-DD');
+ const v=validateRolls(g.rolls); if(!v.ok) errs.push.apply(errs,v.errors);
+ if(v.ok&&!isComplete(g.rolls)) errs.push('game is not complete yet');
+ return errs.length?{ok:false,errors:errs,game:null}:{ok:true,errors:[],game:{date:g.date,rolls:g.rolls.slice(),series:typeof g.series==='string'?g.series.slice(0,60):'',ball:typeof g.ball==='string'?g.ball.slice(0,40):'',leave:typeof g.leave==='string'?g.leave.slice(0,300):'',notes:typeof g.notes==='string'?g.notes.slice(0,300):''}};
+}
+function computeStats(games){
+ const list=(Array.isArray(games)?games:[]).filter(g=>{ const s=scoreGame(g.rolls||[]); return s&&s.complete; });
+ if(!list.length) return {games:0,average:0,highGame:0,highSeries:0,strikePct:0,sparePct:0,totalPins:0};
+ let total=0,high=0; const seriesMap={}; let strikes=0,firsts=0,spCh=0,spMade=0;
+ list.forEach(g=>{ const s=scoreGame(g.rolls); total+=s.total; if(s.total>high) high=s.total; const key=g.series||('single-'+g.date+'-'+Math.random()); if(g.series){ seriesMap[g.series]=(seriesMap[g.series]||0)+s.total; }
+   const m=countMarks(g.rolls); strikes+=m.strikes; firsts+=m.firstBalls; spCh+=m.spareChances; spMade+=m.spareMade; });
+ const seriesTotals=Object.values(seriesMap); const highSeries=seriesTotals.length?Math.max.apply(null,seriesTotals):high;
+ return {games:list.length,totalPins:total,average:Math.round(total/list.length*10)/10,highGame:high,highSeries:highSeries,
+   strikePct:firsts?Math.round(strikes/firsts*1000)/10:0,sparePct:spCh?Math.round(spMade/spCh*1000)/10:0};
+}
+function averageByBall(games){
+ const map={};
+ (Array.isArray(games)?games:[]).forEach(g=>{ const ball=(g.ball||'').trim(); if(!ball) return; const s=scoreGame(g.rolls||[]); if(!s||!s.complete) return; if(!map[ball]) map[ball]={ball:ball,games:0,total:0}; map[ball].games++; map[ball].total+=s.total; });
+ return Object.values(map).map(b=>({ball:b.ball,games:b.games,average:Math.round(b.total/b.games*10)/10})).sort((a,b)=>b.average-a.average);
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let state=loadJSON('dbowling',{games:[]}); if(!Array.isArray(state.games)) state.games=[];
+let rolls=[];
+function save(){ try{ localStorage.setItem('dbowling',JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+const pinPad=document.getElementById('pinPad');
+for(let n=0;n<=10;n++){ const b=document.createElement('button'); b.className='pin'; b.textContent=n; b.dataset.pins=n; pinPad.appendChild(b); }
+function render(){
+ const disp=frameRollDisplay(rolls); const sc=scoreGame(rolls);
+ const box=document.getElementById('frames'); box.innerHTML='';
+ disp.forEach((d,idx)=>{ const div=document.createElement('div'); div.className='frame'; div.innerHTML='<div class="fn">Frame '+(idx+1)+'</div><div class="fr">'+esc(d)+'</div><div class="fc">'+(sc&&sc.frames[idx]!=null?sc.frames[idx]:'')+'</div>'; box.appendChild(div); });
+ const partial=(sc&&sc.frames.filter(x=>x!=null).pop())||0;
+ document.getElementById('runningTotal').textContent=sc&&sc.complete?sc.total:partial;
+ const done=isComplete(rolls); const max=done?0:nextMaxPins(rolls);
+ document.getElementById('nextInfo').textContent=done?'Game complete — save it below.':('Next ball: up to '+max+' pins standing');
+ pinPad.querySelectorAll('button').forEach(b=>{ b.disabled=done||(+b.dataset.pins>max); });
+ renderStats(); renderLog();
+}
+function renderStats(){
+ const st=computeStats(state.games); const el=document.getElementById('stats');
+ el.innerHTML=st.games?'<p><strong>'+st.games+' games</strong> &middot; average <strong>'+st.average+'</strong> &middot; high game <strong>'+st.highGame+'</strong> &middot; high series <strong>'+st.highSeries+'</strong></p><p>Strike rate (frames 1–9): <strong>'+st.strikePct+'%</strong> &middot; spare conversion: <strong>'+st.sparePct+'%</strong> &middot; total pins '+st.totalPins+'</p>':'No games saved yet.';
+ const bb=averageByBall(state.games); document.getElementById('ballStats').innerHTML=bb.length?'<p><strong>Average by ball:</strong> '+bb.map(b=>esc(b.ball)+': '+b.average+' ('+b.games+' game'+(b.games===1?'':'s')+')').join(' &middot; ')+'</p>':'';
+}
+function renderLog(){
+ const box=document.getElementById('logList'); if(!state.games.length){ box.textContent='No games saved yet.'; return; }
+ box.innerHTML=state.games.slice().reverse().map(g=>{ const s=scoreGame(g.rolls); return '<p><strong>'+esc(g.date)+'</strong> — <strong>'+(s?s.total:'?')+'</strong>'+(g.series?' <span class="tag">'+esc(g.series)+'</span>':'')+(g.ball?' <span class="tag">'+esc(g.ball)+'</span>':'')+(g.leave?'<br>Leaves: '+esc(g.leave):'')+(g.notes?'<br>'+esc(g.notes):'')+'</p>'; }).join('');
+}
+pinPad.addEventListener('click',e=>{ const b=e.target.closest('button[data-pins]'); if(!b||b.disabled) return; rolls.push(+b.dataset.pins); document.getElementById('scoreErr').textContent=''; render(); });
+document.getElementById('undoBtn').addEventListener('click',()=>{ rolls.pop(); render(); });
+document.getElementById('clearBtn').addEventListener('click',()=>{ rolls=[]; render(); });
+document.getElementById('gDate').value=new Date().toISOString().slice(0,10);
+document.getElementById('saveBtn').addEventListener('click',()=>{
+ const v=validateGame({date:document.getElementById('gDate').value,rolls:rolls,series:document.getElementById('gSeries').value,ball:document.getElementById('gBall').value,leave:document.getElementById('gLeave').value,notes:document.getElementById('gNotes').value});
+ const err=document.getElementById('saveErr'); if(!v.ok){ err.textContent=v.errors.join('; '); return; } err.textContent='';
+ state.games.push(v.game); save(); rolls=[]; document.getElementById('gLeave').value=''; document.getElementById('gNotes').value=''; render();
+});
+document.getElementById('exportBtn').addEventListener('click',()=>{ const txt=state.games.map(g=>{ const s=scoreGame(g.rolls); return g.date+' | '+(g.series||'—')+' | '+(s?s.total:'?')+' | '+(g.ball||''); }).join('\n'); if(navigator.clipboard) navigator.clipboard.writeText(txt); alert('Log copied as text.'); });
+document.getElementById('wipeBtn').addEventListener('click',()=>{ if(confirm('Delete all saved games?')){ state.games=[]; save(); render(); } });
+render();
+</script>
+</body>
+</html>

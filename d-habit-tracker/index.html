@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Habit Tracker — free</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:10px;padding:14px 16px}
+  .logo{font-size:42px;font-weight:900;color:#ffea00;line-height:1;position:relative}
+  .logo sup{font-size:14px;color:#ffea00;position:absolute;top:2px;right:-12px}
+  h1{font-size:20px;margin:0} .free{color:#ffea00;font-weight:700}
+  main{flex:1;padding:16px;display:flex;flex-direction:column;gap:12px;max-width:640px;margin:0 auto;width:100%}
+  input,select{font-size:15px;padding:10px;border-radius:8px;border:1px solid #444;background:#222;color:#fff}
+  input[type=text],input[type=search]{width:100%}
+  button{font-size:16px;padding:13px;border-radius:12px;border:2px solid #ffea00;background:#ffea00;color:#111;font-weight:800;cursor:pointer}
+  button.secondary{background:#222;color:#fff;font-weight:400}
+  button.small{padding:6px 10px;font-size:13px;border-width:1px}
+  .habit{border:1px solid #333;border-radius:12px;padding:12px}
+  .habit h3{margin:0 0 6px;font-size:17px}
+  .stats{font-size:13px;color:#bbb;margin-bottom:8px;line-height:1.5}
+  .week{display:flex;gap:6px}
+  .day{flex:1;text-align:center;font-size:11px;color:#999}
+  .dot{width:34px;height:34px;border-radius:50%;border:2px solid #ffea00;background:#222;color:#fff;cursor:pointer;margin-top:4px;padding:0;font-size:14px}
+  .dot.on{background:#ffea00;color:#111}
+  .dot.rest{opacity:.35;border-style:dashed}
+  .dot.frz{border-color:#ff7a00;background:#5a2d00;color:#fff}
+  .heat{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;margin-top:8px}
+  .cell{aspect-ratio:1;border-radius:3px;background:#222;border:1px solid #333}
+  .cell.on{background:#ffea00}
+  .cell.frz{background:#ff7a00}
+  .note{font-size:13px;color:#999}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .wd{display:flex;gap:4px;flex-wrap:wrap}
+  .wd button{padding:6px 9px;font-size:13px}
+  .wd button.off{background:#222;color:#fff;border-color:#444;font-weight:400}
+  .swatch{width:28px;height:28px;border-radius:50%;padding:0;border:2px solid #555}
+  .swatch.sel{border-color:#fff}
+  .dash{border:1px solid #ffea00;border-radius:12px;padding:12px;background:#1a1a05}
+  .badge{color:#ffea00;font-weight:700}
+  footer{padding:10px;text-align:center}
+  .adslot{border:1px dashed #555;color:#888;font-size:12px;padding:10px;border-radius:8px;max-width:520px;margin:0 auto}
+  label{font-size:13px;color:#bbb}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Habit Tracker</h1><div class="free">free</div></div></header>
+<main>
+  <div id="dash" class="dash" aria-live="polite"></div>
+  <div id="remind" class="note" aria-live="polite"></div>
+  <form id="addForm">
+    <div class="row">
+      <input id="newName" type="text" placeholder="New habit — e.g. Gym, Read, No sugar" style="flex:1" maxlength="80" aria-label="New habit name">
+      <button id="addHabit" type="submit">Add</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <label>Due on:</label>
+      <div class="wd" id="newDays"></div>
+      <label><input type="checkbox" id="newQuit"> Quit habit (a clean day is a win)</label>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <label>Colour:</label><span id="newColors" class="row" style="gap:4px"></span>
+      <label>Remind me at <input id="newReminder" type="time" aria-label="Reminder time"></label>
+    </div>
+    <p class="note">Leave every day selected for a daily habit, or pick days — e.g. Mon / Wed / Fri for the gym. Rest days never break a streak.</p>
+  </form>
+  <div class="row">
+    <input id="search" type="search" placeholder="Search habits" style="flex:1" aria-label="Search habits">
+    <button class="secondary small" id="toggleArchived" type="button">Show archived</button>
+  </div>
+  <div class="row">
+    <button class="secondary small" id="exportJson" type="button">Export backup (JSON)</button>
+    <button class="secondary small" id="exportCsv" type="button">Export CSV</button>
+    <label class="note">Import backup <input id="importFile" type="file" accept="application/json,.json"></label>
+    <button class="secondary small" id="notifyBtn" type="button">Enable reminders on this device</button>
+  </div>
+  <div id="list"></div>
+  <p class="note">Tap a day to check it in (tap again to undo). For a quit habit, checking in means you stayed clean that day. Saved only in this browser on this device — no account, nothing uploaded. Reminders only fire while this page is open on this device.</p>
+</main>
+<!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+<footer><div class="adslot">Ad</div></footer>
+<script src="logic.js"></script>
+<script>
+const KEY='dhabit.v1';
+let state=DHabit.deserialize(localStorage.getItem(KEY)||'');
+let showArchived=false, query='', newColor='#ffea00', newDays=[0,1,2,3,4,5,6];
+const COLORS=['#ffea00','#7CFC00','#00c2ff','#ff7ab8','#ff7a00','#c39bff','#ffffff'];
+const WDNAMES=['Su','Mo','Tu','We','Th','Fr','Sa'];
+const WDFULL=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function save(){ try{ localStorage.setItem(KEY, DHabit.serialize(state)); }catch(e){} }
+function esc(s){ return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+function download(name, text, type){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type:type})); a.download=name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function buildPickers(){
+  document.getElementById('newDays').innerHTML=WDFULL.map((n,i)=>'<button type="button" data-wd="'+i+'" class="'+(newDays.indexOf(i)===-1?'off':'')+'">'+n+'</button>').join('');
+  document.querySelectorAll('#newDays [data-wd]').forEach(b=>b.addEventListener('click',()=>{
+    const d=+b.getAttribute('data-wd'); const i=newDays.indexOf(d);
+    if(i===-1) newDays.push(d); else if(newDays.length>1) newDays.splice(i,1); buildPickers();
+  }));
+  document.getElementById('newColors').innerHTML=COLORS.map(c=>'<button type="button" class="swatch'+(c===newColor?' sel':'')+'" data-c="'+c+'" style="background:'+c+'" aria-label="Colour '+c+'"></button>').join('');
+  document.querySelectorAll('#newColors [data-c]').forEach(b=>b.addEventListener('click',()=>{ newColor=b.getAttribute('data-c'); buildPickers(); }));
+}
+function render(){
+  const today=DHabit.today();
+  const days=[]; for(let i=6;i>=0;i--) days.push(DHabit.addDays(today,-i));
+  const active=state.habits.filter(h=>!h.archived);
+  const dueToday=active.filter(h=>DHabit.isScheduled(h,today));
+  const doneToday=dueToday.filter(h=>DHabit.isChecked(h.checks,today));
+  document.getElementById('dash').innerHTML='<strong>Today:</strong> '+doneToday.length+' of '+dueToday.length+' due habits done'
+    +' · '+active.length+' active habit'+(active.length===1?'':'s')
+    +(active.length?' · Average strength (last 30 days): '+Math.round(active.reduce((a,h)=>a+DHabit.strengthScore(h,today),0)/active.length)+'/100':'');
+  const dueReminders=active.filter(h=>h.reminder && h.reminder<=new Date().toTimeString().slice(0,5) && DHabit.isScheduled(h,today) && !DHabit.isChecked(h.checks,today));
+  document.getElementById('remind').textContent=dueReminders.length?('Reminder: still to do today — '+dueReminders.map(h=>h.name).join(', ')):'';
+  const el=document.getElementById('list');
+  const shown=state.habits.filter(h=> showArchived ? h.archived : !h.archived).filter(h=>!query || h.name.toLowerCase().indexOf(query)!==-1);
+  if(!shown.length){ el.innerHTML='<p class="note">'+(state.habits.length?'Nothing matches here.':'No habits yet — add your first one above.')+'</p>'; return; }
+  el.innerHTML=shown.map(h=>{
+    const streak=DHabit.scheduledStreak(h, today);
+    const best=DHabit.longestScheduledStreak(h);
+    const pct=Math.round(DHabit.scheduledCompletion(h, today, 7)*100);
+    const strength=DHabit.strengthScore(h, today);
+    const mile=DHabit.milestone(streak);
+    const dow=DHabit.dayOfWeekStats(h, today, 84).filter(x=>x.rate!==null).sort((a,b)=>b.rate-a.rate)[0];
+    const week=days.map(d=>{
+      const on=DHabit.isChecked(h.checks, d), frz=(h.freezes||[]).indexOf(d)!==-1, due=DHabit.isScheduled(h,d);
+      const label=d===today?'Today':WDFULL[DHabit.weekdayOf(d)];
+      return '<div class="day">'+label+'<br><button class="dot'+(on?' on':frz?' frz':due?'':' rest')+'" data-h="'+h.id+'" data-d="'+d+'" aria-label="Check '+esc(h.name)+' on '+d+'">'+(on?'✓':frz?'❄':'')+'</button></div>';
+    }).join('');
+    const heat=DHabit.lastNDays(today,84).map(d=>{
+      const on=DHabit.isChecked(h.checks,d), frz=(h.freezes||[]).indexOf(d)!==-1;
+      return '<div class="cell'+(on?' on':frz?' frz':'')+'" title="'+d+(frz?' (streak freeze)':'')+'"></div>'; }).join('');
+    const schedTxt = (!h.days||!h.days.length||h.days.length===7) ? 'Every day' : h.days.map(d=>WDFULL[d]).join(' ');
+    return '<div class="habit"><h3><span style="color:'+esc(h.color||'#ffea00')+'">●</span> '+esc(h.name)+(h.kind==='quit'?' <span class="note">(quit habit — clean days)</span>':'')+(h.archived?' <span class="note">(archived)</span>':'')+'</h3>'
+      +'<div class="stats">Current streak: '+streak+' due day'+(streak===1?'':'s')+(mile?' · <span class="badge">Milestone: '+mile+' days!</span>':'')+' · Best: '+best+' · Strength: '+strength+'/100<br>Last 7 days: '+pct+'% · This month: '+Math.round(DHabit.monthCompletion(h.checks, today.slice(0,7), today)*100)+'% · Due: '+esc(schedTxt)+(h.reminder?' · Reminder '+esc(h.reminder):'')+(dow?' · Strongest day: '+WDFULL[dow.weekday]:'')+'</div>'
+      +'<div class="heat" aria-hidden="true">'+heat+'</div><p class="note">Last 12 weeks — yellow = done, orange = streak freeze.</p>'
+      +'<div class="week">'+week+'</div>'
+      +'<div class="row" style="margin-top:8px"><input type="text" data-note="'+h.id+'" placeholder="Note for today — e.g. felt easy, ran 5k" value="'+esc((h.notes||{})[today]||'')+'" aria-label="Note for today for '+esc(h.name)+'"><button class="secondary small" data-savenote="'+h.id+'" type="button">Save note</button></div>'
+      +(((h.notes||{})[today])?'<p class="note">Today\'s note: '+esc(h.notes[today])+'</p>':'')
+      +'<div class="row" style="margin-top:8px"><label>Freeze a missed day: <input type="date" data-fdate="'+h.id+'" max="'+DHabit.addDays(today,-1)+'"></label><button class="secondary small" data-freeze="'+h.id+'" type="button">Use freeze</button><button class="secondary small" data-unfreeze="'+h.id+'" type="button">Remove freeze</button></div>'
+      +'<div class="row" style="margin-top:10px"><button class="secondary small" data-edit="'+h.id+'" type="button">Rename</button><button class="secondary small" data-archive="'+h.id+'" type="button">'+(h.archived?'Unarchive':'Archive')+'</button><button class="secondary small" data-del="'+h.id+'" type="button">Remove habit</button></div></div>';
+  }).join('');
+  el.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>{
+    const h=state.habits.find(x=>x.id===+b.getAttribute('data-h'));
+    if(h){ h.checks=DHabit.toggleCheck(h.checks, b.getAttribute('data-d')); save(); render(); }
+  }));
+  el.querySelectorAll('[data-savenote]').forEach(b=>b.addEventListener('click',()=>{
+    const h=state.habits.find(x=>x.id===+b.getAttribute('data-savenote')); if(!h) return;
+    const inp=el.querySelector('[data-note="'+h.id+'"]'); h.notes=h.notes||{};
+    const v=inp.value.trim(); if(v) h.notes[DHabit.today()]=v; else delete h.notes[DHabit.today()];
+    save(); render();
+  }));
+  el.querySelectorAll('[data-freeze]').forEach(b=>b.addEventListener('click',()=>{
+    const h=state.habits.find(x=>x.id===+b.getAttribute('data-freeze')); if(!h) return;
+    const inp=el.querySelector('[data-fdate="'+h.id+'"]'); const d=inp.value||DHabit.addDays(DHabit.today(),-1);
+    if(!DHabit.isValidDay(d)||d>=DHabit.today()){ alert('Pick a past day to freeze.'); return; }
+    if(!DHabit.isScheduled(h,d)){ alert('That is a rest day for this habit — it does not need a freeze.'); return; }
+    h.freezes=h.freezes||[];
+    if(DHabit.isChecked(h.checks,d)){ alert('That day is already checked in.'); return; }
+    if(h.freezes.indexOf(d)!==-1){ alert('That day already has a freeze.'); return; }
+    h.freezes.push(d); h.freezes.sort(); save(); render();
+  }));
+  el.querySelectorAll('[data-unfreeze]').forEach(b=>b.addEventListener('click',()=>{
+    const h=state.habits.find(x=>x.id===+b.getAttribute('data-unfreeze')); if(!h) return;
+    const inp=el.querySelector('[data-fdate="'+h.id+'"]'); const d=inp.value;
+    if(!d||(h.freezes||[]).indexOf(d)===-1){ alert('Pick a frozen day to remove its freeze.'); return; }
+    h.freezes=h.freezes.filter(x=>x!==d); save(); render();
+  }));
+  el.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>{
+    const h=state.habits.find(x=>x.id===+b.getAttribute('data-edit')); if(!h) return;
+    const name=prompt('Rename habit:', h.name); if(name===null) return;
+    if(name.trim()){ h.name=name.trim().slice(0,80); save(); render(); }
+  }));
+  el.querySelectorAll('[data-archive]').forEach(b=>b.addEventListener('click',()=>{
+    const h=state.habits.find(x=>x.id===+b.getAttribute('data-archive')); if(!h) return;
+    h.archived=!h.archived; save(); render();
+  }));
+  el.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{
+    if(confirm('Remove this habit and its history on this device?')){
+      state.habits=state.habits.filter(x=>x.id!==+b.getAttribute('data-del')); save(); render();
+    }
+  }));
+}
+document.getElementById('addForm').addEventListener('submit',(e)=>{
+  e.preventDefault();
+  const name=document.getElementById('newName').value.trim();
+  if(!name) return;
+  const id=state.habits.reduce((a,h)=>Math.max(a,h.id||0),0)+1;
+  state.habits.push({id, name, checks:[], freezes:[], days:newDays.length===7?[]:newDays.slice().sort(), notes:{}, color:newColor, kind:document.getElementById('newQuit').checked?'quit':'build', reminder:document.getElementById('newReminder').value||'', archived:false, created:DHabit.today()});
+  document.getElementById('newName').value=''; document.getElementById('newReminder').value=''; document.getElementById('newQuit').checked=false;
+  save(); render();
+});
+document.getElementById('search').addEventListener('input',(e)=>{ query=e.target.value.trim().toLowerCase(); render(); });
+document.getElementById('toggleArchived').addEventListener('click',(e)=>{ showArchived=!showArchived; e.target.textContent=showArchived?'Show active':'Show archived'; render(); });
+document.getElementById('exportJson').addEventListener('click',()=>download('d-habit-backup.json', DHabit.serialize(state), 'application/json'));
+document.getElementById('exportCsv').addEventListener('click',()=>download('d-habit.csv', DHabit.toCSV(state), 'text/csv'));
+document.getElementById('importFile').addEventListener('change',(e)=>{
+  const f=e.target.files[0]; if(!f) return;
+  f.text().then(t=>{ const incoming=DHabit.deserialize(t); if(!incoming.habits.length){ alert('No habits found in that file.'); return; }
+    if(confirm('Import '+incoming.habits.length+' habits? This replaces the habits on this device.')){ state=incoming; save(); render(); } });
+});
+document.getElementById('notifyBtn').addEventListener('click',()=>{
+  if(!('Notification' in window)){ alert('Notifications are not available in this browser. The in-page reminder line still works while this page is open.'); return; }
+  Notification.requestPermission().then(p=>alert(p==='granted'?'Reminders on for this device. They fire while this page is open.':'Reminders not enabled — the in-page reminder line still works.'));
+});
+setInterval(()=>{
+  // No full re-render here: that would wipe a note the user is typing.
+  if('Notification' in window && Notification.permission==='granted'){
+    const today=DHabit.today(), now=new Date().toTimeString().slice(0,5);
+    state.habits.filter(h=>!h.archived && h.reminder===now && DHabit.isScheduled(h,today) && !DHabit.isChecked(h.checks,today))
+      .forEach(h=>{ try{ new Notification('D Habit Tracker', {body:'Still to do today: '+h.name}); }catch(e){} });
+  }
+},60000);
+buildPickers();
+render();
+</script>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>D Habit Tracker</strong> &mdash; part of the Big D system.</p><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>We're not here to f spiders</p></div>
+</body>
+</html>

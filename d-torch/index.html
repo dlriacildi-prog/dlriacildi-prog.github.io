@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Torch — free</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:10px;padding:14px 16px}
+  .logo{font-size:42px;font-weight:900;color:#ffea00;line-height:1;position:relative}
+  .logo sup{font-size:14px;color:#ffea00;position:absolute;top:2px;right:-12px}
+  h1{font-size:20px;margin:0} .free{color:#ffea00;font-weight:700}
+  main{flex:1;padding:16px;display:flex;flex-direction:column;gap:14px;max-width:520px;margin:0 auto;width:100%}
+  button{font-size:18px;padding:16px;border-radius:12px;border:2px solid #ffea00;background:#222;color:#fff;cursor:pointer;width:100%}
+  button.on{background:#ffea00;color:#111;font-weight:800}
+  label{font-size:14px;color:#ccc}
+  input[type=range]{width:100%}
+  select{font-size:16px;padding:10px;border-radius:8px;width:100%}
+  .row{display:flex;gap:10px}.row button{flex:1}
+  .note{font-size:13px;color:#999}
+  .card{background:#1c1c1c;border:1px solid #333;border-radius:12px;padding:14px}
+  .check{display:flex;align-items:center;gap:10px;font-size:15px;color:#eee}
+  .check input{width:20px;height:20px;accent-color:#ffea00}
+  #screenlight{position:fixed;inset:0;background:#fff;display:none;z-index:50}
+  #screenlight button{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);width:auto;background:#111;color:#fff;border-color:#111}
+  footer{padding:10px;text-align:center}
+  .adslot{border:1px dashed #555;color:#888;font-size:12px;padding:10px;border-radius:8px;max-width:520px;margin:0 auto}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Torch</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+  <button id="torchBtn" aria-pressed="false">Turn torch on</button>
+  <div class="row">
+    <button id="sosBtn">SOS signal</button>
+    <button id="screenBtn">Screen light</button>
+  </div>
+  <label>Strobe speed — <span id="strobeHz">off</span> <input type="range" id="strobe" min="0" max="10" value="0"></label>
+  <p class="note" style="margin:0">Flashing light can affect people with photosensitive epilepsy — use the strobe with care.</p>
+  <label>Signal speed (SOS &amp; Morse)
+    <select id="sigSpeed">
+      <option value="300">Slow</option>
+      <option value="200" selected>Normal</option>
+      <option value="130">Fast</option>
+    </select>
+  </label>
+  <label>Auto-off timer
+    <select id="autoOff">
+      <option value="0">Off</option>
+      <option value="0.5">30 seconds</option>
+      <option value="1">1 minute</option>
+      <option value="5">5 minutes</option>
+      <option value="10">10 minutes</option>
+      <option value="15">15 minutes</option>
+      <option value="30">30 minutes</option>
+      <option value="60">1 hour</option>
+      <option value="120">2 hours</option>
+      <option value="240">4 hours</option>
+    </select>
+  </label>
+  <label>Screen light brightness <input type="range" id="bright" min="10" max="100" value="100"></label>
+  <label>Screen light colour
+    <select id="screenColour">
+      <option value="255,255,255">White</option>
+      <option value="255,214,150">Warm white</option>
+      <option value="255,180,84">Candle</option>
+      <option value="255,235,59">Yellow</option>
+      <option value="76,255,120">Green</option>
+      <option value="80,160,255">Blue</option>
+      <option value="186,104,255">Purple</option>
+      <option value="255,105,180">Pink</option>
+      <option value="255,0,0">Red — night vision (D extra)</option>
+    </select>
+  </label>
+  <div class="card">
+    <label>Morse code — type a message, the torch flashes it
+      <input id="morseText" type="text" placeholder="e.g. HELP" maxlength="60" style="font-size:16px;padding:10px;border-radius:8px;width:100%;background:#222;color:#fff;border:1px solid #444">
+    </label>
+    <div style="height:8px"></div>
+    <button id="morseBtn">Send Morse</button>
+  </div>
+  <div class="card" style="display:flex;flex-direction:column;gap:12px">
+    <label class="check"><input type="checkbox" id="shakeToggle"> Shake to turn the torch on or off</label>
+    <label class="check"><input type="checkbox" id="battSaver"> Battery saver — auto-off under 10% battery</label>
+    <button id="compassBtn" style="font-size:15px;padding:12px">Compass: tap to show</button>
+    <p class="note" id="compassOut" style="margin:0;display:none"></p>
+  </div>
+  <p class="note" id="status">Uses your camera flash if your phone supports it. No flash? Use Screen light.</p>
+</main>
+<div id="screenlight"><button id="screenOff">Tap to turn off</button></div>
+<!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+<footer><div class="adslot">Ad</div></footer>
+<script>
+let stream=null, track=null, torchOn=false, strobeTimer=null;
+const statusEl=document.getElementById('status');
+const sl=document.getElementById('screenlight');
+async function getTrack(){
+  if(track && track.readyState!=='ended') return track;
+  track=null; stream=null;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    track=stream.getVideoTracks()[0];
+    return track;
+  }catch(e){ statusEl.textContent='Camera not available — use Screen light instead.'; return null; }
+}
+// Raw flash control: does not touch the steady on/off state or the button.
+async function applyRaw(on){
+  const t=await getTrack(); if(!t) return false;
+  try{ await t.applyConstraints({advanced:[{torch:on}]}); return true; }
+  catch(e){ statusEl.textContent='This phone does not allow flash control from the web — use Screen light instead.'; return false; }
+}
+async function setTorch(on){
+  const ok=await applyRaw(on);
+  if(ok){ torchOn=on; syncTorchBtn(); manageWakeLock(); checkBattery(); }
+  return ok;
+}
+let wakeLock=null;
+async function manageWakeLock(){
+  const want=torchOn || fxRunning || !!strobeTimer || sl.style.display==='block';
+  try{
+    if(want && 'wakeLock' in navigator && !wakeLock){
+      wakeLock=await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release',()=>{ wakeLock=null; });
+    }else if(!want && wakeLock){ await wakeLock.release(); wakeLock=null; }
+  }catch(e){ /* wake lock is a nicety, never block the light */ }
+}
+let autoTimer=null;
+function armAutoOff(){
+  if(autoTimer){ clearTimeout(autoTimer); autoTimer=null; }
+  const mins=+document.getElementById('autoOff').value;
+  if(mins>0 && (torchOn || strobeTimer)){
+    autoTimer=setTimeout(async()=>{ stopFx(); resetStrobe(); const ok=await setTorch(false); if(ok){ statusEl.textContent='Auto-off: torch turned off.'; } }, mins*60000);
+  }
+}
+document.getElementById('autoOff').addEventListener('change',armAutoOff);
+let fxGen=0, fxTimer=null, fxResolve=null, fxRunning=false;
+function fxSleep(ms){ return new Promise(res=>{ fxResolve=res; fxTimer=setTimeout(()=>{ fxTimer=null; fxResolve=null; res(); },ms); }); }
+function stopFx(){
+  fxGen++; fxRunning=false;
+  if(strobeTimer){ clearInterval(strobeTimer); strobeTimer=null; }
+  if(fxTimer){ clearTimeout(fxTimer); fxTimer=null; }
+  if(fxResolve){ const r=fxResolve; fxResolve=null; r(); }
+  manageWakeLock();
+}
+function syncTorchBtn(){ const b=document.getElementById('torchBtn'); b.textContent=torchOn?'Turn torch off':'Turn torch on'; b.classList.toggle('on',torchOn); b.setAttribute('aria-pressed',torchOn?'true':'false'); }
+function resetStrobe(){ document.getElementById('strobe').value=0; document.getElementById('strobeHz').textContent='off'; }
+async function toggleTorch(){
+  stopFx(); resetStrobe();
+  const ok=await setTorch(!torchOn);
+  if(ok) armAutoOff();
+}
+document.getElementById('torchBtn').addEventListener('click',toggleTorch);
+document.getElementById('strobe').addEventListener('input',async e=>{
+  const v=+e.target.value;
+  document.getElementById('strobeHz').textContent=v===0?'off':v+' flashes/sec';
+  stopFx();
+  if(v===0){ await applyRaw(torchOn); return; }
+  let s=false;
+  strobeTimer=setInterval(async()=>{ s=!s; const ok=await applyRaw(s); if(!ok){ stopFx(); resetStrobe(); await applyRaw(torchOn); } }, 1000/(v*2));
+  manageWakeLock(); checkBattery(); armAutoOff();
+});
+document.getElementById('sosBtn').addEventListener('click',async ()=>{
+  stopFx(); resetStrobe();
+  const gen=fxGen, unit=+document.getElementById('sigSpeed').value;
+  // [on units, gap after in units] — element gap 1, letter gap 3, repeat gap 7
+  const seq=[[1,1],[1,1],[1,3],[3,1],[3,1],[3,3],[1,1],[1,1],[1,7]];
+  statusEl.textContent='Sending SOS on repeat — tap the torch button to stop.';
+  fxRunning=true; manageWakeLock(); checkBattery(); armAutoOff();
+  while(gen===fxGen){
+    for(const [on,gap] of seq){
+      if(gen!==fxGen) return;
+      const ok=await applyRaw(true); if(!ok){ fxRunning=false; manageWakeLock(); return; }
+      await fxSleep(on*unit); if(gen!==fxGen) return;
+      await applyRaw(false);
+      await fxSleep(gap*unit);
+    }
+  }
+  fxRunning=false; manageWakeLock();
+});
+const MORSE={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..','0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.',' ':' '};
+function morseEncode(t){ return String(t).toUpperCase().split('').map(c=>MORSE[c]||'').filter(Boolean).join(' '); }
+document.getElementById('morseBtn').addEventListener('click',async ()=>{
+  stopFx(); resetStrobe(); const gen=fxGen; const text=document.getElementById('morseText').value.trim();
+  if(!text){ statusEl.textContent='Type a message first, then tap Send Morse.'; return; }
+  const code=morseEncode(text); statusEl.textContent='Sending Morse: '+code+' — tap torch button to stop.';
+  fxRunning=true; manageWakeLock(); checkBattery(); armAutoOff();
+  const unit=+document.getElementById('sigSpeed').value;
+  // Standard timing: element gap 1 unit, letter gap 3 units, word gap 7 units.
+  const words=text.toUpperCase().split(/\s+/);
+  for(let wi=0; wi<words.length; wi++){
+    const letters=words[wi].split('');
+    for(let li=0; li<letters.length; li++){
+      const syms=MORSE[letters[li]]; if(!syms) continue;
+      for(let si=0; si<syms.length; si++){
+        if(gen!==fxGen) return;
+        const ok=await applyRaw(true); if(!ok){ fxRunning=false; manageWakeLock(); statusEl.textContent='Flash not available for Morse on this phone — use Screen light instead.'; return; }
+        await fxSleep(syms[si]==='.'?unit:unit*3); if(gen!==fxGen) return;
+        await applyRaw(false);
+        if(si<syms.length-1) await fxSleep(unit);
+      }
+      if(gen!==fxGen) return;
+      if(li<letters.length-1) await fxSleep(unit*3);
+    }
+    if(wi<words.length-1) await fxSleep(unit*7);
+  }
+  fxRunning=false;
+  await applyRaw(torchOn);
+  manageWakeLock();
+  statusEl.textContent='Morse finished.';
+});
+function screenRGB(){
+  const b=+document.getElementById('bright').value;
+  const base=document.getElementById('screenColour').value.split(',').map(Number);
+  return `rgb(${Math.round(base[0]*b/100)},${Math.round(base[1]*b/100)},${Math.round(base[2]*b/100)})`;
+}
+document.getElementById('screenBtn').addEventListener('click',()=>{
+  sl.style.background=screenRGB(); sl.style.display='block'; manageWakeLock();
+});
+document.getElementById('screenColour').addEventListener('change',()=>{ if(sl.style.display==='block') sl.style.background=screenRGB(); });
+sl.addEventListener('click',()=>{ sl.style.display='none'; manageWakeLock(); });
+document.getElementById('bright').addEventListener('input',()=>{
+  if(sl.style.display!=='block') return;
+  sl.style.background=screenRGB();
+});
+// Battery saver (Battery API where the browser offers it)
+let battery=null;
+function checkBattery(){
+  if(!battery) return;
+  if(document.getElementById('battSaver').checked && battery.level<=0.10 && !battery.charging && (torchOn || strobeTimer || fxRunning)){
+    stopFx(); resetStrobe(); setTorch(false);
+    statusEl.textContent='Battery saver: torch turned off — battery under 10%.';
+  }
+}
+if(navigator.getBattery){ navigator.getBattery().then(b=>{ battery=b; b.addEventListener('levelchange',checkBattery); b.addEventListener('chargingchange',checkBattery); }).catch(()=>{}); }
+document.getElementById('battSaver').addEventListener('change',checkBattery);
+// Shake to toggle (opt-in; motion sensors where the browser offers them)
+let lastShake=0, lastAcc=null;
+document.getElementById('shakeToggle').addEventListener('change',e=>{
+  if(e.target.checked && typeof DeviceMotionEvent!=='undefined' && typeof DeviceMotionEvent.requestPermission==='function'){
+    DeviceMotionEvent.requestPermission().catch(()=>{});
+  }
+});
+window.addEventListener('devicemotion',e=>{
+  if(!document.getElementById('shakeToggle').checked) return;
+  const a=e.accelerationIncludingGravity; if(!a || a.x===null) return;
+  if(lastAcc){
+    const d=Math.abs(a.x-lastAcc.x)+Math.abs(a.y-lastAcc.y)+Math.abs(a.z-lastAcc.z);
+    const now=Date.now();
+    if(d>50 && now-lastShake>1200){ lastShake=now; toggleTorch(); }
+  }
+  lastAcc={x:a.x,y:a.y,z:a.z};
+});
+// Compass readout (orientation sensors where the browser offers them)
+let compassOn=false;
+const compassOut=document.getElementById('compassOut');
+const CARDINALS=['N','NE','E','SE','S','SW','W','NW'];
+function onOrient(e){
+  let h=(typeof e.webkitCompassHeading==='number')?e.webkitCompassHeading:(e.alpha!==null&&e.alpha!==undefined?360-e.alpha:null);
+  if(h===null) { compassOut.textContent='Compass not available on this phone/browser.'; return; }
+  h=((Math.round(h)%360)+360)%360;
+  compassOut.textContent='Heading '+h+'° '+CARDINALS[Math.round(h/45)%8];
+}
+document.getElementById('compassBtn').addEventListener('click',async ()=>{
+  compassOn=!compassOn;
+  const btn=document.getElementById('compassBtn');
+  if(compassOn){
+    if(typeof DeviceOrientationEvent!=='undefined' && typeof DeviceOrientationEvent.requestPermission==='function'){
+      try{ await DeviceOrientationEvent.requestPermission(); }catch(err){}
+    }
+    window.addEventListener('deviceorientationabsolute',onOrient,true);
+    window.addEventListener('deviceorientation',onOrient,true);
+    compassOut.style.display='block'; compassOut.textContent='Heading — move the phone to calibrate.';
+    btn.textContent='Compass: tap to hide'; btn.classList.add('on');
+  }else{
+    window.removeEventListener('deviceorientationabsolute',onOrient,true);
+    window.removeEventListener('deviceorientation',onOrient,true);
+    compassOut.style.display='none';
+    btn.textContent='Compass: tap to show'; btn.classList.remove('on');
+  }
+});
+// The browser auto-releases the wake lock when the page is hidden; re-acquire on return if the light is still wanted.
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') manageWakeLock(); });
+window.addEventListener('pagehide',()=>{ stopFx(); if(stream) stream.getTracks().forEach(t=>t.stop()); stream=null; track=null; torchOn=false; syncTorchBtn(); resetStrobe(); if(wakeLock){ wakeLock.release().catch(()=>{}); wakeLock=null; } });
+</script>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>D Torch</strong> &mdash; part of the Big D system.</p><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>We're not here to f spiders.</p></div>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Hours — free</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px}.logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}.logo sup{font-size:13px;position:absolute;top:3px;right:5px}
+h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+.card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+.row{display:flex;gap:8px}.row>*{flex:1}button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+button.primary{background:#ffea00;color:#111;font-weight:800;width:100%}button.small{font-size:13px;padding:8px}
+.err{color:#ff9d7a;font-size:14px;min-height:18px}.big{font-size:42px;font-weight:900;color:#ffea00;text-align:center}
+.tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 4px;border-bottom:1px solid #2e3944;text-align:left;color:#d7dee5}th{color:#ffea00}
+footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+.d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}a{color:#ffd94d}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Hours</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+<div class="card"><h2>Timer</h2>
+<p>One tap to start, one tap to stop. The finished entry is saved with its project, tags and rate.</p>
+<label for="timerProject">Project</label><select id="timerProject"></select>
+<label for="timerNote">What are you working on?</label><input id="timerNote" type="text" maxlength="80" placeholder="e.g. Logo draft">
+<label for="timerTags">Tags (comma separated)</label><input id="timerTags" type="text" maxlength="80" placeholder="e.g. design, client-a">
+<div class="big" id="timerDisplay">00:00:00</div>
+<div class="row"><button class="primary" id="timerStart">Start timer</button><button id="timerStop">Stop &amp; save</button></div>
+<div class="err" id="timerErr"></div></div>
+
+<div class="card"><h2>Add an entry by hand</h2>
+<div class="row"><div><label for="mDate">Date</label><input id="mDate" type="date"></div>
+<div><label for="mProject">Project</label><select id="mProject"></select></div></div>
+<div class="row"><div><label for="mHours">Hours</label><input id="mHours" type="number" min="0" step="0.25" value="1"></div>
+<div><label for="mMinutes">Minutes</label><input id="mMinutes" type="number" min="0" max="59" step="1" value="0"></div></div>
+<label for="mNote">Note</label><input id="mNote" type="text" maxlength="80">
+<label for="mTags">Tags (comma separated)</label><input id="mTags" type="text" maxlength="80">
+<div style="margin-top:8px"><button class="primary" id="mAdd">Add entry</button></div>
+<div class="err" id="mErr"></div></div>
+
+<div class="card"><h2>Projects &amp; rates</h2>
+<p>Each project has its own hourly rate. Earnings are worked out from the rate on the project the entry belongs to.</p>
+<div class="row"><div><label for="pName">Project name</label><input id="pName" type="text" maxlength="40"></div>
+<div><label for="pRate">Hourly rate ($)</label><input id="pRate" type="number" min="0" step="0.5" value="50"></div></div>
+<div style="margin-top:8px"><button class="small" id="pAdd">Add project</button></div>
+<div class="err" id="pErr"></div><div id="projectList"></div></div>
+
+<div class="card"><h2>Reports</h2><div id="stats">No entries yet.</div>
+<label for="reportPeriod">Period</label><select id="reportPeriod"><option value="week">This week</option><option value="month">This month</option><option value="all">All time</option></select>
+<div id="reportTable"></div>
+<div class="row" style="margin-top:8px"><button class="small" id="csvBtn">Download CSV</button><button class="small" id="invoiceBtn">Invoice-ready timesheet</button></div>
+<div id="invoiceOut"></div></div>
+
+<div class="card"><h2>Entries</h2><div id="entryList">No entries yet.</div></div>
+<p style="font-size:12px;color:#aeb9c2">D Hours is a solo timesheet for one person on one device. It has no team sync, no shared workspaces, no approvals and no invoicing — the invoice-ready timesheet is a summary you can copy into your own invoice. Earnings are estimates from the rates you enter. Everything is stored on this device only.</p>
+</main>
+<footer><div class="banner-slot"><!-- PENDING ADSENSE REACTIVATION -->Banner</div></footer>
+<div class="d-suite-footer">
+<p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+<p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+<p>What app do you want free next?</p>
+<p>We're not here to f spiders</p>
+<p>D Hours — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+function dateKey(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function formatClock(totalSec){ const s=Math.max(0,Math.floor(+totalSec||0)); const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),ss=s%60; return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0'); }
+function formatHours(sec){ const h=(+sec||0)/3600; return (Math.round(h*100)/100).toString(); }
+function formatMoney(n){ const v=Math.round((+n||0)*100)/100; return '$'+v.toFixed(2); }
+function elapsedSec(startTs,nowTs){ const e=Math.floor(((+nowTs)-(+startTs))/1000); return isFinite(e)&&e>0?e:0; }
+function parseTags(s){ if(typeof s!=='string') return []; const seen={},out=[]; s.split(',').forEach(t=>{ const v=t.trim().toLowerCase().slice(0,24); if(v&&!seen[v]){ seen[v]=1; out.push(v); } }); return out.slice(0,8); }
+function validateProject(p){
+ if(!p||typeof p!=='object') return {ok:false,errors:['project missing'],project:null};
+ const errs=[]; const name=typeof p.name==='string'?p.name.trim().slice(0,40):'';
+ if(!name) errs.push('project name is required');
+ const rate=+p.rate; if(!isFinite(rate)||rate<0||rate>10000) errs.push('rate must be 0 to 10000');
+ return errs.length?{ok:false,errors:errs,project:null}:{ok:true,errors:[],project:{name,rate:Math.round(rate*100)/100}};
+}
+function validateEntry(e){
+ if(!e||typeof e!=='object') return {ok:false,errors:['entry missing'],entry:null};
+ const errs=[];
+ if(typeof e.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(e.date)) errs.push('date must be YYYY-MM-DD');
+ const sec=+e.seconds; if(!isFinite(sec)||sec<=0||sec>86400*7) errs.push('duration must be more than 0 and at most 7 days');
+ if(typeof e.project!=='string'||!e.project.trim()) errs.push('project is required');
+ return errs.length?{ok:false,errors:errs,entry:null}:{ok:true,errors:[],entry:{date:e.date,seconds:Math.round(sec),project:e.project.trim().slice(0,40),note:typeof e.note==='string'?e.note.slice(0,80):'',tags:parseTags(Array.isArray(e.tags)?e.tags.join(','):e.tags)}};
+}
+function entryEarnings(entry,projects){
+ const list=Array.isArray(projects)?projects:[]; const p=list.find(x=>x.name===(entry&&entry.project));
+ if(!p) return 0; return Math.round(((+entry.seconds||0)/3600)*(+p.rate||0)*100)/100;
+}
+function totals(entries,projects){
+ const list=Array.isArray(entries)?entries:[]; let sec=0,earn=0;
+ list.forEach(e=>{ sec+=(+e.seconds||0); earn+=entryEarnings(e,projects); });
+ return {seconds:sec,hours:Math.round(sec/36)/100,earnings:Math.round(earn*100)/100,count:list.length};
+}
+function weekStartKey(dateStr){ const d=new Date(dateStr+'T00:00:00'); const dow=(d.getDay()+6)%7; d.setDate(d.getDate()-dow); return dateKey(d); }
+function entriesInPeriod(entries,period,todayStr){
+ const list=Array.isArray(entries)?entries:[];
+ if(period==='all') return list.slice();
+ if(period==='month'){ const ym=todayStr.slice(0,7); return list.filter(e=>e.date&&e.date.slice(0,7)===ym); }
+ const ws=weekStartKey(todayStr); const we=new Date(ws+'T00:00:00'); we.setDate(we.getDate()+6); const wek=dateKey(we);
+ return list.filter(e=>e.date>=ws&&e.date<=wek);
+}
+function byProject(entries,projects){
+ const map={}; (Array.isArray(entries)?entries:[]).forEach(e=>{ const k=e.project||'—'; if(!map[k]) map[k]={project:k,seconds:0,earnings:0,count:0}; map[k].seconds+=(+e.seconds||0); map[k].earnings+=entryEarnings(e,projects); map[k].count++; });
+ return Object.values(map).map(r=>({project:r.project,seconds:r.seconds,hours:Math.round(r.seconds/36)/100,earnings:Math.round(r.earnings*100)/100,count:r.count})).sort((a,b)=>b.seconds-a.seconds);
+}
+function csvEscape(v){ const s=String(v==null?'':v); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }
+function toCSV(entries,projects){
+ const rows=[['date','project','note','tags','hours','rate','earnings'].join(',')];
+ const sorted=(Array.isArray(entries)?entries:[]).slice().sort((a,b)=>a.date<b.date?-1:1);
+ sorted.forEach(e=>{ const p=(Array.isArray(projects)?projects:[]).find(x=>x.name===e.project); const rate=p?+p.rate||0:0;
+  rows.push([e.date,csvEscape(e.project),csvEscape(e.note),csvEscape((e.tags||[]).join('; ')),formatHours(e.seconds),rate.toFixed(2),entryEarnings(e,projects).toFixed(2)].join(',')); });
+ return rows.join('\n');
+}
+function invoiceSummary(entries,projects){
+ // +1 extra: invoice-ready lines grouped by project, in a plain
+ // description / hours / rate / amount shape ready to copy into an invoice.
+ return byProject(entries,projects).map(r=>{ const p=(Array.isArray(projects)?projects:[]).find(x=>x.name===r.project); const rate=p?+p.rate||0:0;
+  return {description:r.project+' — '+r.count+' entr'+(r.count===1?'y':'ies'),hours:r.hours,rate:Math.round(rate*100)/100,amount:r.earnings}; });
+}
+function invoiceTotal(lines){ return Math.round((Array.isArray(lines)?lines:[]).reduce((a,l)=>a+(+l.amount||0),0)*100)/100; }
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let state=loadJSON('dhours',{projects:[{name:'General',rate:50}],entries:[],timer:null});
+if(!Array.isArray(state.projects)||!state.projects.length) state.projects=[{name:'General',rate:50}];
+if(!Array.isArray(state.entries)) state.entries=[];
+function save(){ try{ localStorage.setItem('dhours',JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fillProjectSelects(){ const names=state.projects.map(p=>p.name); ['timerProject','mProject'].forEach(id=>{ const sel=document.getElementById(id); const cur=sel.value; sel.innerHTML=names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join(''); if(names.includes(cur)) sel.value=cur; }); }
+function renderProjects(){ document.getElementById('projectList').innerHTML=state.projects.map(p=>'<p><span class="tag">'+esc(p.name)+'</span> '+formatMoney(p.rate)+' / hour</p>').join(''); }
+function renderStats(){
+ const today=dateKey(new Date());
+ const wk=totals(entriesInPeriod(state.entries,'week',today),state.projects);
+ const mo=totals(entriesInPeriod(state.entries,'month',today),state.projects);
+ document.getElementById('stats').innerHTML= state.entries.length? '<p>This week: <strong>'+wk.hours+' h</strong> &middot; '+formatMoney(wk.earnings)+' &middot; '+wk.count+' entries<br>This month: <strong>'+mo.hours+' h</strong> &middot; '+formatMoney(mo.earnings)+' &middot; '+mo.count+' entries</p>' : 'No entries yet.';
+ renderReport();
+}
+function renderReport(){
+ const period=document.getElementById('reportPeriod').value; const today=dateKey(new Date());
+ const rows=byProject(entriesInPeriod(state.entries,period,today),state.projects);
+ document.getElementById('reportTable').innerHTML= rows.length? '<table><tr><th>Project</th><th>Hours</th><th>Earnings</th><th>Entries</th></tr>'+rows.map(r=>'<tr><td>'+esc(r.project)+'</td><td>'+r.hours+'</td><td>'+formatMoney(r.earnings)+'</td><td>'+r.count+'</td></tr>').join('')+'</table>' : '<p>No entries in this period.</p>';
+}
+function renderEntries(){
+ const box=document.getElementById('entryList');
+ if(!state.entries.length){ box.textContent='No entries yet.'; return; }
+ box.innerHTML=state.entries.slice(-15).reverse().map(e=>'<p>'+esc(e.date)+' — <strong>'+esc(e.project)+'</strong> '+formatHours(e.seconds)+' h &middot; '+formatMoney(entryEarnings(e,state.projects))+(e.note?' &middot; '+esc(e.note):'')+((e.tags&&e.tags.length)?' <span class="tag">'+e.tags.map(esc).join('</span> <span class="tag">')+'</span>':'')+'</p>').join('');
+}
+function renderAll(){ fillProjectSelects(); renderProjects(); renderStats(); renderEntries(); }
+// Timer
+let timerInt=null;
+function renderTimer(){ if(state.timer){ document.getElementById('timerDisplay').textContent=formatClock(elapsedSec(state.timer.start,Date.now())); } else document.getElementById('timerDisplay').textContent='00:00:00'; }
+document.getElementById('timerStart').addEventListener('click',()=>{ const err=document.getElementById('timerErr'); if(state.timer){ err.textContent='A timer is already running — stop it first.'; return; } err.textContent=''; state.timer={start:Date.now(),project:document.getElementById('timerProject').value,note:document.getElementById('timerNote').value,tags:document.getElementById('timerTags').value}; save(); clearInterval(timerInt); timerInt=setInterval(renderTimer,250); renderTimer(); });
+document.getElementById('timerStop').addEventListener('click',()=>{ const err=document.getElementById('timerErr'); if(!state.timer){ err.textContent='No timer is running.'; return; } const sec=elapsedSec(state.timer.start,Date.now()); const t=state.timer; state.timer=null; save(); clearInterval(timerInt); timerInt=null; renderTimer();
+ if(sec<5){ err.textContent='That was under 5 seconds — not saved.'; return; } err.textContent='';
+ const v=validateEntry({date:dateKey(new Date()),seconds:sec,project:t.project,note:t.note,tags:t.tags}); if(v.ok){ state.entries.push(v.entry); save(); renderStats(); renderEntries(); } });
+// Manual entry
+document.getElementById('mDate').value=dateKey(new Date());
+document.getElementById('mAdd').addEventListener('click',()=>{ const err=document.getElementById('mErr'); const sec=(+document.getElementById('mHours').value||0)*3600+(+document.getElementById('mMinutes').value||0)*60;
+ const v=validateEntry({date:document.getElementById('mDate').value,seconds:sec,project:document.getElementById('mProject').value,note:document.getElementById('mNote').value,tags:document.getElementById('mTags').value});
+ if(!v.ok){ err.textContent=v.errors.join('; '); return; } err.textContent='Entry added.'; state.entries.push(v.entry); save(); renderStats(); renderEntries(); });
+// Projects
+document.getElementById('pAdd').addEventListener('click',()=>{ const err=document.getElementById('pErr'); const v=validateProject({name:document.getElementById('pName').value,rate:document.getElementById('pRate').value});
+ if(!v.ok){ err.textContent=v.errors.join('; '); return; }
+ const existing=state.projects.find(p=>p.name.toLowerCase()===v.project.name.toLowerCase());
+ if(existing){ existing.rate=v.project.rate; err.textContent='Rate updated for '+existing.name+'.'; } else { state.projects.push(v.project); err.textContent='Project added.'; }
+ save(); renderAll(); });
+document.getElementById('reportPeriod').addEventListener('change',renderReport);
+document.getElementById('csvBtn').addEventListener('click',()=>{ const blob=new Blob([toCSV(state.entries,state.projects)],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='d-hours.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); });
+document.getElementById('invoiceBtn').addEventListener('click',()=>{ const lines=invoiceSummary(entriesInPeriod(state.entries,document.getElementById('reportPeriod').value,dateKey(new Date())),state.projects); const box=document.getElementById('invoiceOut');
+ box.innerHTML= lines.length? '<table><tr><th>Description</th><th>Hours</th><th>Rate</th><th>Amount</th></tr>'+lines.map(l=>'<tr><td>'+esc(l.description)+'</td><td>'+l.hours+'</td><td>'+formatMoney(l.rate)+'</td><td>'+formatMoney(l.amount)+'</td></tr>').join('')+'</table><p><strong>Total: '+formatMoney(invoiceTotal(lines))+'</strong> — copy these lines into your invoice. D Hours does not send invoices.</p>' : '<p>No entries in this period.</p>'; });
+if(state.timer){ clearInterval(timerInt); timerInt=setInterval(renderTimer,250); }
+renderTimer(); renderAll();
+</script>
+</body>
+</html>

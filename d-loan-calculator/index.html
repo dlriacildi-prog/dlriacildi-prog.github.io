@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Loan Calculator — free</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+  .logo{width:52px;height:52px;background:#ffea00;color:#111;border:3px solid #ff8c00;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;position:relative;flex:none;box-shadow:2px 2px 0 #ff8c00}
+  .logo sup{font-size:12px;position:absolute;bottom:2px;right:5px;font-weight:900}
+  h1{font-size:20px;margin:0}
+  .free{color:#ffea00;font-weight:700}
+  main{flex:1;padding:8px 16px 16px;max-width:560px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+  .card{background:#1c1c1c;border:1px solid #333;border-radius:12px;padding:14px}
+  .card h2{margin:0 0 10px;font-size:16px;color:#ffea00}
+  .card h3{margin:14px 0 8px;font-size:14px;color:#ff8c00}
+  label{display:block;font-size:13px;color:#bbb;margin:10px 0 4px}
+  label:first-of-type{margin-top:0}
+  input,select{width:100%;font-size:17px;padding:11px;border-radius:9px;border:2px solid #444;background:#222;color:#fff}
+  input:focus,select:focus{border-color:#ffea00;outline:none}
+  .row{display:flex;gap:8px}.row>*{flex:1}
+  button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#ffea00;color:#111;font-weight:800;cursor:pointer;width:100%}
+  button.ghost{background:#222;color:#fff}
+  .big{font-size:30px;font-weight:900;color:#ffea00}
+  .stat{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #2c2c2c;font-size:15px}
+  .stat:last-child{border-bottom:none}
+  .stat b{color:#fff}
+  .notice{border:2px solid #ff8c00;background:#2a1e08;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45}
+  .notice strong{color:#ff8c00}
+  .err{color:#ff6b6b;font-size:14px;min-height:18px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:6px 4px;text-align:right;border-bottom:1px solid #2c2c2c}
+  th{color:#ffea00;text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  .scroll{max-height:300px;overflow-y:auto}
+  .win{color:#7ee787;font-weight:700}
+  .small{font-size:13px;color:#aaa;line-height:1.45}
+  footer{padding:10px 16px 18px;text-align:center}
+  .adslot{border:1px dashed #555;color:#888;font-size:12px;padding:10px;border-radius:8px;max-width:520px;margin:0 auto}
+  .guarantee{max-width:560px;margin:18px auto 0;padding:16px;text-align:center;font-size:14px;color:#ccc;line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">D<sup>e</sup></div>
+  <div><h1>D Loan Calculator</h1><div class="free">free</div></div>
+</header>
+
+<main>
+  <div class="notice" role="note">
+    <strong>Estimate only — not financial advice.</strong>
+    This is a planning calculator. Figures are estimates based only on the numbers you type in.
+    Actual lender figures, fees, charges and interest calculations may differ. Talk to your lender
+    or a licensed financial adviser before borrowing.
+  </div>
+
+  <div class="card">
+    <h2>Your loan</h2>
+    <label for="amount">Loan amount ($)</label>
+    <input id="amount" type="number" inputmode="decimal" min="0" step="any" value="300000">
+    <label for="rate">Interest rate (% per year)</label>
+    <input id="rate" type="number" inputmode="decimal" min="0" step="any" value="6">
+    <div class="row">
+      <div>
+        <label for="termValue">Term</label>
+        <input id="termValue" type="number" inputmode="decimal" min="0" step="any" value="30">
+      </div>
+      <div>
+        <label for="termUnit">Term unit</label>
+        <select id="termUnit">
+          <option value="years" selected>Years</option>
+          <option value="months">Months</option>
+        </select>
+      </div>
+    </div>
+    <label for="frequency">Repayment frequency</label>
+    <select id="frequency">
+      <option value="monthly" selected>Monthly</option>
+      <option value="fortnightly">Fortnightly</option>
+      <option value="weekly">Weekly</option>
+    </select>
+    <h3>Optional loan details</h3>
+    <div class="row">
+      <div>
+        <label for="ioPeriods">Interest-only repayments at the start</label>
+        <input id="ioPeriods" type="number" inputmode="numeric" min="0" step="1" value="0">
+      </div>
+      <div>
+        <label for="feePerPeriod">Ongoing fee per repayment ($)</label>
+        <input id="feePerPeriod" type="number" inputmode="decimal" min="0" step="any" value="0">
+      </div>
+    </div>
+    <label for="upfrontFee">Upfront / establishment fee ($, optional)</label>
+    <input id="upfrontFee" type="number" inputmode="decimal" min="0" step="any" value="0">
+    <div style="height:12px"></div>
+    <button id="calcBtn">Calculate</button>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div class="card" id="resultsCard">
+    <h2>Your repayment</h2>
+    <div class="big" id="paymentOut">—</div>
+    <div class="small" id="paymentFreq"></div>
+    <div style="height:8px"></div>
+    <div class="stat"><span>Number of repayments</span><b id="nOut">—</b></div>
+    <div class="stat"><span>Total interest</span><b id="interestOut">—</b></div>
+    <div class="stat"><span>Total fees</span><b id="feesOut">—</b></div>
+    <div class="stat"><span>Total cost (amount + interest + fees)</span><b id="totalOut">—</b></div>
+  </div>
+
+  <div class="card">
+    <h2>Plan ahead: extra repayments</h2>
+    <p class="small">See what paying a bit extra each repayment could save you. Estimate only — check with your lender whether extra repayments are allowed and whether fees apply.</p>
+    <label for="extra">Extra per repayment ($, optional)</label>
+    <input id="extra" type="number" inputmode="decimal" min="0" step="any" value="0">
+    <div class="row">
+      <div>
+        <label for="lumpSum">One-off lump sum ($, optional)</label>
+        <input id="lumpSum" type="number" inputmode="decimal" min="0" step="any" value="0">
+      </div>
+      <div>
+        <label for="lumpAt">Paid at repayment number</label>
+        <input id="lumpAt" type="number" inputmode="numeric" min="1" step="1" value="12">
+      </div>
+    </div>
+    <label for="offset">Offset account balance ($, optional)</label>
+    <input id="offset" type="number" inputmode="decimal" min="0" step="any" value="0">
+    <p class="small">An offset balance means interest is charged only on what's left after the offset is taken off your balance. The lump sum, extra and offset figures below are combined.</p>
+    <div class="stat"><span>Paid off in</span><b id="extraTimeOut">—</b></div>
+    <div class="stat"><span>Total interest with extra</span><b id="extraInterestOut">—</b></div>
+    <div class="stat"><span>Interest saved</span><b class="win" id="extraSavedOut">—</b></div>
+    <div class="stat"><span>Time saved</span><b class="win" id="extraTimeSavedOut">—</b></div>
+  </div>
+
+  <div class="card" style="border-color:#ffea00">
+    <h2>Be debt-free by a date you choose</h2>
+    <p class="small">Most calculators only tell you what an extra amount saves. This one works backwards: pick when you want the loan gone and it works out the repayment you would need. Estimate only — check with your lender whether extra repayments are allowed and whether fees apply.</p>
+    <div class="row">
+      <div>
+        <label for="targetValue">Debt-free in</label>
+        <input id="targetValue" type="number" inputmode="decimal" min="0" step="any" value="15">
+      </div>
+      <div>
+        <label for="targetUnit">Unit</label>
+        <select id="targetUnit">
+          <option value="years" selected>Years</option>
+          <option value="months">Months</option>
+        </select>
+      </div>
+    </div>
+    <div class="err" id="targetErr"></div>
+    <div class="stat"><span>Repayment needed</span><b id="targetPayOut">—</b></div>
+    <div class="stat"><span>Extra needed per repayment</span><b class="win" id="targetExtraOut">—</b></div>
+    <div class="stat"><span>Paid off in</span><b id="targetTimeOut">—</b></div>
+    <div class="stat"><span>Interest saved vs full term</span><b class="win" id="targetSavedOut">—</b></div>
+  </div>
+
+  <div class="card">
+    <h2>Compare another loan</h2>
+    <p class="small">Put a second loan next to yours — a different rate, term or amount — and see which one costs less overall. Estimate only.</p>
+    <label for="bAmount">Loan B amount ($)</label>
+    <input id="bAmount" type="number" inputmode="decimal" min="0" step="any" value="300000">
+    <div class="row">
+      <div>
+        <label for="bRate">Loan B rate (% p.a.)</label>
+        <input id="bRate" type="number" inputmode="decimal" min="0" step="any" value="5.5">
+      </div>
+      <div>
+        <label for="bTermYears">Loan B term (years)</label>
+        <input id="bTermYears" type="number" inputmode="decimal" min="0" step="any" value="25">
+      </div>
+    </div>
+    <div style="height:10px"></div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th></th><th>Your loan</th><th>Loan B</th></tr></thead>
+        <tbody>
+          <tr><td>Repayment</td><td id="cmpAPay">—</td><td id="cmpBPay">—</td></tr>
+          <tr><td>Total interest</td><td id="cmpAInt">—</td><td id="cmpBInt">—</td></tr>
+          <tr><td>Total cost</td><td id="cmpATot">—</td><td id="cmpBTot">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small" id="cmpVerdict"></p>
+  </div>
+
+  <div class="card">
+    <h2>Year-by-year summary</h2>
+    <canvas id="chart" width="520" height="170" style="width:100%;height:auto;background:#161616;border-radius:8px" role="img" aria-label="Chart of loan balance over time, with and without your extra repayments, lump sum and offset"></canvas>
+    <p class="small">Yellow: your loan as entered. Green: with your extra repayments, lump sum and offset applied.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Year</th><th>Interest</th><th>Principal</th><th>Balance at year end</th></tr></thead>
+        <tbody id="amortBody"><tr><td colspan="4">Calculate to see the summary.</td></tr></tbody>
+      </table>
+    </div>
+    <p class="small">Summary of your loan only (without extra repayments). Estimate only — actual lender figures, fees and charges may differ.</p>
+  </div>
+
+  <div class="card">
+    <h2>Full repayment schedule</h2>
+    <p class="small">Every repayment for your plan (including extra repayments, lump sum and offset): payment, interest, principal and the balance left. Estimate only.</p>
+    <div class="row">
+      <button id="scheduleBtn" class="ghost" type="button">Show full schedule</button>
+      <button id="csvBtn" class="ghost" type="button">Download schedule (CSV)</button>
+    </div>
+    <div class="err" id="scheduleErr"></div>
+    <div class="scroll" id="scheduleWrap" hidden>
+      <table>
+        <thead><tr><th>#</th><th>Payment</th><th>Interest</th><th>Principal</th><th>Lump sum</th><th>Balance</th></tr></thead>
+        <tbody id="scheduleBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="border-color:#ffea00">
+    <h2>Payoff date &amp; how much can I borrow?</h2>
+    <p class="small">Estimate only — not financial advice. Dates assume repayments start on the date below and never change.</p>
+    <label for="startDate">First repayment date</label>
+    <input id="startDate" type="date">
+    <div class="stat"><span>Paid off by (your loan)</span><b id="payoffOut">—</b></div>
+    <div class="stat"><span>Paid off by (with extra)</span><b id="payoffExtraOut">—</b></div>
+    <div style="height:10px"></div>
+    <label for="budget">Repayment I can afford ($ per repayment, using Loan A's rate, term &amp; frequency)</label>
+    <input id="budget" type="number" inputmode="decimal" min="0" step="any" value="2000">
+    <div class="stat"><span>That repays a loan of about</span><b id="borrowOut">—</b></div>
+    <p class="small">The borrowing figure uses the same fixed-rate model as the rest of this app. A lender's own affordability checks, fees and charges will differ — talk to your lender or a licensed financial adviser before borrowing.</p>
+  </div>
+</main>
+
+<footer>
+  <!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+  <div class="adslot">Ad</div>
+  <div class="guarantee">
+    <p><strong>D Loan Calculator</strong> — part of the Big D system</p>
+    <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+    <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+    <p><a href="mailto:dicegamblingtechnologies@gmail.com" style="color:#ffea00">What app do you want free next?</a></p>
+    <p>We're not here to f spiders</p>
+  </div>
+</footer>
+
+<script>
+/* LOAN CORE START — pure loan maths: no DOM, no storage, no network.
+   Extracted and exercised directly by tests/run-tests.js. */
+var PERIODS_PER_YEAR = { weekly: 52, fortnightly: 26, monthly: 12 };
+var FREQ_LABEL = { weekly: 'week', fortnightly: 'fortnight', monthly: 'month' };
+
+function LoanError(msg){ this.message = msg; }
+LoanError.prototype = Object.create(Error.prototype);
+
+function round2(n){ return Math.round((n + Number.EPSILON) * 100) / 100; }
+
+function validateLoan(o){
+  if (!o || typeof o !== 'object') throw new LoanError('Loan details are missing.');
+  if (!(typeof o.principal === 'number' && isFinite(o.principal) && o.principal > 0))
+    throw new LoanError('Loan amount must be more than zero.');
+  if (!(typeof o.annualRatePct === 'number' && isFinite(o.annualRatePct) && o.annualRatePct >= 0 && o.annualRatePct <= 100))
+    throw new LoanError('Interest rate must be between 0 and 100.');
+  if (!(typeof o.termPeriods === 'number' && isFinite(o.termPeriods) && Math.round(o.termPeriods) === o.termPeriods && o.termPeriods > 0))
+    throw new LoanError('Term must be a whole number of repayments, more than zero.');
+  if (!PERIODS_PER_YEAR[o.frequency])
+    throw new LoanError('Repayment frequency must be weekly, fortnightly or monthly.');
+}
+
+/* Build a validated loan object from friendly inputs.
+   termValue + termUnit ('years'|'months') is converted to a whole number of repayments. */
+function makeLoan(principal, annualRatePct, termValue, termUnit, frequency){
+  var ppy = PERIODS_PER_YEAR[frequency];
+  if (!ppy) throw new LoanError('Repayment frequency must be weekly, fortnightly or monthly.');
+  if (!(typeof termValue === 'number' && isFinite(termValue) && termValue > 0))
+    throw new LoanError('Term must be more than zero.');
+  var years = termUnit === 'months' ? termValue / 12 : termValue;
+  var loan = {
+    principal: principal,
+    annualRatePct: annualRatePct,
+    termPeriods: Math.round(years * ppy),
+    frequency: frequency
+  };
+  validateLoan(loan);
+  return loan;
+}
+
+/* Standard amortising repayment for one period. Zero-interest safe. */
+function periodicPayment(principal, periodicRate, n){
+  if (periodicRate === 0) return principal / n;
+  var f = Math.pow(1 + periodicRate, -n);
+  return principal * periodicRate / (1 - f);
+}
+
+/* Optional loan features (all default to 0 / off, so plain loans are
+   unchanged): a one-off lump sum at a chosen repayment, an offset balance
+   (interest is charged only on balance minus offset), an interest-only
+   start (repayments then amortise over the remaining term), an ongoing
+   fee per repayment and a one-off upfront fee (fees add to total cost,
+   never to the balance). */
+function validateOpts(loan, opts){
+  if (!opts) return { lumpSum: 0, lumpAtPeriod: 0, offset: 0, ioPeriods: 0, feePerPeriod: 0, upfrontFee: 0 };
+  var o = {
+    lumpSum: opts.lumpSum || 0, lumpAtPeriod: opts.lumpAtPeriod || 0,
+    offset: opts.offset || 0, ioPeriods: opts.ioPeriods || 0,
+    feePerPeriod: opts.feePerPeriod || 0, upfrontFee: opts.upfrontFee || 0
+  };
+  if (!(isFinite(o.lumpSum) && o.lumpSum >= 0)) throw new LoanError('Lump sum must be zero or more.');
+  if (o.lumpSum > 0 && !(Math.round(o.lumpAtPeriod) === o.lumpAtPeriod && o.lumpAtPeriod >= 1))
+    throw new LoanError('Choose which repayment the lump sum lands on (1 or more).');
+  if (!(isFinite(o.offset) && o.offset >= 0)) throw new LoanError('Offset balance must be zero or more.');
+  if (!(Math.round(o.ioPeriods) === o.ioPeriods && o.ioPeriods >= 0 && o.ioPeriods < loan.termPeriods))
+    throw new LoanError('Interest-only period must be a whole number of repayments, shorter than the term.');
+  if (!(isFinite(o.feePerPeriod) && o.feePerPeriod >= 0)) throw new LoanError('Ongoing fee must be zero or more.');
+  if (!(isFinite(o.upfrontFee) && o.upfrontFee >= 0)) throw new LoanError('Upfront fee must be zero or more.');
+  return o;
+}
+
+/* Full simulation of a loan, optionally with an extra amount per repayment
+   and the optional features above. Returns per-period rows plus totals;
+   the final repayment is capped at balance + interest so the loan ends
+   at exactly $0.00. */
+function simulate(loan, extraPerPeriod, opts){
+  validateLoan(loan);
+  var extra = extraPerPeriod || 0;
+  if (!(typeof extra === 'number' && isFinite(extra) && extra >= 0))
+    throw new LoanError('Extra repayment must be zero or more.');
+  var o = validateOpts(loan, opts);
+  var ppy = PERIODS_PER_YEAR[loan.frequency];
+  var r = (loan.annualRatePct / 100) / ppy;
+  var basePayment = periodicPayment(loan.principal, r, loan.termPeriods - o.ioPeriods);
+  var payment = basePayment + extra;
+  var balance = loan.principal;
+  var totalInterest = 0, totalPaid = o.upfrontFee, totalFees = o.upfrontFee;
+  var rows = [];
+  var maxPeriods = loan.termPeriods + ppy * 100; // safety cap, never expected to bind
+  var period = 0;
+  while (balance > 0.004 && period < maxPeriods) {
+    period++;
+    var interest = Math.max(0, balance - o.offset) * r;
+    var due = balance + interest;
+    var pay, principalPaid;
+    if (period <= o.ioPeriods) {
+      pay = Math.min(interest + extra, due); // interest-only: balance holds unless extra is paid
+      principalPaid = pay - interest;
+    } else {
+      pay = Math.min(payment, due);
+      principalPaid = pay - interest;
+    }
+    balance = due - pay;
+    var lumpPaid = 0;
+    if (o.lumpSum > 0 && period === o.lumpAtPeriod && balance > 0) {
+      lumpPaid = Math.min(o.lumpSum, balance);
+      balance -= lumpPaid;
+    }
+    if (balance < 0.004) balance = 0;
+    totalInterest += interest;
+    totalFees += o.feePerPeriod;
+    totalPaid += pay + lumpPaid + o.feePerPeriod;
+    rows.push({ period: period, payment: pay, interest: interest, principal: principalPaid + lumpPaid, lump: lumpPaid, balance: balance });
+  }
+  return {
+    payment: basePayment,
+    paymentWithExtra: payment,
+    periods: period,
+    totalInterest: totalInterest,
+    totalFees: totalFees,
+    totalPaid: totalPaid,
+    totalCost: loan.principal + totalInterest + totalFees,
+    rows: rows
+  };
+}
+
+function calculateLoan(loan, opts){
+  var s = simulate(loan, 0, opts);
+  return {
+    payment: s.payment,
+    periods: s.periods,
+    totalInterest: s.totalInterest,
+    totalFees: s.totalFees,
+    totalPaid: s.totalPaid,
+    totalCost: s.totalCost
+  };
+}
+
+/* Planning: what extra repayments / a lump sum / an offset save vs the
+   same loan with none of those applied. */
+function planExtra(loan, extraPerPeriod, opts){
+  var base = simulate(loan, 0, opts ? { ioPeriods: opts.ioPeriods, feePerPeriod: opts.feePerPeriod, upfrontFee: opts.upfrontFee } : null);
+  var withExtra = simulate(loan, extraPerPeriod || 0, opts);
+  return {
+    base: base,
+    withExtra: withExtra,
+    interestSaved: base.totalInterest - withExtra.totalInterest,
+    periodsSaved: base.periods - withExtra.periods
+  };
+}
+
+/* CSV text for a simulation's full repayment schedule (export feature). */
+function scheduleCSV(sim){
+  var lines = ['Repayment,Payment,Interest,Principal,Lump sum,Balance'];
+  sim.rows.forEach(function (row) {
+    lines.push([row.period, round2(row.payment).toFixed(2), round2(row.interest).toFixed(2),
+                round2(row.principal).toFixed(2), round2(row.lump || 0).toFixed(2),
+                round2(row.balance).toFixed(2)].join(','));
+  });
+  return lines.join('\n');
+}
+
+/* THE ONE BETTER FEATURE — reverse payoff planner.
+   Most calculators only run forwards: extra in -> savings out. This one runs
+   backwards: you pick the payoff deadline, it solves for the repayment needed.
+   requiredPayment is the exact annuity payment for the target term; the
+   simulation confirms it lands on (or just before) the deadline. */
+function planTargetPayoff(loan, targetPeriods, opts){
+  validateLoan(loan);
+  if (!(typeof targetPeriods === 'number' && isFinite(targetPeriods) &&
+        Math.round(targetPeriods) === targetPeriods && targetPeriods > 0))
+    throw new LoanError('Target payoff time must be a whole number of repayments, more than zero.');
+  var loanOpts = opts ? { ioPeriods: opts.ioPeriods, feePerPeriod: opts.feePerPeriod, upfrontFee: opts.upfrontFee } : null;
+  var o = validateOpts(loan, loanOpts);
+  var ppy = PERIODS_PER_YEAR[loan.frequency];
+  var r = (loan.annualRatePct / 100) / ppy;
+  var base = simulate(loan, 0, loanOpts);
+  if (targetPeriods >= loan.termPeriods) {
+    return { targetPeriods: targetPeriods, requiredPayment: base.payment, extraNeeded: 0,
+             base: base, plan: base, interestSaved: 0, periodsSaved: 0, alreadyOnTrack: true };
+  }
+  if (targetPeriods <= o.ioPeriods)
+    throw new LoanError('Target payoff time must be longer than the interest-only period.');
+  var required = periodicPayment(loan.principal, r, targetPeriods - o.ioPeriods);
+  var extra = required - base.payment;
+  var plan = simulate(loan, extra, loanOpts);
+  return { targetPeriods: targetPeriods, requiredPayment: required, extraNeeded: extra,
+           base: base, plan: plan,
+           interestSaved: base.totalInterest - plan.totalInterest,
+           periodsSaved: base.periods - plan.periods, alreadyOnTrack: false };
+}
+
+/* Build a target period count from a friendly value + unit ('years'|'months'). */
+function targetPeriodsFrom(value, unit, frequency){
+  var ppy = PERIODS_PER_YEAR[frequency];
+  if (!ppy) throw new LoanError('Repayment frequency must be weekly, fortnightly or monthly.');
+  if (!(typeof value === 'number' && isFinite(value) && value > 0))
+    throw new LoanError('Target payoff time must be more than zero.');
+  var years = unit === 'months' ? value / 12 : value;
+  var n = Math.round(years * ppy);
+  if (n < 1) throw new LoanError('Target payoff time is too short — less than one repayment.');
+  return n;
+}
+
+/* Comparison: two loans side by side, differences taken from Loan A's view. */
+function compareLoans(loanA, loanB, optsA){
+  var a = calculateLoan(loanA, optsA);
+  var b = calculateLoan(loanB);
+  return {
+    a: a, b: b,
+    interestDifference: a.totalInterest - b.totalInterest,
+    totalCostDifference: a.totalCost - b.totalCost,
+    paymentDifference: a.payment - b.payment,
+    cheaper: a.totalCost === b.totalCost ? 'equal' : (a.totalCost < b.totalCost ? 'a' : 'b')
+  };
+}
+
+/* Year-by-year amortisation summary for the base loan (no extra repayments). */
+function yearlySummary(loan, opts){
+  var s = simulate(loan, 0, opts);
+  var ppy = PERIODS_PER_YEAR[loan.frequency];
+  var years = [];
+  s.rows.forEach(function (row) {
+    var yi = Math.floor((row.period - 1) / ppy);
+    if (!years[yi]) years[yi] = { year: yi + 1, interest: 0, principal: 0, payments: 0, endBalance: row.balance };
+    years[yi].interest += row.interest;
+    years[yi].principal += row.principal;
+    years[yi].payments += row.payment;
+    years[yi].endBalance = row.balance;
+  });
+  return years;
+}
+
+/* STRENGTHENED EXTRA — how much a given repayment repays (inverse annuity).
+   The exact inverse of periodicPayment: zero-interest safe (payment x n). */
+function principalForPayment(payment, annualRatePct, termPeriods, frequency){
+  if (!(typeof payment === 'number' && isFinite(payment) && payment > 0))
+    throw new LoanError('Repayment must be more than zero.');
+  var probe = { principal: 1, annualRatePct: annualRatePct, termPeriods: termPeriods, frequency: frequency };
+  validateLoan(probe);
+  var ppy = PERIODS_PER_YEAR[frequency];
+  var r = (annualRatePct / 100) / ppy;
+  if (r === 0) return payment * termPeriods;
+  return payment * (1 - Math.pow(1 + r, -termPeriods)) / r;
+}
+
+/* STRENGTHENED EXTRA — payoff date. The first repayment falls on startISO
+   ('YYYY-MM-DD'), so the last of `periods` repayments falls (periods - 1)
+   intervals later. Monthly steps clamp the day to the target month's length
+   (31 Jan + 1 month -> 28/29 Feb). Returns an ISO date string, or null for
+   any invalid input — never a rolled-over or made-up date. */
+function payoffDateISO(startISO, periods, frequency){
+  if (typeof startISO !== 'string' || !PERIODS_PER_YEAR[frequency]) return null;
+  if (!(typeof periods === 'number' && isFinite(periods) && Math.round(periods) === periods && periods > 0)) return null;
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(startISO);
+  if (!m) return null;
+  var y = +m[1], mo = +m[2], d = +m[3];
+  var probe = new Date(y, mo - 1, d);
+  if (probe.getFullYear() !== y || probe.getMonth() !== mo - 1 || probe.getDate() !== d) return null;
+  var steps = periods - 1, out;
+  if (frequency === 'monthly') {
+    var totalMonths = (mo - 1) + steps;
+    var ny = y + Math.floor(totalMonths / 12), nmo = (totalMonths % 12) + 1;
+    var lastDay = new Date(ny, nmo, 0).getDate();
+    out = new Date(ny, nmo - 1, Math.min(d, lastDay));
+  } else {
+    out = new Date(y, mo - 1, d);
+    out.setDate(out.getDate() + (frequency === 'weekly' ? 7 : 14) * steps);
+  }
+  function pad(n){ return String(n).padStart(2, '0'); }
+  return out.getFullYear() + '-' + pad(out.getMonth() + 1) + '-' + pad(out.getDate());
+}
+
+function fmtMoney(n){
+  if (typeof n !== 'number' || !isFinite(n)) return '—';
+  var neg = n < 0;
+  var v = round2(Math.abs(n));
+  var parts = v.toFixed(2).split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg ? '-$' : '$') + parts[0] + '.' + parts[1];
+}
+
+function fmtDuration(periods, frequency){
+  var ppy = PERIODS_PER_YEAR[frequency];
+  var years = Math.floor(periods / ppy);
+  var remPeriods = periods - years * ppy;
+  var remMonths = Math.round(remPeriods * 12 / ppy);
+  var parts = [];
+  if (years > 0) parts.push(years + (years === 1 ? ' year' : ' years'));
+  if (remMonths > 0) parts.push(remMonths + (remMonths === 1 ? ' month' : ' months'));
+  else if (remPeriods > 0) parts.push(remPeriods + ' ' + FREQ_LABEL[frequency] + (remPeriods === 1 ? '' : 's'));
+  if (!parts.length) parts.push('less than a month');
+  return parts.join(', ');
+}
+/* LOAN CORE END */
+</script>
+
+<script>
+/* ---- UI wiring (DOM only; all maths lives in the core above) ---- */
+function el(id){ return document.getElementById(id); }
+function num(id){ var v = parseFloat(el(id).value); return isFinite(v) ? v : NaN; }
+
+function readLoan(){
+  return makeLoan(num('amount'), num('rate'), num('termValue'), el('termUnit').value, el('frequency').value);
+}
+
+/* Features that are part of the loan itself (interest-only start, fees). */
+function readLoanOpts(){
+  return { ioPeriods: Math.max(0, Math.round(num('ioPeriods') || 0)),
+           feePerPeriod: Math.max(0, num('feePerPeriod') || 0),
+           upfrontFee: Math.max(0, num('upfrontFee') || 0) };
+}
+/* Loan features plus the plan-ahead features (lump sum, offset). */
+function readPlanOpts(){
+  var o = readLoanOpts();
+  o.lumpSum = Math.max(0, num('lumpSum') || 0);
+  o.lumpAtPeriod = Math.round(num('lumpAt') || 0);
+  o.offset = Math.max(0, num('offset') || 0);
+  return o;
+}
+
+var lastPlanSim = null; // the plan simulation behind the schedule + CSV
+var scheduleVisible = false;
+
+function drawChart(baseSim, planSim, principal){
+  var c = el('chart');
+  if (!c || !c.getContext) return;
+  var ctx = c.getContext('2d');
+  var W = c.width, H = c.height, padL = 6, padR = 6, padT = 8, padB = 8;
+  ctx.clearRect(0, 0, W, H);
+  function plot(sim, colour){
+    if (!sim || !sim.rows.length) return;
+    var n = Math.max(sim.rows.length, baseSim ? baseSim.rows.length : 0, 1);
+    ctx.beginPath();
+    ctx.strokeStyle = colour; ctx.lineWidth = 2;
+    sim.rows.forEach(function (row, i) {
+      var x = padL + (W - padL - padR) * (i / Math.max(n - 1, 1));
+      var y = padT + (H - padT - padB) * (1 - row.balance / principal);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+  plot(baseSim, '#ffea00');
+  plot(planSim, '#7ee787');
+}
+
+function renderSchedule(){
+  var wrap = el('scheduleWrap'), body = el('scheduleBody');
+  if (!scheduleVisible || !lastPlanSim) { wrap.hidden = true; return; }
+  body.innerHTML = '';
+  lastPlanSim.rows.forEach(function (row) {
+    var tr = document.createElement('tr');
+    [String(row.period), fmtMoney(row.payment), fmtMoney(row.interest), fmtMoney(row.principal), fmtMoney(row.lump || 0), fmtMoney(row.balance)].forEach(function (txt) {
+      var td = document.createElement('td');
+      td.textContent = txt;
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+  wrap.hidden = false;
+}
+
+function clearResults(){
+  ['paymentOut','nOut','interestOut','feesOut','totalOut','extraTimeOut','extraInterestOut',
+   'extraSavedOut','extraTimeSavedOut','targetPayOut','targetExtraOut','targetTimeOut','targetSavedOut',
+   'cmpAPay','cmpBPay','cmpAInt','cmpBInt','cmpATot','cmpBTot'].forEach(function (id) { el(id).textContent = '—'; });
+  el('paymentFreq').textContent = '';
+  el('cmpVerdict').textContent = '';
+  el('targetErr').textContent = '';
+  el('scheduleErr').textContent = '';
+  el('amortBody').innerHTML = '<tr><td colspan="4">Fix the numbers above to see the summary.</td></tr>';
+  lastPlanSim = null;
+  renderSchedule();
+  drawChart(null, null, 1);
+}
+
+function render(){
+  var errEl = el('err');
+  try {
+    var loan = readLoan();
+    var loanOpts = readLoanOpts();
+    var planOpts = readPlanOpts();
+    var res = calculateLoan(loan, loanOpts);
+    errEl.textContent = '';
+    el('paymentOut').textContent = fmtMoney(res.payment);
+    el('paymentFreq').textContent = 'per ' + FREQ_LABEL[loan.frequency] + ' · ' + res.periods + ' repayments';
+    el('nOut').textContent = String(res.periods);
+    el('interestOut').textContent = fmtMoney(res.totalInterest);
+    el('feesOut').textContent = fmtMoney(res.totalFees);
+    el('totalOut').textContent = fmtMoney(res.totalCost);
+
+    var plan = planExtra(loan, Math.max(0, num('extra') || 0), planOpts);
+    lastPlanSim = plan.withExtra;
+    renderSchedule();
+    drawChart(plan.base, plan.withExtra, loan.principal);
+    el('extraTimeOut').textContent = fmtDuration(plan.withExtra.periods, loan.frequency);
+    el('extraInterestOut').textContent = fmtMoney(plan.withExtra.totalInterest);
+    el('extraSavedOut').textContent = fmtMoney(plan.interestSaved);
+    el('extraTimeSavedOut').textContent = plan.periodsSaved > 0 ? fmtDuration(plan.periodsSaved, loan.frequency) : '—';
+
+    var targetErr = el('targetErr');
+    try {
+      var tp = planTargetPayoff(loan, targetPeriodsFrom(num('targetValue'), el('targetUnit').value, loan.frequency), loanOpts);
+      targetErr.textContent = '';
+      el('targetPayOut').textContent = fmtMoney(tp.requiredPayment) + ' per ' + FREQ_LABEL[loan.frequency];
+      el('targetExtraOut').textContent = tp.alreadyOnTrack ? '$0.00 — your current repayment already gets you there' : fmtMoney(tp.extraNeeded);
+      el('targetTimeOut').textContent = fmtDuration(tp.plan.periods, loan.frequency) + ' (' + tp.plan.periods + ' repayments)';
+      el('targetSavedOut').textContent = fmtMoney(tp.interestSaved);
+    } catch (te) {
+      targetErr.textContent = te.message || 'Please check the target time.';
+      el('targetPayOut').textContent = '—';
+      el('targetExtraOut').textContent = '—';
+      el('targetTimeOut').textContent = '—';
+      el('targetSavedOut').textContent = '—';
+    }
+
+    try {
+      var loanB = makeLoan(num('bAmount'), num('bRate'), num('bTermYears'), 'years', loan.frequency);
+      var cmp = compareLoans(loan, loanB, loanOpts);
+      el('cmpAPay').textContent = fmtMoney(cmp.a.payment);
+      el('cmpBPay').textContent = fmtMoney(cmp.b.payment);
+      el('cmpAInt').textContent = fmtMoney(cmp.a.totalInterest);
+      el('cmpBInt').textContent = fmtMoney(cmp.b.totalInterest);
+      el('cmpATot').textContent = fmtMoney(cmp.a.totalCost);
+      el('cmpBTot').textContent = fmtMoney(cmp.b.totalCost);
+      el('cmpVerdict').textContent =
+        cmp.cheaper === 'equal' ? 'Both loans cost the same overall on these estimates.' :
+        cmp.cheaper === 'a' ? 'On these estimates, your loan costs ' + fmtMoney(-cmp.totalCostDifference) + ' less overall than Loan B.' :
+        'On these estimates, Loan B costs ' + fmtMoney(cmp.totalCostDifference) + ' less overall than your loan.';
+    } catch (ce) {
+      el('cmpVerdict').textContent = 'Loan B: ' + (ce.message || 'please check the Loan B numbers.');
+      ['cmpAPay','cmpBPay','cmpAInt','cmpBInt','cmpATot','cmpBTot'].forEach(function (id) { el(id).textContent = '—'; });
+    }
+
+    var body = el('amortBody');
+    body.innerHTML = '';
+    yearlySummary(loan, loanOpts).forEach(function (y) {
+      var tr = document.createElement('tr');
+      [String(y.year), fmtMoney(y.interest), fmtMoney(y.principal), fmtMoney(y.endBalance)].forEach(function (txt) {
+        var td = document.createElement('td');
+        td.textContent = txt;
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+  } catch (e) {
+    errEl.textContent = e.message || 'Please check the numbers you entered.';
+    clearResults();
+  }
+}
+
+['amount','rate','termValue','termUnit','frequency','extra','lumpSum','lumpAt','offset','ioPeriods','feePerPeriod','upfrontFee','targetValue','targetUnit','bAmount','bRate','bTermYears'].forEach(function (id) {
+  el(id).addEventListener('input', render);
+  el(id).addEventListener('change', render);
+});
+el('calcBtn').addEventListener('click', render);
+el('scheduleBtn').addEventListener('click', function () {
+  scheduleVisible = !scheduleVisible;
+  el('scheduleBtn').textContent = scheduleVisible ? 'Hide full schedule' : 'Show full schedule';
+  renderSchedule();
+});
+el('csvBtn').addEventListener('click', function () {
+  if (!lastPlanSim) { el('scheduleErr').textContent = 'Calculate a valid loan first.'; return; }
+  el('scheduleErr').textContent = '';
+  var blob = new Blob([scheduleCSV(lastPlanSim)], { type: 'text/csv' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'd-loan-schedule.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+});
+render();
+</script>
+<script>
+(function(){
+  var startEl = el('startDate');
+  var now = new Date();
+  startEl.value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  function payoffDate(startStr, periods, frequency){
+    var iso = payoffDateISO(startStr, periods, frequency);
+    if (iso === null) return null;
+    var p = iso.split('-').map(Number);
+    return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  function upd(){
+    try {
+      var loan = readLoan();
+      var base = calculateLoan(loan, readLoanOpts());
+      var extraV = num('extra');
+      var plan = planExtra(loan, isFinite(extraV) && extraV > 0 ? extraV : 0, readPlanOpts());
+      el('payoffOut').textContent = payoffDate(startEl.value, base.periods, loan.frequency) || '—';
+      el('payoffExtraOut').textContent = payoffDate(startEl.value, plan.withExtra.periods, loan.frequency) || '—';
+      var budget = num('budget');
+      if (isFinite(budget) && budget > 0) {
+        el('borrowOut').textContent = fmtMoney(principalForPayment(budget, loan.annualRatePct, loan.termPeriods, loan.frequency));
+      } else el('borrowOut').textContent = '—';
+    } catch (e) {
+      el('payoffOut').textContent = '—'; el('payoffExtraOut').textContent = '—'; el('borrowOut').textContent = '—';
+    }
+  }
+  ['amount','rate','termValue','termUnit','frequency','extra','lumpSum','lumpAt','offset','ioPeriods','feePerPeriod','upfrontFee','budget','startDate'].forEach(function (id) {
+    el(id).addEventListener('input', upd);
+    el(id).addEventListener('change', upd);
+  });
+  upd();
+})();
+</script>
+</body>
+</html>

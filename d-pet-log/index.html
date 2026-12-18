@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Pet Log — free</title>
+<meta name="description" content="Keep every pet's records, vaccines, medications, vet visits and feeding notes in one place, free">
+<style>
+:root{--yellow:#ffea00;--green:#3dff2e;--green-dark:#12b76a;--ink:#101400;--paper:#fdfff2;--muted:#5a633f;--card:#ffffff;--line:#dfe8b0}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);font-size:16px}
+header{background:linear-gradient(100deg,var(--yellow),var(--green));border-bottom:4px solid var(--ink);padding:14px 16px}
+header h1{margin:6px 0 0;font-size:26px}
+.wrap{max-width:980px;margin:0 auto;padding:0 12px}
+.store-link{display:inline-block;background:var(--ink);color:var(--yellow);font-weight:800;font-size:14px;padding:8px 18px;border-radius:999px;text-decoration:none;min-height:44px;line-height:28px}
+.free-badge{background:var(--ink);color:var(--green);font-size:13px;padding:3px 10px;border-radius:999px;vertical-align:middle}
+main{padding:16px 0 8px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px}
+.card h2{margin:0 0 10px;font-size:20px}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;font-size:16px;min-height:44px;background:#fff;color:var(--ink)}
+textarea{min-height:64px}
+button{cursor:pointer;border:2px solid var(--ink);border-radius:10px;background:var(--yellow);color:var(--ink);font-weight:800;font-size:15px;padding:12px 16px;min-height:44px}
+button.green{background:var(--green)}
+button.small{padding:6px 12px;min-height:36px;font-size:14px}
+button.danger{background:#fff;border-color:#c0392b;color:#c0392b}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>div{flex:1;min-width:140px}
+.item{border:2px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:#fff}
+.item .meta{color:var(--muted);font-size:14px}
+.overdue{border-color:#c0392b;background:#fff5f5}
+.soon{border-color:#e67e22;background:#fffaf2}
+.pill{display:inline-block;background:var(--green);border:1.5px solid var(--ink);border-radius:999px;padding:1px 10px;font-size:13px;font-weight:800}
+.pill.red{background:#ffb3ab}.pill.amber{background:#ffd9a0}
+.msg{min-height:22px;font-weight:700;color:#c0392b;font-size:14px}
+.ok{color:var(--green-dark)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+#landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 16px;background:linear-gradient(160deg,var(--yellow) 0%,var(--green) 100%)}
+#landing .d-mark{display:inline-flex;align-items:center;justify-content:center;width:84px;height:84px;background:#fffbe6;color:#ffea00;-webkit-text-stroke:2px #111827;position:relative;border:4px solid #101400;border-radius:18px;font-weight:900;font-size:52px;line-height:1}
+#landing .d-mark span{position:absolute;right:6px;bottom:2px;font-size:18px;line-height:1;color:#111827;-webkit-text-stroke:0}
+#landing h1{margin:18px 0 0;font-size:34px}
+#landing .one-line{margin:10px 0 26px;font-size:clamp(16px,4.5vw,20px);font-weight:600}
+.big-btn{font-size:19px;padding:16px 34px;border-radius:14px}
+body.app-hidden header,body.app-hidden main,body.app-hidden .d-suite-footer{display:none}
+</style>
+</head>
+<body class="app-hidden">
+<section id="landing">
+  <span class="d-mark" aria-hidden="true">D<span>e</span></span>
+  <h1>D Pet Log</h1>
+  <p class="one-line">Every pet's vaccines, meds, vet visits and weights — in one place.</p>
+  <button class="big-btn" id="enterBtn" type="button">Open my pet log</button>
+</section>
+<header>
+  <div class="wrap">
+    <a class="store-link" href="../">&#8592; D Store</a>
+    <h1>D Pet Log <span class="free-badge">Free</span></h1>
+  </div>
+</header>
+<main class="wrap">
+  <p class="msg" id="msg" role="alert"></p>
+
+  <section class="card">
+    <h2>&#128062; Coming up — all pets</h2>
+    <div id="dashboard"></div>
+  </section>
+
+  <section class="card">
+    <h2>Add a pet</h2>
+    <div class="row">
+      <div><label for="petName">Name *</label><input id="petName" type="text" placeholder="e.g. Biscuit"></div>
+      <div><label for="petSpecies">Species *</label><input id="petSpecies" type="text" placeholder="Dog, Cat, Bird…"></div>
+      <div><label for="petBreed">Breed</label><input id="petBreed" type="text"></div>
+    </div>
+    <div class="row">
+      <div><label for="petDob">Date of birth</label><input id="petDob" type="date"></div>
+      <div><label for="petWeight">Weight today (kg)</label><input id="petWeight" type="number" step="0.01" min="0"></div>
+      <div><label for="petWeightDate">Weight date</label><input id="petWeightDate" type="date"></div>
+    </div>
+    <p><button id="addPetBtn" type="button">Add pet</button></p>
+    <div id="petList"></div>
+  </section>
+
+  <section class="card">
+    <h2>Vaccines &amp; treatments</h2>
+    <div class="row">
+      <div><label for="vacPet">Pet</label><select id="vacPet"></select></div>
+      <div><label for="vacKind">Kind</label><select id="vacKind"><option value="vaccine">Vaccine</option><option value="flea">Flea treatment</option><option value="worm">Worm treatment</option><option value="other">Other treatment</option></select></div>
+      <div><label for="vacName">Name *</label><input id="vacName" type="text" placeholder="e.g. C5, monthly spot-on"></div>
+    </div>
+    <div class="row">
+      <div><label for="vacGiven">Date given *</label><input id="vacGiven" type="date"></div>
+      <div><label for="vacDue">Next due</label><input id="vacDue" type="date"></div>
+    </div>
+    <p><button id="addVacBtn" type="button">Add vaccine / treatment</button></p>
+    <div id="vacList"></div>
+  </section>
+
+  <section class="card">
+    <h2>Medications</h2>
+    <div class="row">
+      <div><label for="medPet">Pet</label><select id="medPet"></select></div>
+      <div><label for="medName">Medication *</label><input id="medName" type="text"></div>
+      <div><label for="medDose">Dose</label><input id="medDose" type="text" placeholder="e.g. 1 tablet"></div>
+    </div>
+    <div class="row">
+      <div><label for="medEvery">Repeat every (days)</label><input id="medEvery" type="number" min="1" value="1"></div>
+      <div><label for="medNext">Next dose due</label><input id="medNext" type="date"></div>
+    </div>
+    <p><button id="addMedBtn" type="button">Add medication</button></p>
+    <div id="medList"></div>
+  </section>
+
+  <section class="card">
+    <h2>Vet visits</h2>
+    <div class="row">
+      <div><label for="visitPet">Pet</label><select id="visitPet"></select></div>
+      <div><label for="visitDate">Date *</label><input id="visitDate" type="date"></div>
+      <div><label for="visitClinic">Clinic</label><input id="visitClinic" type="text"></div>
+    </div>
+    <label for="visitReason">Reason / notes</label><input id="visitReason" type="text">
+    <p><button id="addVisitBtn" type="button">Add vet visit</button></p>
+    <div id="visitList"></div>
+  </section>
+
+  <section class="card">
+    <h2>Feeding notes</h2>
+    <div class="row">
+      <div><label for="feedPet">Pet</label><select id="feedPet"></select></div>
+      <div><label for="feedDate">Date</label><input id="feedDate" type="date"></div>
+    </div>
+    <label for="feedNote">Note *</label><input id="feedNote" type="text" placeholder="e.g. 1 cup dry food morning, refused wet food">
+    <p><button id="addFeedBtn" type="button">Add feeding note</button></p>
+    <div id="feedList"></div>
+  </section>
+
+  <section class="card">
+    <h2>Add a weigh-in</h2>
+    <div class="row">
+      <div><label for="wPet">Pet</label><select id="wPet"></select></div>
+      <div><label for="wDate">Date *</label><input id="wDate" type="date"></div>
+      <div><label for="wKg">Weight (kg) *</label><input id="wKg" type="number" step="0.01" min="0"></div>
+    </div>
+    <p><button id="addWeightBtn" type="button">Add weigh-in</button></p>
+  </section>
+
+  <!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+</main>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>D Pet Log — part of the Big D system</p><p>We're not here to f spiders</p></div>
+<script>
+// === LOGIC START ===
+var PET_KINDS = ['vaccine','flea','worm','other'];
+function emptyPetState(){ return {pets:[], vaccines:[], meds:[], visits:[], feedings:[], seq:0}; }
+function nextId(state, prefix){ state.seq += 1; return prefix + state.seq; }
+function isValidDateStr(s){ if(typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; var d = new Date(s + 'T00:00:00Z'); return !isNaN(d.getTime()) && d.toISOString().slice(0,10) === s; }
+function daysBetween(a, b){ var da = new Date(a + 'T00:00:00Z'), db = new Date(b + 'T00:00:00Z'); return Math.round((db - da) / 86400000); }
+function addDays(dateStr, n){ var d = new Date(dateStr + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0,10); }
+function findPet(state, petId){ for(var i=0;i<state.pets.length;i++){ if(state.pets[i].id === petId) return state.pets[i]; } return null; }
+function addPet(state, input){
+  if(!input || !String(input.name||'').trim()) return {ok:false, error:'Pet name is required'};
+  if(!String(input.species||'').trim()) return {ok:false, error:'Species is required'};
+  if(input.dob && !isValidDateStr(input.dob)) return {ok:false, error:'Date of birth is not a valid date'};
+  var pet = {id: nextId(state,'p'), name: String(input.name).trim(), species: String(input.species).trim(), breed: String(input.breed||'').trim(), dob: input.dob || '', weights: []};
+  if(input.weightKg !== undefined && input.weightKg !== '' && input.weightKg !== null){
+    var w = Number(input.weightKg);
+    if(isNaN(w) || w <= 0) return {ok:false, error:'Weight must be a positive number'};
+    var wd = input.weightDate || input.dob || '';
+    if(wd && !isValidDateStr(wd)) return {ok:false, error:'Weight date is not a valid date'};
+    pet.weights.push({date: wd, kg: w});
+  }
+  state.pets.push(pet);
+  return {ok:true, pet: pet};
+}
+function addWeight(state, petId, date, kg){
+  var pet = findPet(state, petId);
+  if(!pet) return {ok:false, error:'Pet not found'};
+  if(!isValidDateStr(date)) return {ok:false, error:'Weigh-in date is required'};
+  var w = Number(kg);
+  if(isNaN(w) || w <= 0) return {ok:false, error:'Weight must be a positive number'};
+  pet.weights.push({date: date, kg: w});
+  pet.weights.sort(function(a,b){ return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
+  return {ok:true};
+}
+function latestWeight(pet){ if(!pet || !pet.weights.length) return null; var s = pet.weights.slice().sort(function(a,b){ return a.date < b.date ? -1 : 1; }); return s[s.length-1]; }
+function weightChange(pet){ if(!pet || pet.weights.length < 2) return null; var s = pet.weights.slice().sort(function(a,b){ return a.date < b.date ? -1 : 1; }); return Math.round((s[s.length-1].kg - s[0].kg) * 100) / 100; }
+function ageText(dob, today){
+  if(!dob || !isValidDateStr(dob) || !isValidDateStr(today)) return '';
+  var totalMonths = 0; var d = new Date(dob + 'T00:00:00Z'), t = new Date(today + 'T00:00:00Z');
+  if(t < d) return '';
+  totalMonths = (t.getUTCFullYear() - d.getUTCFullYear()) * 12 + (t.getUTCMonth() - d.getUTCMonth());
+  if(t.getUTCDate() < d.getUTCDate()) totalMonths -= 1;
+  if(totalMonths < 0) totalMonths = 0;
+  var years = Math.floor(totalMonths / 12), months = totalMonths % 12;
+  if(years > 0) return years + 'y ' + months + 'm';
+  return months + 'm';
+}
+function addVaccine(state, input){
+  if(!input || !findPet(state, input.petId)) return {ok:false, error:'Choose a pet first'};
+  if(!String(input.name||'').trim()) return {ok:false, error:'Name is required'};
+  if(!isValidDateStr(input.given)) return {ok:false, error:'Date given is required'};
+  if(input.nextDue && !isValidDateStr(input.nextDue)) return {ok:false, error:'Next due is not a valid date'};
+  var kind = PET_KINDS.indexOf(input.kind) >= 0 ? input.kind : 'vaccine';
+  var v = {id: nextId(state,'v'), petId: input.petId, kind: kind, name: String(input.name).trim(), given: input.given, nextDue: input.nextDue || ''};
+  state.vaccines.push(v);
+  return {ok:true, vaccine: v};
+}
+function addMed(state, input){
+  if(!input || !findPet(state, input.petId)) return {ok:false, error:'Choose a pet first'};
+  if(!String(input.name||'').trim()) return {ok:false, error:'Medication name is required'};
+  var every = parseInt(input.everyDays, 10);
+  if(isNaN(every) || every < 1) return {ok:false, error:'Repeat interval must be at least 1 day'};
+  if(input.nextDue && !isValidDateStr(input.nextDue)) return {ok:false, error:'Next dose due is not a valid date'};
+  var m = {id: nextId(state,'m'), petId: input.petId, name: String(input.name).trim(), dose: String(input.dose||'').trim(), everyDays: every, nextDue: input.nextDue || '', givenDates: []};
+  state.meds.push(m);
+  return {ok:true, med: m};
+}
+function markMedGiven(state, medId, date){
+  var m = null; for(var i=0;i<state.meds.length;i++){ if(state.meds[i].id === medId) m = state.meds[i]; }
+  if(!m) return {ok:false, error:'Medication not found'};
+  if(!isValidDateStr(date)) return {ok:false, error:'Date given is required'};
+  m.givenDates.push(date);
+  m.givenDates.sort();
+  m.nextDue = addDays(date, m.everyDays);
+  return {ok:true, med: m};
+}
+function addVisit(state, input){
+  if(!input || !findPet(state, input.petId)) return {ok:false, error:'Choose a pet first'};
+  if(!isValidDateStr(input.date)) return {ok:false, error:'Visit date is required'};
+  var v = {id: nextId(state,'t'), petId: input.petId, date: input.date, clinic: String(input.clinic||'').trim(), reason: String(input.reason||'').trim()};
+  state.visits.push(v);
+  return {ok:true, visit: v};
+}
+function addFeeding(state, input){
+  if(!input || !findPet(state, input.petId)) return {ok:false, error:'Choose a pet first'};
+  if(!String(input.note||'').trim()) return {ok:false, error:'Feeding note is required'};
+  if(input.date && !isValidDateStr(input.date)) return {ok:false, error:'Date is not valid'};
+  var f = {id: nextId(state,'f'), petId: input.petId, date: input.date || '', note: String(input.note).trim()};
+  state.feedings.push(f);
+  return {ok:true, feeding: f};
+}
+function removeById(list, id){ for(var i=0;i<list.length;i++){ if(list[i].id === id){ list.splice(i,1); return true; } } return false; }
+function removePet(state, petId){
+  if(!removeById(state.pets, petId)) return false;
+  state.vaccines = state.vaccines.filter(function(x){ return x.petId !== petId; });
+  state.meds = state.meds.filter(function(x){ return x.petId !== petId; });
+  state.visits = state.visits.filter(function(x){ return x.petId !== petId; });
+  state.feedings = state.feedings.filter(function(x){ return x.petId !== petId; });
+  return true;
+}
+function dueDashboard(state, today, withinDays){
+  var out = [];
+  var i, pet;
+  for(i=0;i<state.vaccines.length;i++){ var v = state.vaccines[i]; if(!v.nextDue) continue; pet = findPet(state, v.petId); out.push({type: v.kind, petId: v.petId, petName: pet ? pet.name : '?', label: v.name, date: v.nextDue, daysUntil: daysBetween(today, v.nextDue)}); }
+  for(i=0;i<state.meds.length;i++){ var m = state.meds[i]; if(!m.nextDue) continue; pet = findPet(state, m.petId); out.push({type: 'medication', petId: m.petId, petName: pet ? pet.name : '?', label: m.name + (m.dose ? ' (' + m.dose + ')' : ''), date: m.nextDue, daysUntil: daysBetween(today, m.nextDue)}); }
+  out.sort(function(a,b){ return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
+  if(typeof withinDays === 'number'){ out = out.filter(function(x){ return x.daysUntil <= withinDays; }); }
+  for(i=0;i<out.length;i++){ out[i].overdue = out[i].daysUntil < 0; out[i].dueSoon = out[i].daysUntil >= 0 && out[i].daysUntil <= 7; }
+  return out;
+}
+// === LOGIC END ===
+
+var KEY = 'd-pet-log:state';
+var state = emptyPetState();
+try { var saved = localStorage.getItem(KEY); if(saved){ var parsed = JSON.parse(saved); if(parsed && parsed.pets) state = parsed; } } catch(e){}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+function todayStr(){ var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function showMsg(text, ok){ var el = document.getElementById('msg'); el.textContent = text || ''; el.className = 'msg' + (ok ? ' ok' : ''); }
+function petOptions(selected){ var h = ''; state.pets.forEach(function(p){ h += '<option value="' + p.id + '"' + (p.id === selected ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }); return h || '<option value="">Add a pet first</option>'; }
+function render(){
+  var t = todayStr();
+  ['vacPet','medPet','visitPet','feedPet','wPet'].forEach(function(id){ var sel = document.getElementById(id); var cur = sel.value; sel.innerHTML = petOptions(cur); if(cur) sel.value = cur; });
+  var dash = dueDashboard(state, t);
+  var dh = '';
+  if(!dash.length){ dh = '<p>No upcoming due dates yet. Add a vaccine, treatment or medication with a next-due date.</p>'; }
+  dash.forEach(function(x){ var cls = x.overdue ? ' overdue' : (x.dueSoon ? ' soon' : ''); var pill = x.overdue ? '<span class="pill red">Overdue ' + (-x.daysUntil) + 'd</span>' : (x.daysUntil === 0 ? '<span class="pill amber">Due today</span>' : '<span class="pill">In ' + x.daysUntil + 'd</span>'); dh += '<div class="item' + cls + '"><strong>' + esc(x.petName) + '</strong> — ' + esc(x.label) + ' <span class="meta">(' + esc(x.type) + ', due ' + esc(x.date) + ')</span> ' + pill + '</div>'; });
+  document.getElementById('dashboard').innerHTML = dh;
+  var ph = '';
+  state.pets.forEach(function(p){ var lw = latestWeight(p); var wc = weightChange(p); ph += '<div class="item"><strong>' + esc(p.name) + '</strong> <span class="meta">' + esc(p.species) + (p.breed ? ' · ' + esc(p.breed) : '') + (p.dob ? ' · born ' + esc(p.dob) + ' · age ' + esc(ageText(p.dob, t)) : '') + '</span><br><span class="meta">' + (lw ? 'Latest weight: ' + lw.kg + ' kg on ' + esc(lw.date) + (wc !== null ? ' · change since first weigh-in: ' + (wc > 0 ? '+' : '') + wc + ' kg' : '') : 'No weights logged yet') + '</span> <button type="button" class="small danger" data-del-pet="' + p.id + '">Remove pet</button></div>'; });
+  document.getElementById('petList').innerHTML = ph || '<p>No pets yet.</p>';
+  var vh = '';
+  state.vaccines.slice().sort(function(a,b){ return (a.nextDue||a.given) < (b.nextDue||b.given) ? -1 : 1; }).forEach(function(v){ var p = findPet(state, v.petId); vh += '<div class="item"><strong>' + esc(p ? p.name : '?') + '</strong> — ' + esc(v.name) + ' <span class="meta">(' + esc(v.kind) + ') given ' + esc(v.given) + (v.nextDue ? ' · next due ' + esc(v.nextDue) : '') + '</span> <button type="button" class="small danger" data-del-vac="' + v.id + '">Remove</button></div>'; });
+  document.getElementById('vacList').innerHTML = vh || '<p>Nothing logged yet.</p>';
+  var mh = '';
+  state.meds.forEach(function(m){ var p = findPet(state, m.petId); mh += '<div class="item"><strong>' + esc(p ? p.name : '?') + '</strong> — ' + esc(m.name) + (m.dose ? ' ' + esc(m.dose) : '') + ' <span class="meta">every ' + m.everyDays + 'd' + (m.nextDue ? ' · next due ' + esc(m.nextDue) : '') + ' · given ' + m.givenDates.length + ' time(s)</span> <button type="button" class="small green" data-give-med="' + m.id + '">Mark given today</button> <button type="button" class="small danger" data-del-med="' + m.id + '">Remove</button></div>'; });
+  document.getElementById('medList').innerHTML = mh || '<p>No medications yet.</p>';
+  var th = '';
+  state.visits.slice().sort(function(a,b){ return a.date < b.date ? 1 : -1; }).forEach(function(v){ var p = findPet(state, v.petId); th += '<div class="item"><strong>' + esc(p ? p.name : '?') + '</strong> — ' + esc(v.date) + (v.clinic ? ' at ' + esc(v.clinic) : '') + (v.reason ? '<br><span class="meta">' + esc(v.reason) + '</span>' : '') + ' <button type="button" class="small danger" data-del-visit="' + v.id + '">Remove</button></div>'; });
+  document.getElementById('visitList').innerHTML = th || '<p>No vet visits logged yet.</p>';
+  var fh = '';
+  state.feedings.slice().sort(function(a,b){ return (a.date||'') < (b.date||'') ? 1 : -1; }).forEach(function(f){ var p = findPet(state, f.petId); fh += '<div class="item"><strong>' + esc(p ? p.name : '?') + '</strong>' + (f.date ? ' — ' + esc(f.date) : '') + '<br><span class="meta">' + esc(f.note) + '</span> <button type="button" class="small danger" data-del-feed="' + f.id + '">Remove</button></div>'; });
+  document.getElementById('feedList').innerHTML = fh || '<p>No feeding notes yet.</p>';
+}
+document.getElementById('enterBtn').addEventListener('click', function(){ document.body.classList.remove('app-hidden'); });
+document.getElementById('addPetBtn').addEventListener('click', function(){
+  var r = addPet(state, {name: document.getElementById('petName').value, species: document.getElementById('petSpecies').value, breed: document.getElementById('petBreed').value, dob: document.getElementById('petDob').value, weightKg: document.getElementById('petWeight').value, weightDate: document.getElementById('petWeightDate').value || todayStr()});
+  if(!r.ok){ showMsg(r.error); return; }
+  save(); render(); showMsg('Pet added.', true);
+});
+document.getElementById('addVacBtn').addEventListener('click', function(){
+  var r = addVaccine(state, {petId: document.getElementById('vacPet').value, kind: document.getElementById('vacKind').value, name: document.getElementById('vacName').value, given: document.getElementById('vacGiven').value, nextDue: document.getElementById('vacDue').value});
+  if(!r.ok){ showMsg(r.error); return; }
+  save(); render(); showMsg('Vaccine / treatment added.', true);
+});
+document.getElementById('addMedBtn').addEventListener('click', function(){
+  var r = addMed(state, {petId: document.getElementById('medPet').value, name: document.getElementById('medName').value, dose: document.getElementById('medDose').value, everyDays: document.getElementById('medEvery').value, nextDue: document.getElementById('medNext').value});
+  if(!r.ok){ showMsg(r.error); return; }
+  save(); render(); showMsg('Medication added.', true);
+});
+document.getElementById('addVisitBtn').addEventListener('click', function(){
+  var r = addVisit(state, {petId: document.getElementById('visitPet').value, date: document.getElementById('visitDate').value, clinic: document.getElementById('visitClinic').value, reason: document.getElementById('visitReason').value});
+  if(!r.ok){ showMsg(r.error); return; }
+  save(); render(); showMsg('Vet visit added.', true);
+});
+document.getElementById('addFeedBtn').addEventListener('click', function(){
+  var r = addFeeding(state, {petId: document.getElementById('feedPet').value, date: document.getElementById('feedDate').value, note: document.getElementById('feedNote').value});
+  if(!r.ok){ showMsg(r.error); return; }
+  save(); render(); showMsg('Feeding note added.', true);
+});
+document.getElementById('addWeightBtn').addEventListener('click', function(){
+  var r = addWeight(state, document.getElementById('wPet').value, document.getElementById('wDate').value, document.getElementById('wKg').value);
+  if(!r.ok){ showMsg(r.error); return; }
+  save(); render(); showMsg('Weigh-in added.', true);
+});
+document.addEventListener('click', function(ev){
+  var el = ev.target;
+  if(el.getAttribute('data-del-pet')){ removePet(state, el.getAttribute('data-del-pet')); save(); render(); }
+  else if(el.getAttribute('data-del-vac')){ removeById(state.vaccines, el.getAttribute('data-del-vac')); save(); render(); }
+  else if(el.getAttribute('data-del-med')){ removeById(state.meds, el.getAttribute('data-del-med')); save(); render(); }
+  else if(el.getAttribute('data-del-visit')){ removeById(state.visits, el.getAttribute('data-del-visit')); save(); render(); }
+  else if(el.getAttribute('data-del-feed')){ removeById(state.feedings, el.getAttribute('data-del-feed')); save(); render(); }
+  else if(el.getAttribute('data-give-med')){ var r = markMedGiven(state, el.getAttribute('data-give-med'), todayStr()); if(r.ok){ save(); render(); showMsg('Dose marked given. Next due ' + r.med.nextDue + '.', true); } }
+});
+render();
+</script>
+</body>
+</html>

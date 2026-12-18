@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Anime — free</title>
+<meta name="description" content="Track your anime watchlist, episode progress and what to watch next, free">
+<style>
+:root{--yellow:#ffea00;--green:#3dff2e;--green-dark:#12b76a;--ink:#101400;--paper:#fdfff2;--muted:#5a633f;--card:#ffffff;--line:#dfe8b0}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);font-size:16px}
+header{background:linear-gradient(100deg,var(--yellow),var(--green));border-bottom:4px solid var(--ink);padding:14px 16px}
+header h1{margin:6px 0 0;font-size:26px}
+.wrap{max-width:980px;margin:0 auto;padding:0 12px}
+.store-link{display:inline-block;background:var(--ink);color:var(--yellow);font-weight:800;font-size:14px;padding:8px 18px;border-radius:999px;text-decoration:none;min-height:44px;line-height:28px}
+.free-badge{background:var(--ink);color:var(--green);font-size:13px;padding:3px 10px;border-radius:999px;vertical-align:middle}
+main{padding:16px 0 8px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px}
+.card h2{margin:0 0 10px;font-size:20px}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+input,select{width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;font-size:16px;min-height:44px;background:#fff;color:var(--ink)}
+button{cursor:pointer;border:2px solid var(--ink);border-radius:10px;background:var(--yellow);color:var(--ink);font-weight:800;font-size:15px;padding:12px 16px;min-height:44px}
+button.green{background:var(--green)}
+button.small{padding:6px 12px;min-height:36px;font-size:14px}
+button.danger{background:#fff;border-color:#c0392b;color:#c0392b}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>div{flex:1;min-width:120px}
+.item{border:2px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:#fff}
+.item .meta{color:var(--muted);font-size:14px}
+.pill{display:inline-block;background:var(--green);border:1.5px solid var(--ink);border-radius:999px;padding:1px 10px;font-size:13px;font-weight:800}
+.msg{min-height:22px;font-weight:700;color:#c0392b;font-size:14px}
+#landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 16px;background:linear-gradient(160deg,var(--yellow) 0%,var(--green) 100%)}
+#landing .d-mark{display:inline-flex;align-items:center;justify-content:center;width:84px;height:84px;background:#fffbe6;color:#ffea00;-webkit-text-stroke:2px #111827;position:relative;border:4px solid #101400;border-radius:18px;font-weight:900;font-size:52px;line-height:1}
+#landing .d-mark span{position:absolute;right:6px;bottom:2px;font-size:18px;line-height:1;color:#111827;-webkit-text-stroke:0}
+#landing h1{margin:18px 0 0}
+#landing .one-line{margin:10px 0 26px;font-size:clamp(16px,4.5vw,20px);font-weight:600}
+.big-btn{font-size:18px;padding:16px 28px}
+body.app-hidden header,body.app-hidden main,body.app-hidden .d-suite-footer{display:none}
+</style>
+</head>
+<body class="app-hidden">
+<section id="landing">
+  <span class="d-mark" aria-hidden="true">D<span>e</span></span>
+  <h1>D Anime</h1>
+  <p class="one-line">Track your anime watchlist and pick up right where you left off.</p>
+  <button class="big-btn" id="enterBtn" type="button">Start tracking</button>
+</section>
+<header>
+  <div class="wrap">
+    <a class="store-link" href="../">&#8592; D Store</a>
+    <h1>D Anime <span class="free-badge">Free</span></h1>
+  </div>
+</header>
+<main class="wrap">
+  <section class="card">
+    <h2>Continue watching</h2>
+    <div id="continueRail"></div>
+  </section>
+  <section class="card">
+    <h2>Up next</h2>
+    <div id="upNext"></div>
+  </section>
+  <section class="card">
+    <h2>Add a show</h2>
+    <p class="msg" id="showMsg"></p>
+    <label for="sTitle">Title (enter your own)</label><input id="sTitle">
+    <div class="row"><div><label for="sStatus">Status</label><select id="sStatus"><option value="watching">Watching</option><option value="planned">Planned</option><option value="completed">Completed</option><option value="dropped">Dropped</option></select></div><div><label for="sRating">Your rating (0–10)</label><input id="sRating" type="number" min="0" max="10" step="0.5"></div></div>
+    <div class="row"><div><label for="sSeason">Season</label><input id="sSeason" type="number" min="1" value="1"></div><div><label for="sEpisode">Episode reached</label><input id="sEpisode" type="number" min="0" value="0"></div><div><label for="sEpsPer">Episodes in this season (0 = unknown)</label><input id="sEpsPer" type="number" min="0" value="0"></div></div>
+    <p><button type="button" onclick="addShowUI()">Add show</button></p>
+  </section>
+  <section class="card">
+    <h2>Your list</h2>
+    <label for="filterSel">Show</label>
+    <select id="filterSel" onchange="renderAll()"><option value="all">All</option><option value="watching">Watching</option><option value="planned">Planned</option><option value="completed">Completed</option><option value="dropped">Dropped</option></select>
+    <div id="showList"></div>
+  </section>
+  <section class="card">
+    <h2>Stats</h2>
+    <p id="statsOut"></p>
+  </section>
+  <!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — pub-1291106312008409 — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+</main>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>D Anime — part of the Big D system</p><p>We're not here to f spiders</p></div>
+<script>
+// === LOGIC START ===
+var STATUSES = ['watching','planned','completed','dropped'];
+function trimStr(v){ return String(v==null?'':v).trim(); }
+function toInt(v, fallback){ var n=parseInt(v,10); return isNaN(n)?fallback:n; }
+function validRating(v){ if(v===''||v===null||v===undefined) return true; var n=Number(v); return !isNaN(n)&&n>=0&&n<=10; }
+function emptyState(){ return {shows:[]}; }
+var _id=1; function nextId(p){ return p+(_id++)+'-'+Date.now().toString(36); }
+function addShow(state, inp, now){
+  if(!trimStr(inp.title)) return {ok:false,error:'Title is required'};
+  var status=STATUSES.indexOf(inp.status)>=0?inp.status:'planned';
+  if(!validRating(inp.rating)) return {ok:false,error:'Rating must be between 0 and 10'};
+  var season=toInt(inp.season,1); if(season<1) return {ok:false,error:'Season must be at least 1'};
+  var episode=toInt(inp.episode,0); if(episode<0) return {ok:false,error:'Episode cannot be negative'};
+  var epsPer=toInt(inp.episodesPerSeason,0); if(epsPer<0) return {ok:false,error:'Episodes per season cannot be negative'};
+  if(epsPer>0 && episode>epsPer) return {ok:false,error:'Episode exceeds episodes in this season'};
+  var show={id:nextId('show'),title:trimStr(inp.title),status:status,rating:(inp.rating===''||inp.rating==null)?null:Number(inp.rating),season:season,episode:episode,episodesPerSeason:epsPer,episodesWatched: episode>0?episode:0,lastWatched: now||0,updatedAt: now||0};
+  // episodesWatched counts episodes finished in earlier seasons too when season/ep count known
+  if(epsPer>0 && season>1) show.episodesWatched=(season-1)*epsPer+episode;
+  state.shows.push(show); return {ok:true,show:show};
+}
+function nextEpisodePointer(show){
+  // the next unwatched episode: if none watched yet in this season, episode 1; else episode+1 with rollover
+  if(show.episode===0) return {season:show.season, episode:1};
+  if(show.episodesPerSeason>0 && show.episode>=show.episodesPerSeason) return {season:show.season+1, episode:1};
+  return {season:show.season, episode:show.episode+1};
+}
+function pointerText(show){ var p=nextEpisodePointer(show); return 'S'+p.season+' E'+p.episode; }
+function advanceEpisode(state, id, now){
+  var show=null; state.shows.forEach(function(s){ if(s.id===id) show=s; });
+  if(!show) return {ok:false,error:'Show not found'};
+  var p=nextEpisodePointer(show);
+  show.season=p.season; show.episode=p.episode; show.episodesWatched=(show.episodesWatched||0)+1;
+  show.lastWatched=now||0; show.updatedAt=now||0;
+  if(show.status==='planned') show.status='watching';
+  return {ok:true,show:show};
+}
+function setStatus(state, id, status, now){
+  if(STATUSES.indexOf(status)<0) return {ok:false,error:'Invalid status'};
+  var show=null; state.shows.forEach(function(s){ if(s.id===id) show=s; });
+  if(!show) return {ok:false,error:'Show not found'};
+  show.status=status; show.updatedAt=now||0; return {ok:true,show:show};
+}
+function setRating(state, id, rating){
+  if(!validRating(rating)) return {ok:false,error:'Rating must be between 0 and 10'};
+  var show=null; state.shows.forEach(function(s){ if(s.id===id) show=s; });
+  if(!show) return {ok:false,error:'Show not found'};
+  show.rating=(rating===''||rating===null)?null:Number(rating); return {ok:true,show:show};
+}
+function removeShow(state, id){ var before=state.shows.length; state.shows=state.shows.filter(function(s){return s.id!==id;}); return {ok: state.shows.length<before}; }
+function statusRollups(state){ var c={watching:0,planned:0,completed:0,dropped:0}; state.shows.forEach(function(s){ if(c.hasOwnProperty(s.status)) c[s.status]++; }); return c; }
+function totalEpisodesWatched(state){ return state.shows.reduce(function(sum,s){ return sum+(s.episodesWatched||0); },0); }
+function upNextQueue(state){
+  return state.shows.filter(function(s){return s.status==='watching';}).slice().sort(function(a,b){ return (b.lastWatched||0)-(a.lastWatched||0) || String(a.title).localeCompare(String(b.title)); });
+}
+function continueRail(state){
+  return state.shows.filter(function(s){return s.status==='watching' && (s.episodesWatched||0)>0;}).slice().sort(function(a,b){ return (b.updatedAt||0)-(a.updatedAt||0) || (b.lastWatched||0)-(a.lastWatched||0); });
+}
+function stats(state){ var r=statusRollups(state); return {totalShows: state.shows.length, episodesWatched: totalEpisodesWatched(state), byStatus: r, rated: state.shows.filter(function(s){return s.rating!==null&&s.rating!==undefined;}).length, averageRating: averageRating(state)}; }
+function averageRating(state){ var rated=state.shows.filter(function(s){return s.rating!==null&&s.rating!==undefined;}); if(!rated.length) return null; var sum=rated.reduce(function(a,s){return a+Number(s.rating);},0); return Math.round(sum/rated.length*10)/10; }
+// === LOGIC END ===
+</script>
+<script>
+var KEY='d-anime:state';
+var state=emptyState();
+try{ var saved=JSON.parse(localStorage.getItem(KEY)); if(saved&&Array.isArray(saved.shows)) state=saved; }catch(e){}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+function addShowUI(){ var r=addShow(state,{title:document.getElementById('sTitle').value,status:document.getElementById('sStatus').value,rating:document.getElementById('sRating').value,season:document.getElementById('sSeason').value,episode:document.getElementById('sEpisode').value,episodesPerSeason:document.getElementById('sEpsPer').value},Date.now()); document.getElementById('showMsg').textContent=r.ok?'':r.error; if(r.ok){save();renderAll();} }
+function plusOne(id){ var r=advanceEpisode(state,id,Date.now()); if(r.ok){save();renderAll();} }
+function markStatus(id,sel){ var r=setStatus(state,id,sel.value,Date.now()); if(r.ok){save();renderAll();} }
+function removeShowUI(id){ removeShow(state,id); save(); renderAll(); }
+function showItem(s, showNext){
+  return '<div class="item"><strong>'+esc(s.title)+'</strong> <span class="pill">'+esc(s.status)+'</span><div class="meta">Season '+s.season+', episode '+s.episode+(s.episodesPerSeason?(' of '+s.episodesPerSeason):'')+(showNext?(' · Next: '+esc(pointerText(s))):'')+(s.rating!==null&&s.rating!==undefined?(' · Rated '+s.rating+'/10'):'')+'</div><p><button type="button" class="green small" onclick="plusOne(\''+s.id+'\')">+1 episode</button> <button type="button" class="small danger" onclick="removeShowUI(\''+s.id+'\')">Remove</button></p></div>';
+}
+function renderAll(){
+  var rail=continueRail(state);
+  document.getElementById('continueRail').innerHTML=rail.length?rail.map(function(s){return showItem(s,true);}).join(''):'<p>Nothing in progress yet.</p>';
+  var q=upNextQueue(state);
+  document.getElementById('upNext').innerHTML=q.length?('<ol>'+q.map(function(s){return '<li><strong>'+esc(s.title)+'</strong> — next '+esc(pointerText(s))+'</li>';}).join('')+'</ol>'):'<p>Nothing being watched right now.</p>';
+  var f=document.getElementById('filterSel').value;
+  var list=state.shows.filter(function(s){return f==='all'||s.status===f;});
+  document.getElementById('showList').innerHTML=list.length?list.map(function(s){return showItem(s,false);}).join(''):'<p>No shows here yet.</p>';
+  var st=stats(state);
+  document.getElementById('statsOut').textContent='Shows: '+st.totalShows+' · Episodes watched: '+st.episodesWatched+' · Watching: '+st.byStatus.watching+' · Planned: '+st.byStatus.planned+' · Completed: '+st.byStatus.completed+' · Dropped: '+st.byStatus.dropped+(st.averageRating!==null?(' · Average rating: '+st.averageRating+'/10'):'');
+}
+document.getElementById('enterBtn').addEventListener('click',function(){ document.body.classList.remove('app-hidden'); document.getElementById('landing').style.display='none'; });
+renderAll();
+</script>
+</body>
+</html>

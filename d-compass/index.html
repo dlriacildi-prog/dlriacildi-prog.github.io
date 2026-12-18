@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Compass — free</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:10px;padding:14px 16px}
+  .logo{font-size:42px;font-weight:900;color:#ffea00;line-height:1;position:relative}
+  .logo sup{font-size:14px;color:#ff8c00;position:absolute;top:2px;right:-12px}
+  h1{font-size:20px;margin:0}.free{color:#ffea00;font-weight:700}
+  main{flex:1;padding:16px;max-width:520px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:14px;align-items:center}
+  button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222;color:#fff;cursor:pointer;width:100%}
+  select,input[type=number],input[type=text]{font-size:16px;padding:10px;border-radius:8px;background:#222;color:#fff;border:1px solid #444;width:100%}
+  #dial{width:260px;height:260px;border-radius:50%;border:3px solid #ffea00;position:relative;background:#1c1c1c;flex:none}
+  #rose{position:absolute;inset:0;transition:transform .12s linear}
+  .pt{position:absolute;left:50%;top:50%;font-weight:900;font-size:20px;color:#fff}
+  .pt.n{color:#ffea00}
+  .tick{position:absolute;inset:0;pointer-events:none}
+  .tick i{position:absolute;left:50%;top:3px;width:2px;height:9px;background:#777;transform:translateX(-50%)}
+  .tick.major i{height:15px;background:#ddd;width:3px}
+  .tick b{position:absolute;left:50%;top:20px;transform:translateX(-50%);font-size:10px;color:#aaa;font-weight:600}
+  #tickN{position:absolute;left:50%;top:-14px;transform:translateX(-50%);color:#ffea00;font-size:18px;z-index:3}
+  #wpArrow{position:absolute;inset:0;pointer-events:none;display:none;z-index:2}
+  #wpArrow span{position:absolute;left:50%;top:26px;transform:translateX(-50%);color:#ff8c00;font-size:26px;font-weight:900}
+  #sunMark{position:absolute;inset:0;pointer-events:none;display:none;z-index:2}
+  #sunMark span{position:absolute;left:50%;top:44px;transform:translateX(-50%);font-size:15px}
+  .big{font-size:52px;font-weight:900;text-align:center;color:#ffea00}
+  .cardinal{font-size:22px;font-weight:800;text-align:center}
+  #status{font-size:14px;color:#999;text-align:center;min-height:40px}
+  .note{font-size:13px;color:#999;text-align:center}
+  .panel{width:100%;background:#1c1c1c;border:1px solid #333;border-radius:12px;padding:12px}
+  .panel b.title{color:#ff8c00}
+  .row{display:flex;gap:8px}.row>*{flex:1}
+  .wpitem{display:flex;gap:8px;align-items:center;background:#222;border:1px solid #333;border-radius:8px;padding:8px;margin-top:8px}
+  .wpitem span{flex:1;font-size:14px;text-align:left}
+  .wpitem button{width:auto;padding:8px;font-size:13px}
+  label{font-size:13px;color:#ccc;display:block;margin-top:8px}
+  footer{padding:10px;text-align:center;width:100%}.adslot{border:1px dashed #555;color:#888;font-size:12px;padding:10px;border-radius:8px;max-width:520px;margin:0 auto}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Compass</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+  <div id="dial"><div id="tickN">▼</div><div id="rose"></div><div id="sunMark"><span>☀️</span></div><div id="wpArrow"><span>➤</span></div></div>
+  <div class="big" id="heading">—</div>
+  <div class="cardinal" id="cardinal">No reading yet</div>
+  <p id="status">Tap Start. If this device or browser has no compass sensor, this app will say so — it never makes up a heading.</p>
+  <div class="row">
+    <button id="startBtn">Start compass</button>
+    <button id="stopBtn" style="display:none">Stop compass</button>
+  </div>
+  <div class="row">
+    <label style="margin:0">Heading units
+      <select id="unitMode"><option value="deg">Degrees</option><option value="mils">Mils (6400)</option></select></label>
+    <label style="margin:0">Distance / speed
+      <select id="distMode"><option value="metric">Metric (km, km/h)</option><option value="imperial">Imperial (mi, mph)</option></select></label>
+  </div>
+  <label style="width:100%">Magnetic declination offset for true north (degrees, + east / − west — look up your local value; 0 = magnetic north)
+    <input id="declInput" type="number" step="any" value="0"></label>
+  <p class="note" id="tiltNote">Tilt: start the compass to see pitch and roll (handy as a quick inclinometer).</p>
+  <p class="note" id="sunNote">Sun position: needs a GPS position first.</p>
+  <button id="gpsBtn">Start live GPS tracking</button>
+  <p class="note" id="gpsNote">Coordinates: not requested yet. Location stays on this phone and is never sent anywhere.</p>
+  <p class="note" id="gpsData"></p>
+  <div class="row">
+    <button id="copyBtn">Copy coordinates</button>
+    <button id="markBtn">Mark my position as a waypoint</button>
+  </div>
+  <div class="panel">
+    <b class="title">Waypoint guide (D extra)</b>
+    <p class="note">Type a destination's latitude and longitude and D Compass shows the bearing and distance to it from your GPS position, with a live arrow on the dial — most paid compass apps charge extra for this, and the basic ones don't do it at all.</p>
+    <label>Waypoint name (optional) <input id="wpName" type="text" placeholder="e.g. Car, camp, trailhead"></label>
+    <label>Waypoint latitude <input id="wpLat" type="number" step="any" placeholder="e.g. -25.80"></label>
+    <label>Waypoint longitude <input id="wpLon" type="number" step="any" placeholder="e.g. 152.90"></label>
+    <div style="height:8px"></div>
+    <div class="row">
+      <button id="wpBtn">Guide me to waypoint</button>
+      <button id="wpSaveBtn">Save waypoint</button>
+    </div>
+    <p class="note" id="wpNote">No waypoint set.</p>
+    <div id="wpList"></div>
+  </div>
+  <p class="note">Hold the phone flat and move it in a figure-8 to help the sensor settle. Keep it away from magnets, speakers and metal — they pull phone compasses off. A phone compass points to magnetic north and is only ever approximate; check against a real compass for anything that matters. Headings are true north only if you enter your local declination above, or the browser supplies an absolute (true-north referenced) reading — the source line below says which.</p>
+  <p class="note" id="sourceNote">Source: not started.</p>
+</main>
+<!-- ADSENSE SLOT 1 — PENDING ADSENSE REACTIVATION — insert live AdSense banner snippet here on reactivation; remove this comment when live -->
+<footer><div class="adslot">Ad</div></footer>
+<script>
+const DIRS16=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+function normalizeHeading(h){
+  if(h==null||!isFinite(h)) return null;
+  return ((h%360)+360)%360;
+}
+function cardinal16(h){
+  const n=normalizeHeading(h); if(n==null) return null;
+  return DIRS16[Math.round(n/22.5)%16];
+}
+function bearingTo(lat1,lon1,lat2,lon2){
+  if(![lat1,lon1,lat2,lon2].every(v=>v!=null&&isFinite(v))) return null;
+  const dLon=(lon2-lon1)*Math.PI/180, la1=lat1*Math.PI/180, la2=lat2*Math.PI/180;
+  const y=Math.sin(dLon)*Math.cos(la2);
+  const x=Math.cos(la1)*Math.sin(la2)-Math.sin(la1)*Math.cos(la2)*Math.cos(dLon);
+  return normalizeHeading(Math.atan2(y,x)*180/Math.PI);
+}
+function distanceM(lat1,lon1,lat2,lon2){
+  if(![lat1,lon1,lat2,lon2].every(v=>v!=null&&isFinite(v))) return null;
+  const R=6371000, dLa=(lat2-lat1)*Math.PI/180, dLo=(lon2-lon1)*Math.PI/180;
+  const h=Math.sin(dLa/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLo/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+function compassAccuracyLabel(a){
+  // iOS exposes webkitCompassAccuracy: degrees of error, or a negative value
+  // when the device itself says the heading is unreliable. Surface it as-is;
+  // a missing value means "the device did not say" -> null, never a guess.
+  if(a==null||!isFinite(a)) return null;
+  if(a<0) return 'unreliable';
+  return '±'+Math.round(a)+'°';
+}
+function headingFromEvent(e){
+  // iOS Safari: webkitCompassHeading is already degrees clockwise from north.
+  if(e&&e.webkitCompassHeading!=null&&isFinite(e.webkitCompassHeading)) return normalizeHeading(e.webkitCompassHeading);
+  // Standard: alpha is counter-clockwise rotation about z; heading = 360 - alpha.
+  if(e&&e.alpha!=null&&isFinite(e.alpha)) return normalizeHeading(360-e.alpha);
+  return null;
+}
+function smoothHeading(prev,next,factor){
+  // Circular low-pass filter: average the unit vectors so the 359° -> 0°
+  // wrap never swings the needle the long way round. Null in -> null/next out.
+  if(next==null||!isFinite(next)) return prev;
+  if(prev==null||!isFinite(prev)) return normalizeHeading(next);
+  const f=(factor!=null&&isFinite(factor))?Math.min(1,Math.max(0,factor)):0.25;
+  const pr=prev*Math.PI/180, nr=next*Math.PI/180;
+  const x=Math.cos(pr)*(1-f)+Math.cos(nr)*f, y=Math.sin(pr)*(1-f)+Math.sin(nr)*f;
+  return normalizeHeading(Math.atan2(y,x)*180/Math.PI);
+}
+function applyDeclination(h,dec){
+  if(h==null||!isFinite(h)) return null;
+  if(dec==null||!isFinite(dec)) return normalizeHeading(h);
+  return normalizeHeading(h+dec);
+}
+function turnInstruction(bearing,heading){
+  // Signed smallest turn from heading to bearing, with a plain left/right word.
+  if(bearing==null||heading==null||!isFinite(bearing)||!isFinite(heading)) return null;
+  let d=normalizeHeading(bearing-heading);
+  if(d>180) d-=360;
+  if(Math.abs(d)<=2) return 'Straight ahead.';
+  return 'Turn '+(d>0?'right ':'left ')+Math.round(Math.abs(d))+'° from where the phone points now.';
+}
+function formatHeading(h,mode){
+  const n=normalizeHeading(h); if(n==null) return null;
+  if(mode==='mils') return Math.round(n/360*6400)+' mils';
+  return Math.round(n)+'°';
+}
+function formatDistance(m,imperial){
+  if(m==null||!isFinite(m)) return null;
+  if(imperial) return m>=1609.34?(m/1609.34).toFixed(2)+' mi':Math.round(m*3.28084)+' ft';
+  return m>=1000?(m/1000).toFixed(2)+' km':Math.round(m)+' m';
+}
+function formatSpeed(ms,imperial){
+  if(ms==null||!isFinite(ms)||ms<0) return null;
+  return imperial?(ms*2.23694).toFixed(1)+' mph':(ms*3.6).toFixed(1)+' km/h';
+}
+function formatDMS(value,isLat){
+  if(value==null||!isFinite(value)) return null;
+  const hemi=isLat?(value<0?'S':'N'):(value<0?'W':'E');
+  const a=Math.abs(value); let d=Math.floor(a), mFull=(a-d)*60, m=Math.floor(mFull), s=Math.round((mFull-m)*600)/10;
+  if(s>=60){ s=0; m++; } if(m>=60){ m=0; d++; } // carry: never print "60.0″"
+  return d+'° '+m+'′ '+s.toFixed(1)+'″ '+hemi;
+}
+function toUTM(lat,lon){
+  // Standard transverse Mercator series (WGS84). Null for invalid input or
+  // outside UTM's latitude band (-80..84) — never an invented grid reference.
+  if(lat==null||lon==null||!isFinite(lat)||!isFinite(lon)||lat<-80||lat>84||lon<-180||lon>180) return null;
+  const a=6378137, f=1/298.257223563, k0=0.9996, e2=f*(2-f), ep2=e2/(1-e2);
+  const zone=Math.floor((lon+180)/6)+1, lon0=((zone-1)*6-180+3)*Math.PI/180;
+  const la=lat*Math.PI/180, lo=lon*Math.PI/180;
+  const N=a/Math.sqrt(1-e2*Math.sin(la)**2), T=Math.tan(la)**2, C=ep2*Math.cos(la)**2, A=Math.cos(la)*(lo-lon0);
+  const M=a*((1-e2/4-3*e2*e2/64)*la-(3*e2/8+3*e2*e2/32)*Math.sin(2*la)+(15*e2*e2/256)*Math.sin(4*la));
+  let easting=k0*N*(A+(1-T+C)*A**3/6+(5-18*T+T*T+72*C)*A**5/120)+500000;
+  let northing=k0*(M+N*Math.tan(la)*(A*A/2+(5-T+9*C+4*C*C)*A**4/24+(61-58*T+T*T+600*C)*A**6/720));
+  if(lat<0) northing+=10000000;
+  const bands='CDEFGHJKLMNPQRSTUVWX', band=bands[Math.min(19,Math.max(0,Math.floor((lat+80)/8)))];
+  return {zone:zone,band:band,easting:Math.round(easting),northing:Math.round(northing)};
+}
+function sunPosition(date,lat,lon){
+  // Compact solar-position maths (standard NOAA/SunCalc-style series, written
+  // for this app). Returns azimuth clockwise from true north and altitude in
+  // degrees, or null without a real date/position. Approximate — good for a
+  // dial marker and a sanity check on the compass, not for navigation by sun.
+  if(!date||isNaN(date.getTime())||lat==null||lon==null||!isFinite(lat)||!isFinite(lon)) return null;
+  const rad=Math.PI/180, dayMs=86400000, J2000=2451545;
+  const d=date.valueOf()/dayMs-0.5+2440588-J2000;
+  const M=rad*(357.5291+0.98560028*d);
+  const C=rad*(1.9148*Math.sin(M)+0.02*Math.sin(2*M)+0.0003*Math.sin(3*M));
+  const L=M+C+rad*102.9372+Math.PI;
+  const dec=Math.asin(Math.sin(L)*Math.sin(rad*23.4397));
+  const ra=Math.atan2(Math.sin(L)*Math.cos(rad*23.4397),Math.cos(L));
+  const H=rad*(280.16+360.9856235*d)+rad*lon-ra;
+  const phi=rad*lat;
+  const alt=Math.asin(Math.sin(phi)*Math.sin(dec)+Math.cos(phi)*Math.cos(dec)*Math.cos(H));
+  const az=Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(phi)-Math.tan(dec)*Math.cos(phi));
+  return {azimuth:normalizeHeading(az/rad+180),altitude:alt/rad};
+}
+
+const headingEl=document.getElementById('heading'), cardinalEl=document.getElementById('cardinal'),
+      statusEl=document.getElementById('status'), rose=document.getElementById('rose'),
+      sourceEl=document.getElementById('sourceNote');
+// Degree ticks every 10° (longer each 30°, numbered each 30°) plus 8 point labels.
+for(let a=0;a<360;a+=10){
+  const t=document.createElement('div'); t.className='tick'+(a%30===0?' major':'');
+  t.style.transform=`rotate(${a}deg)`;
+  t.innerHTML='<i></i>'+(a%30===0?`<b>${a}</b>`:'');
+  rose.appendChild(t);
+}
+['N','NE','E','SE','S','SW','W','NW'].forEach((d,i)=>{
+  const a=(i*45-90)*Math.PI/180, r=86;
+  const s=document.createElement('div'); s.className='pt'+(d==='N'?' n':''); s.textContent=d;
+  s.style.transform=`translate(-50%,-50%) translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px)`;
+  rose.appendChild(s);
+});
+let started=false, listenersAdded=false, gotData=false, lastHeading=null, smoothH=null, myPos=null, wpPos=null, wpName='Waypoint';
+let declination=0, gpsWatch=null, maxSpeed=null, curSpeed=null, orientTimer=null;
+function declVal(){ const v=parseFloat(document.getElementById('declInput').value); return isFinite(v)?v:0; }
+function imperial(){ return document.getElementById('distMode').value==='imperial'; }
+function updateSun(){
+  const el=document.getElementById('sunNote'), mark=document.getElementById('sunMark');
+  if(!myPos){ el.textContent='Sun position: needs a GPS position first.'; mark.style.display='none'; return; }
+  const sp=sunPosition(new Date(),myPos.lat,myPos.lon);
+  if(!sp){ el.textContent='Sun position: could not be worked out from this position.'; mark.style.display='none'; return; }
+  el.textContent='Sun now (approximate, from your GPS position): bearing '+Math.round(sp.azimuth)+'° ('+cardinal16(sp.azimuth)+'), altitude '+Math.round(sp.altitude)+'°'+(sp.altitude<0?' — below the horizon.':' above the horizon.');
+  if(lastHeading!=null){ mark.style.display='block'; mark.style.transform=`rotate(${normalizeHeading(sp.azimuth-lastHeading)}deg)`; }
+  else mark.style.display='none';
+}
+function updateWaypoint(){
+  const el=document.getElementById('wpNote'), arrow=document.getElementById('wpArrow');
+  if(!wpPos){ el.textContent='No waypoint set.'; arrow.style.display='none'; return; }
+  if(!myPos){ el.textContent='Waypoint set. Start GPS tracking so the bearing and distance can be worked out from a real position — nothing is estimated without one.'; arrow.style.display='none'; return; }
+  const b=bearingTo(myPos.lat,myPos.lon,wpPos.lat,wpPos.lon);
+  const d=distanceM(myPos.lat,myPos.lon,wpPos.lat,wpPos.lon);
+  if(b==null||d==null){ el.textContent='Could not work out the waypoint bearing from those numbers — check the latitude and longitude.'; arrow.style.display='none'; return; }
+  let txt=wpName+' bearing: '+Math.round(b)+'° ('+cardinal16(b)+') · distance '+formatDistance(d,imperial())+'.';
+  if(d<25) txt+=' You are here — within 25 m of the waypoint.';
+  if(lastHeading!=null){
+    const ti=turnInstruction(b,lastHeading); if(ti) txt+=' '+ti;
+    arrow.style.display='block';
+    arrow.style.transform=`rotate(${normalizeHeading(b-lastHeading)}deg)`;
+    arrow.querySelector('span').style.transform='translateX(-50%) rotate(-90deg)';
+  } else arrow.style.display='none';
+  if(curSpeed!=null&&curSpeed>0.5&&d>=25){ const etaMin=d/curSpeed/60; txt+=' At your current speed, about '+(etaMin<1?'<1 min':Math.round(etaMin)+' min')+' away.'; }
+  el.textContent=txt;
+}
+/* --- saved waypoints (on this device only) --- */
+function loadSaved(){ try{ return JSON.parse(localStorage.getItem('dcompass.waypoints')||'[]'); }catch(e){ return []; } }
+function storeSaved(list){ try{ localStorage.setItem('dcompass.waypoints',JSON.stringify(list)); }catch(e){} }
+function renderSaved(){
+  const box=document.getElementById('wpList'); box.innerHTML='';
+  loadSaved().forEach((w,i)=>{
+    const row=document.createElement('div'); row.className='wpitem';
+    const label=document.createElement('span'); label.textContent=w.name+' — '+w.lat.toFixed(5)+', '+w.lon.toFixed(5);
+    const go=document.createElement('button'); go.textContent='Guide me'; go.addEventListener('click',()=>{ wpPos={lat:w.lat,lon:w.lon}; wpName=w.name; updateWaypoint(); });
+    const del=document.createElement('button'); del.textContent='Delete'; del.addEventListener('click',()=>{ const l=loadSaved(); l.splice(i,1); storeSaved(l); renderSaved(); });
+    row.appendChild(label); row.appendChild(go); row.appendChild(del); box.appendChild(row);
+  });
+}
+function saveWaypoint(name,lat,lon){
+  const l=loadSaved(); l.push({name:name||'Waypoint',lat:lat,lon:lon}); storeSaved(l); renderSaved();
+}
+document.getElementById('wpSaveBtn').addEventListener('click',()=>{
+  const la=parseFloat(document.getElementById('wpLat').value), lo=parseFloat(document.getElementById('wpLon').value);
+  if(!isFinite(la)||!isFinite(lo)||la<-90||la>90||lo<-180||lo>180){ document.getElementById('wpNote').textContent='Enter a valid latitude (-90 to 90) and longitude (-180 to 180) before saving.'; return; }
+  saveWaypoint(document.getElementById('wpName').value.trim(),la,lo);
+  document.getElementById('wpNote').textContent='Waypoint saved on this device.';
+});
+document.getElementById('markBtn').addEventListener('click',()=>{
+  if(!myPos){ document.getElementById('wpNote').textContent='No GPS position yet — start GPS tracking first, then mark it.'; return; }
+  const name=document.getElementById('wpName').value.trim()||'Marked position';
+  saveWaypoint(name,myPos.lat,myPos.lon);
+  wpPos={lat:myPos.lat,lon:myPos.lon}; wpName=name; updateWaypoint();
+});
+/* --- live GPS tracking (watchPosition, replaces the old one-shot fix) --- */
+document.getElementById('gpsBtn').addEventListener('click',()=>{
+  const el=document.getElementById('gpsNote'), data=document.getElementById('gpsData'), btn=document.getElementById('gpsBtn');
+  if(gpsWatch!=null){ navigator.geolocation.clearWatch(gpsWatch); gpsWatch=null; btn.textContent='Start live GPS tracking'; el.textContent='GPS tracking stopped. Last position kept above.'; return; }
+  if(!navigator.geolocation){ el.textContent='Coordinates unavailable: this device/browser provides no GPS, so no position is shown — none is made up.'; return; }
+  el.textContent='Getting a GPS fix…';
+  btn.textContent='Stop GPS tracking';
+  gpsWatch=navigator.geolocation.watchPosition(p=>{
+    myPos={lat:p.coords.latitude,lon:p.coords.longitude};
+    curSpeed=(p.coords.speed!=null&&isFinite(p.coords.speed)&&p.coords.speed>=0)?p.coords.speed:null;
+    if(curSpeed!=null&&(maxSpeed==null||curSpeed>maxSpeed)) maxSpeed=curSpeed;
+    const utm=toUTM(myPos.lat,myPos.lon);
+    el.textContent='Coordinates: '+myPos.lat.toFixed(5)+', '+myPos.lon.toFixed(5)+' · '+formatDMS(myPos.lat,true)+', '+formatDMS(myPos.lon,false)+(utm?' · UTM '+utm.zone+utm.band+' '+utm.easting+' '+utm.northing:'')+' · GPS ±'+(p.coords.accuracy!=null?Math.round(p.coords.accuracy)+' m':'unknown');
+    const alt=p.coords.altitude!=null?(imperial()?Math.round(p.coords.altitude*3.28084)+' ft':Math.round(p.coords.altitude)+' m'):null;
+    data.textContent=(alt?'Altitude: '+alt+' · ':'')+'Speed: '+(curSpeed!=null?formatSpeed(curSpeed,imperial()):'not reported by GPS')+(maxSpeed!=null?' · Max speed this session: '+formatSpeed(maxSpeed,imperial()):'')+(p.coords.heading!=null&&isFinite(p.coords.heading)?' · GPS course: '+Math.round(p.coords.heading)+'°':'');
+    updateWaypoint(); updateSun();
+  },err=>{ el.textContent='Coordinates unavailable: GPS failed ('+err.message+'). No position is shown because none was measured.'; btn.textContent='Start live GPS tracking'; if(gpsWatch!=null){ navigator.geolocation.clearWatch(gpsWatch); gpsWatch=null; } },{enableHighAccuracy:true,timeout:15000,maximumAge:1000});
+});
+document.getElementById('copyBtn').addEventListener('click',async()=>{
+  const el=document.getElementById('gpsNote');
+  if(!myPos){ el.textContent='Nothing to copy yet — start GPS tracking first.'; return; }
+  const txt=myPos.lat.toFixed(6)+', '+myPos.lon.toFixed(6);
+  try{ await navigator.clipboard.writeText(txt); el.textContent='Coordinates copied: '+txt; }
+  catch(e){ el.textContent='Copy not available in this browser. Coordinates: '+txt; }
+});
+document.getElementById('wpBtn').addEventListener('click',()=>{
+  const la=parseFloat(document.getElementById('wpLat').value), lo=parseFloat(document.getElementById('wpLon').value);
+  if(!isFinite(la)||!isFinite(lo)||la<-90||la>90||lo<-180||lo>180){ document.getElementById('wpNote').textContent='Enter a valid latitude (-90 to 90) and longitude (-180 to 180).'; wpPos=null; updateWaypoint(); return; }
+  wpPos={lat:la,lon:lo}; wpName=document.getElementById('wpName').value.trim()||'Waypoint'; updateWaypoint();
+});
+document.getElementById('declInput').addEventListener('change',()=>{ declination=declVal(); });
+document.getElementById('distMode').addEventListener('change',()=>{ updateWaypoint(); });
+document.getElementById('unitMode').addEventListener('change',()=>{ if(lastHeading!=null) headingEl.textContent=formatHeading(lastHeading,document.getElementById('unitMode').value); });
+let lastAbsoluteAt=0;
+function onOrient(e){
+  // Some Android browsers fire BOTH deviceorientationabsolute and
+  // deviceorientation for the same reading. Prefer the absolute stream:
+  // once it is flowing, ignore non-absolute duplicates so each physical
+  // reading is only processed (and smoothed) once.
+  if(e.absolute) lastAbsoluteAt=Date.now();
+  else if(Date.now()-lastAbsoluteAt<1500) return;
+  const raw=headingFromEvent(e);
+  if(raw==null) return;
+  gotData=true;
+  smoothH=smoothHeading(smoothH,raw,0.25);
+  const h=applyDeclination(smoothH,declVal());
+  lastHeading=h;
+  headingEl.textContent=formatHeading(h,document.getElementById('unitMode').value);
+  cardinalEl.textContent=cardinal16(h);
+  rose.style.transform=`rotate(${-h}deg)`;
+  sourceEl.textContent='Source: '+(e.webkitCompassHeading!=null?'compass heading from this device':'device orientation (alpha)')+(e.absolute?' · absolute (true-north referenced where the device provides it)':' · relative/magnetic reference')+(declVal()!==0?' · declination offset '+declVal()+'° applied by you':'');
+  if(e.beta!=null&&isFinite(e.beta)&&e.gamma!=null&&isFinite(e.gamma)){
+    document.getElementById('tiltNote').textContent='Tilt (inclinometer): pitch '+Math.round(e.beta)+'° · roll '+Math.round(e.gamma)+'° — 0° / 0° means the phone is flat.';
+  }
+  const acc=compassAccuracyLabel(e.webkitCompassAccuracy);
+  if(acc==='unreliable'){
+    statusEl.textContent='Live reading, but this device says its own compass accuracy is unreliable right now — hold the phone flat and move it in a figure-8, away from magnets and metal, before trusting it.';
+  } else if(acc){
+    statusEl.textContent='Live reading from this device\u2019s sensor. Device-reported accuracy: '+acc+'.';
+  } else {
+    statusEl.textContent='Live reading from this device\u2019s sensor.';
+  }
+  updateWaypoint(); updateSun();
+}
+function markUnavailable(msg){
+  headingEl.textContent='—';
+  cardinalEl.textContent='Sensor unavailable';
+  statusEl.textContent=msg;
+}
+function stopCompass(){
+  if(listenersAdded){ window.removeEventListener('deviceorientationabsolute',onOrient); window.removeEventListener('deviceorientation',onOrient); listenersAdded=false; }
+  started=false; gotData=false; smoothH=null;
+  document.getElementById('startBtn').style.display=''; document.getElementById('startBtn').textContent='Start compass';
+  document.getElementById('stopBtn').style.display='none';
+  statusEl.textContent='Compass stopped. Tap Start to run it again.';
+}
+document.getElementById('stopBtn').addEventListener('click',stopCompass);
+document.getElementById('startBtn').addEventListener('click',async()=>{
+  if(started) return;
+  if(typeof DeviceOrientationEvent==='undefined'){
+    markUnavailable('Sensor unavailable: this browser does not provide device orientation at all, so there is no compass to read. Nothing is being estimated or faked.');
+    return;
+  }
+  if(typeof DeviceOrientationEvent.requestPermission==='function'){
+    try{
+      const r=await DeviceOrientationEvent.requestPermission();
+      if(r!=='granted'){ markUnavailable('Sensor unavailable: permission was not granted, so the compass cannot run. Tap Start to try again.'); return; }
+    }catch(e){ markUnavailable('Sensor unavailable: the permission request failed, so the compass cannot run. Tap Start to try again.'); return; }
+  }
+  if(!listenersAdded){
+    window.addEventListener('deviceorientationabsolute',onOrient);
+    window.addEventListener('deviceorientation',onOrient);
+    listenersAdded=true;
+  }
+  started=true; gotData=false;
+  document.getElementById('startBtn').style.display='none';
+  document.getElementById('stopBtn').style.display='';
+  statusEl.textContent='Waiting for the sensor…';
+  if(orientTimer) clearTimeout(orientTimer);
+  orientTimer=setTimeout(()=>{
+    if(started&&!gotData){
+      // Do NOT leave the user on a dead Start button: reset so they can retry.
+      markUnavailable('Sensor unavailable: no orientation data arrived from this device. It may have no compass sensor, or the browser may not expose it. No heading is shown because none was measured. Tap Start to try again.');
+      stopCompass();
+      statusEl.textContent='Sensor unavailable: no orientation data arrived from this device. It may have no compass sensor, or the browser may not expose it. No heading is shown because none was measured. Tap Start to try again.';
+    }
+  },3000);
+});
+renderSaved();
+</script>
+<div class="d-suite-footer" style="max-width:980px;margin:24px auto;padding:16px;text-align:center"><p><strong>D Compass</strong> &mdash; part of the Big D system.</p><p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version &mdash; no subscriptions, no purchases, no trials, no account needed.</p><p>Does the paid version do something we don't? Tell us and we'll build it.</p><p>What app do you want free next?</p><p>We're not here to f spiders.</p></div>
+</body>
+</html>

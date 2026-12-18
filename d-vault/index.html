@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Vault — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800;width:100%} button.small{font-size:13px;padding:8px}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}.ok{color:#8fe388;font-size:14px}
+ .item{border-bottom:1px solid #2e3944;padding:8px 0;font-size:14px;color:#d7dee5}.item:last-child{border-bottom:none}
+ .mono{font-family:ui-monospace,monospace;word-break:break-all}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Vault</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>A vault that never leaves this device</h2>
+ <p>Your passwords are encrypted on this device with AES-GCM, using a key derived from your master password (PBKDF2). There is no cloud, no sync and no sharing — that's the extra: zero-account privacy. Nothing about your vault is ever sent anywhere.</p>
+ <p><strong>Read this before you start:</strong> there is <em>no recovery</em>. If you forget your master password, the vault cannot be opened — by anyone, including us. There is no reset email and no back door. Export gives you the encrypted vault file only, never a plain-text list, because a plain-text export would undo the encryption the moment it lands in your downloads.</p>
+ <p>This is an honest, smaller tool than the big cloud password managers: no autofill in other apps, no sync between phone and computer, no breach alerts. What it does, it does properly: strong local encryption, a password generator, search, and auto-lock.</p></div>
+
+ <div class="card" id="lockCard"><h2 id="lockTitle">Unlock your vault</h2>
+ <p id="lockInfo">Enter your master password to unlock. The vault locks itself after 5 minutes without use, or whenever you tap Lock.</p>
+ <label for="masterPw">Master password</label><input id="masterPw" type="password" autocomplete="current-password">
+ <label for="masterPw2" id="masterPw2Label" style="display:none">Type it again (new vault)</label><input id="masterPw2" type="password" style="display:none" autocomplete="new-password">
+ <p class="err" id="lockMsg"></p>
+ <button class="primary" id="unlockBtn">Unlock</button></div>
+
+ <div id="vaultUI" style="display:none;flex-direction:column;gap:12px">
+ <div class="card"><h2>Your entries</h2>
+ <label for="search">Search</label><input id="search" placeholder="Search site, username or notes">
+ <p id="vaultStats"></p>
+ <div id="entryList"></div>
+ <div class="row" style="margin-top:10px"><button id="lockNow">Lock now</button><button id="exportBtn">Export encrypted vault</button></div>
+ <label for="importFile">Import an encrypted vault file (replaces current entries after unlock)</label><input id="importFile" type="file" accept=".json,.txt">
+ <p id="ioMsg"></p></div>
+
+ <div class="card"><h2>Add / edit entry</h2>
+ <input type="hidden" id="eId">
+ <div class="row"><div><label for="eSite">Site or service</label><input id="eSite" placeholder="e.g. Bank, Email, Shop"></div>
+ <div><label for="eUser">Username</label><input id="eUser" placeholder="Username or email"></div></div>
+ <label for="ePass">Password</label><input id="ePass" type="text" autocomplete="off">
+ <label for="eNotes">Notes</label><textarea id="eNotes" rows="2" placeholder="Anything else worth keeping with this login"></textarea>
+ <p class="err" id="eMsg"></p>
+ <div class="row"><button class="primary" id="eSave" style="width:auto">Save entry</button><button id="eClear">Clear form</button></div></div>
+
+ <div class="card"><h2>Password generator</h2>
+ <div class="row"><div><label for="gLen">Length</label><input id="gLen" type="number" min="8" max="64" value="20"></div>
+ <div><label for="gSymbols">Symbols</label><select id="gSymbols"><option value="yes">Include symbols</option><option value="no">Letters + digits only</option></select></div></div>
+ <div class="big mono" id="genOut" style="font-size:19px;font-weight:700;color:#ffea00;text-align:center;padding:12px 0;word-break:break-all"></div>
+ <p id="genInfo"></p>
+ <div class="row"><button class="primary" id="genBtn" style="width:auto">Generate</button><button id="genUse">Use in form above</button></div></div>
+ </div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Vault — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+var VAULT_VERSION = 1;
+var PBKDF2_ITERATIONS = 210000;
+var GEN_LOWER = 'abcdefghijkmnopqrstuvwxyz';
+var GEN_UPPER = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+var GEN_DIGITS = '23456789';
+var GEN_SYMBOLS = '!@#$%^&*()-_=+[]{}<>?';
+function bytesToB64(bytes){
+  var bin = '';
+  for(var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function b64ToBytes(b64){
+  var bin = atob(String(b64 || ''));
+  var out = new Uint8Array(bin.length);
+  for(var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function getSubtle(){
+  var c = typeof crypto !== 'undefined' ? crypto : (typeof globalThis !== 'undefined' ? globalThis.crypto : null);
+  if(!c || !c.subtle) throw new Error('WebCrypto is not available in this browser.');
+  return c;
+}
+function randomBytes(n){
+  var c = getSubtle();
+  var out = new Uint8Array(n); c.getRandomValues(out); return out;
+}
+async function deriveKey(password, saltBytes, iterations){
+  var c = getSubtle();
+  var base = await c.subtle.importKey('raw', new TextEncoder().encode(String(password)), 'PBKDF2', false, ['deriveKey']);
+  return c.subtle.deriveKey(
+    {name: 'PBKDF2', salt: saltBytes, iterations: iterations || PBKDF2_ITERATIONS, hash: 'SHA-256'},
+    base,
+    {name: 'AES-GCM', length: 256},
+    false,
+    ['encrypt', 'decrypt']
+  );
+}
+async function encryptVault(entries, password){
+  var c = getSubtle();
+  var salt = randomBytes(16), iv = randomBytes(12);
+  var key = await deriveKey(password, salt, PBKDF2_ITERATIONS);
+  var plain = new TextEncoder().encode(JSON.stringify({entries: Array.isArray(entries) ? entries : []}));
+  var cipher = await c.subtle.encrypt({name: 'AES-GCM', iv: iv}, key, plain);
+  return JSON.stringify({v: VAULT_VERSION, alg: 'AES-GCM', kdf: 'PBKDF2-SHA256', iter: PBKDF2_ITERATIONS, salt: bytesToB64(salt), iv: bytesToB64(iv), data: bytesToB64(new Uint8Array(cipher))});
+}
+async function decryptVault(blob, password){
+  var c = getSubtle();
+  var obj = typeof blob === 'string' ? JSON.parse(blob) : blob;
+  if(!obj || obj.v !== VAULT_VERSION || obj.alg !== 'AES-GCM') throw new Error('That file is not a D Vault export.');
+  var key = await deriveKey(password, b64ToBytes(obj.salt), obj.iter || PBKDF2_ITERATIONS);
+  var plain = await c.subtle.decrypt({name: 'AES-GCM', iv: b64ToBytes(obj.iv)}, key, b64ToBytes(obj.data));
+  var parsed = JSON.parse(new TextDecoder().decode(plain));
+  if(!parsed || !Array.isArray(parsed.entries)) throw new Error('Vault contents are damaged.');
+  return parsed.entries;
+}
+function secureRandomFloat(){
+  var buf = new Uint32Array(1); getSubtle().getRandomValues(buf);
+  return buf[0] / 4294967296;
+}
+function generatePassword(length, includeSymbols, rng){
+  var pool = GEN_LOWER + GEN_UPPER + GEN_DIGITS + (includeSymbols ? GEN_SYMBOLS : '');
+  var len = Math.max(8, Math.min(64, Math.floor(Number(length) || 20)));
+  var rand = typeof rng === 'function' ? rng : secureRandomFloat;
+  var out = '';
+  for(var i = 0; i < len; i++) out += pool[Math.floor(rand() * pool.length) % pool.length];
+  return out;
+}
+function passwordEntropyBits(pw){
+  if(!pw) return 0;
+  var pool = 0;
+  if(/[a-z]/.test(pw)) pool += 25;
+  if(/[A-Z]/.test(pw)) pool += 24;
+  if(/[0-9]/.test(pw)) pool += 8;
+  if(/[^a-zA-Z0-9]/.test(pw)) pool += GEN_SYMBOLS.length;
+  if(pool === 0) return 0;
+  return Math.round(pw.length * Math.log2(pool));
+}
+function validateEntry(e){
+  if(!e || !String(e.site || '').trim()) return 'A site or service name is needed.';
+  if(!String(e.password || '')) return 'A password is needed (generate one below if you like).';
+  return '';
+}
+function searchEntries(entries, query){
+  var q = String(query || '').trim().toLowerCase();
+  var list = Array.isArray(entries) ? entries : [];
+  if(!q) return list.slice();
+  return list.filter(function(e){
+    return (String(e.site || '') + ' ' + String(e.username || '') + ' ' + String(e.notes || '')).toLowerCase().indexOf(q) >= 0;
+  });
+}
+function makeEntry(site, username, password, notes){
+  return {id: 'e' + Date.now().toString(36) + Math.floor(secureRandomFloat() * 1e6).toString(36), site: String(site || ''), username: String(username || ''), password: String(password || ''), notes: String(notes || ''), updated: new Date().toISOString().slice(0, 10)};
+}
+// === LOGIC END ===
+const LSKEY='dvault-blob';
+let masterPassword=null, entries=null, lockTimer=null;
+const AUTO_LOCK_MS=5*60*1000;
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function hasVault(){ try{ return !!localStorage.getItem(LSKEY); }catch(e){ return false; } }
+function setupLockCard(){
+  const fresh=!hasVault();
+  document.getElementById('lockTitle').textContent=fresh?'Create your vault':'Unlock your vault';
+  document.getElementById('lockInfo').textContent=fresh?'Choose a master password you will not forget. There is no recovery if you lose it.':'Enter your master password to unlock. The vault locks itself after 5 minutes without use, or whenever you tap Lock.';
+  document.getElementById('masterPw2').style.display=fresh?'':'none';
+  document.getElementById('masterPw2Label').style.display=fresh?'':'none';
+  document.getElementById('unlockBtn').textContent=fresh?'Create vault':'Unlock';
+}
+async function persist(){
+  const blob=await encryptVault(entries,masterPassword);
+  try{ localStorage.setItem(LSKEY,blob); }catch(e){}
+}
+function armAutoLock(){
+  if(lockTimer) clearTimeout(lockTimer);
+  lockTimer=setTimeout(lockNow,AUTO_LOCK_MS);
+}
+function lockNow(){
+  masterPassword=null; entries=null;
+  if(lockTimer) clearTimeout(lockTimer);
+  document.getElementById('vaultUI').style.display='none';
+  document.getElementById('lockCard').style.display='';
+  document.getElementById('masterPw').value='';
+  setupLockCard();
+}
+function renderEntries(){
+  if(!entries) return;
+  const q=document.getElementById('search').value;
+  const list=searchEntries(entries,q);
+  document.getElementById('vaultStats').innerHTML='<span class="tag">'+entries.length+' entries</span>'+(q?'<span class="tag">'+list.length+' match the search</span>':'');
+  document.getElementById('entryList').innerHTML=list.length? list.map(e=>'<div class="item"><strong>'+esc(e.site)+'</strong>'+(e.username?' — '+esc(e.username):'')+'<br><span class="mono">'+esc(e.password)+'</span>'+(e.notes?'<br>'+esc(e.notes):'')+'<br><button class="small" data-edit="'+esc(e.id)+'">Edit</button> <button class="small" data-del="'+esc(e.id)+'">Delete</button></div>').join('') : '<p>No entries match.</p>';
+  armAutoLock();
+}
+document.getElementById('unlockBtn').addEventListener('click',async()=>{
+  const pw=document.getElementById('masterPw').value;
+  const msg=document.getElementById('lockMsg');
+  if(!pw){ msg.textContent='Enter your master password.'; return; }
+  try{
+    if(!hasVault()){
+      const pw2=document.getElementById('masterPw2').value;
+      if(pw!==pw2){ msg.textContent='The two passwords do not match — type the same one twice.'; return; }
+      if(pw.length<8){ msg.textContent='Use at least 8 characters for the master password — longer is much stronger.'; return; }
+      masterPassword=pw; entries=[]; await persist();
+    } else {
+      entries=await decryptVault(localStorage.getItem(LSKEY),pw);
+      masterPassword=pw;
+    }
+    msg.textContent='';
+    document.getElementById('lockCard').style.display='none';
+    const ui=document.getElementById('vaultUI'); ui.style.display='flex';
+    renderEntries();
+  }catch(e){
+    masterPassword=null; entries=null;
+    msg.textContent='That password did not open the vault. Check it and try again — there is no reset, by design.';
+  }
+});
+document.getElementById('lockNow').addEventListener('click',lockNow);
+document.getElementById('search').addEventListener('input',renderEntries);
+document.getElementById('eSave').addEventListener('click',async()=>{
+  const e={id:document.getElementById('eId').value, site:document.getElementById('eSite').value, username:document.getElementById('eUser').value, password:document.getElementById('ePass').value, notes:document.getElementById('eNotes').value};
+  const err=validateEntry(e); const msg=document.getElementById('eMsg');
+  if(err){ msg.textContent=err; return; } msg.textContent='';
+  if(e.id){ const i=entries.findIndex(x=>x.id===e.id); if(i>=0){ e.updated=new Date().toISOString().slice(0,10); entries[i]=e; } }
+  else { const ne=makeEntry(e.site,e.username,e.password,e.notes); entries.push(ne); }
+  await persist();
+  document.getElementById('eId').value=''; document.getElementById('eSite').value=''; document.getElementById('eUser').value=''; document.getElementById('ePass').value=''; document.getElementById('eNotes').value='';
+  renderEntries();
+});
+document.getElementById('eClear').addEventListener('click',()=>{ ['eId','eSite','eUser','ePass','eNotes'].forEach(id=>{ document.getElementById(id).value=''; }); });
+document.getElementById('entryList').addEventListener('click',async e=>{
+  const eb=e.target.closest('button[data-edit]'), db=e.target.closest('button[data-del]');
+  if(eb){ const en=entries.find(x=>x.id===eb.dataset.edit); if(en){ document.getElementById('eId').value=en.id; document.getElementById('eSite').value=en.site; document.getElementById('eUser').value=en.username; document.getElementById('ePass').value=en.password; document.getElementById('eNotes').value=en.notes; } }
+  if(db){ if(confirm('Delete this entry?')){ entries=entries.filter(x=>x.id!==db.dataset.del); await persist(); renderEntries(); } }
+});
+function doGenerate(){
+  const len=Number(document.getElementById('gLen').value)||20;
+  const sym=document.getElementById('gSymbols').value==='yes';
+  const pw=generatePassword(len,sym);
+  document.getElementById('genOut').textContent=pw;
+  document.getElementById('genInfo').textContent='About '+passwordEntropyBits(pw)+' bits of entropy. Generated on this device — never sent anywhere.';
+  return pw;
+}
+document.getElementById('genBtn').addEventListener('click',doGenerate);
+document.getElementById('genUse').addEventListener('click',()=>{ const pw=document.getElementById('genOut').textContent||doGenerate(); document.getElementById('ePass').value=pw; });
+document.getElementById('exportBtn').addEventListener('click',()=>{
+  const blob=localStorage.getItem(LSKEY);
+  if(!blob) return;
+  const b=new Blob([blob],{type:'application/json'}); const a=document.createElement('a');
+  a.href=URL.createObjectURL(b); a.download='d-vault-encrypted.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  document.getElementById('ioMsg').innerHTML='<span class="ok">Encrypted vault downloaded. It can only be opened with your master password — keep both safe.</span>';
+});
+document.getElementById('importFile').addEventListener('change',async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const text=await f.text();
+  try{
+    const imported=await decryptVault(text,masterPassword);
+    entries=imported; await persist(); renderEntries();
+    document.getElementById('ioMsg').innerHTML='<span class="ok">Vault imported and re-encrypted on this device.</span>';
+  }catch(err){
+    document.getElementById('ioMsg').innerHTML='<span class="err">That file could not be opened with your current master password.</span>';
+  }
+});
+['click','keydown','input'].forEach(ev=>document.addEventListener(ev,()=>{ if(entries) armAutoLock(); },true));
+setupLockCard();
+</script>
+</body>
+</html>

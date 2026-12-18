@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Golf — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:680px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800} button.small{font-size:13px;padding:8px}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .ok{color:#8fe388;font-size:14px}.err{color:#ff9d7a;font-size:14px;min-height:18px}
+ table{width:100%;border-collapse:collapse;font-size:13px}
+ th,td{border-bottom:1px solid #2e3944;padding:5px 3px;text-align:center;color:#d7dee5}
+ th{color:#ffea00;font-weight:700}
+ td input,td select{font-size:14px;padding:6px;width:100%;min-width:52px}
+ .hist{border-bottom:1px solid #2e3944;padding:8px 0;font-size:14px;color:#d7dee5}.hist:last-child{border-bottom:none}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Golf</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>Full scorecard, stats and handicap estimate — free</h2>
+ <p>Scorecard for 9 or 18 holes with Stableford points worked out for you, putts, fairways hit and greens in regulation, a handicap estimate from your saved rounds, and a personal club-distance chart built from the shots you log. Paid golf apps put the detailed stats and handicap tracking behind a yearly fee — here they are all open.</p>
+ <p><strong>Honest limits:</strong> this app has NO GPS course maps and no course database — it does not know your course's layout or distances, and it cannot measure a shot for you. You set the par for each hole (templates below get you started) and type in your own shot distances; the "My distances" chart is the honest substitute for GPS. The handicap figure is a simplified estimate only — it is NOT an official Golf Australia handicap.</p>
+ </div>
+
+ <div class="card"><h2>New round</h2>
+ <div class="row"><div><label for="tpl">Course template (par per hole)</label><select id="tpl"></select></div>
+ <div><label for="course">Course name (your words)</label><input id="course" placeholder="e.g. My local course"></div></div>
+ <div class="row"><div><label for="rdate">Date</label><input id="rdate" type="date"></div></div>
+ <div style="margin-top:10px"><button id="startRound" class="primary" style="width:100%">Start round</button></div>
+ </div>
+
+ <div class="card" id="cardCard" style="display:none"><h2>Scorecard</h2>
+ <div style="overflow-x:auto"><table id="cardTable"></table></div>
+ <p id="totals"></p>
+ <div class="row"><button id="saveRound" class="primary">Save round</button><button id="clearRound">Clear scores</button></div>
+ <p id="saveMsg" class="ok"></p>
+ </div>
+
+ <div class="card"><h2>My distances — club chart</h2>
+ <p>Type in how far a shot actually went (paced out, rangefinder, however you measured it) and the chart builds your own per-club averages.</p>
+ <div class="row"><div><label for="club">Club</label><select id="club"></select></div>
+ <div><label for="dist">Distance (metres)</label><input id="dist" type="number" min="1" max="400" placeholder="e.g. 165"></div></div>
+ <div style="margin-top:10px"><button id="addShot" class="primary" style="width:100%">Add shot</button></div>
+ <p id="shotMsg" class="err"></p>
+ <div id="clubTable"></div>
+ <div id="shotList"></div>
+ </div>
+
+ <div class="card"><h2>Stats and handicap estimate</h2>
+ <p id="statsOut">No saved rounds yet.</p>
+ <p id="hcpOut"></p>
+ </div>
+
+ <div class="card"><h2>Round history</h2><div id="history"></div></div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Golf — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+// Pure golf maths: Stableford points, GIR/FIR, round totals, handicap estimate, club averages.
+// Handicap estimate: simplified differential method — differential = gross score minus the
+// course par you played (slope-neutral), best rounds averaged, x0.96. An ESTIMATE only.
+const CLUBS = ['Driver','3 Wood','5 Wood','Hybrid','4 Iron','5 Iron','6 Iron','7 Iron','8 Iron','9 Iron','Pitching Wedge','Gap Wedge','Sand Wedge','Lob Wedge'];
+const TEMPLATES = [
+ {id:'par72', name:'Standard 18 — par 72', pars:[4,4,3,5,4,4,3,5,4, 4,3,5,4,4,3,4,5,4]},
+ {id:'par70', name:'Standard 18 — par 70', pars:[4,4,3,5,4,3,4,5,3, 4,4,3,5,4,4,3,4,4]},
+ {id:'par36', name:'Nine holes — par 36', pars:[4,4,3,5,4,4,3,5,4]}
+];
+function getTemplate(id){ for(const t of TEMPLATES) if(t.id===id) return t; return null; }
+function newRound(templateId, courseName, dateStr){
+  const tpl = getTemplate(templateId); if(!tpl) return null;
+  return { template: tpl.id, course: String(courseName||''), date: String(dateStr||''),
+    holes: tpl.pars.map(par=>({par:par, strokes:0, putts:0, fairway:null})) };
+}
+function stablefordPoints(par, strokes){
+  if(!strokes || strokes<=0) return 0;
+  return Math.max(0, 2 + par - strokes);
+}
+function holeGIR(hole){
+  if(!hole || !hole.strokes || hole.strokes<=0) return false;
+  return (hole.strokes - (hole.putts||0)) <= hole.par - 2;
+}
+function holeFIRPossible(hole){ return !!hole && hole.par>=4; }
+function roundPar(round){ return round.holes.reduce((s,h)=>s+h.par,0); }
+function roundTotals(round){
+  const tot = {holes: round.holes.length, played:0, gross:0, parPlayed:0, toPar:0, points:0, putts:0, firHit:0, firPossible:0, gir:0, complete:false};
+  for(const h of round.holes){
+    if(holeFIRPossible(h)){ tot.firPossible++; if(h.fairway===true) tot.firHit++; }
+    if(!h.strokes || h.strokes<=0) continue;
+    tot.played++; tot.gross += h.strokes; tot.parPlayed += h.par; tot.points += stablefordPoints(h.par, h.strokes);
+    tot.putts += h.putts||0; if(holeGIR(h)) tot.gir++;
+  }
+  tot.toPar = tot.gross - tot.parPlayed;
+  tot.complete = tot.played === tot.holes;
+  return tot;
+}
+function differential(round){
+  const tot = roundTotals(round);
+  if(!tot.complete) return null;
+  return tot.gross - roundPar(round);
+}
+function bestCountFor(n){
+  if(n<=0) return 0; if(n<=3) return 1; if(n<=5) return 2; if(n<=8) return 3;
+  if(n<=11) return 4; if(n<=14) return 5; if(n<=16) return 6; if(n<=18) return 7; return 8;
+}
+function handicapEstimate(rounds){
+  const diffs = [];
+  for(const r of rounds||[]){ const d = differential(r); if(d!==null) diffs.push(d); }
+  if(diffs.length===0) return null;
+  diffs.sort((a,b)=>a-b);
+  const k = Math.min(bestCountFor(diffs.length), diffs.length);
+  let sum = 0; for(let i=0;i<k;i++) sum += diffs[i];
+  return Math.round((sum/k) * 0.96 * 10) / 10;
+}
+function validateShot(club, distance){
+  if(!CLUBS.includes(club)) return false;
+  const d = Number(distance);
+  return Number.isFinite(d) && d>=1 && d<=400;
+}
+function clubStats(shots){
+  const out = {};
+  for(const s of shots||[]){
+    if(!validateShot(s.club, s.distance)) continue;
+    const d = Number(s.distance);
+    if(!out[s.club]) out[s.club] = {club:s.club, count:0, total:0, avg:0, max:0, min:Infinity};
+    const o = out[s.club]; o.count++; o.total += d; o.max = Math.max(o.max, d); o.min = Math.min(o.min, d);
+  }
+  for(const k of Object.keys(out)) out[k].avg = Math.round(out[k].total / out[k].count);
+  return out;
+}
+function overallStats(rounds){
+  const complete = (rounds||[]).filter(r=>roundTotals(r).complete);
+  if(complete.length===0) return null;
+  let gross=0, points=0, putts=0, firHit=0, firPossible=0, gir=0, holes=0;
+  for(const r of complete){ const t = roundTotals(r); gross+=t.gross; points+=t.points; putts+=t.putts; firHit+=t.firHit; firPossible+=t.firPossible; gir+=t.gir; holes+=t.holes; }
+  return { rounds: complete.length, avgGross: Math.round(gross/complete.length*10)/10, avgPoints: Math.round(points/complete.length*10)/10,
+    avgPutts: Math.round(putts/complete.length*10)/10, firPct: firPossible? Math.round(firHit/firPossible*100) : 0,
+    girPct: holes? Math.round(gir/holes*100) : 0 };
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+function saveJSON(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+let rounds = loadJSON('dgolf-rounds', []);
+let shots = loadJSON('dgolf-shots', []);
+let cur = null;
+const tplSel = document.getElementById('tpl');
+TEMPLATES.forEach(t=>{ const o=document.createElement('option'); o.value=t.id; o.textContent=t.name; tplSel.appendChild(o); });
+const clubSel = document.getElementById('club');
+CLUBS.forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=c; clubSel.appendChild(o); });
+document.getElementById('rdate').value = new Date().toISOString().slice(0,10);
+function renderCard(){
+  const card = document.getElementById('cardCard');
+  if(!cur){ card.style.display='none'; return; }
+  card.style.display='';
+  let h = '<tr><th>Hole</th><th>Par</th><th>Strokes</th><th>Putts</th><th>Fairway</th><th>Pts</th><th>GIR</th></tr>';
+  cur.holes.forEach((hole,i)=>{
+    h += '<tr><td>'+(i+1)+'</td>'
+      + '<td><select data-f="par" data-i="'+i+'">' + [3,4,5].map(p=>'<option value="'+p+'"'+(hole.par===p?' selected':'')+'>'+p+'</option>').join('') + '</select></td>'
+      + '<td><input type="number" min="0" max="20" data-f="strokes" data-i="'+i+'" value="'+(hole.strokes||'')+'" placeholder="0"></td>'
+      + '<td><input type="number" min="0" max="10" data-f="putts" data-i="'+i+'" value="'+(hole.putts||'')+'" placeholder="0"></td>'
+      + '<td>' + (holeFIRPossible(hole) ? '<select data-f="fairway" data-i="'+i+'"><option value=""'+(hole.fairway===null?' selected':'')+'>—</option><option value="yes"'+(hole.fairway===true?' selected':'')+'>Hit</option><option value="no"'+(hole.fairway===false?' selected':'')+'>Miss</option></select>' : '—') + '</td>'
+      + '<td>' + stablefordPoints(hole.par, hole.strokes) + '</td>'
+      + '<td>' + (hole.strokes>0 ? (holeGIR(hole) ? 'Yes' : 'No') : '—') + '</td></tr>';
+  });
+  document.getElementById('cardTable').innerHTML = h;
+  const t = roundTotals(cur);
+  document.getElementById('totals').innerHTML =
+    '<span class="tag">Holes played '+t.played+'/'+t.holes+'</span>'
+    + '<span class="tag">Gross '+t.gross+'</span>'
+    + '<span class="tag">To par '+(t.toPar>0?'+':'')+t.toPar+'</span>'
+    + '<span class="tag">Stableford '+t.points+' pts</span>'
+    + '<span class="tag">Putts '+t.putts+'</span>'
+    + '<span class="tag">Fairways '+t.firHit+'/'+t.firPossible+'</span>'
+    + '<span class="tag">GIR '+t.gir+'</span>'
+    + (t.complete ? '<span class="tag">Round complete</span>' : '');
+}
+document.getElementById('cardTable').addEventListener('change', e=>{
+  const el = e.target.closest('[data-f]'); if(!el || !cur) return;
+  const hole = cur.holes[parseInt(el.dataset.i,10)], f = el.dataset.f;
+  if(f==='fairway') hole.fairway = el.value==='yes' ? true : el.value==='no' ? false : null;
+  else hole[f] = Math.max(0, parseInt(el.value,10)||0);
+  renderCard();
+});
+document.getElementById('startRound').addEventListener('click', ()=>{
+  cur = newRound(tplSel.value, document.getElementById('course').value.trim(), document.getElementById('rdate').value);
+  document.getElementById('saveMsg').textContent = '';
+  renderCard();
+});
+document.getElementById('clearRound').addEventListener('click', ()=>{ if(cur) cur.holes.forEach(h=>{ h.strokes=0; h.putts=0; h.fairway=null; }); renderCard(); });
+document.getElementById('saveRound').addEventListener('click', ()=>{
+  if(!cur) return;
+  const t = roundTotals(cur);
+  if(t.played===0){ document.getElementById('saveMsg').textContent = 'Enter at least one hole score first.'; return; }
+  rounds.push(JSON.parse(JSON.stringify(cur)));
+  saveJSON('dgolf-rounds', rounds);
+  document.getElementById('saveMsg').textContent = 'Round saved on this device.';
+  renderStats(); renderHistory();
+});
+function renderClubs(){
+  const stats = clubStats(shots);
+  const keys = CLUBS.filter(c=>stats[c]);
+  document.getElementById('clubTable').innerHTML = keys.length
+    ? '<table><tr><th>Club</th><th>Shots</th><th>Average</th><th>Longest</th><th>Shortest</th></tr>' + keys.map(c=>{ const s=stats[c]; return '<tr><td>'+esc(c)+'</td><td>'+s.count+'</td><td>'+s.avg+' m</td><td>'+s.max+' m</td><td>'+s.min+' m</td></tr>'; }).join('') + '</table>'
+    : '<p>No shots logged yet.</p>';
+  document.getElementById('shotList').innerHTML = shots.map((s,i)=>'<div class="hist">'+esc(s.club)+' — '+s.distance+' m <button class="small" data-del-shot="'+i+'">Remove</button></div>').join('');
+}
+document.getElementById('addShot').addEventListener('click', ()=>{
+  const club = clubSel.value, dist = document.getElementById('dist').value;
+  const msg = document.getElementById('shotMsg');
+  if(!validateShot(club, dist)){ msg.textContent = 'Enter a distance between 1 and 400 metres.'; return; }
+  msg.textContent = '';
+  shots.push({club:club, distance:Number(dist)});
+  saveJSON('dgolf-shots', shots);
+  document.getElementById('dist').value = '';
+  renderClubs();
+});
+document.getElementById('shotList').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-del-shot]'); if(!b) return;
+  shots.splice(parseInt(b.dataset.delShot,10),1); saveJSON('dgolf-shots', shots); renderClubs();
+});
+function renderStats(){
+  const s = overallStats(rounds), hcp = handicapEstimate(rounds);
+  document.getElementById('statsOut').innerHTML = s
+    ? '<span class="tag">Completed rounds '+s.rounds+'</span><span class="tag">Avg gross '+s.avgGross+'</span><span class="tag">Avg Stableford '+s.avgPoints+' pts</span><span class="tag">Avg putts '+s.avgPutts+'</span><span class="tag">Fairways '+s.firPct+'%</span><span class="tag">GIR '+s.girPct+'%</span>'
+    : 'No completed rounds saved yet — stats appear once a full round is saved.';
+  document.getElementById('hcpOut').textContent = hcp===null
+    ? 'Handicap estimate appears once at least one complete round is saved.'
+    : 'Handicap estimate: ' + hcp + ' (simplified estimate from your saved rounds — not an official Golf Australia handicap).';
+}
+function renderHistory(){
+  document.getElementById('history').innerHTML = rounds.length
+    ? rounds.map((r,i)=>{ const t = roundTotals(r); return '<div class="hist"><strong>'+esc(r.course||'Unnamed course')+'</strong> — '+esc(r.date||'no date')+'<br>Gross '+t.gross+' ('+(t.toPar>0?'+':'')+t.toPar+'), '+t.points+' pts, putts '+t.putts+', GIR '+t.gir+'/'+t.holes+(t.complete?'':' — incomplete')+' <button class="small" data-del-round="'+i+'">Delete</button></div>'; }).join('')
+    : '<p>No rounds saved yet.</p>';
+}
+document.getElementById('history').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-del-round]'); if(!b) return;
+  rounds.splice(parseInt(b.dataset.delRound,10),1); saveJSON('dgolf-rounds', rounds); renderStats(); renderHistory();
+});
+renderClubs(); renderStats(); renderHistory();
+</script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Coins — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select,textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800;width:100%} button.small{font-size:13px;padding:8px}
+ .big{font-size:20px;font-weight:900;color:#ffea00;text-align:center;padding:10px 0}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}.ok{color:#8fe388;font-size:14px}
+ .item{border-bottom:1px solid #2e3944;padding:8px 0;font-size:14px;color:#d7dee5}.item:last-child{border-bottom:none}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2} a{color:#ffd94d}
+ .fieldbtn{font-size:20px;padding:18px}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Coins</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>AU-first coin catalogue — reference only</h2>
+ <p>Browse and identify common Australian (pre-decimal and decimal), US, UK and euro circulating coins by country, denomination, year and metal. Everything here is catalogue reference only, not a valuation — D Coins never tells you what a coin is worth. For a real assessment, see a reputable dealer.</p>
+ <p><strong>The extra:</strong> an AU-first catalogue — the paid rivals are US-centric and weakest exactly on Australian pre-decimal and decimal coins.</p></div>
+ <div class="card"><h2>Identify by questions</h2>
+ <div class="row"><div><label for="iCountry">Country</label><select id="iCountry"><option value="">Any</option><option>AU</option><option>US</option><option>UK</option><option>EU</option></select></div>
+ <div><label for="iYear">Year on the coin</label><input id="iYear" type="number" placeholder="e.g. 1966"></div></div>
+ <div class="row"><div><label for="iMetal">Metal / colour contains</label><input id="iMetal" placeholder="e.g. silver, bronze, gold"></div>
+ <div><label for="iDiam">Diameter (mm, approx)</label><input id="iDiam" type="number" step="0.1" placeholder="e.g. 25"></div></div>
+ <button class="primary" id="iGo">Identify</button><div id="iResults"></div></div>
+ <div class="card"><h2>Catalogue</h2><label for="catSearch">Search the catalogue</label><input id="catSearch" placeholder="e.g. florin"><div id="catList"></div></div>
+ <div class="card"><h2>Condition grading wizard</h2><p>Answer honestly about wear — the wizard gives a plain-language grade band. Catalogue reference only, not a valuation.</p>
+ <label><input type="checkbox" id="gr1" style="width:auto"> Every fine detail is fully visible</label>
+ <label><input type="checkbox" id="gr2" style="width:auto"> Lettering is sharp and complete</label>
+ <label><input type="checkbox" id="gr3" style="width:auto"> No wear on the highest points</label>
+ <label><input type="checkbox" id="gr4" style="width:auto"> Original mint lustre remains</label>
+ <label><input type="checkbox" id="gr5" style="width:auto"> No scratches, dents or cleaning damage</label>
+ <label><input type="checkbox" id="gr6" style="width:auto"> Heavy wear — design is faint</label>
+ <button class="primary" id="grGo">Grade my coin</button><p id="grOut"></p></div>
+ <div class="card"><h2>My collection log</h2>
+ <div class="row"><div><label for="cCoin">Coin</label><select id="cCoin"></select></div><div><label for="cQty">Quantity</label><input id="cQty" type="number" value="1" min="1"></div></div>
+ <label for="cGrade">Grade note</label><input id="cGrade" placeholder="e.g. Very Fine">
+ <button class="primary" id="cAdd">Add to collection</button><p id="cMsg"></p><div id="colList"></div><div id="colTotals"></div>
+ <p>Totals show face value by country only — catalogue reference only, not a valuation.</p></div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Coins — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+const COINS = [{"id": 1, "country": "AU", "denom": "Penny", "years": "1911\u20131964", "metal": "Bronze", "diameterMm": 30.8, "face": 0, "note": "Pre-decimal. One penny was 1/12 of a shilling. The 1930 penny is the famous rare date \u2014 check dates carefully."}, {"id": 2, "country": "AU", "denom": "Halfpenny", "years": "1911\u20131964", "metal": "Bronze", "diameterMm": 25.5, "face": 0, "note": "Pre-decimal halfpenny, kangaroo reverse from 1939."}, {"id": 3, "country": "AU", "denom": "Threepence", "years": "1910\u20131964", "metal": "Silver (sterling to 1944, 50% after)", "diameterMm": 16.3, "face": 0, "note": "Tiny silver pre-decimal coin, wheat-sheaf reverse."}, {"id": 4, "country": "AU", "denom": "Sixpence", "years": "1910\u20131963", "metal": "Silver (sterling to 1944, 50% after)", "diameterMm": 19.0, "face": 0, "note": "Coat-of-arms reverse. A sixpence was half a shilling."}, {"id": 5, "country": "AU", "denom": "Shilling", "years": "1910\u20131963", "metal": "Silver (sterling to 1944, 50% after)", "diameterMm": 23.5, "face": 0, "note": "Ram's head reverse from 1938. Twelve pence to a shilling."}, {"id": 6, "country": "AU", "denom": "Florin", "years": "1910\u20131963", "metal": "Silver (sterling to 1944, 50% after)", "diameterMm": 28.5, "face": 0, "note": "Two shillings. The 1927 Canberra florin was Australia's first commemorative."}, {"id": 7, "country": "AU", "denom": "Crown", "years": "1937\u20131938", "metal": "Silver (sterling)", "diameterMm": 38.5, "face": 0, "note": "Large one-year-type crown struck for the coronation era; five shillings face."}, {"id": 8, "country": "AU", "denom": "1 cent", "years": "1966\u20131991", "metal": "Bronze", "diameterMm": 17.6, "face": 0.01, "note": "Feather-tail glider reverse. Withdrawn from circulation in 1992."}, {"id": 9, "country": "AU", "denom": "2 cents", "years": "1966\u20131991", "metal": "Bronze", "diameterMm": 21.6, "face": 0.02, "note": "Frill-neck lizard reverse. Withdrawn alongside the 1 cent in 1992."}, {"id": 10, "country": "AU", "denom": "5 cents", "years": "1966\u2013present", "metal": "Cupro-nickel", "diameterMm": 19.4, "face": 0.05, "note": "Echidna reverse, designed by Stuart Devlin."}, {"id": 11, "country": "AU", "denom": "10 cents", "years": "1966\u2013present", "metal": "Cupro-nickel", "diameterMm": 23.6, "face": 0.1, "note": "Lyrebird reverse."}, {"id": 12, "country": "AU", "denom": "20 cents", "years": "1966\u2013present", "metal": "Cupro-nickel", "diameterMm": 28.5, "face": 0.2, "note": "Platypus reverse; many commemorative reverses exist."}, {"id": 13, "country": "AU", "denom": "50 cents (round)", "years": "1966", "metal": "Silver (80%)", "diameterMm": 31.7, "face": 0.5, "note": "One-year round silver 50 cent \u2014 the only circulating Australian coin with high silver content in decimal."}, {"id": 14, "country": "AU", "denom": "50 cents (12-sided)", "years": "1969\u2013present", "metal": "Cupro-nickel", "diameterMm": 31.7, "face": 0.5, "note": "Dodecagonal coat-of-arms coin; frequent commemorative issues."}, {"id": 15, "country": "AU", "denom": "$1 coin", "years": "1984\u2013present", "metal": "Aluminium bronze", "diameterMm": 25.0, "face": 1.0, "note": "Five kangaroos (mob of roos) standard reverse."}, {"id": 16, "country": "AU", "denom": "$2 coin", "years": "1988\u2013present", "metal": "Aluminium bronze", "diameterMm": 20.5, "face": 2.0, "note": "Aboriginal elder reverse; smaller and thicker than the $1."}, {"id": 17, "country": "US", "denom": "Cent (Lincoln)", "years": "1909\u2013present", "metal": "Copper-plated zinc (bronze before 1982)", "diameterMm": 19.0, "face": 0.01, "note": "Wheat reverse to 1958, Memorial then Shield reverses after."}, {"id": 18, "country": "US", "denom": "Nickel (Jefferson)", "years": "1938\u2013present", "metal": "Cupro-nickel", "diameterMm": 21.2, "face": 0.05, "note": "Monticello reverse; wartime 1942\u201345 issues contain silver."}, {"id": 19, "country": "US", "denom": "Dime (Roosevelt)", "years": "1946\u2013present", "metal": "Copper-nickel clad (silver to 1964)", "diameterMm": 17.9, "face": 0.1, "note": "Torch, oak and olive branch reverse."}, {"id": 20, "country": "US", "denom": "Quarter (Washington)", "years": "1932\u2013present", "metal": "Copper-nickel clad (silver to 1964)", "diameterMm": 24.3, "face": 0.25, "note": "State and America the Beautiful quarters from 1999 onward."}, {"id": 21, "country": "US", "denom": "Half Dollar (Kennedy)", "years": "1964\u2013present", "metal": "Copper-nickel clad (silver-clad 1965\u201370)", "diameterMm": 30.6, "face": 0.5, "note": "1964 issues are 90% silver."}, {"id": 22, "country": "US", "denom": "Dollar (Sacagawea / Presidential)", "years": "2000\u2013present", "metal": "Manganese brass", "diameterMm": 26.5, "face": 1.0, "note": "Golden-coloured dollar coin, rarely seen in daily change."}, {"id": 23, "country": "US", "denom": "Indian Head Cent", "years": "1859\u20131909", "metal": "Bronze (copper-nickel 1859\u201364)", "diameterMm": 19.0, "face": 0.01, "note": "Classic 19th-century cent with wreath reverse."}, {"id": 24, "country": "US", "denom": "Buffalo Nickel", "years": "1913\u20131938", "metal": "Cupro-nickel", "diameterMm": 21.2, "face": 0.05, "note": "Native American portrait and bison reverse; dates wear off easily."}, {"id": 25, "country": "US", "denom": "Mercury Dime", "years": "1916\u20131945", "metal": "Silver (90%)", "diameterMm": 17.9, "face": 0.1, "note": "Winged Liberty head, commonly called the Mercury dime."}, {"id": 26, "country": "UK", "denom": "1 penny", "years": "1971\u2013present", "metal": "Copper-plated steel (bronze to 1992)", "diameterMm": 20.3, "face": 0.01, "note": "Royal Shield segment reverse since 2008."}, {"id": 27, "country": "UK", "denom": "2 pence", "years": "1971\u2013present", "metal": "Copper-plated steel (bronze to 1992)", "diameterMm": 25.9, "face": 0.02, "note": "Larger bronze-coloured coin, Prince of Wales feathers earlier reverse."}, {"id": 28, "country": "UK", "denom": "5 pence", "years": "1990\u2013present", "metal": "Nickel-plated steel", "diameterMm": 18.0, "face": 0.05, "note": "Shrunk in 1990 from the larger shilling-sized original."}, {"id": 29, "country": "UK", "denom": "10 pence", "years": "1992\u2013present", "metal": "Nickel-plated steel", "diameterMm": 24.5, "face": 0.1, "note": "Lion reverse / Royal Shield segment."}, {"id": 30, "country": "UK", "denom": "20 pence", "years": "1982\u2013present", "metal": "Cupro-nickel", "diameterMm": 21.4, "face": 0.2, "note": "Seven-sided (heptagonal) coin, Tudor rose earlier reverse."}, {"id": 31, "country": "UK", "denom": "50 pence", "years": "1997\u2013present", "metal": "Cupro-nickel", "diameterMm": 27.3, "face": 0.5, "note": "Seven-sided; famous for many commemorative reverses."}, {"id": 32, "country": "UK", "denom": "\u00a31 coin (12-sided)", "years": "2017\u2013present", "metal": "Nickel-plated alloy, bimetallic look", "diameterMm": 23.4, "face": 1.0, "note": "Twelve-sided anti-counterfeit pound coin."}, {"id": 33, "country": "UK", "denom": "\u00a32 coin", "years": "1998\u2013present", "metal": "Bimetallic cupro-nickel / nickel-brass", "diameterMm": 28.4, "face": 2.0, "note": "Two-tone pound coin with many commemorative edges."}, {"id": 34, "country": "UK", "denom": "Pre-decimal Penny", "years": "1860\u20131967", "metal": "Bronze", "diameterMm": 31.0, "face": 0, "note": "Britannia reverse; 240 pennies made one pound before 1971."}, {"id": 35, "country": "UK", "denom": "Threepence (brass)", "years": "1937\u20131970", "metal": "Nickel-brass", "diameterMm": 21.0, "face": 0, "note": "Twelve-sided brass threepenny bit."}, {"id": 36, "country": "EU", "denom": "1 cent", "years": "1999\u2013present", "metal": "Copper-plated steel", "diameterMm": 16.3, "face": 0.01, "note": "Common EU reverse, national obverses vary by country."}, {"id": 37, "country": "EU", "denom": "2 cents", "years": "1999\u2013present", "metal": "Copper-plated steel", "diameterMm": 18.8, "face": 0.02, "note": "Grooved edge to distinguish it by touch."}, {"id": 38, "country": "EU", "denom": "5 cents", "years": "1999\u2013present", "metal": "Copper-plated steel", "diameterMm": 21.3, "face": 0.05, "note": "Largest of the copper-coloured cents."}, {"id": 39, "country": "EU", "denom": "10 cents", "years": "1999\u2013present", "metal": "Nordic gold alloy", "diameterMm": 19.8, "face": 0.1, "note": "Gold-coloured; second-series map reverse."}, {"id": 40, "country": "EU", "denom": "20 cents", "years": "1999\u2013present", "metal": "Nordic gold alloy", "diameterMm": 22.3, "face": 0.2, "note": "Spanish flower edge shape."}, {"id": 41, "country": "EU", "denom": "50 cents", "years": "1999\u2013present", "metal": "Nordic gold alloy", "diameterMm": 24.3, "face": 0.5, "note": "Largest gold-coloured euro coin."}, {"id": 42, "country": "EU", "denom": "\u20ac1 coin", "years": "1999\u2013present", "metal": "Bimetallic", "diameterMm": 23.3, "face": 1.0, "note": "Silver-coloured centre, gold-coloured ring."}, {"id": 43, "country": "EU", "denom": "\u20ac2 coin", "years": "1999\u2013present", "metal": "Bimetallic", "diameterMm": 25.8, "face": 2.0, "note": "Gold-coloured centre, silver ring; many \u20ac2 commemoratives."}, {"id": 44, "country": "AU", "denom": "20 cents 1966 wavy baseline", "years": "1966", "metal": "Cupro-nickel", "diameterMm": 28.5, "face": 0.2, "note": "Famous variety: the 1966 London-mint 20c with a wavy baseline on the 2 \u2014 check the bottom of the numeral."}, {"id": 45, "country": "AU", "denom": "$1 coin 2000 incuse flag", "years": "2000", "metal": "Aluminium bronze", "diameterMm": 25.0, "face": 1.0, "note": "Known variety discussion point in AU collecting \u2014 catalogue reference only."}, {"id": 46, "country": "AU", "denom": "Round 50c silver content note", "years": "1966", "metal": "Silver (80%)", "diameterMm": 31.7, "face": 0.5, "note": "Catalogue entry for the round 1966 issue's melt-era interest \u2014 reference only, not a valuation."}, {"id": 47, "country": "US", "denom": "Morgan Dollar", "years": "1878\u20131921", "metal": "Silver (90%)", "diameterMm": 38.1, "face": 1.0, "note": "Large classic US silver dollar, Liberty head and eagle."}, {"id": 48, "country": "UK", "denom": "Sovereign (circulating era)", "years": "1817\u20131932", "metal": "Gold (22 carat)", "diameterMm": 22.0, "face": 1.0, "note": "Historic gold sovereign \u2014 catalogue reference only, seek a dealer for any assessment."}];
+const COUNTRIES=['AU','US','UK','EU'];
+function coinById(id){ return COINS.find(c=>c.id===Number(id))||null; }
+function searchCatalogue(q){
+  const t=String(q||'').trim().toLowerCase(); if(!t) return COINS.slice();
+  return COINS.filter(c=>(c.country+' '+c.denom+' '+c.years+' '+c.metal).toLowerCase().includes(t));
+}
+function identifyCoins(filters){
+  const f=filters||{}; let pool=COINS.slice();
+  if(f.country) pool=pool.filter(c=>c.country===f.country);
+  if(f.metalContains) pool=pool.filter(c=>c.metal.toLowerCase().includes(String(f.metalContains).toLowerCase()));
+  if(f.diameterMm) pool=pool.filter(c=>Math.abs(c.diameterMm-Number(f.diameterMm))<=1.5);
+  if(f.year){ const y=Number(f.year); pool=pool.filter(c=>{ const single=c.years.match(/^(\d{4})$/); if(single) return y===Number(single[1]); const m=c.years.match(/(\d{4})\D+(\d{4}|present)/); if(!m) return false; const a=Number(m[1]), b=m[2]==='present'?9999:Number(m[2]); return y>=a&&y<=b; }); }
+  return pool;
+}
+function gradeCoin(a){
+  const g=a||{}; let score=0;
+  if(g.fullDetails) score+=3; if(g.letteringSharp) score+=2; if(g.noWearHighPoints) score+=2;
+  if(g.originalLustre) score+=2; if(g.noDamage) score+=1; if(g.heavyWear) score-=4;
+  if(score>=9) return 'About Uncirculated to Uncirculated — full detail and lustre. Catalogue reference only, not a valuation.';
+  if(score>=6) return 'Extremely Fine — light wear on the highest points only. Catalogue reference only, not a valuation.';
+  if(score>=4) return 'Very Fine — clear detail with moderate even wear. Catalogue reference only, not a valuation.';
+  if(score>=2) return 'Fine — worn but all main features clear. Catalogue reference only, not a valuation.';
+  return 'Fair to Good — heavy wear, outline and legend partly readable. Catalogue reference only, not a valuation.';
+}
+function makeEntry(coinId, qty, grade){
+  const c=coinById(coinId); if(!c) return null; const q=Math.max(1, Math.floor(Number(qty)||1));
+  return {coinId:c.id, qty:q, grade:String(grade||'Unassessed')};
+}
+function collectionTotals(entries){
+  const list=Array.isArray(entries)?entries:[]; const by={}; let count=0;
+  list.forEach(e=>{ const c=coinById(e.coinId); if(!c) return; const q=e.qty||1; count+=q;
+    if(!by[c.country]) by[c.country]={coins:0, face:0};
+    by[c.country].coins+=q; by[c.country].face=Math.round((by[c.country].face + c.face*q)*100)/100; });
+  return {count:count, byCountry:by};
+}
+// === LOGIC END ===
+function loadJSON(k,f){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+let collection=loadJSON('dcoins-collection',[]); if(!Array.isArray(collection)) collection=[];
+function save(){ try{ localStorage.setItem('dcoins-collection', JSON.stringify(collection)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function coinLine(c){ return '<div class="item"><strong>'+esc(c.country)+' — '+esc(c.denom)+'</strong> · '+esc(c.years)+'<br>'+esc(c.metal)+' · '+c.diameterMm+' mm<br>'+esc(c.note)+'</div>'; }
+function renderCat(){ document.getElementById('catList').innerHTML=searchCatalogue(document.getElementById('catSearch').value).map(coinLine).join('')||'<p>No coins match that search.</p>'; }
+document.getElementById('catSearch').addEventListener('input',renderCat);
+document.getElementById('iGo').addEventListener('click',()=>{ const r=identifyCoins({country:document.getElementById('iCountry').value||null, year:document.getElementById('iYear').value||null, metalContains:document.getElementById('iMetal').value||null, diameterMm:document.getElementById('iDiam').value||null});
+ document.getElementById('iResults').innerHTML='<p><strong>'+r.length+' possible match'+(r.length===1?'':'es')+'</strong> — catalogue reference only, not a valuation.</p>'+r.map(coinLine).join(''); });
+document.getElementById('grGo').addEventListener('click',()=>{ document.getElementById('grOut').textContent=gradeCoin({fullDetails:document.getElementById('gr1').checked, letteringSharp:document.getElementById('gr2').checked, noWearHighPoints:document.getElementById('gr3').checked, originalLustre:document.getElementById('gr4').checked, noDamage:document.getElementById('gr5').checked, heavyWear:document.getElementById('gr6').checked}); });
+const cSel=document.getElementById('cCoin'); COINS.forEach(c=>{ const o=document.createElement('option'); o.value=c.id; o.textContent=c.country+' '+c.denom+' ('+c.years+')'; cSel.appendChild(o); });
+function renderCol(){ document.getElementById('colList').innerHTML=collection.map((e,i)=>{ const c=coinById(e.coinId); return '<div class="item"><strong>'+esc(c?c.country+' '+c.denom:'?')+'</strong> × '+e.qty+' — '+esc(e.grade)+' <button class="small" data-del="'+i+'">Remove</button></div>'; }).join('')||'<p>Your collection is empty.</p>';
+ const t=collectionTotals(collection); document.getElementById('colTotals').innerHTML='<p><span class="tag">'+t.count+' coins</span>'+Object.keys(t.byCountry).map(k=>'<span class="tag">'+k+' face total: '+t.byCountry[k].face.toFixed(2)+'</span>').join('')+'</p>'; }
+document.getElementById('cAdd').addEventListener('click',()=>{ const e=makeEntry(Number(cSel.value), document.getElementById('cQty').value, document.getElementById('cGrade').value); if(!e) return; collection.push(e); save(); document.getElementById('cMsg').innerHTML='<span class="ok">Added.</span>'; renderCol(); });
+document.getElementById('colList').addEventListener('click',e=>{ const d=e.target.closest('button[data-del]'); if(d){ collection.splice(Number(d.dataset.del),1); save(); renderCol(); } });
+renderCat(); renderCol();
+</script>
+</body>
+</html>

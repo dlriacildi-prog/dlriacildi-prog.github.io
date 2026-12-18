@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D Screen Recorder — free</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#fffdf5;color:#1a1a1a}
+header{background:#ffea00;padding:14px 16px}header .d{display:inline-block;background:#111;color:#ffea00;font-weight:900;font-size:28px;padding:2px 10px;border-radius:8px}header .d sup{font-size:10px;color:#7ee000}
+h1{display:inline;margin-left:10px;font-size:22px}main{max-width:760px;margin:0 auto;padding:16px}
+.card{border:1px solid #e5ddaa;border-radius:12px;padding:14px;margin:12px 0;background:#fff}
+button,.btn{background:#ffea00;border:2px solid #111;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;color:#111;text-decoration:none;display:inline-block;font-size:14px}button.ghost,.btn.ghost{background:#fff;border-color:#bbb}button:disabled{opacity:.45;cursor:default}
+#banner-slot{border:1px dashed #d8d29a;border-radius:8px;color:#8a843f;font-size:12px;text-align:center;padding:8px;margin:12px 0;background:#fffef8}
+#timer{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:28px;font-weight:800}
+#recDot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#d00;margin-right:8px;vertical-align:middle;visibility:hidden}
+#countdown{font-size:44px;font-weight:900;text-align:center;padding:10px}
+.meta{color:#666;font-size:13px}.hidden{display:none}video{width:100%;border-radius:8px;background:#000}
+label.opt{display:block;margin:6px 0}select{padding:6px;border-radius:6px;border:1px solid #bbb;font:inherit}
+.shot{max-width:100%;border-radius:8px;border:1px solid #ddd}
+footer{max-width:760px;margin:0 auto;padding:16px;color:#444;font-size:14px}
+</style></head><body>
+<header><span class="d">D<sup>e</sup></span><h1>D Screen Recorder</h1></header>
+<main>
+<p>Record your screen where this browser supports it — no watermark, no time limit set by us, nothing uploaded. Free.</p>
+<div class="card" id="recorderCard"><h2>Recorder</h2>
+<p class="meta">★ Before you record — a quick preflight (advice only; this page cannot check your battery, storage or Do Not Disturb for you):</p>
+<ul id="preflight"></ul>
+<label class="opt"><input type="checkbox" id="mic"> Record microphone too</label>
+<label class="opt"><input type="checkbox" id="sysAudio"> Record system / tab audio too (works when you share a tab or screen that offers it)</label>
+<label class="opt">Quality
+<select id="quality"><option value="native">Native (best available)</option><option value="1080">Up to 1080p</option><option value="720">Up to 720p</option><option value="480">Up to 480p (smaller files)</option></select></label>
+<label class="opt">Frame rate
+<select id="fps"><option value="30">30 fps</option><option value="60">60 fps</option></select></label>
+<label class="opt">Countdown before recording
+<select id="countdownSel"><option value="0">Off</option><option value="3">3 seconds</option><option value="5">5 seconds</option></select></label>
+<p><span id="recDot" aria-hidden="true"></span><span id="timer" aria-live="off">0:00</span> <span class="meta" id="state" aria-live="polite"></span></p>
+<div id="countdown" class="hidden" aria-live="assertive"></div>
+<p><button id="start">Start recording</button> <button id="pause" class="ghost" disabled>Pause</button> <button id="stop" class="ghost" disabled>Stop</button></p>
+<p class="meta" id="err" role="alert"></p>
+<div id="liveWrap" class="hidden"><h3>Live preview</h3><video id="preview" autoplay muted playsinline></video>
+<p><button id="snap" class="ghost">Take a screenshot of the shared screen</button></p>
+<div id="shots"></div></div>
+</div>
+<div class="card hidden" id="fallback"><h2 id="fallbackHeadline"></h2>
+<h3 id="stepsHeading">Use your device's built-in screen recorder instead</h3>
+<ol id="steps"></ol>
+<p class="meta">We won't fake a recording or pretend it worked. Nothing has been recorded, uploaded or stored by this app.</p></div>
+<div class="card"><h2>Your recordings</h2><div id="list"><p>Nothing recorded yet.</p></div></div>
+</main>
+<footer>
+<p><strong>Big D Guarantee:</strong> free apps for life, as good as or better than the paid original — no subscriptions, no purchases, no account needed, no data taken, no cookies.</p>
+<p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+<p>What app do you want free next?</p>
+<p><strong>D Screen Recorder</strong> — part of the Big D system</p>
+<p>We're not here to f spiders</p>
+<!-- PENDING ADSENSE REACTIVATION — the single banner ad slot for this app lives directly below this comment in the footer; drop the real ad unit into #banner-slot on reactivation and remove this comment when live. No live ad code until then. -->
+<div id="banner-slot" aria-hidden="true">Your ad here</div>
+</footer>
+<script src="logic.js"></script>
+<script>
+"use strict"; var L=window.DScreenFallback;
+var $=function(id){return document.getElementById(id);};
+var platform=L.platformOf(navigator.userAgent);
+$("preflight").innerHTML=L.preflightChecklist(platform).map(function(s){return "<li>"+s+"</li>";}).join("");
+var support=L.classifySupport({hasMediaDevices:!!navigator.mediaDevices,hasGetDisplayMedia:!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia),hasMediaRecorder:typeof window.MediaRecorder!=="undefined",userAgent:navigator.userAgent});
+function showFallback(outcome){ var f=$("fallback"); f.classList.remove("hidden");
+  $("fallbackHeadline").textContent=L.fallbackHeadline(outcome);
+  $("stepsHeading").textContent=platform==="desktop"?"Other ways to record your screen":"Use your phone's built-in screen recorder instead";
+  $("steps").innerHTML=L.builtinSteps(platform).map(function(s){return "<li>"+s+"</li>";}).join(""); }
+function hideFallback(){ $("fallback").classList.add("hidden"); }
+if(!support.supported){ $("recorderCard").classList.add("hidden"); showFallback({kind:"unsupported"}); }
+var recorder=null, stream=null, micStream=null, chunks=[], startedAt=0, elapsedBeforePause=0, counting=false, tick=null, recordings=[], countdownTimer=null, countdownCancelled=false;
+function fmtElapsed(){ var base=elapsedBeforePause; if(recorder&&recorder.state==="recording") base+=(Date.now()-startedAt)/1000; return L.formatDuration(base); }
+function renderList(){ var el=$("list");
+  el.innerHTML=recordings.length?recordings.map(function(r,i){var name=L.downloadName(r.entry,i);return '<p>Recording '+(i+1)+' — '+L.formatBytes(r.entry.size)+' · '+L.formatDuration(r.seconds)+'</p><video controls src="'+r.url+'"></video><p><a class="btn" href="'+r.url+'" download="'+name+'">Download</a> <button data-del="'+i+'" class="ghost">Delete</button></p>';}).join(""):"<p>Nothing recorded yet.</p>"; }
+$("list").addEventListener("click",function(e){ var b=e.target.closest("button[data-del]"); if(!b) return; var r=recordings.splice(+b.dataset.del,1)[0]; if(r) URL.revokeObjectURL(r.url); renderList(); });
+function setState(t){ $("state").textContent=t; }
+function fail(outcome,msg){ $("err").textContent=msg; showFallback(outcome); cleanup(); }
+function cleanup(){ if(tick) clearInterval(tick); tick=null; if(countdownTimer) clearTimeout(countdownTimer); countdownTimer=null;
+  $("countdown").classList.add("hidden");
+  if(stream){stream.getTracks().forEach(function(t){t.stop();}); stream=null;}
+  if(micStream){micStream.getTracks().forEach(function(t){t.stop();}); micStream=null;}
+  var pv=$("preview"); pv.srcObject=null; $("liveWrap").classList.add("hidden");
+  recorder=null; elapsedBeforePause=0; counting=false;
+  $("stop").disabled=true; $("pause").disabled=true; $("pause").textContent="Pause"; $("start").disabled=false;
+  $("recDot").style.visibility="hidden"; $("timer").textContent="0:00"; setState(""); }
+function runCountdown(seconds){ return new Promise(function(resolve){ countdownCancelled=false;
+  if(!seconds){ resolve(true); return; }
+  var cd=$("countdown"); cd.classList.remove("hidden"); var left=seconds; cd.textContent=left;
+  $("stop").disabled=false;
+  (function step(){ if(countdownCancelled){ countdownTimer=null; cd.classList.add("hidden"); resolve(false); return; }
+    if(left<=0){ countdownTimer=null; cd.classList.add("hidden"); resolve(true); return; }
+    cd.textContent=left; left--; countdownTimer=setTimeout(step,1000); })(); }); }
+$("start").addEventListener("click",async function(){ if($("start").disabled) return; $("start").disabled=true; $("err").textContent=""; hideFallback();
+  var dispStream;
+  var videoPrefs=L.qualityConstraints($("quality").value,$("fps").value);
+  try{ dispStream=await navigator.mediaDevices.getDisplayMedia({video:videoPrefs,audio:$("sysAudio").checked}); }
+  catch(err){ var o=L.outcomeOfError(err); fail(o, o.kind==="cancelled"?"The screen picker was closed, so nothing was recorded.":"Screen capture could not start in this browser, so nothing was recorded."); return; }
+  stream=dispStream;
+  if($("sysAudio").checked&&!stream.getAudioTracks().length){ $("err").textContent="This share has no system audio track, so this recording is video only (plus microphone, if allowed)."; }
+  var ok=await runCountdown(parseInt($("countdownSel").value,10)||0);
+  if(!ok){ cleanup(); $("err").textContent="Countdown cancelled — nothing was recorded."; return; }
+  try{ if($("mic").checked){ micStream=await navigator.mediaDevices.getUserMedia({audio:true}); micStream.getAudioTracks().forEach(function(t){stream.addTrack(t);}); } }
+  catch(err){ /* mic refused: keep recording video-only, say so */ $("err").textContent="Microphone was not allowed, so this recording is video only."; }
+  chunks=[]; try{ recorder=new MediaRecorder(stream); }catch(err){ fail({kind:"recorder-error"},"The recorder could not start in this browser, so nothing was recorded."); return; }
+  recorder.ondataavailable=function(e){ if(e.data&&e.data.size) chunks.push(e.data); };
+  recorder.onstop=function(){ var seconds=elapsedBeforePause+(counting?(Date.now()-startedAt)/1000:0); counting=false; var blob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});
+    var entry=L.makeRecordingEntry(blob,Date.now());
+    if(!entry){ fail({kind:"empty"},"That recording came back empty, so nothing was saved."); return; }
+    recordings.push({entry:entry,seconds:seconds,url:URL.createObjectURL(blob)}); renderList(); hideFallback(); cleanup(); };
+  startedAt=Date.now(); elapsedBeforePause=0;
+  try{ recorder.start(1000); }catch(err){ fail({kind:"recorder-error"},"The recorder could not start in this browser, so nothing was recorded."); return; }
+  counting=true;
+  $("stop").disabled=false; $("start").disabled=true;
+  if(typeof recorder.pause==="function"&&typeof recorder.resume==="function"){ $("pause").disabled=false; }
+  $("recDot").style.visibility="visible"; setState("Recording");
+  var pv=$("preview"); pv.srcObject=stream; $("liveWrap").classList.remove("hidden");
+  tick=setInterval(function(){ $("timer").textContent=fmtElapsed(); },250);
+  var vt=stream.getVideoTracks()[0]; if(vt) vt.addEventListener("ended",function(){ if(recorder&&recorder.state!=="inactive") recorder.stop(); }); });
+$("pause").addEventListener("click",function(){ if(!recorder) return;
+  if(recorder.state==="recording"){ recorder.pause(); elapsedBeforePause+=(Date.now()-startedAt)/1000; counting=false; $("pause").textContent="Resume"; setState("Paused"); $("recDot").style.visibility="hidden"; }
+  else if(recorder.state==="paused"){ recorder.resume(); startedAt=Date.now(); counting=true; $("pause").textContent="Pause"; setState("Recording"); $("recDot").style.visibility="visible"; } });
+$("stop").addEventListener("click",function(){ if(countdownTimer){ countdownCancelled=true; return; }
+  if(recorder&&recorder.state!=="inactive"){ if(recorder.state==="recording"){ elapsedBeforePause+=(Date.now()-startedAt)/1000; counting=false; } recorder.stop(); } });
+$("snap").addEventListener("click",function(){ var pv=$("preview"); if(!pv.videoWidth) return;
+  var c=document.createElement("canvas"); c.width=pv.videoWidth; c.height=pv.videoHeight; c.getContext("2d").drawImage(pv,0,0);
+  c.toBlob(function(b){ if(!b) return; var url=URL.createObjectURL(b);
+    var d=document.createElement("div"); var img=document.createElement("img"); img.className="shot"; img.alt="Screenshot from the shared screen"; img.src=url;
+    var p=document.createElement("p"); var a=document.createElement("a"); a.className="btn ghost"; a.href=url; a.download="d-screen-screenshot.png"; a.textContent="Download screenshot"; p.appendChild(a);
+    d.appendChild(img); d.appendChild(p); $("shots").appendChild(d); },"image/png"); });
+</script></body></html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Beat — free</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+ header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+ .logo{width:52px;height:52px;background:#ffea00;color:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative;box-shadow:2px 2px 0 #b8a800;flex:none}
+ .logo sup{font-size:13px;font-weight:900;position:absolute;top:3px;right:5px}
+ h1{font-size:22px;margin:0}.free{color:#ffea00;font-weight:700;font-size:14px}
+ main{flex:1;padding:8px 16px 16px;max-width:760px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+ .card{background:#1a2027;border:1px solid #2e3944;border-radius:12px;padding:14px}.card h2{margin:0 0 8px;font-size:16px;color:#ffea00}
+ p{margin:6px 0;font-size:14px;line-height:1.45;color:#d7dee5}
+ label{font-size:13px;color:#aeb9c2;display:block;margin:8px 0 4px}
+ input,select{font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a4753;background:#12181e;color:#fff;width:100%}
+ input[type=range]{padding:0}
+ .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+ button{font-size:16px;padding:12px;border-radius:10px;border:2px solid #ffea00;background:#222b33;color:#fff;cursor:pointer}
+ button.primary{background:#ffea00;color:#111;font-weight:800} button.small{font-size:13px;padding:8px}
+ .tag{display:inline-block;background:#2a343f;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px;color:#ffd94d}
+ .err{color:#ff9d7a;font-size:14px;min-height:18px}.ok{color:#8fe388;font-size:14px}
+ .grid{display:grid;grid-template-columns:64px repeat(16,1fr);gap:3px;align-items:center}
+ .vname{font-size:12px;color:#aeb9c2;text-align:right;padding-right:4px}
+ .step{height:30px;border-radius:5px;border:1px solid #3a4753;background:#12181e;cursor:pointer;padding:0}
+ .step.on{background:#ffea00;border-color:#ffea00}
+ .step.bar-start{border-left:3px solid #5a6a78}
+ .step.now{outline:2px solid #fff;outline-offset:-2px}
+ .step.on.now{outline-color:#111}
+ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a4753;color:#66727d;font-size:11px;padding:8px;border-radius:8px;max-width:640px;margin:0 auto}
+ .d-suite-footer{max-width:640px;margin:8px auto;padding:8px 16px 20px;text-align:center;font-size:14px;color:#aeb9c2}
+</style>
+</head>
+<body>
+<header><div class="logo">D<sup>e</sup></div><div><h1>D Beat</h1><div class="free">free — part of the Big D system</div></div></header>
+<main>
+ <div class="card"><h2>Every kit and WAV export — free</h2>
+ <p>A 16-step drum sequencer with four full bars (64 steps). Every drum voice is synthesised live with Web Audio — kick, snare, hat, clap, tom and cymbal are made from oscillators and shaped noise, never audio files, so there is nothing to download and nothing to sell you. All three kits and the WAV export are free — rival beat apps charge for extra sound packs. Patterns save on this device only.</p>
+ <p id="stats"></p></div>
+
+ <div class="card"><h2>Sequencer</h2>
+ <div class="row">
+  <div><label for="kit">Kit</label><select id="kit"></select></div>
+  <div><label for="bpm">Tempo: <span id="bpmVal">120</span> BPM</label><input type="range" id="bpm" min="40" max="240" value="120"></div>
+  <div><label for="swing">Swing: <span id="swingVal">0</span>%</label><input type="range" id="swing" min="0" max="60" value="0"></div>
+ </div>
+ <div class="row" style="margin-top:8px"><button class="primary" id="playBtn">Play</button><button id="tapBtn">Tap tempo</button><button id="clearBtn">Clear bar</button><button id="demoBtn">Load demo groove</button></div>
+ <div class="row" style="margin-top:8px"><div><label for="bar">Bar showing</label><select id="bar"><option value="0">Bar 1</option><option value="1">Bar 2</option><option value="2">Bar 3</option><option value="3">Bar 4</option></select></div>
+ <div><label>Playback</label><p style="margin:2px 0">All 4 bars loop. Tap a cell to toggle that drum on that step.</p></div></div>
+ <div class="grid" id="grid" style="margin-top:8px"></div>
+ <p id="playState">Stopped.</p></div>
+
+ <div class="card"><h2>Save slots</h2>
+ <p>Four slots, saved on this device. Saving keeps the pattern, kit, tempo and swing.</p>
+ <div class="row"><button class="small" data-save="0">Save slot 1</button><button class="small" data-load="0">Load slot 1</button><button class="small" data-save="1">Save slot 2</button><button class="small" data-load="1">Load slot 2</button></div>
+ <div class="row" style="margin-top:8px"><button class="small" data-save="2">Save slot 3</button><button class="small" data-load="2">Load slot 3</button><button class="small" data-save="3">Save slot 4</button><button class="small" data-load="3">Load slot 4</button></div>
+ <p id="slotMsg"></p></div>
+
+ <div class="card"><h2>Export WAV</h2>
+ <p>Renders one full 4-bar loop of the current pattern, offline in your browser, and downloads it as a real WAV file you can use anywhere.</p>
+ <button class="primary" id="exportBtn">Export pattern as WAV</button>
+ <p id="exportMsg"></p></div>
+
+ <div class="card"><h2>Honest limits</h2>
+ <p>D Beat makes its drums from synthesis, so voices sound like classic drum machines rather than recorded studio kits. There is no song arrangement view, no effects rack and no sharing — patterns live in the save slots on this device, and the WAV export is how you take a loop elsewhere.</p></div>
+</main>
+<!-- PENDING ADSENSE REACTIVATION — single footer banner slot: drop the real ad unit here on switch-on -->
+<footer><div class="banner-slot">Banner</div></footer>
+<div class="d-suite-footer">
+  <p><strong>The Big D Guarantee:</strong> free for life, as good as or better than the paid version — no subscriptions, no purchases, no trials, no account needed, no data taken, no cookies.</p>
+  <p>Does the paid version do something we don't? Tell us and we'll build it.</p>
+  <p>What app do you want free next?</p>
+  <p>We're not here to f spiders</p>
+  <p>D Beat — part of the Big D system</p>
+</div>
+<script>
+// === LOGIC START ===
+var VOICES=['kick','snare','hat','clap','tom','cymbal'];
+var STEPS_PER_BAR=16, BARS=4, TOTAL_STEPS=STEPS_PER_BAR*BARS;
+// Kit parameter presets. freq in Hz, decay in seconds, gain 0..1.
+var KITS={
+ classic:{name:'Classic Machine',voices:{
+  kick:{freq:120,freqEnd:40,decay:0.28,gain:0.95}, snare:{freq:190,noise:0.6,decay:0.16,gain:0.7},
+  hat:{freq:6200,decay:0.05,gain:0.35,highpass:7000}, clap:{freq:1100,decay:0.22,gain:0.55,bandpass:1100},
+  tom:{freq:160,freqEnd:80,decay:0.3,gain:0.7}, cymbal:{freq:5200,decay:0.9,gain:0.3,highpass:6000}}},
+ deep:{name:'Deep House',voices:{
+  kick:{freq:100,freqEnd:35,decay:0.4,gain:1.0}, snare:{freq:170,noise:0.5,decay:0.2,gain:0.6},
+  hat:{freq:6800,decay:0.04,gain:0.3,highpass:7500}, clap:{freq:900,decay:0.3,gain:0.6,bandpass:900},
+  tom:{freq:120,freqEnd:60,decay:0.42,gain:0.75}, cymbal:{freq:4800,decay:1.2,gain:0.26,highpass:5500}}},
+ bright:{name:'Bright Pop',voices:{
+  kick:{freq:150,freqEnd:55,decay:0.2,gain:0.9}, snare:{freq:220,noise:0.7,decay:0.12,gain:0.75},
+  hat:{freq:7200,decay:0.06,gain:0.4,highpass:8000}, clap:{freq:1400,decay:0.16,gain:0.6,bandpass:1400},
+  tom:{freq:210,freqEnd:110,decay:0.22,gain:0.65}, cymbal:{freq:6000,decay:0.7,gain:0.34,highpass:6800}}}
+};
+var KIT_IDS=Object.keys(KITS);
+function emptyPattern(){ var p={}; VOICES.forEach(function(v){ p[v]=new Array(TOTAL_STEPS).fill(false); }); return p; }
+function demoPattern(){
+ var p=emptyPattern(); var i;
+ for(i=0;i<TOTAL_STEPS;i+=4) p.kick[i]=true;
+ for(i=4;i<TOTAL_STEPS;i+=8) p.snare[i]=true;
+ for(i=2;i<TOTAL_STEPS;i+=4) p.hat[i]=true;
+ for(i=0;i<TOTAL_STEPS;i+=8) p.hat[i]=true;
+ p.clap[60]=true; p.tom[56]=true; p.tom[58]=true; p.cymbal[0]=true; p.cymbal[32]=true;
+ return p;
+}
+function toggleStep(p,voice,idx){ if(!p||!p[voice]||idx<0||idx>=TOTAL_STEPS) return p; p[voice][idx]=!p[voice][idx]; return p; }
+function countHits(p){ var n=0; if(!p) return 0; VOICES.forEach(function(v){ (p[v]||[]).forEach(function(s){ if(s) n++; }); }); return n; }
+function serializePattern(p){ var o={}; VOICES.forEach(function(v){ o[v]=(p[v]||[]).map(function(s){return s?1:0;}).join(''); }); return o; }
+function deserializePattern(o){
+ var p=emptyPattern(); if(!o) return p;
+ VOICES.forEach(function(v){ var s=String(o[v]||''); for(var i=0;i<TOTAL_STEPS&&i<s.length;i++) p[v][i]=s[i]==='1'; });
+ return p;
+}
+function stepDurSec(bpm){ var b=Math.max(40,Math.min(240,bpm||120)); return 60/b/4; }
+// Time (seconds) of step n from loop start, swing delays every second 16th.
+function stepTimeSec(n,bpm,swingPct){
+ var d=stepDurSec(bpm); var sw=Math.max(0,Math.min(60,swingPct||0))/100;
+ return n*d + (n%2===1? sw*d : 0);
+}
+function loopDurSec(bpm){ return TOTAL_STEPS*stepDurSec(bpm); }
+function tapTempo(taps){
+ if(!taps||taps.length<2) return null;
+ var gaps=[]; for(var i=1;i<taps.length;i++){ var g=taps[i]-taps[i-1]; if(g>120&&g<2000) gaps.push(g); }
+ if(!gaps.length) return null;
+ var avg=gaps.reduce(function(s,g){return s+g;},0)/gaps.length;
+ return Math.round(Math.max(40,Math.min(240,60000/avg)));
+}
+function clampBpm(b){ return Math.max(40,Math.min(240,Math.round(b||120))); }
+// WAV encoder: mono Float32 samples -> 16-bit PCM WAV bytes.
+function encodeWav(samples,sampleRate){
+ var sr=sampleRate||44100; var n=samples.length;
+ var buf=new ArrayBuffer(44+n*2); var v=new DataView(buf);
+ function ws(off,s){ for(var i=0;i<s.length;i++) v.setUint8(off+i,s.charCodeAt(i)); }
+ ws(0,'RIFF'); v.setUint32(4,36+n*2,true); ws(8,'WAVE'); ws(12,'fmt ');
+ v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+ v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true);
+ ws(36,'data'); v.setUint32(40,n*2,true);
+ for(var i=0;i<n;i++){ var s=Math.max(-1,Math.min(1,samples[i])); v.setInt16(44+i*2,Math.round(s*32767),true); }
+ return new Uint8Array(buf);
+}
+function wavHeaderInfo(bytes){
+ if(!bytes||bytes.length<44) return null;
+ function rd(off,len){ var s=''; for(var i=0;i<len;i++) s+=String.fromCharCode(bytes[off+i]); return s; }
+ var v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ return {riff:rd(0,4),wave:rd(8,4),fmt:rd(12,4),audioFormat:v.getUint16(20,true),channels:v.getUint16(22,true),
+  sampleRate:v.getUint32(24,true),bitsPerSample:v.getUint16(34,true),dataTag:rd(36,4),dataBytes:v.getUint32(40,true),
+  fileBytes:bytes.length};
+}
+function emptySlots(){ return [null,null,null,null]; }
+function saveSlot(slots,idx,state){ var s=Array.isArray(slots)?slots.slice():emptySlots(); if(idx>=0&&idx<4) s[idx]=state; return s; }
+// === LOGIC END ===
+function loadJSON(k,f){ try{ var v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+var pattern=demoPattern();
+var slots=loadJSON('dbeat-slots',emptySlots()); if(!Array.isArray(slots)||slots.length!==4) slots=emptySlots();
+var curBar=0, taps=[];
+var kitSel=document.getElementById('kit');
+KIT_IDS.forEach(function(id){ var o=document.createElement('option'); o.value=id; o.textContent=KITS[id].name; kitSel.appendChild(o); });
+function bpm(){ return clampBpm(+document.getElementById('bpm').value); }
+function swing(){ return Math.max(0,Math.min(60,+document.getElementById('swing').value)); }
+document.getElementById('bpm').addEventListener('input',function(e){ document.getElementById('bpmVal').textContent=e.target.value; });
+document.getElementById('swing').addEventListener('input',function(e){ document.getElementById('swingVal').textContent=e.target.value; });
+document.getElementById('bar').addEventListener('change',function(e){ curBar=+e.target.value; renderGrid(); });
+function renderStats(){ document.getElementById('stats').innerHTML='<span class="tag">Steps on: '+countHits(pattern)+'</span><span class="tag">Loop length: '+loopDurSec(bpm()).toFixed(2)+'s at '+bpm()+' BPM</span><span class="tag">Slots used: '+slots.filter(Boolean).length+'/4</span>'; }
+function renderGrid(){
+ var g=document.getElementById('grid'); var html='';
+ VOICES.forEach(function(v){
+  html+='<div class="vname">'+v+'</div>';
+  for(var s=0;s<STEPS_PER_BAR;s++){ var idx=curBar*STEPS_PER_BAR+s; html+='<button class="step'+(pattern[v][idx]?' on':'')+(s%4===0?' bar-start':'')+'" data-v="'+v+'" data-i="'+idx+'" aria-label="'+v+' step '+(s+1)+'"></button>'; }
+ });
+ g.innerHTML=html; renderStats();
+}
+document.getElementById('grid').addEventListener('click',function(e){
+ var b=e.target.closest('button[data-v]'); if(!b) return;
+ toggleStep(pattern,b.dataset.v,+b.dataset.i); renderGrid();
+ if(pattern[b.dataset.v][+b.dataset.i]) triggerVoice(b.dataset.v,ac(),ac().currentTime+0.01);
+});
+document.getElementById('clearBtn').addEventListener('click',function(){ VOICES.forEach(function(v){ for(var i=curBar*16;i<curBar*16+16;i++) pattern[v][i]=false; }); renderGrid(); });
+document.getElementById('demoBtn').addEventListener('click',function(){ pattern=demoPattern(); renderGrid(); });
+document.getElementById('tapBtn').addEventListener('click',function(){
+ var now=performance.now(); taps=taps.filter(function(t){ return now-t<2500; }); taps.push(now);
+ var b=tapTempo(taps); if(b){ document.getElementById('bpm').value=b; document.getElementById('bpmVal').textContent=b; renderStats(); }
+});
+// audio
+var actx=null;
+function ac(){ if(!actx){ try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(actx&&actx.state==='suspended') actx.resume(); return actx; }
+var noiseBuf=null;
+function getNoise(c){ if(noiseBuf&&noiseBuf.sampleRate===c.sampleRate) return noiseBuf; var len=c.sampleRate*1; noiseBuf=c.createBuffer(1,len,c.sampleRate); var d=noiseBuf.getChannelData(0); for(var i=0;i<len;i++) d[i]=Math.random()*2-1; return noiseBuf; }
+// One synth voice; works on a live AudioContext or an OfflineAudioContext.
+function triggerVoice(voice,ctx,when){
+ var kit=KITS[kitSel.value]||KITS.classic; var p=kit.voices[voice]; if(!p) return;
+ var t=when, out=ctx.createGain(); out.gain.value=1; out.connect(ctx.destination);
+ if(voice==='kick'||voice==='tom'){
+  var o=ctx.createOscillator(), g=ctx.createGain();
+  o.type='sine'; o.frequency.setValueAtTime(p.freq,t); o.frequency.exponentialRampToValueAtTime(Math.max(20,p.freqEnd||p.freq*0.4),t+p.decay);
+  g.gain.setValueAtTime(p.gain,t); g.gain.exponentialRampToValueAtTime(0.001,t+p.decay);
+  o.connect(g); g.connect(out); o.start(t); o.stop(t+p.decay+0.05);
+ } else if(voice==='snare'||voice==='clap'){
+  var src=ctx.createBufferSource(); src.buffer=getNoise(ctx);
+  var f=ctx.createBiquadFilter(); f.type=voice==='clap'?'bandpass':'highpass'; f.frequency.value=voice==='clap'?(p.bandpass||1100):1600; if(voice==='clap') f.Q.value=1.4;
+  var g2=ctx.createGain(); g2.gain.setValueAtTime(p.gain,t); g2.gain.exponentialRampToValueAtTime(0.001,t+p.decay);
+  src.connect(f); f.connect(g2); g2.connect(out); src.start(t); src.stop(t+p.decay+0.05);
+  if(voice==='snare'){ var o2=ctx.createOscillator(), g3=ctx.createGain(); o2.type='triangle'; o2.frequency.value=p.freq; g3.gain.setValueAtTime(p.gain*0.6,t); g3.gain.exponentialRampToValueAtTime(0.001,t+0.09); o2.connect(g3); g3.connect(out); o2.start(t); o2.stop(t+0.12); }
+ } else { // hat, cymbal: metallic square cluster through a highpass
+  var g4=ctx.createGain(); g4.gain.setValueAtTime(p.gain,t); g4.gain.exponentialRampToValueAtTime(0.001,t+p.decay);
+  var hp=ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=p.highpass||7000;
+  [1,1.34,1.67,2.1].forEach(function(r){ var oo=ctx.createOscillator(); oo.type='square'; oo.frequency.value=p.freq*r; oo.connect(hp); oo.start(t); oo.stop(t+p.decay+0.05); });
+  hp.connect(g4); g4.connect(out);
+ }
+}
+// transport
+var playing=false, curStep=0, timerId=null, nextTime=0;
+function scheduler(){
+ var c=ac(); if(!c) return;
+ while(nextTime<c.currentTime+0.12){
+  var st=curStep, t=nextTime, swingOff=(st%2===1)? (swing()/100)*stepDurSec(bpm()) : 0;
+  VOICES.forEach(function(v){ if(pattern[v][st]) triggerVoice(v,c,t+swingOff); });
+  (function(step,when){ var delay=Math.max(0,(when-c.currentTime)*1000); setTimeout(function(){ highlight(step); },delay); })(st,t+swingOff);
+  nextTime+=stepDurSec(bpm()); curStep=(curStep+1)%TOTAL_STEPS;
+ }
+}
+function highlight(step){
+ var bar=Math.floor(step/16);
+ if(bar!==curBar){ curBar=bar; document.getElementById('bar').value=String(bar); renderGrid(); }
+ document.querySelectorAll('#grid .step').forEach(function(el){ el.classList.toggle('now',+el.dataset.i===step); });
+}
+document.getElementById('playBtn').addEventListener('click',function(){
+ var c=ac(); if(!c){ document.getElementById('playState').textContent='Audio is not available in this browser.'; return; }
+ if(playing){ playing=false; clearInterval(timerId); this.textContent='Play'; document.getElementById('playState').textContent='Stopped.'; document.querySelectorAll('#grid .step').forEach(function(el){ el.classList.remove('now'); }); return; }
+ playing=true; curStep=0; nextTime=c.currentTime+0.06; timerId=setInterval(scheduler,25); scheduler();
+ this.textContent='Stop'; document.getElementById('playState').textContent='Playing — 4 bars looping.';
+});
+// slots
+function slotState(){ return {pattern:serializePattern(pattern),kit:kitSel.value,bpm:bpm(),swing:swing()}; }
+document.querySelectorAll('button[data-save]').forEach(function(b){ b.addEventListener('click',function(){
+ slots=saveSlot(slots,+b.dataset.save,slotState());
+ try{ localStorage.setItem('dbeat-slots',JSON.stringify(slots)); }catch(e){}
+ document.getElementById('slotMsg').innerHTML='<span class="ok">Saved to slot '+(+b.dataset.save+1)+'.</span>'; renderStats();
+}); });
+document.querySelectorAll('button[data-load]').forEach(function(b){ b.addEventListener('click',function(){
+ var s=slots[+b.dataset.load];
+ if(!s){ document.getElementById('slotMsg').innerHTML='<span class="err">Slot '+(+b.dataset.load+1)+' is empty.</span>'; return; }
+ pattern=deserializePattern(s.pattern); kitSel.value=s.kit||'classic';
+ document.getElementById('bpm').value=clampBpm(s.bpm); document.getElementById('bpmVal').textContent=clampBpm(s.bpm);
+ document.getElementById('swing').value=s.swing||0; document.getElementById('swingVal').textContent=s.swing||0;
+ renderGrid(); document.getElementById('slotMsg').innerHTML='<span class="ok">Loaded slot '+(+b.dataset.load+1)+'.</span>';
+}); });
+// WAV export via OfflineAudioContext + the shared encoder
+document.getElementById('exportBtn').addEventListener('click',function(){
+ var msg=document.getElementById('exportMsg');
+ if(countHits(pattern)===0){ msg.innerHTML='<span class="err">The pattern is empty — add some steps first.</span>'; return; }
+ if(typeof OfflineAudioContext==='undefined'){ msg.innerHTML='<span class="err">Offline audio rendering is not available in this browser, so export cannot run here.</span>'; return; }
+ var sr=44100, dur=loopDurSec(bpm())+0.3;
+ var off=new OfflineAudioContext(1,Math.ceil(sr*dur),sr);
+ for(var st=0;st<TOTAL_STEPS;st++){ var t=0.05+stepTimeSec(st,bpm(),swing()); VOICES.forEach(function(v){ if(pattern[v][st]) triggerVoice(v,off,t); }); }
+ off.startRendering().then(function(rendered){
+  var ch=rendered.getChannelData(0); var bytes=encodeWav(ch,sr);
+  var blob=new Blob([bytes],{type:'audio/wav'}); var url=URL.createObjectURL(blob);
+  var a=document.createElement('a'); a.href=url; a.download='d-beat-pattern.wav'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+  msg.innerHTML='<span class="ok">Exported one 4-bar loop ('+loopDurSec(bpm()).toFixed(2)+'s at '+bpm()+' BPM, '+(bytes.length/1024).toFixed(1)+' KB WAV).</span>';
+ }).catch(function(){ msg.innerHTML='<span class="err">Rendering failed in this browser.</span>'; });
+});
+renderGrid();
+</script>
+</body>
+</html>

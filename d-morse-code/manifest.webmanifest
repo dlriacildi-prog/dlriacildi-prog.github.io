@@ -1,0 +1,23 @@
+{
+  "name": "D Morse Code",
+  "short_name": "D Morse Code",
+  "start_url": "/d-morse-code/",
+  "scope": "/d-morse-code/",
+  "display": "standalone",
+  "background_color": "#0f1114",
+  "theme_color": "#0f1114",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

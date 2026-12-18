@@ -1,0 +1,23 @@
+{
+  "name": "D Calculator",
+  "short_name": "D Calculator",
+  "start_url": "/d-calculator-pro/",
+  "scope": "/d-calculator-pro/",
+  "display": "standalone",
+  "background_color": "#0f1114",
+  "theme_color": "#0f1114",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

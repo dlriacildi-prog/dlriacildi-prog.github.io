@@ -1,0 +1,23 @@
+{
+  "name": "D Yoga",
+  "short_name": "D Yoga",
+  "start_url": "/d-yoga/",
+  "scope": "/d-yoga/",
+  "display": "standalone",
+  "background_color": "#0f1114",
+  "theme_color": "#0f1114",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

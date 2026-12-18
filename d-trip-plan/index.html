@@ -42,7 +42,14 @@ footer{padding:10px 16px;text-align:center}.banner-slot{border:1px dashed #3a475
  .meta,.small{color:#333}
 }
 </style>
-</head>
+
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0f1114" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="D Trip Plan" />
+  </head>
 <body>
 <header>
 <h1>D Trip Plan</h1>
@@ -286,6 +293,57 @@ document.getElementById('deleteTripBtn').onclick=function(){
  currentTripId=trips.length?trips[0].id:null;saveAll();render();
 };
 render();
+</script>
+
+<!-- Big D: Download app (home-screen install) -->
+<style>
+#bd-dl-btn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:10px;z-index:2147483000;display:inline-flex;align-items:center;gap:7px;background:#ffea00;color:#141414;border:2px solid #141414;border-radius:999px;padding:5px 12px 5px 6px;font:600 13px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+#bd-dl-btn img{width:22px;height:22px;border-radius:6px;display:block}
+#bd-dl-card{position:fixed;top:calc(58px + env(safe-area-inset-top,0px));right:10px;z-index:2147483000;width:min(300px,calc(100vw - 20px));background:#ffffff;color:#141414;border:2px solid #141414;border-radius:14px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.35);font:400 14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){#bd-dl-card{background:#1c1f24;color:#f2f3ef}}
+#bd-dl-card h3{margin:0 26px 6px 0;font-size:15px}
+#bd-dl-card p{margin:0 0 6px}
+#bd-dl-card p:last-child{margin-bottom:0}
+#bd-dl-card .bd-dl-x{position:absolute;top:6px;right:8px;background:none;border:0;font-size:18px;line-height:1;cursor:pointer;color:inherit;padding:4px}
+</style>
+<button id="bd-dl-btn" type="button" aria-label="Download app"><img src="icon-192.png" alt="" width="22" height="22" />Download app</button>
+<div id="bd-dl-card" hidden role="dialog" aria-label="Add to home screen">
+<button class="bd-dl-x" type="button" data-bd-close aria-label="Close">&times;</button>
+<h3>Add D Trip Plan to your home screen</h3>
+<p data-bd-ios>Tap the <b>Share</b> button, then tap <b>&ldquo;Add to Home Screen&rdquo;</b>.</p>
+<p data-bd-android>In Chrome, tap the <b>&#8942;</b> menu, then tap <b>&ldquo;Add to Home screen&rdquo;</b>.</p>
+</div>
+<script>
+(function () {
+  var btn = document.getElementById("bd-dl-btn");
+  var card = document.getElementById("bd-dl-card");
+  if (!btn || !card) { return; }
+  var standalone = false;
+  try {
+    standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  } catch (e) { standalone = false; }
+  if (standalone) { btn.style.display = "none"; return; }
+  var deferred = null;
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; });
+  window.addEventListener("appinstalled", function () { deferred = null; btn.style.display = "none"; card.hidden = true; });
+  var ua = navigator.userAgent || "";
+  var isIOS = /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && "ontouchend" in document);
+  var iosEl = card.querySelector("[data-bd-ios]");
+  var andEl = card.querySelector("[data-bd-android]");
+  if (isIOS) { if (andEl) { andEl.style.display = "none"; } }
+  else if (/android/i.test(ua)) { if (iosEl) { iosEl.style.display = "none"; } }
+  btn.addEventListener("click", function () {
+    if (deferred) {
+      var p = deferred; deferred = null;
+      p.prompt();
+      if (p.userChoice && typeof p.userChoice.then === "function") { p.userChoice.then(function () {}, function () {}); }
+    } else {
+      card.hidden = !card.hidden;
+    }
+  });
+  var closeBtn = card.querySelector("[data-bd-close]");
+  if (closeBtn) { closeBtn.addEventListener("click", function () { card.hidden = true; }); }
+})();
 </script>
 </body>
 </html>

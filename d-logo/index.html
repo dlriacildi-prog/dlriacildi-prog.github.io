@@ -1,10 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* Big D storage guard: if DOM storage is blocked (e.g. in-app WebViews), fall back to in-memory storage so the app still runs. */
+(function(){function shim(){var m={};return{getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null;},setItem:function(k,v){m[String(k)]=String(v);},removeItem:function(k){delete m[String(k)];},clear:function(){m={};},key:function(i){var ks=Object.keys(m);return i<ks.length?ks[i]:null;},get length(){return Object.keys(m).length;}};}
+function fix(n){var ok=false;try{var s=window[n];s.setItem("__bd_probe","1");s.removeItem("__bd_probe");ok=true;}catch(e){ok=false;}if(!ok){var sh=shim();try{Object.defineProperty(window,n,{value:sh,configurable:true,writable:true});}catch(e){try{window[n]=sh;}catch(e2){}}}}
+fix("localStorage");fix("sessionStorage");})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>D Logo — free</title>
-<meta name="description" content="Make a sharp logo for your business in minutes: pick an original mark, add your name, choose colours and export a high-res PNG — free">
+<meta name="description" content="Make a sharp logo for your business in minutes: pick from dozens of original marks or upload your own picture, add your name, choose colours and export a high-res PNG — free">
 <style>
 :root{--yellow:#ffea00;--green:#3dff2e;--green-dark:#12b76a;--ink:#101400;--paper:#fdfff2;--muted:#5a633f;--card:#ffffff;--line:#dfe8b0}
 *{box-sizing:border-box}
@@ -30,6 +34,10 @@ select{padding:12px;font-size:16px;border:2px solid var(--line);border-radius:10
 .mark-btn{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;min-height:56px}
 .mark-btn[aria-pressed="true"]{border-color:var(--ink);background:#fffbe6;box-shadow:0 0 0 2px var(--yellow)}
 .mark-btn svg{width:40px;height:40px;display:block;margin:0 auto}
+.mark-btn img{width:40px;height:40px;object-fit:contain;display:block;margin:0 auto}
+.mark-group-title{font-weight:800;font-size:13px;margin:16px 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.upload-btn{width:100%;background:var(--ink);color:var(--yellow);border:none;font-size:16px;font-weight:800;padding:14px;border-radius:12px;cursor:pointer;min-height:52px}
+.upload-btn:active{transform:scale(.99)}
 .swatch-row{display:flex;flex-wrap:wrap;gap:8px}
 .swatch{border:2px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font-size:14px;font-weight:700;cursor:pointer;min-height:44px}
 .swatch[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--yellow)}
@@ -69,7 +77,14 @@ input[type=color]{width:56px;height:48px;border:2px solid var(--line);border-rad
 <main>
   <section class="card">
     <h2>1. Pick a mark</h2>
-    <div class="mark-grid" id="markGrid"></div>
+    <button type="button" class="upload-btn" id="uploadBtn">Upload your own picture</button>
+    <input type="file" id="uploadInput" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+    <p class="note">Use your own logo, photo or drawing instead of a built-in mark — it keeps its own colours, sits in the same layouts, and exports in your PNG. PNG, JPG, WebP or SVG.</p>
+    <div id="uploadTileWrap" hidden>
+      <div class="mark-group-title">Your picture</div>
+      <div class="mark-grid"><button type="button" class="mark-btn" id="uploadTile" aria-pressed="false" title="Your uploaded picture"><img id="uploadThumb" alt="Your uploaded picture"></button></div>
+    </div>
+    <div id="markGroups"></div>
   </section>
   <section class="card">
     <h2>2. Your words</h2>
@@ -172,8 +187,49 @@ var DL = (function () {
     { id: 'feather', name: 'Feather', body: mark('<path d="M80 6 C45 13 21 42 18 86 L29 86 C33 57 52 32 80 19 Z"/><rect x="14" y="82" width="24" height="6" rx="3" transform="rotate(-52 26 85)"/>') },
     { id: 'arrow', name: 'Arrow up', body: mark('<polygon points="28,97 28,61 12,61 50,11 88,61 72,61 72,97"/>') },
     { id: 'bloom', name: 'Bloom', body: mark('<circle cx="71" cy="50" r="13"/><circle cx="60.5" cy="68.2" r="13"/><circle cx="39.5" cy="68.2" r="13"/><circle cx="29" cy="50" r="13"/><circle cx="39.5" cy="31.8" r="13"/><circle cx="60.5" cy="31.8" r="13"/>') + '<circle cx="50" cy="50" r="9" fill="#ffffff"/>' },
-    { id: 'anchor', name: 'Anchor', body: mark('<path fill-rule="evenodd" d="M50 5 a10 10 0 1 0 .001 0 Z M50 12 a3.5 3.5 0 1 1 -.001 0 Z"/><rect x="45.5" y="22" width="9" height="52"/><rect x="27" y="35" width="46" height="8" rx="3"/><path d="M12 58 Q12 88 44 93 L44 80 Q25 76 23 58 Z"/><path d="M88 58 Q88 88 56 93 L56 80 Q75 76 77 58 Z"/>') }
+    { id: 'anchor', name: 'Anchor', body: mark('<path fill-rule="evenodd" d="M50 5 a10 10 0 1 0 .001 0 Z M50 12 a3.5 3.5 0 1 1 -.001 0 Z"/><rect x="45.5" y="22" width="9" height="52"/><rect x="27" y="35" width="46" height="8" rx="3"/><path d="M12 58 Q12 88 44 93 L44 80 Q25 76 23 58 Z"/><path d="M88 58 Q88 88 56 93 L56 80 Q75 76 77 58 Z"/>') },
+    { id: 'cat', name: 'Cat', body: mark('<polygon points="27,40 23,12 47,25"/><polygon points="73,40 77,12 53,25"/><ellipse cx="50" cy="57" rx="28" ry="26"/>') + '<circle cx="39" cy="55" r="4.5" fill="#ffffff"/><circle cx="61" cy="55" r="4.5" fill="#ffffff"/><polygon points="50,63 45,68 55,68" fill="#ffffff"/>' },
+    { id: 'dog', name: 'Dog', body: mark('<ellipse cx="50" cy="55" rx="24" ry="27"/><ellipse cx="23" cy="47" rx="10" ry="21" transform="rotate(12 23 47)"/><ellipse cx="77" cy="47" rx="10" ry="21" transform="rotate(-12 77 47)"/>') + '<circle cx="40" cy="48" r="4" fill="#ffffff"/><circle cx="60" cy="48" r="4" fill="#ffffff"/><ellipse cx="50" cy="63" rx="9" ry="7" fill="#ffffff"/>' },
+    { id: 'bird', name: 'Bird', body: mark('<path d="M18 64 Q12 34 42 25 L36 13 L52 23 Q80 27 84 50 L94 43 L85 59 Q81 85 52 87 Q28 87 18 64 Z"/>') + '<circle cx="59" cy="44" r="4.5" fill="#ffffff"/>' },
+    { id: 'bee', name: 'Bee', body: mark('<ellipse cx="50" cy="59" rx="20" ry="27"/><ellipse cx="29" cy="27" rx="15" ry="9" transform="rotate(-28 29 27)" opacity="0.55"/><ellipse cx="71" cy="27" rx="15" ry="9" transform="rotate(28 71 27)" opacity="0.55"/>') + '<rect x="32" y="49" width="36" height="7" fill="#ffffff"/><rect x="35" y="65" width="30" height="7" fill="#ffffff"/>' },
+    { id: 'turtle', name: 'Turtle', body: mark('<path d="M12 68 A38 27 0 0 1 88 68 Z"/><circle cx="91" cy="53" r="9"/><rect x="18" y="70" width="15" height="9" rx="4.5"/><rect x="67" y="70" width="15" height="9" rx="4.5"/>') + '<path d="M30 48 A38 27 0 0 1 70 48" fill="none" stroke="#ffffff" stroke-width="5" opacity="0.5"/>' },
+    { id: 'tree', name: 'Tree', body: mark('<polygon points="50,3 79,43 65,43 87,71 13,71 35,43 21,43"/><rect x="44" y="71" width="12" height="23" rx="3"/>') },
+    { id: 'moon', name: 'Moon', body: mark('<path fill-rule="evenodd" d="M45 8 a42 42 0 1 0 .001 0 Z M63 18 a33 33 0 1 1 -.001 0 Z"/>') },
+    { id: 'cloud', name: 'Cloud', body: mark('<circle cx="35" cy="63" r="17"/><circle cx="57" cy="50" r="22"/><circle cx="75" cy="64" r="14"/><rect x="35" y="62" width="40" height="18"/>') },
+    { id: 'snowflake', name: 'Snowflake', body: '<g stroke="' + C + '" stroke-width="6" stroke-linecap="round" fill="none"><line x1="50" y1="8" x2="50" y2="92"/><line x1="13" y1="71" x2="87" y2="29"/><line x1="87" y1="71" x2="13" y2="29"/><polyline points="38,20 50,30 62,20"/><polyline points="38,80 50,70 62,80"/></g><circle cx="50" cy="50" r="6" fill="' + C + '"/>' },
+    { id: 'drop', name: 'Raindrop', body: mark('<path d="M50 3 C50 3 19 45 19 65 a31 31 0 0 0 62 0 C81 45 50 3 50 3 Z"/>') },
+    { id: 'apple', name: 'Apple', body: mark('<path d="M50 31 C41 17 18 20 14 42 C10 64 29 94 42 92 C46 91 54 91 58 92 C71 94 90 64 86 42 C82 20 59 17 50 31 Z"/><rect x="47" y="9" width="6" height="15" rx="3"/><ellipse cx="65" cy="13" rx="11" ry="6" transform="rotate(-24 65 13)"/>') },
+    { id: 'burger', name: 'Burger', body: mark('<path d="M13 39 a37 21 0 0 1 74 0 Z"/><rect x="11" y="45" width="78" height="9" rx="4.5"/><rect x="15" y="59" width="70" height="10" rx="5"/><path d="M13 74 h74 v3 a13 13 0 0 1 -13 13 H26 a13 13 0 0 1 -13 -13 Z"/>') },
+    { id: 'icecream', name: 'Ice cream', body: mark('<circle cx="50" cy="36" r="20"/><circle cx="33" cy="47" r="12"/><circle cx="67" cy="47" r="12"/><polygon points="31,54 69,54 50,97"/>') },
+    { id: 'wine', name: 'Wine glass', body: mark('<path d="M27 5 h46 v19 a23 23 0 0 1 -46 0 Z"/><rect x="46" y="45" width="8" height="33"/><rect x="27" y="81" width="46" height="7" rx="3.5"/>') },
+    { id: 'wrench', name: 'Wrench', body: mark('<rect x="44" y="33" width="12" height="61" rx="6"/><path fill-rule="evenodd" d="M50 5 a17 17 0 1 0 .001 0 Z M41 3 L59 3 L50 25 Z"/>') },
+    { id: 'gear', name: 'Gear', body: mark('<rect x="42" y="3" width="16" height="18" rx="3"/><rect x="42" y="3" width="16" height="18" rx="3" transform="rotate(45 50 50)"/><rect x="42" y="3" width="16" height="18" rx="3" transform="rotate(90 50 50)"/><rect x="42" y="3" width="16" height="18" rx="3" transform="rotate(135 50 50)"/><rect x="42" y="3" width="16" height="18" rx="3" transform="rotate(180 50 50)"/><rect x="42" y="3" width="16" height="18" rx="3" transform="rotate(225 50 50)"/><rect x="42" y="3" width="16" height="18" rx="3" transform="rotate(270 50 50)"/><rect x="42" y="3" width="16" height="18" rx="3" transform="rotate(315 50 50)"/><path fill-rule="evenodd" d="M50 29 a21 21 0 1 0 .001 0 Z M50 41 a9 9 0 1 1 -.001 0 Z"/>') },
+    { id: 'roller', name: 'Paint roller', body: mark('<rect x="12" y="10" width="54" height="19" rx="6"/><rect x="43" y="52" width="13" height="36" rx="5"/>') + '<path d="M66 20 h12 a6 6 0 0 1 6 6 v14 a6 6 0 0 1 -6 6 H56 a6 6 0 0 0 -6 6" fill="none" stroke="' + C + '" stroke-width="7"/>' },
+    { id: 'briefcase', name: 'Briefcase', body: mark('<rect x="9" y="29" width="82" height="56" rx="10"/>') + '<path d="M35 29 v-7 a9 9 0 0 1 9 -9 h12 a9 9 0 0 1 9 9 v7" fill="none" stroke="' + C + '" stroke-width="7"/><rect x="9" y="50" width="82" height="7" fill="#ffffff" opacity="0.35"/><rect x="42" y="46" width="16" height="15" rx="3" fill="#ffffff"/>' },
+    { id: 'ball', name: 'Soccer ball', body: mark('<circle cx="50" cy="50" r="45"/>') + '<polygon points="50,33 66,45 60,63 40,63 34,45" fill="#ffffff"/><circle cx="50" cy="14" r="5" fill="#ffffff"/><circle cx="86" cy="42" r="5" fill="#ffffff"/><circle cx="72" cy="80" r="5" fill="#ffffff"/><circle cx="28" cy="80" r="5" fill="#ffffff"/><circle cx="14" cy="42" r="5" fill="#ffffff"/>' },
+    { id: 'trophy', name: 'Trophy', body: mark('<path d="M27 9 h46 v21 a23 23 0 0 1 -46 0 Z"/><path d="M27 15 C9 15 9 41 29 43 L29 33 C19 31 17 25 27 23 Z"/><path d="M73 15 C91 15 91 41 71 43 L71 33 C81 31 83 25 73 23 Z"/><rect x="43" y="51" width="14" height="17"/><rect x="27" y="70" width="46" height="11" rx="3"/>') },
+    { id: 'dumbbell', name: 'Dumbbell', body: mark('<rect x="43" y="37" width="14" height="26" rx="3"/><rect x="29" y="27" width="11" height="46" rx="4"/><rect x="60" y="27" width="11" height="46" rx="4"/><rect x="13" y="33" width="10" height="34" rx="4"/><rect x="77" y="33" width="10" height="34" rx="4"/>') },
+    { id: 'medal', name: 'Medal', body: mark('<polygon points="33,4 47,4 43,38 30,32"/><polygon points="67,4 53,4 57,38 70,32"/><circle cx="50" cy="63" r="27"/>') + '<polygon points="50,50 54,59 63,59 56,65 59,74 50,68 41,74 44,65 37,59 46,59" fill="#ffffff"/>' },
+    { id: 'guitar', name: 'Guitar', body: mark('<circle cx="37" cy="65" r="21"/><circle cx="53" cy="49" r="15"/><polygon points="58,42 88,12 96,20 66,50"/>') + '<circle cx="44" cy="56" r="7" fill="#ffffff"/>' },
+    { id: 'headphones', name: 'Headphones', body: mark('<path d="M15 68 v-9 a35 35 0 0 1 70 0 v9 h-12 v-13 a23 23 0 0 0 -46 0 v13 Z"/><rect x="9" y="62" width="17" height="30" rx="8"/><rect x="74" y="62" width="17" height="30" rx="8"/>') },
+    { id: 'mic', name: 'Microphone', body: mark('<rect x="40" y="5" width="20" height="47" rx="10"/><path d="M25 42 a25 25 0 0 0 50 0 v-9 h-9 v9 a16 16 0 0 1 -32 0 v-9 h-9 Z"/><rect x="45" y="65" width="10" height="15"/><rect x="29" y="82" width="42" height="8" rx="4"/>') },
+    { id: 'shield', name: 'Shield', body: mark('<path d="M50 3 L89 15 V47 C89 73 73 88 50 97 C27 88 11 73 11 47 V15 Z"/>') + '<path d="M34 51 L46 63 L68 39" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>' },
+    { id: 'flag', name: 'Flag', body: mark('<rect x="17" y="5" width="7" height="90" rx="3.5"/><path d="M24 9 C39 2 51 15 83 7 v31 C51 46 39 33 24 41 Z"/>') },
+    { id: 'smiley', name: 'Smiley', body: mark('<circle cx="50" cy="50" r="45"/>') + '<circle cx="36" cy="42" r="5.5" fill="#ffffff"/><circle cx="64" cy="42" r="5.5" fill="#ffffff"/><path d="M31 61 a21 21 0 0 0 38 0" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>' },
+    { id: 'check', name: 'Check', body: mark('<polygon points="7,55 21,41 39,59 79,15 93,29 39,87"/>') },
+    { id: 'infinity', name: 'Infinity', body: '<path d="M50 50 C40 32 15 34 15 50 C15 66 40 68 50 50 C60 32 85 34 85 50 C85 66 60 68 50 50" fill="none" stroke="' + C + '" stroke-width="9" stroke-linecap="round"/>' }
   ];
+  var GROUPS = [
+    { id: 'animals', name: 'Animals' },
+    { id: 'nature', name: 'Nature' },
+    { id: 'food', name: 'Food & drink' },
+    { id: 'tools', name: 'Tools & work' },
+    { id: 'sport', name: 'Sport & play' },
+    { id: 'music', name: 'Music' },
+    { id: 'symbols', name: 'Shapes & symbols' }
+  ];
+  var GROUP_OF = { paw: 'animals', fish: 'animals', owl: 'animals', butterfly: 'animals', cat: 'animals', dog: 'animals', bird: 'animals', bee: 'animals', turtle: 'animals', sun: 'nature', wave: 'nature', leaf: 'nature', mountain: 'nature', shell: 'nature', palm: 'nature', feather: 'nature', bloom: 'nature', tree: 'nature', moon: 'nature', cloud: 'nature', snowflake: 'nature', drop: 'nature', cup: 'food', apple: 'food', burger: 'food', icecream: 'food', wine: 'food', house: 'tools', key: 'tools', scissors: 'tools', hammer: 'tools', camera: 'tools', wrench: 'tools', gear: 'tools', roller: 'tools', briefcase: 'tools', ball: 'sport', trophy: 'sport', dumbbell: 'sport', medal: 'sport', note: 'music', guitar: 'music', headphones: 'music', mic: 'music', star: 'symbols', heart: 'symbols', bolt: 'symbols', crown: 'symbols', gem: 'symbols', arrow: 'symbols', anchor: 'symbols', rocket: 'symbols', shield: 'symbols', flag: 'symbols', smiley: 'symbols', check: 'symbols', infinity: 'symbols' };
+  function groupOf(markId) { return GROUP_OF[markId] || 'symbols'; }
   var FONTS = [
     { id: 'bold', name: 'Bold Sans', stack: "800 {s}px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", css: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", weight: 800 },
     { id: 'serif', name: 'Classic Serif', stack: "700 {s}px Georgia, 'Times New Roman', serif", css: "Georgia, 'Times New Roman', serif", weight: 700 },
@@ -273,7 +329,7 @@ var DL = (function () {
     var d = defaultState();
     if (!raw || typeof raw !== 'object') return d;
     var out = {};
-    out.markId = byId(MARKS, raw.markId).id;
+    out.markId = raw.markId === 'custom' ? 'custom' : byId(MARKS, raw.markId).id;
     out.name = typeof raw.name === 'string' ? raw.name.slice(0, 40) : d.name;
     out.tagline = typeof raw.tagline === 'string' ? raw.tagline.slice(0, 60) : '';
     out.fontId = byId(FONTS, raw.fontId).id;
@@ -291,7 +347,7 @@ var DL = (function () {
   function deserialize(json) {
     try { return cleanState(JSON.parse(json)); } catch (e) { return defaultState(); }
   }
-  return { MARKS: MARKS, FONTS: FONTS, SCHEMES: SCHEMES, LAYOUTS: LAYOUTS, EXPORT_SIZES: EXPORT_SIZES, byId: byId, markSvg: markSvg, hexToRgb: hexToRgb, luminance: luminance, contrastRatio: contrastRatio, bestTextOn: bestTextOn, resolveColours: resolveColours, computeLayout: computeLayout, buildVariants: buildVariants, paletteOf: paletteOf, exportPlan: exportPlan, defaultState: defaultState, cleanState: cleanState, serialize: serialize, deserialize: deserialize };
+  return { MARKS: MARKS, GROUPS: GROUPS, groupOf: groupOf, FONTS: FONTS, SCHEMES: SCHEMES, LAYOUTS: LAYOUTS, EXPORT_SIZES: EXPORT_SIZES, byId: byId, markSvg: markSvg, hexToRgb: hexToRgb, luminance: luminance, contrastRatio: contrastRatio, bestTextOn: bestTextOn, resolveColours: resolveColours, computeLayout: computeLayout, buildVariants: buildVariants, paletteOf: paletteOf, exportPlan: exportPlan, defaultState: defaultState, cleanState: cleanState, serialize: serialize, deserialize: deserialize };
 })();
 // === LOGIC END ===
 </script>
@@ -306,6 +362,32 @@ function markInner(colour) {
   var m = DL.byId(DL.MARKS, state.markId);
   return m.body.split('%%C%%').join(colour);
 }
+// === Upload-your-own picture ===
+// The image itself is kept under its own storage key (never inside the main
+// state blob) and every access is guarded, so a huge image or blocked storage
+// can never break the app.
+var KEY_IMG = 'd-logo:custom-img';
+var customData = null;   // data URL of the uploaded picture
+var customImg = null;    // loaded Image element for canvas export
+var customReady = false;
+try { customData = localStorage.getItem(KEY_IMG) || null; } catch (e) { customData = null; }
+function useCustom() { return state.markId === 'custom' && customReady && !!customImg; }
+function loadCustomImg(dataUrl, done) {
+  var img = new Image();
+  img.onload = function () { customImg = img; customReady = true; if (done) done(true); };
+  img.onerror = function () { if (done) done(false); };
+  img.src = dataUrl;
+}
+if (customData) loadCustomImg(customData, function (ok) { if (ok) render(); });
+function setCustom(dataUrl) {
+  loadCustomImg(dataUrl, function (ok) {
+    if (!ok) return;
+    customData = dataUrl;
+    try { localStorage.setItem(KEY_IMG, dataUrl); } catch (e) { /* session-only if storage is full/blocked */ }
+    state.markId = 'custom';
+    render();
+  });
+}
 function previewSvg(bgMode) {
   var S = 480;
   var col = DL.resolveColours(state);
@@ -314,7 +396,11 @@ function previewSvg(bgMode) {
   var wordCol = bgMode === 'dark' ? '#fdfff2' : col.word;
   var parts = [];
   if (state.layout === 'badge') parts.push('<circle cx="' + lay.badge.cx + '" cy="' + lay.badge.cy + '" r="' + lay.badge.r + '" fill="' + col.badge + '"/>');
-  parts.push('<svg x="' + lay.icon.x + '" y="' + lay.icon.y + '" width="' + lay.icon.size + '" height="' + lay.icon.size + '" viewBox="0 0 100 100">' + markInner(col.icon) + '</svg>');
+  if (useCustom()) {
+    parts.push('<image x="' + lay.icon.x + '" y="' + lay.icon.y + '" width="' + lay.icon.size + '" height="' + lay.icon.size + '" href="' + customData + '" preserveAspectRatio="xMidYMid meet"/>');
+  } else {
+    parts.push('<svg x="' + lay.icon.x + '" y="' + lay.icon.y + '" width="' + lay.icon.size + '" height="' + lay.icon.size + '" viewBox="0 0 100 100">' + markInner(col.icon) + '</svg>');
+  }
   var anchor = lay.name.align === 'center' ? 'middle' : 'start';
   parts.push('<text x="' + lay.name.x + '" y="' + lay.name.y + '" font-size="' + lay.name.px + '" font-weight="' + f.weight + '" fill="' + wordCol + '" text-anchor="' + anchor + '" style="font-family:' + f.css.replace(/'/g, '&#39;') + '">' + escapeXml(state.name || 'Your Name') + '</text>');
   if (lay.tagline) parts.push('<text x="' + lay.tagline.x + '" y="' + lay.tagline.y + '" font-size="' + lay.tagline.px + '" fill="' + wordCol + '" text-anchor="' + anchor + '" style="font-family:' + f.css.replace(/'/g, '&#39;') + '">' + escapeXml(state.tagline) + '</text>');
@@ -322,7 +408,13 @@ function previewSvg(bgMode) {
 }
 function escapeXml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function render() {
-  document.querySelectorAll('#markGrid .mark-btn').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.id === state.markId ? 'true' : 'false'); });
+  document.querySelectorAll('#markGroups .mark-btn').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.id === state.markId ? 'true' : 'false'); });
+  var tileWrap = $('uploadTileWrap');
+  if (tileWrap) {
+    tileWrap.hidden = !customData;
+    if (customData) $('uploadThumb').src = customData;
+    $('uploadTile').setAttribute('aria-pressed', state.markId === 'custom' ? 'true' : 'false');
+  }
   document.querySelectorAll('#schemeRow .swatch').forEach(function (b) { b.setAttribute('aria-pressed', !state.useCustom && b.dataset.id === state.schemeId ? 'true' : 'false'); });
   $('nameInput').value = state.name; $('taglineInput').value = state.tagline;
   $('fontSelect').value = state.fontId;
@@ -336,26 +428,39 @@ function render() {
   box.innerHTML = previewSvg(bg === 'transparent' ? 'light' : bg);
   save();
 }
+function drawMark(ctx, lay, colour) {
+  // Draws the current mark (built-in SVG, or the user's uploaded picture
+  // contain-fitted into the same icon box) at the layout's icon slot.
+  return new Promise(function (resolve) {
+    if (useCustom()) {
+      var iw = customImg.naturalWidth || customImg.width || 1;
+      var ih = customImg.naturalHeight || customImg.height || 1;
+      var sc = Math.min(lay.icon.size / iw, lay.icon.size / ih);
+      var w = iw * sc, h = ih * sc;
+      try { ctx.drawImage(customImg, lay.icon.x + (lay.icon.size - w) / 2, lay.icon.y + (lay.icon.size - h) / 2, w, h); } catch (e) { /* keep exporting */ }
+      resolve();
+      return;
+    }
+    var svg = DL.markSvg(state.markId, colour);
+    var img = new Image();
+    img.onload = function () { ctx.drawImage(img, lay.icon.x, lay.icon.y, lay.icon.size, lay.icon.size); resolve(); };
+    img.onerror = function () { resolve(); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  });
+}
 function drawLogo(ctx, size, opts) {
   // opts: {bg: colour|null, icon, word, badgeBg, layout, name, tagline, font}
-  return new Promise(function (resolve) {
-    var lay = DL.computeLayout(size, opts.layout, !!opts.tagline);
-    if (opts.bg) { ctx.fillStyle = opts.bg; ctx.fillRect(0, 0, size, size); }
-    if (opts.layout === 'badge' && opts.badgeBg) { ctx.fillStyle = opts.badgeBg; ctx.beginPath(); ctx.arc(lay.badge.cx, lay.badge.cy, lay.badge.r, 0, Math.PI * 2); ctx.fill(); }
-    var svg = DL.markSvg(state.markId, opts.icon);
-    var img = new Image();
-    img.onload = function () {
-      ctx.drawImage(img, lay.icon.x, lay.icon.y, lay.icon.size, lay.icon.size);
-      var f = opts.font;
-      ctx.fillStyle = opts.word;
-      ctx.textAlign = lay.name.align === 'center' ? 'center' : 'left';
-      ctx.textBaseline = 'alphabetic';
-      ctx.font = f.stack.replace('{s}', lay.name.px);
-      ctx.fillText(opts.name || 'Your Name', lay.name.x, lay.name.y);
-      if (lay.tagline) { ctx.font = f.stack.replace('{s}', lay.tagline.px); ctx.fillText(opts.tagline, lay.tagline.x, lay.tagline.y); }
-      resolve();
-    };
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  var lay = DL.computeLayout(size, opts.layout, !!opts.tagline);
+  if (opts.bg) { ctx.fillStyle = opts.bg; ctx.fillRect(0, 0, size, size); }
+  if (opts.layout === 'badge' && opts.badgeBg) { ctx.fillStyle = opts.badgeBg; ctx.beginPath(); ctx.arc(lay.badge.cx, lay.badge.cy, lay.badge.r, 0, Math.PI * 2); ctx.fill(); }
+  return drawMark(ctx, lay, opts.icon).then(function () {
+    var f = opts.font;
+    ctx.fillStyle = opts.word;
+    ctx.textAlign = lay.name.align === 'center' ? 'center' : 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = f.stack.replace('{s}', lay.name.px);
+    ctx.fillText(opts.name || 'Your Name', lay.name.x, lay.name.y);
+    if (lay.tagline) { ctx.font = f.stack.replace('{s}', lay.tagline.px); ctx.fillText(opts.tagline, lay.tagline.x, lay.tagline.y); }
   });
 }
 function download(canvas, filename) {
@@ -363,13 +468,60 @@ function download(canvas, filename) {
   a.download = filename; a.href = canvas.toDataURL('image/png'); a.click();
 }
 function buildUI() {
-  var grid = $('markGrid');
-  DL.MARKS.forEach(function (m) {
-    var b = document.createElement('button');
-    b.type = 'button'; b.className = 'mark-btn'; b.dataset.id = m.id; b.title = m.name; b.setAttribute('aria-pressed', 'false');
-    b.innerHTML = '<svg viewBox="0 0 100 100">' + m.body.split('%%C%%').join('#101400') + '</svg>';
-    b.addEventListener('click', function () { state.markId = m.id; render(); });
-    grid.appendChild(b);
+  var groupsHost = $('markGroups');
+  DL.GROUPS.forEach(function (g) {
+    var title = document.createElement('div');
+    title.className = 'mark-group-title'; title.textContent = g.name;
+    groupsHost.appendChild(title);
+    var grid = document.createElement('div');
+    grid.className = 'mark-grid';
+    DL.MARKS.filter(function (m) { return DL.groupOf(m.id) === g.id; }).forEach(function (m) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'mark-btn'; b.dataset.id = m.id; b.title = m.name; b.setAttribute('aria-pressed', 'false');
+      b.innerHTML = '<svg viewBox="0 0 100 100">' + m.body.split('%%C%%').join('#101400') + '</svg>';
+      b.addEventListener('click', function () { state.markId = m.id; render(); });
+      grid.appendChild(b);
+    });
+    groupsHost.appendChild(grid);
+  });
+  $('uploadTile').addEventListener('click', function () { if (customReady) { state.markId = 'custom'; render(); } });
+  $('uploadBtn').addEventListener('click', function () { $('uploadInput').click(); });
+  $('uploadInput').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.type === 'image/svg+xml') {
+      var tr = new FileReader();
+      tr.onload = function () {
+        var text = String(tr.result || '');
+        if (!/<svg[\s>]/.test(text)) return;
+        if (!/<svg[^>]*\swidth=/.test(text.slice(0, 400))) text = text.replace(/<svg/, '<svg width="512" height="512"');
+        setCustom('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(text));
+      };
+      tr.readAsText(file);
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var raw = String(reader.result || '');
+      var probe = new Image();
+      probe.onload = function () {
+        var w = probe.naturalWidth || 0, h = probe.naturalHeight || 0;
+        var MAX = 512;
+        if (w > MAX || h > MAX) {
+          var sc = MAX / Math.max(w, h);
+          var cv = document.createElement('canvas');
+          cv.width = Math.max(1, Math.round(w * sc)); cv.height = Math.max(1, Math.round(h * sc));
+          cv.getContext('2d').drawImage(probe, 0, 0, cv.width, cv.height);
+          setCustom(cv.toDataURL(file.type === 'image/png' || file.type === 'image/webp' ? file.type : 'image/jpeg', 0.92));
+        } else {
+          setCustom(raw);
+        }
+      };
+      probe.onerror = function () { setCustom(raw); };
+      probe.src = raw;
+    };
+    reader.readAsDataURL(file);
   });
   var fs = $('fontSelect');
   DL.FONTS.forEach(function (f) { var o = document.createElement('option'); o.value = f.id; o.textContent = f.name; fs.appendChild(o); });
